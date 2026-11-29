@@ -51,3 +51,8 @@ Use GitHub and Supabase directly where authorized. Inspect before changing. Pref
 
 ## Transfer instructions
 Connect this existing repository to the receiving coding agent (Claude Code, Codex, etc.) and authorize existing Supabase project separately through supported secure connection. Ask it to read this file and audit before modifying anything. Do not paste passwords, service-role keys, real cards or private database dumps into chats. Existing app/database stay in place. If migrating providers, export prior chats separately for historical reference; this handover is a reconstructed baseline, not a complete export. Owner retains control of accounts and approvals.
+
+## Recovery checkpoint — 2026-11-28 (after handover)
+- Fixed navigation PDF cleanup gap in connected-test.html: go(p) now clears temporary PDF links and increments ordinanceLoad before changing page, including Home and Settings. Commit 77999aa2d4aba4f458c71082187023ffbb554f42. Refetched blob db3a9aab8d8e12b32b77d17b7791125a1b994ee1 and confirmed exact change. Browser deployment and behavior remain unverified.
+- Fresh live read-only Postgres catalog inspection: all eight public application tables have RLS enabled, no anon SELECT, no authenticated INSERT or DELETE. 32 configuration assertions passed; not behavioral tests. No database modifications.
+- Next: active PDF authorization tests and browser regression; server PDF validation remains open. Do not treat earlier aggregate counts as cumulative evidence. No subscription upgrade required for these completed actions.
