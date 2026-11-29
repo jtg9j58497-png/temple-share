@@ -1,0 +1,2 @@
+[functions.upload-temple-card]
+verify_jwt = true

@@ -9,6 +9,30 @@ const db=supabase.createClient('https://mxlwzrbqsvrujdyonjxb.supabase.co','sb_pu
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
 function check(r){if(r.error)throw r.error;return r.data}
+async function isPlausiblePdf(file) {
+  return file && file.size <= 5 * 1024 * 1024 && await file.slice(0, 5).text() === '%PDF-';
+}
+async function uploadCard(id, file) {
+  const { error } = await db.functions.invoke('upload-temple-card', {
+    body: file,
+    headers: { 'Content-Type': 'application/pdf', 'x-ordinance-id': id }
+  });
+  if (!error) return;
+  const result = await error.context?.json().catch(() => null);
+  const problem = new Error(result?.error || 'Could not upload the PDF. Try again.');
+  problem.replacePdf = [413, 415, 422].includes(error.context?.status);
+  throw problem;
+}
+async function downloadCard(id) {
+  const result = await db.functions.invoke('upload-temple-card', {
+    method: 'GET',
+    headers: { 'x-ordinance-id': id }
+  });
+  if (!result.error) return result.data;
+  if (result.error.context?.status === 404) return null;
+  const body = await result.error.context?.json().catch(() => null);
+  throw new Error(body?.error || 'Could not download the PDF. Try again.');
+}
 function clearPdfLinks(){document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
 async function show(session){clearPdfLinks();ordinanceLoad++;user=session?.user||null;$('membership').hidden=!user||recovering; $('workflow').hidden=!user||recovering; if(!user){$('pdf').value='';$('deceased').value='';$('ordinances').replaceChildren();$('pending').replaceChildren();$('members').replaceChildren();$('verified').replaceChildren();$('revoked').replaceChildren();$('reinstatement').replaceChildren();resetBatch();} $('login').hidden=!!user;$('profile').hidden=!user||recovering;$('recovery').hidden=!recovering;if(!user){applyPage();say('Signed out. Ready to test.');return}if(recovering){say('Enter your new password.');return} applyPage();$('identity').textContent=user.email;const p=check(await db.from('profiles').select('full_name,ward_name,stake_name').eq('id',user.id).single());$('name').value=p.full_name;$('ward').value=p.ward_name;$('stake').value=p.stake_name;await loadMembership(); await loadOrdinances(); applyPage(); say('Signed in.');}
 const email=()=>$('email').value.trim(), pass=()=>$('password').value;
@@ -74,17 +98,94 @@ const rows = check(ordinances);
 const returnableCards = check(revokedCards);if(user?.id!==uid||request!==ordinanceLoad)return;const root=$('ordinances');root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available')||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if(!own&&!assigned&&r.status==='available'){const consent=document.createElement('input');consent.type='checkbox';consent.className='check';if(r.sharing_method==='familysearch'){const label=document.createElement('label');label.append(consent,document.createTextNode(' Allow the contributor to see my account email for the FamilySearch invitation (optional).'));box.append(label);}const b=document.createElement('button');b.textContent='Claim';b.onclick=()=>run(async()=>{if(!await ask(b,'Claim this fictional ordinance?'))return;b.disabled=true;try{check(await db.rpc('claim_ordinance',{p_ordinance_id:r.id,p_contact_consent:r.sharing_method==='familysearch'&&consent.checked}));await loadOrdinances();say('Claim — successful.')}finally{b.disabled=false}});box.append(b);}if(own&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent'].includes(r.status)){const b=document.createElement('button');b.textContent='Show consented email';const out=document.createElement('p');out.setAttribute('role','status');b.onclick=()=>run(async()=>{out.textContent='';b.disabled=true;try{const address=check(await db.rpc('get_volunteer_email',{p_ordinance_id:r.id}));if(user?.id===uid&&box.isConnected)out.textContent=address||'No consented email available. Coordinate separately.';}finally{b.disabled=false}});box.append(b,out);}if((own||assigned)&&r.status==='reported_complete'&&r.volunteer_id){addGratitude(box,r.id,uid);} if(own&&r.status==='available'&&!r.volunteer_id)a('Withdraw','withdraw_ordinance',{},'Withdraw this ordinance?');if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
   a('Return PDF card', 'request_ordinance_return', {}, confirmCardReturn);
 }
-if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if(r.sharing_method==='card'&&(own||(assigned&&!r.return_held_at))&&['draft','available','ready_to_perform','return_pending'].includes(r.status)){const b=document.createElement('button');b.textContent='Prepare test PDF';b.onclick=()=>run(async()=>{b.disabled=true;try{const blob=check(await db.storage.from('temple-cards').download(r.id+'/card'));if(user?.id!==uid||request!==ordinanceLoad||!box.isConnected)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(r.deceased_name.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'fictional-test-card')+'.pdf';link.textContent='Save PDF';link.className='btn';const previous=box.querySelector('.pdfsave');if(previous){URL.revokeObjectURL(previous.dataset.url);previous.remove()}const wrap=document.createElement('div');wrap.className='pdfsave';wrap.dataset.url=url;wrap.append(link);b.after(wrap);setTimeout(()=>{URL.revokeObjectURL(url);wrap.remove()},30000);link.onclick=()=>{say('PDF save requested. Check your Downloads folder.');};say('PDF ready. Click Save PDF beside this entry.')}finally{b.disabled=false}});box.append(b);if(own&&r.status==='draft') {const note=document.createElement('p');note.textContent='Unpublished draft. Batch drafts must be published through the batch workflow.';box.append(note);}}root.append(box)}addRevokedPdfReturns(root, returnableCards);if(!root.children.length)root.textContent='No visible test ordinances.';}
+if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if(r.sharing_method==='card'&&(own||(assigned&&!r.return_held_at))&&['draft','available','ready_to_perform','return_pending'].includes(r.status)){const b=document.createElement('button');b.textContent='Prepare test PDF';b.onclick=()=>run(async()=>{b.disabled=true;try{const blob=await downloadCard(r.id);if(!blob)throw Error('The PDF has not been uploaded.');if(user?.id!==uid||request!==ordinanceLoad||!box.isConnected)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(r.deceased_name.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'fictional-test-card')+'.pdf';link.textContent='Save PDF';link.className='btn';const previous=box.querySelector('.pdfsave');if(previous){URL.revokeObjectURL(previous.dataset.url);previous.remove()}const wrap=document.createElement('div');wrap.className='pdfsave';wrap.dataset.url=url;wrap.append(link);b.after(wrap);setTimeout(()=>{URL.revokeObjectURL(url);wrap.remove()},30000);link.onclick=()=>{say('PDF save requested. Check your Downloads folder.');};say('PDF ready. Click Save PDF beside this entry.')}finally{b.disabled=false}});box.append(b);if(own&&r.status==='draft') {const note=document.createElement('p');note.textContent='Unpublished draft. Batch drafts must be published through the batch workflow.';box.append(note);}}root.append(box)}addRevokedPdfReturns(root, returnableCards);if(!root.children.length)root.textContent='No visible test ordinances.';}
 $('reload').onclick=()=>run(loadOrdinances);
 $('method').onchange=()=>{$('filelabel').hidden=$('method').value!=='card';if($('method').value!=='card')$('pdf').value='';reviewed=false;renderBatch()};
-let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null;
-function resetBatch(){if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;reviewed=false;editing=null;renderBatch();}
-function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}root.append(box)});$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf'])$(id).disabled=frozen||busy;}
-async function addGroup(){const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'&&(names.length!==1||!file||file.size>5*1024*1024||await file.slice(0,5).text()!=='%PDF-'))throw Error('Choose one fictional name and a valid PDF up to 5 MB.');const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};if(groups.reduce((n,x,i)=>n+(i===editing?0:x.names.length),0)+names.length>100)throw Error('Maximum 100 opportunities.');if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
+let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
+function resetBatch(){if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;reviewed=false;editing=null;rejectedPdf=null;renderBatch();}
+function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
+  const label = document.createElement('label');
+  label.textContent = 'Choose a replacement PDF for ' + g.names[0];
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/pdf,.pdf';
+  input.onchange = () => run(async () => {
+    const file = input.files[0];
+    if (!await isPlausiblePdf(file)) {
+      throw Error('Choose a readable PDF up to 5 MiB.');
+    }
+    g.file = file;
+    rejectedPdf = null;
+    $('batchhint').textContent = 'Replacement selected. Publish this batch again.';
+    $('localstatus').textContent = '';
+    renderBatch();
+  });
+  label.append(input);
+  box.append(label);
+}
+root.append(box)});$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf'])$(id).disabled=frozen||busy;}
+async function addGroup(){const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'&&(names.length!==1||!await isPlausiblePdf(file)))throw Error('Choose one fictional name and a valid PDF up to 5 MB.');const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};if(groups.reduce((n,x,i)=>n+(i===editing?0:x.names.length),0)+names.length>100)throw Error('Maximum 100 opportunities.');if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
 $('addgroup').onclick=()=>run(addGroup);
 $('review').onclick=()=>run(async()=>{if($('deceased').value.trim())await addGroup();if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
 $('deceased').oninput=()=>{reviewed=false;$('batchhint').textContent='';$('localstatus').textContent='';renderBatch()};
-$('publish').onclick=()=>run(async()=>{if(busy||!groups.length||(!reviewed&&!frozen))return;const uid=user?.id;if(!await ask($('publish'),'Publish this fictional batch?'))return;if(user?.id!==uid)return;busy=true;frozen=true;batchKey ||= crypto.randomUUID();renderBatch();try{const entries=groups.flatMap(g=>g.names.map(n=>({ward_id:g.ward,deceased_name:n,ordinance_type:g.type,sharing_scope:g.scope,sharing_method:g.method})));const card=groups[0].method==='card';if(card){const ids=check(await db.rpc('prepare_card_batch',{p_submission_key:batchKey,p_entries:entries}));for(let i=0;i<ids.length;i++){if(user?.id!==uid)throw Error('Account changed.');const path=ids[i]+'/card';const existing=await db.storage.from('temple-cards').download(path);if(!existing.error){const a=new Uint8Array(await existing.data.arrayBuffer()),b=new Uint8Array(await groups[i].file.arrayBuffer());if(a.length!==b.length||a.some((v,j)=>v!==b[j]))throw Error('Existing PDF differs; contact administrator.');}else check(await db.storage.from('temple-cards').upload(path,groups[i].file,{contentType:'application/pdf',upsert:false}));}check(await db.rpc('publish_card_batch',{p_submission_key:batchKey}));}else check(await db.rpc('publish_ordinance_batch',{p_submission_key:batchKey,p_entries:entries}));resetBatch();say('Batch published successfully.');$('batchhint').textContent='Batch published successfully.';await loadOrdinances();}catch(e){$('batchhint').textContent='Publication not confirmed. Retry this same batch without refreshing or signing out. '+e.message;throw e;}finally{busy=false;renderBatch()}});
+$('publish').onclick = () => run(async () => {
+  if (busy || !groups.length || (!reviewed && !frozen)) return;
+  const uid = user?.id;
+  if (!await ask($('publish'), 'Publish this fictional batch?') || user?.id !== uid) return;
+
+  busy = true;
+  frozen = true;
+  batchKey ||= crypto.randomUUID();
+  renderBatch();
+  try {
+    const entries = groups.flatMap(group => group.names.map(name => ({
+      ward_id: group.ward,
+      deceased_name: name,
+      ordinance_type: group.type,
+      sharing_scope: group.scope,
+      sharing_method: group.method
+    })));
+    if (groups[0].method === 'card') {
+      const ids = check(await db.rpc('prepare_card_batch', { p_submission_key: batchKey, p_entries: entries }));
+      for (let i = 0; i < ids.length; i++) {
+        if (user?.id !== uid) throw Error('Account changed.');
+        const existing = await downloadCard(ids[i]);
+        if (user?.id !== uid) throw Error('Account changed.');
+        if (existing) {
+          const stored = new Uint8Array(await existing.arrayBuffer());
+          const selected = new Uint8Array(await groups[i].file.arrayBuffer());
+          if (stored.length !== selected.length || stored.some((byte, j) => byte !== selected[j])) {
+            throw Error('Existing PDF differs. Contact an administrator.');
+          }
+          continue;
+        }
+        try {
+          await uploadCard(ids[i], groups[i].file);
+        } catch (error) {
+          if (error.replacePdf) rejectedPdf = i;
+          throw error;
+        }
+      }
+      if (user?.id !== uid) throw Error('Account changed.');
+      check(await db.rpc('publish_card_batch', { p_submission_key: batchKey }));
+    } else {
+      check(await db.rpc('publish_ordinance_batch', { p_submission_key: batchKey, p_entries: entries }));
+    }
+    resetBatch();
+    say('Batch published successfully.');
+    $('batchhint').textContent = 'Batch published successfully.';
+    await loadOrdinances();
+  } catch (error) {
+    const guidance = rejectedPdf === null
+      ? 'Publication not confirmed. Retry this same batch without refreshing or signing out. '
+      : 'Select a replacement PDF for the highlighted entry. ';
+    $('batchhint').textContent = guidance + error.message;
+    throw error;
+  } finally {
+    busy = false;
+    renderBatch();
+  }
+});
 function ask(b,q){return new Promise(resolve=>{if(b.disabled||b.parentElement.querySelector('.inlineconfirm')){resolve(false);return}b.disabled=true;const x=document.createElement('div');x.className='inlineconfirm';x.setAttribute('role','group');const t=document.createElement('p');t.textContent=q;const yes=document.createElement('button'),no=document.createElement('button');yes.textContent='Confirm';no.textContent='Cancel';no.className='secondary';function done(v){x.remove();b.disabled=false;resolve(v)}yes.onclick=()=>done(true);no.onclick=()=>done(false);x.append(t,yes,no);b.after(x);no.focus()})}
 function applyPage(){const active=!!user&&!recovering;$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
 function go(p){if(busy||frozen){say('Finish or retry the current publication before navigating.');return}clearPdfLinks();ordinanceLoad++;page=p;applyPage();if(user&&!recovering)run(async()=>{if(p==='settings')await loadMembership();else if(p!=='home')await loadOrdinances()});window.scrollTo(0,0)}
