@@ -429,3 +429,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Account access on both prototype pages now identifies the sign-in as a Temple Share account and describes the site as independent of FamilySearch. The Share and Family Name Trade forms say that members choose what they share and are responsible for the names and cards they submit. The existing ordinance and reservation checks remain in the form copy.
 - Browser regression checks covered the sign-in notice, the Share and trade notices, mobile accessibility, the 12-card boundary, trade navigation, and the older invitation preview.
+
+## Home guide for first-time testers
+
+- The Home page includes a collapsible How to use Temple Share guide that is available before sign-in. It covers verification, sharing, finding an assignment, trading, chat and returns, and reporting completion with Circle of Gratitude. Instructions use the current control labels.
+- A signed-out Chromium test at 320 pixels opened and closed the disclosure with the keyboard, verified the six workflows, and passed the selected accessibility checks. Sign-in, Share and the trade browser checks also passed.
