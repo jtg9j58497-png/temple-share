@@ -187,3 +187,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Choosing a protected view while signed out moves focus to Account access, describes the sign-in requirement, and remembers the destination. A successful sign-in opens the requested view and focuses its heading. Signing out resets navigation to Home.
 - The account form now supports Enter from the email or password field. The browser checks required fields, and the submit button is disabled while sign-in is pending. A failed sign-in can be retried. A successful sign-in clears the password field.
 - The public page matched commit `7c3ed18e86bc91388d74f2e77036ada103ae9ba7`. Browser checks with simulated Supabase responses verified signed-out guidance, keyboard sign-in and retry, focus, sign-out navigation, and the four PDF navigation regressions. The signed-out view passed the selected axe rules.
+
+## Password recovery keyboard flow
+
+- The password reset landing page and connected test page now focus the new-password field when a recovery session starts. Enter submits, the form enforces the existing 12-character minimum, and only one request can be pending. An error allows retry. Success clears the password field and returns focus to the page; sign-out also clears the recovery field.
+- Both public pages matched commit `f514c34f7332226ea87613df04fe8f44652a8c1b`. Chromium tests against the published pages exercised recovery, failure and retry, duplicate submission prevention, successful update and sign-out during recovery. These tests used simulated Supabase responses. They did not send a live password reset email.
