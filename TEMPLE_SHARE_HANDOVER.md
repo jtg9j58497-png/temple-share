@@ -181,3 +181,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Re-fetched the published connected test page and verified it matched GitHub. In Chromium with simulated Supabase responses, six signed-in views fit a 320 CSS-pixel viewport without horizontal scrolling and passed the selected axe accessibility rules.
 - Keyboard-only checks verified visible focus through the service actions and Save PDF link, cancellation with Escape, and tab order through the share form and its conditional PDF file input. The workspace had no installed screen reader or speech engine. These checks provide browser evidence, with spoken output still unverified.
+
+## Signed-out navigation and keyboard sign-in — 2026-11-29
+
+- Choosing a protected view while signed out moves focus to Account access, describes the sign-in requirement, and remembers the destination. A successful sign-in opens the requested view and focuses its heading. Signing out resets navigation to Home.
+- The account form now supports Enter from the email or password field. The browser checks required fields, and the submit button is disabled while sign-in is pending. A failed sign-in can be retried. A successful sign-in clears the password field.
+- The public page matched commit `7c3ed18e86bc91388d74f2e77036ada103ae9ba7`. Browser checks with simulated Supabase responses verified signed-out guidance, keyboard sign-in and retry, focus, sign-out navigation, and the four PDF navigation regressions. The signed-out view passed the selected axe rules.
