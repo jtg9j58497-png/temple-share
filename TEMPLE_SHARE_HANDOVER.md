@@ -459,3 +459,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
     -f scripts/check-share-serve-privacy.sql \
     -f scripts/check-family-trade-privacy.sql
   ```
+
+## Hosted PDF retention after lifecycle changes
+
+- A rolled-back rehearsal confirmed that returning an ordinary claimed card preserves its private Storage object so the card can be shared again. Completion and withdrawal block further member downloads while keeping the object. A separate read-only check found matching Storage objects for two completed and two withdrawn fictional PDFs uploaded in earlier hosted tests.
+- The current application includes no automatic PDF deletion routine. Retention for completed, withdrawn, and abandoned uploads remains a product decision. Active and returned cards use their original stored PDFs. Previously downloaded copies are handled by the member who saved them.
+- No files or application rows were deleted in this review. The rollback left zero temporary test stakes.
