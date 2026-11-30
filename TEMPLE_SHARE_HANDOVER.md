@@ -176,3 +176,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The connected test page moves focus to the destination heading after navigation. A persistent polite live region exposes ordinance loading and completion. Errors use the existing global status region and the share form still displays contextual feedback visually.
 - Chromium accessibility-tree checks with simulated Supabase responses verified the persistent loading and completion region, page heading focus, a single live load error, and the named confirmation with Cancel initially focused. The published page matched commit `f52e4bc4d164b4bd0a37f12db410add2d6b62880` and passed those checks and the mobile axe scan. The PDF navigation regression passed before publishing. Spoken output in a screen-reader application was not tested.
+
+## Narrow-viewport keyboard verification — 2026-11-29
+
+- Re-fetched the published connected test page and verified it matched GitHub. In Chromium with simulated Supabase responses, six signed-in views fit a 320 CSS-pixel viewport without horizontal scrolling and passed the selected axe accessibility rules.
+- Keyboard-only checks verified visible focus through the service actions and Save PDF link, cancellation with Escape, and tab order through the share form and its conditional PDF file input. The workspace had no installed screen reader or speech engine. These checks provide browser evidence, with spoken output still unverified.
