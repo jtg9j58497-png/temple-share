@@ -8,6 +8,7 @@ const redirect='https://jtg9j58497-png.github.io/temple-share/';
 let focusAuthLinkFeedback = showAuthLinkFeedback();
 const db=supabase.createClient('https://mxlwzrbqsvrujdyonjxb.supabase.co','sb_publishable_B2MU0sVGv-DhJ4MQPtN_0w_uUG4RLj_');
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
+let accountVersion = 0;
 async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
 function check(r){if(r.error)throw r.error;return r.data}
 async function isPlausiblePdf(file) {
@@ -35,7 +36,62 @@ async function downloadCard(id) {
   throw new Error(body?.error || 'Could not download the PDF. Try again.');
 }
 function clearPdfLinks(){document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
-async function show(session){clearPdfLinks();ordinanceLoad++;if(user?.id!==session?.user?.id){clearBatchForAccountChange();$('serve-type').value='';$('serve-name').value='';$('serve-no-matches').hidden=true;$('ordinances').replaceChildren();}user=session?.user||null;if(!user){recovering=false;$('newpass').value='';}$('membership').hidden=!user||recovering; $('workflow').hidden=!user||recovering; if(!user){page='home';$('login-guidance').hidden=true;$('login-title').removeAttribute('aria-describedby');$('ordinance-announcement').textContent='';$('ordinances').replaceChildren();$('pending').replaceChildren();$('members').replaceChildren();$('verified').replaceChildren();$('revoked').replaceChildren();$('reinstatement').replaceChildren();} $('login').hidden=!!user;$('profile').hidden=!user||recovering;$('recovery').hidden=!recovering;if(!user){applyPage();say('Signed out. Ready to test.');return}if(recovering){say('Enter your new password.');return} applyPage();$('identity').textContent=user.email;const p=check(await db.from('profiles').select('full_name,ward_name,stake_name').eq('id',user.id).single());$('name').value=p.full_name;$('ward').value=p.ward_name;$('stake').value=p.stake_name;await loadMembership(); await loadOrdinances(); applyPage(); say('Signed in.');}
+async function show(session) {
+  clearPdfLinks();
+  ordinanceLoad++;
+  const nextUser = session?.user || null;
+  if (user?.id !== nextUser?.id) {
+    accountVersion++;
+    clearBatchForAccountChange();
+    for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
+    for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
+    for (const id of ['ordinances', 'pending', 'members', 'verified', 'revoked', 'reinstatement', 'wardchoice', 'publishward']) {
+      $(id).replaceChildren();
+    }
+    $('save').disabled = true;
+    $('serve-no-matches').hidden = true;
+  }
+
+  user = nextUser;
+  if (!user) {
+    recovering = false;
+    page = 'home';
+    $('login-guidance').hidden = true;
+    $('login-title').removeAttribute('aria-describedby');
+  }
+  $('login').hidden = !!user;
+  $('recovery').hidden = !recovering;
+  applyPage();
+  if (!user) {
+    say('Signed out. Ready to test.');
+    return;
+  }
+  if (recovering) {
+    say('Enter your new password.');
+    return;
+  }
+
+  const version = accountVersion;
+  const uid = user.id;
+  $('identity').textContent = user.email;
+  try {
+    const result = await db.from('profiles').select('full_name,ward_name,stake_name').eq('id', uid).single();
+    if (version !== accountVersion) return;
+    const profile = check(result);
+    $('name').value = profile.full_name;
+    $('ward').value = profile.ward_name;
+    $('stake').value = profile.stake_name;
+    $('save').disabled = false;
+    await loadMembership();
+    if (version !== accountVersion) return;
+    await loadOrdinances();
+    if (version !== accountVersion) return;
+    applyPage();
+    say('Signed in.');
+  } catch (error) {
+    if (version === accountVersion) throw error;
+  }
+}
 const email=()=>$('email').value.trim(), pass=()=>$('password').value;
 $('signup').onclick=()=>run(async()=>{if(pass().length<12)throw Error('Use at least 12 characters.');check(await db.auth.signUp({email:email(),password:pass(),options:{emailRedirectTo:redirect+'auth-test.html'}}));say('Registration requested. Check your email for a confirmation link.');});
 $('signin-form').onsubmit = event => {
@@ -55,7 +111,22 @@ $('signin-form').onsubmit = event => {
   });
 };
 bindPasswordReset(db.auth, redirect + 'auth-test.html', say);
-$('save').onclick=()=>run(async()=>{if(!user)throw Error('Sign in first.');check(await db.from('profiles').update({full_name:$('name').value,ward_name:$('ward').value,stake_name:$('stake').value}).eq('id',user.id).select('id').single());say('Profile saved.');});
+$('save').onclick = () => run(async () => {
+  if (!user || $('save').disabled) return;
+  const version = accountVersion;
+  try {
+    const result = await db.from('profiles').update({
+      full_name: $('name').value,
+      ward_name: $('ward').value,
+      stake_name: $('stake').value
+    }).eq('id', user.id).select('id').single();
+    if (version !== accountVersion) return;
+    check(result);
+    say('Profile saved.');
+  } catch (error) {
+    if (version === accountVersion) throw error;
+  }
+});
 $('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());recovering=false;await show(null)});
 $('recovery-form').onsubmit = event => {
   event.preventDefault();
@@ -104,11 +175,25 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 async function loadMembership(){
- const uid=user.id;
- const wards=check(await db.rpc('list_wards'));
- const memberships=check(await db.from('memberships').select('id,ward_id,status').eq('user_id',uid));
- const pending=check(await db.rpc('list_pending_memberships')); const verified=check(await db.rpc('list_verified_memberships')); const revoked=check(await db.rpc('list_revoked_assignments')); const reinstatement=check(await db.rpc('list_revoked_memberships'));
- if(user?.id!==uid)return;
+ if (!user) return;
+ const uid = user.id;
+ const version = accountVersion;
+ let results;
+ try {
+   results = await Promise.all([
+     db.rpc('list_wards'),
+     db.from('memberships').select('id,ward_id,status').eq('user_id', uid),
+     db.rpc('list_pending_memberships'),
+     db.rpc('list_verified_memberships'),
+     db.rpc('list_revoked_assignments'),
+     db.rpc('list_revoked_memberships')
+   ]);
+ } catch (error) {
+   if (version !== accountVersion) return;
+   throw error;
+ }
+ if (version !== accountVersion) return;
+ const [wards, memberships, pending, verified, revoked, reinstatement] = results.map(check);
  const names=new Map(wards.map(w=>[w.ward_id,w.ward_name+' — '+w.stake_name]));
  $('wardchoice').replaceChildren(new Option('Select a ward',''),...wards.filter(w=>!memberships.some(m=>m.ward_id===w.ward_id)).map(w=>new Option(names.get(w.ward_id),w.ward_id)));
  $('publishward').replaceChildren(new Option('Select verified ward',''),...wards.filter(w=>memberships.some(m=>m.ward_id===w.ward_id&&m.status==='verified')).map(w=>new Option(names.get(w.ward_id),w.ward_id)));
@@ -225,9 +310,7 @@ if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitati
 $('reload').onclick=()=>run(loadOrdinances);
 $('method').onchange=()=>{$('filelabel').hidden=$('method').value!=='card';if($('method').value!=='card')$('pdf').value='';reviewed=false;renderBatch()};
 let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
-let batchAccountVersion = 0;
 function clearBatchForAccountChange() {
-  batchAccountVersion++;
   $('deceased').value = '';
   $('pdf').value = '';
   $('localstatus').textContent = '';
@@ -268,10 +351,10 @@ function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.f
   input.type = 'file';
   input.accept = 'application/pdf,.pdf';
   input.onchange = () => run(async () => {
-    const version = batchAccountVersion;
+    const version = accountVersion;
     const file = input.files[0];
     const plausible = await isPlausiblePdf(file);
-    if (version !== batchAccountVersion || !input.isConnected || input.files[0] !== file) return;
+    if (version !== accountVersion || !input.isConnected || input.files[0] !== file) return;
     if (!plausible) {
       throw Error('Choose a readable PDF up to 5 MiB.');
     }
@@ -285,18 +368,18 @@ function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.f
   box.append(label);
 }
 root.append(box)});updateDuplicateWarning();$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf'])$(id).disabled=frozen||busy;}
-async function addGroup(){const version=batchAccountVersion;const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'){
+async function addGroup(){const version=accountVersion;const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'){
   const plausible = names.length === 1 && await isPlausiblePdf(file);
-  if (version !== batchAccountVersion) return;
+  if (version !== accountVersion) return;
   if (!plausible) throw Error('Choose one fictional name and a valid PDF up to 5 MB.');
 }const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};if(groups.reduce((n,x,i)=>n+(i===editing?0:x.names.length),0)+names.length>100)throw Error('Maximum 100 opportunities.');if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
 $('addgroup').onclick=()=>run(addGroup);
-$('review').onclick=()=>run(async()=>{const version=batchAccountVersion;if($('deceased').value.trim())await addGroup();if(version!==batchAccountVersion)return;if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
+$('review').onclick=()=>run(async()=>{const version=accountVersion;if($('deceased').value.trim())await addGroup();if(version!==accountVersion)return;if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
 $('deceased').oninput=()=>{reviewed=false;$('batchhint').textContent='';$('localstatus').textContent='';renderBatch()};
 $('publish').onclick = () => run(async () => {
   if (busy || !groups.length || (!reviewed && !frozen)) return;
-  const version = batchAccountVersion;
-  const isCurrent = () => version === batchAccountVersion;
+  const version = accountVersion;
+  const isCurrent = () => version === accountVersion;
   if (!await ask($('publish'), 'Publish this fictional batch?') || !isCurrent()) return;
 
   busy = true;
