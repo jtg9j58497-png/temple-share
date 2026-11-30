@@ -166,3 +166,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Reproduced the previously observed stale-card click in Chromium by delaying the ordinance list response. The previous connected test page showed the outgoing card while the new view was loading.
 - The connected page now clears the old cards and temporary PDF links before showing the new view, then displays loading or failure feedback. The existing refresh action retries a failed load.
 - Published GitHub commit `00adcc45f4f3d5eb3f0bd5fcbaaf3ac921694068` and confirmed the served HTML matched its GitHub blob byte for byte. Four Chromium regression checks using simulated Supabase responses passed against the published source. They covered immediate removal of the old card and link, an in-flight download finishing after navigation, overlapping list requests and error recovery, and a successful PDF save after the new list loaded.
+
+## Connected-page accessibility — 2026-11-29
+
+- Improved contrast for the small gold headings on Home. Inline confirmations now have an accessible name, start with keyboard focus on Cancel, support Escape, and return focus to the initiating button when dismissed.
+- Automated axe checks for WCAG 2.0 and 2.1 A/AA rules found zero violations in the five tested signed-in views at desktop and mobile widths using fictional responses. Keyboard tests verified Escape and Cancel focus restoration. The served page matched commit `84abde64bdf30abbfa2c9fe0e120cb03473569bf`, and the desktop accessibility and four PDF navigation checks passed again using the served HTML. Screen-reader usability was outside this pass.
