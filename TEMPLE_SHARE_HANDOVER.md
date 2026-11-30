@@ -192,3 +192,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The password reset landing page and connected test page now focus the new-password field when a recovery session starts. Enter submits, the form enforces the existing 12-character minimum, and only one request can be pending. An error allows retry. Success clears the password field and returns focus to the page; sign-out also clears the recovery field.
 - Both public pages matched commit `f514c34f7332226ea87613df04fe8f44652a8c1b`. Chromium tests against the published pages exercised recovery, failure and retry, duplicate submission prevention, successful update and sign-out during recovery. These tests used simulated Supabase responses. They did not send a live password reset email.
+
+## Expired and invalid authentication links
+
+- Both test pages now explain expired or invalid email links and tell users resetting a password to request a new email. Signed-out keyboard focus moves to the notice, followed by Account access. The notice uses fixed text. Valid callbacks continue through Supabase Auth.
+- The two public pages and their shared feedback script matched commit `c3302cabce7d300ec4f04912a073a9a516a64ffd`. Chromium checks on the published files covered expired fragments, invalid query callbacks, normal navigation, valid recovery callbacks, and PDF navigation. A separate test with the current Supabase JavaScript SDK confirmed that a simulated expired callback leaves Account access usable. No reset email was sent.
