@@ -35,7 +35,7 @@ async function downloadCard(id) {
   throw new Error(body?.error || 'Could not download the PDF. Try again.');
 }
 function clearPdfLinks(){document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
-async function show(session){clearPdfLinks();ordinanceLoad++;if(user?.id!==session?.user?.id){$('serve-type').value='';$('serve-name').value='';$('serve-no-matches').hidden=true;$('ordinances').replaceChildren();}user=session?.user||null;if(!user){recovering=false;$('newpass').value='';}$('membership').hidden=!user||recovering; $('workflow').hidden=!user||recovering; if(!user){page='home';$('login-guidance').hidden=true;$('login-title').removeAttribute('aria-describedby');$('ordinance-announcement').textContent='';$('pdf').value='';$('deceased').value='';$('ordinances').replaceChildren();$('pending').replaceChildren();$('members').replaceChildren();$('verified').replaceChildren();$('revoked').replaceChildren();$('reinstatement').replaceChildren();resetBatch();} $('login').hidden=!!user;$('profile').hidden=!user||recovering;$('recovery').hidden=!recovering;if(!user){applyPage();say('Signed out. Ready to test.');return}if(recovering){say('Enter your new password.');return} applyPage();$('identity').textContent=user.email;const p=check(await db.from('profiles').select('full_name,ward_name,stake_name').eq('id',user.id).single());$('name').value=p.full_name;$('ward').value=p.ward_name;$('stake').value=p.stake_name;await loadMembership(); await loadOrdinances(); applyPage(); say('Signed in.');}
+async function show(session){clearPdfLinks();ordinanceLoad++;if(user?.id!==session?.user?.id){clearBatchForAccountChange();$('serve-type').value='';$('serve-name').value='';$('serve-no-matches').hidden=true;$('ordinances').replaceChildren();}user=session?.user||null;if(!user){recovering=false;$('newpass').value='';}$('membership').hidden=!user||recovering; $('workflow').hidden=!user||recovering; if(!user){page='home';$('login-guidance').hidden=true;$('login-title').removeAttribute('aria-describedby');$('ordinance-announcement').textContent='';$('ordinances').replaceChildren();$('pending').replaceChildren();$('members').replaceChildren();$('verified').replaceChildren();$('revoked').replaceChildren();$('reinstatement').replaceChildren();} $('login').hidden=!!user;$('profile').hidden=!user||recovering;$('recovery').hidden=!recovering;if(!user){applyPage();say('Signed out. Ready to test.');return}if(recovering){say('Enter your new password.');return} applyPage();$('identity').textContent=user.email;const p=check(await db.from('profiles').select('full_name,ward_name,stake_name').eq('id',user.id).single());$('name').value=p.full_name;$('ward').value=p.ward_name;$('stake').value=p.stake_name;await loadMembership(); await loadOrdinances(); applyPage(); say('Signed in.');}
 const email=()=>$('email').value.trim(), pass=()=>$('password').value;
 $('signup').onclick=()=>run(async()=>{if(pass().length<12)throw Error('Use at least 12 characters.');check(await db.auth.signUp({email:email(),password:pass(),options:{emailRedirectTo:redirect+'auth-test.html'}}));say('Registration requested. Check your email for a confirmation link.');});
 $('signin-form').onsubmit = event => {
@@ -225,6 +225,21 @@ if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitati
 $('reload').onclick=()=>run(loadOrdinances);
 $('method').onchange=()=>{$('filelabel').hidden=$('method').value!=='card';if($('method').value!=='card')$('pdf').value='';reviewed=false;renderBatch()};
 let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
+let batchAccountVersion = 0;
+function clearBatchForAccountChange() {
+  batchAccountVersion++;
+  $('deceased').value = '';
+  $('pdf').value = '';
+  $('localstatus').textContent = '';
+  $('method').value = 'familysearch';
+  $('filelabel').hidden = true;
+  $('publishward').selectedIndex = 0;
+  $('otype').selectedIndex = 0;
+  $('scope').selectedIndex = 0;
+  $('shareform').querySelector('.inlineconfirm')?.remove();
+  resetBatch();
+}
+
 function resetBatch(){if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;reviewed=false;editing=null;rejectedPdf=null;renderBatch();}
 function updateDuplicateWarning() {
   const seen = new Map();
@@ -253,8 +268,11 @@ function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.f
   input.type = 'file';
   input.accept = 'application/pdf,.pdf';
   input.onchange = () => run(async () => {
+    const version = batchAccountVersion;
     const file = input.files[0];
-    if (!await isPlausiblePdf(file)) {
+    const plausible = await isPlausiblePdf(file);
+    if (version !== batchAccountVersion || !input.isConnected || input.files[0] !== file) return;
+    if (!plausible) {
       throw Error('Choose a readable PDF up to 5 MiB.');
     }
     g.file = file;
@@ -267,65 +285,75 @@ function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.f
   box.append(label);
 }
 root.append(box)});updateDuplicateWarning();$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf'])$(id).disabled=frozen||busy;}
-async function addGroup(){const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'&&(names.length!==1||!await isPlausiblePdf(file)))throw Error('Choose one fictional name and a valid PDF up to 5 MB.');const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};if(groups.reduce((n,x,i)=>n+(i===editing?0:x.names.length),0)+names.length>100)throw Error('Maximum 100 opportunities.');if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
+async function addGroup(){const version=batchAccountVersion;const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'){
+  const plausible = names.length === 1 && await isPlausiblePdf(file);
+  if (version !== batchAccountVersion) return;
+  if (!plausible) throw Error('Choose one fictional name and a valid PDF up to 5 MB.');
+}const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};if(groups.reduce((n,x,i)=>n+(i===editing?0:x.names.length),0)+names.length>100)throw Error('Maximum 100 opportunities.');if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
 $('addgroup').onclick=()=>run(addGroup);
-$('review').onclick=()=>run(async()=>{if($('deceased').value.trim())await addGroup();if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
+$('review').onclick=()=>run(async()=>{const version=batchAccountVersion;if($('deceased').value.trim())await addGroup();if(version!==batchAccountVersion)return;if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
 $('deceased').oninput=()=>{reviewed=false;$('batchhint').textContent='';$('localstatus').textContent='';renderBatch()};
 $('publish').onclick = () => run(async () => {
   if (busy || !groups.length || (!reviewed && !frozen)) return;
-  const uid = user?.id;
-  if (!await ask($('publish'), 'Publish this fictional batch?') || user?.id !== uid) return;
+  const version = batchAccountVersion;
+  const isCurrent = () => version === batchAccountVersion;
+  if (!await ask($('publish'), 'Publish this fictional batch?') || !isCurrent()) return;
 
   busy = true;
   frozen = true;
-  batchKey ||= crypto.randomUUID();
+  const submissionKey = batchKey ||= crypto.randomUUID();
+  const submittedGroups = groups.slice();
   renderBatch();
   try {
-    const entries = groups.flatMap(group => group.names.map(name => ({
+    const entries = submittedGroups.flatMap(group => group.names.map(name => ({
       ward_id: group.ward,
       deceased_name: name,
       ordinance_type: group.type,
       sharing_scope: group.scope,
       sharing_method: group.method
     })));
-    if (groups[0].method === 'card') {
-      const ids = check(await db.rpc('prepare_card_batch', { p_submission_key: batchKey, p_entries: entries }));
+    if (submittedGroups[0].method === 'card') {
+      const ids = check(await db.rpc('prepare_card_batch', { p_submission_key: submissionKey, p_entries: entries }));
       for (let i = 0; i < ids.length; i++) {
-        if (user?.id !== uid) throw Error('Account changed.');
+        if (!isCurrent()) return;
         const existing = await downloadCard(ids[i]);
-        if (user?.id !== uid) throw Error('Account changed.');
+        if (!isCurrent()) return;
         if (existing) {
           const stored = new Uint8Array(await existing.arrayBuffer());
-          const selected = new Uint8Array(await groups[i].file.arrayBuffer());
+          const selected = new Uint8Array(await submittedGroups[i].file.arrayBuffer());
           if (stored.length !== selected.length || stored.some((byte, j) => byte !== selected[j])) {
             throw Error('Existing PDF differs. Contact an administrator.');
           }
           continue;
         }
         try {
-          await uploadCard(ids[i], groups[i].file);
+          await uploadCard(ids[i], submittedGroups[i].file);
         } catch (error) {
-          if (error.replacePdf) rejectedPdf = i;
+          if (isCurrent() && error.replacePdf) rejectedPdf = i;
           throw error;
         }
       }
-      if (user?.id !== uid) throw Error('Account changed.');
-      check(await db.rpc('publish_card_batch', { p_submission_key: batchKey }));
+      if (!isCurrent()) return;
+      check(await db.rpc('publish_card_batch', { p_submission_key: submissionKey }));
     } else {
-      check(await db.rpc('publish_ordinance_batch', { p_submission_key: batchKey, p_entries: entries }));
+      check(await db.rpc('publish_ordinance_batch', { p_submission_key: submissionKey, p_entries: entries }));
     }
+    if (!isCurrent()) return;
     resetBatch();
     say('Batch published successfully.');
     $('batchhint').textContent = 'Batch published successfully.';
   } catch (error) {
+    if (!isCurrent()) return;
     const guidance = rejectedPdf === null
       ? 'Publication could not be confirmed. Retry this same batch.'
       : 'Select a replacement PDF for the highlighted entry.';
     $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
     throw error;
   } finally {
-    busy = false;
-    renderBatch();
+    if (isCurrent()) {
+      busy = false;
+      renderBatch();
+    }
   }
   await loadOrdinances();
 });
