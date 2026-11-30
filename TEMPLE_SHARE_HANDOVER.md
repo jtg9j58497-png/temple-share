@@ -246,3 +246,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Profile fields, membership lists and ward selectors now clear at the same account boundary as the batch. The save button waits for the current profile. Responses from a previous session cannot populate profile fields, membership lists or status feedback from a pending profile save.
 - The published HTML matched commit `42540c0f7a782589c0050dc7a0b73624b7060067`. Chromium checks with simulated Supabase responses verified a direct account switch with a delayed membership response and sign-out followed by sign-in to the same account with a delayed profile response. The account and batch isolation regressions passed on the served HTML.
+
+## Hosted browser regression and manual refresh
+
+- Ran the current connected browser page against the isolated hosted Supabase rehearsal project by substituting only its project URL and publishable key. Real hosted responses verified keyboard sign-in, private profile save, PDF publication, name filtering, claim, exact byte download, return, and withdrawal. Signing out and signing in as a fictional nonmember cleared the previous profile and unsent batch. No main-project records were used.
+- The first run exposed a refresh race in which an outdated card action could open a confirmation that disappeared when the refresh finished. Manual refresh now clears the outdated rows immediately and shows the existing loading state. The hosted browser flow passed after the fix, and both fictional test listings were withdrawn.
+- The public connected page matched commit `7813bec675761836999a91a2666482a1b4fe2cf3`. Its Chromium test with delayed simulated responses verified that manual refresh hides outdated actions until the list is ready, while PDF link cleanup and save checks still pass.
