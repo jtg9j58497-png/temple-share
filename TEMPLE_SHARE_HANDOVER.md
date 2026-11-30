@@ -61,6 +61,8 @@ The owner asked to schedule this feature after completion of testing. This entry
 
 **Agreed thank-you badge.** Show a badge beside a member's name in chat with a plain-language label such as “3 thank-yous received.” Count one Circle of Gratitude thank-you per recipient per completed claim or trade. Participants can still send additional messages. The badge displays only the total. Message text and sender identities stay private. Build the badge alongside the planned chat feature.
 
+**Thank-you levels.** Offer three choices in the thank-you composer in ascending order. **Star** is the first level, **Moon** is the second, and **Sun** is the highest. Use text labels alongside the icons. Each level counts once toward the total.
+
 ## Working protocol
 Use GitHub and Supabase directly where authorized. Inspect before changing. Prefer reproducible automated tests in isolated environment; never run destructive production tests. Document exact commits and database changes, test results and limitations. Ask owner only for genuine decisions or browser tests; batch browser instructions, verify exact labels and page, provide direct link, no repetitive Continue requests when work can proceed in the current run. Never infer service quality from subscription tier. Maintain a portable record independent of AI vendor.
 
@@ -276,3 +278,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Ran live database tests under the authenticated role using a fictional PDF card. Ward-only sharing let a verified volunteer in the same ward see and claim the card. A verified volunteer from a different ward in the same stake and a verified volunteer from another stake could neither see nor claim it.
 - Stake-wide sharing extended visibility and claim eligibility to the verified volunteer in a different ward of the same stake. Verified membership in a different stake still gave no access. In both sharing modes, the PDF download authorization became available only after a valid claim and ended on return.
 - For the stake-wide assignment, revoking one in-scope membership preserved the assignment and download authorization while another verified membership in the same stake remained. Revoking the last in-scope membership put the assignment on hold and blocked downloads. The revoked volunteer could return it, which restored the original sharer's stake-wide listing. The transaction rolled back and restored the original fictional fixture with no test wards left.
+
+## Stake-wide invitation consent
+
+- Rolled-back live tests used a fictional volunteer in another ward of the same stake. The volunteer could claim a stake-wide invitation and opt in or out of email sharing. The sharer received the email only for the consented claim. A ward admin did not gain email access through that role.
+- A verified volunteer from another stake could neither see nor claim the invitations. Revoking the assigned volunteer's final in-scope membership ended the sharer's email access. Rollback left no test wards or invitations.
