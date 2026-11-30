@@ -463,7 +463,7 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 ## Hosted PDF retention after lifecycle changes
 
 - A rolled-back rehearsal confirmed that returning an ordinary claimed card preserves its private Storage object so the card can be shared again. Completion and withdrawal block further member downloads while keeping the object. A separate read-only check found matching Storage objects for two completed and two withdrawn fictional PDFs uploaded in earlier hosted tests.
-- The current application includes no automatic PDF deletion routine. Retention for completed, withdrawn, and abandoned uploads remains a product decision. Active and returned cards use their original stored PDFs. Previously downloaded copies are handled by the member who saved them.
+- At this checkpoint, the application had no automatic PDF deletion routine. Active and returned cards use their original stored PDFs. Previously downloaded copies are handled by the member who saved them.
 - No files or application rows were deleted in this review. The rollback left zero temporary test stakes.
 
 ## Read-only PDF retention inventory
@@ -476,4 +476,11 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
   ```
 
 - The inventory also summarizes the recorded closure times and counts terminal PDFs at least 30 or 90 days past closure. Completed cards use `completed_at`. Withdrawn cards use `updated_at`, which the withdrawal operation sets, because there is no dedicated withdrawal timestamp. Missing dates are counted separately and excluded from the age totals.
-- Verified the age calculations in a clean local restore and ran the read-only report on both hosted projects. All completed and withdrawn objects had recorded closure dates and none had reached either age marker. The markers are planning figures, and the retention policy remains undecided.
+- Verified the age calculations in a clean local restore and ran the read-only report on both hosted projects. All completed and withdrawn objects had recorded closure dates and none had reached either age marker. The markers were planning figures before the owner selected a three-day retention period.
+
+## Three-day retention for completed and withdrawn PDFs
+
+- Completed and withdrawn PDF files become eligible for permanent deletion 72 hours after closure. Completion uses its recorded completion time. Withdrawals now record a dedicated timestamp, and existing withdrawals were backfilled from the last update recorded by the withdrawal flow. Active, held, returned, draft and unlinked files are excluded. Files with unknown closure dates are excluded. Ordinance records and copies already saved by members are separate from the stored PDFs.
+- The `temple-pdf-retention` job checks every 15 minutes and invokes `expire-temple-pdfs` only when files are due. A short-lived signature generated using a per-project Vault secret restricts the cleanup endpoint. The function removes eligible files through the Storage API in batches of up to 100. A later check retries files still present after an error.
+- The hosted rehearsal uploaded eight fictional files. Its scheduled test deleted only the two at least 72 hours past closure. It preserved the recent, active, held, returned and undated fixtures. An ordinary signed-in account received HTTP 401 when it tried to invoke cleanup. The temporary job and test fixtures were removed. The prototype’s first run deleted three eligible files and retained the exact remaining set.
+- On a new recovery target, apply migration `20261130200942_three_day_pdf_retention.sql` after the previously packaged schema sequence. Deploy `expire-temple-pdfs` using its checked-in configuration. As the database operator, call `select temple_private.schedule_pdf_retention('<project reference>');` to enable the job for that target. Verify the schedule in `cron.job` and the actual HTTP result in `net._http_response`. The migration generates a new signing secret in each project.

@@ -22,7 +22,7 @@ WITH pdf_inventory AS (
         object.created_at AS uploaded_at,
         CASE
             WHEN card.status = 'reported_complete' THEN card.completed_at
-            WHEN card.status = 'withdrawn' THEN card.updated_at
+            WHEN card.status = 'withdrawn' THEN card.withdrawn_at
         END AS closed_at
     FROM storage.objects object
     LEFT JOIN public.shared_ordinances card
@@ -42,6 +42,9 @@ SELECT
     CASE WHEN lifecycle IN ('completed', 'withdrawn')
         THEN count(*) FILTER (WHERE closed_at IS NULL)
     END AS files_without_close_time,
+    CASE WHEN lifecycle IN ('completed', 'withdrawn')
+        THEN count(*) FILTER (WHERE closed_at <= now() - interval '72 hours')
+    END AS files_closed_at_least_3_days,
     CASE WHEN lifecycle IN ('completed', 'withdrawn')
         THEN count(*) FILTER (WHERE closed_at <= now() - interval '30 days')
     END AS files_closed_at_least_30_days,
