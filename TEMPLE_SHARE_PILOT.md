@@ -1,0 +1,25 @@
+# Temple Share invite-only pilot
+
+Begin with one ward and three to five invited people, including a ward administrator and at least two participants who can try both Share and Serve. Use ward sharing for the first round. Start with a single card for an ordinary assignment and a pair for Family Name Trade. The owner chose a small pilot as the next milestone. Activation and participant invitations are pending.
+
+## Prepare a separate environment
+
+1. Use a dedicated hosted project and a separate pilot URL. Restore the schema into the empty project using the owner’s recovery package. Deploy both PDF server functions and enable the 15-minute retention check. Use only the new project’s publishable key in the browser. Keep the current prototype and rehearsal projects available for fictional testing.
+2. Run `psql "$TEMPLE_PILOT_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-pilot-database.sql` before adding accounts. Expect `empty_pilot_inventory`, `private_pdf_bucket_configured`, and `retention_check_scheduled` to be true. This report does not change any records. Both existing test projects correctly reported a populated inventory and passed the bucket and schedule checks.
+3. Disable public registration in hosted Auth. Remove registration from the pilot pages and keep sign-in and password recovery available. Restrict email links to the pilot site’s exact URLs and provide a first-password setup path for invited members. Verify direct signup is denied as well as checking the visible page. [Supabase Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) · [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+4. Configure a sender that can reach an ordinary pilot participant. Supabase’s default SMTP serves project-team addresses. A successful reset to an existing test inbox is therefore insufficient evidence that pilot participants can receive emails. Verify invitation delivery and a complete reset with an authorized rehearsal inbox before sending participant invitations. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
+## Rehearse with fictional cards
+
+- Use a temporary ward administrator and fictional members. Verify an invited member can set a password, sign in and request ward verification. Approval should require the scoped administrator. Verify a signed-out visitor and a pending member cannot browse or open a card, and that an unrelated signed-in member cannot read card or chat data.
+- Run the four database regression checks listed in the [handover](./TEMPLE_SHARE_HANDOVER.md). In a browser, publish and claim a fictional PDF, open it as the assigned member, send a private message without email consent, return the card and verify reassignment. Check that completion ends downloads and enables Circle of Gratitude. For Family Name Trade, verify both members must agree before the opposite card or chat opens. Confirm that the deployed cleanup function deletes an eligible fictional file and preserves active files.
+- Verify the rehearsal account, fixture and file cleanup before adding the pilot ward and its scoped administrator. Check that the pilot page accurately describes the invitation process, Sharer responsibility to verify reservations and ordinance status, and the 72-hour retention period after completion or withdrawal.
+
+## Run the pilot
+
+- Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
+- Collect feedback on joining, finding a card, chat, returning an incomplete card, and completion. Use the existing holds and scoped administrator controls if an assignment needs review. Pause new invitations and uploads if card access or private messaging behaves unexpectedly. Keep current members informed through the pilot contact chosen by the owner.
+
+## Current status
+
+The public prototype still permits account registration. Both existing hosted projects already contain fictional users, records and PDFs. A separate pilot target, pilot-specific invitation and password setup, and a verified sender remain to be configured. No participant invitations have been sent and no real cards have been introduced.
