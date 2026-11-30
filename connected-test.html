@@ -703,6 +703,10 @@ let tradeLoad = 0;
 let tradeBusy = false;
 let tradeSubmission = null;
 
+function clearTradeLists() {
+  for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) $(id).replaceChildren();
+}
+
 function clearTradeAccount() {
   tradeLoad++;
   tradeBusy = false;
@@ -711,7 +715,7 @@ function clearTradeAccount() {
   $('trade-ward').replaceChildren();
   $('trade-post').disabled = true;
   $('trade-status').textContent = '';
-  for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) $(id).replaceChildren();
+  clearTradeLists();
 }
 
 function tradeCard(title, description) {
@@ -791,6 +795,7 @@ async function publishTrade(button, pdf, getDraft) {
 
 $('trade-form').onsubmit = event => {
   event.preventDefault();
+  if ($('trade-post').disabled) return;
   const payload = {
     p_ward_id: $('trade-ward').value,
     p_deceased_name: $('trade-name').value.trim(),
@@ -879,8 +884,12 @@ function renderTradeOffers(data, uid) {
   if (!requests.children.length) requests.textContent = 'You have no trade requests or exchanges.';
 }
 
-async function loadFamilyTrades() {
-  if (!user || page !== 'trade') return;
+async function loadFamilyTrades(clearList = false) {
+  if (!user || page !== 'trade' || (clearList && tradeBusy)) return;
+  if (clearList) {
+    clearTradeLists();
+    $('trade-post').disabled = true;
+  }
   const uid = user.id, request = ++tradeLoad;
   const current = () => user?.id === uid && request === tradeLoad && page === 'trade';
   $('trade-status').textContent = 'Loading Family Name Trade…';
@@ -900,7 +909,7 @@ async function loadFamilyTrades() {
     if (current()) $('trade-status').textContent = 'Could not load Family Name Trade. Try refreshing.';
   }
 }
-$('trade-refresh').onclick = loadFamilyTrades;
+$('trade-refresh').onclick = () => loadFamilyTrades(true);
 
 function applyPage(){const active=!!user&&!recovering;$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
 function focusPageHeading() {
@@ -917,7 +926,7 @@ function go(p) {
   clearPdfLinks();
   ordinanceLoad++;
   tradeLoad++;
-  if (p !== 'trade') for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) $(id).replaceChildren();
+  if (p !== 'trade') clearTradeLists();
   page = p;
   const root = $('ordinances');
   root.replaceChildren();
@@ -947,7 +956,7 @@ function go(p) {
     if (p === 'settings') {
       run(() => loadMembership(true));
     } else if (p === 'trade') {
-      run(loadFamilyTrades);
+      run(() => loadFamilyTrades(true));
     } else if (p !== 'home') {
       run(() => loadOrdinances(true));
     }
