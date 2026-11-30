@@ -23,14 +23,13 @@
 <li><strong>Coordinate or return.</strong> Use <strong>Private chat</strong> on a claim or an accepted trade. If you can’t perform an assigned ordinance, use <strong>Return PDF card</strong> or <strong>Request return</strong> in <strong>My Temple Service</strong>.</li>
 <li><strong>Finish and thank.</strong> Select <strong>Report completion</strong> in <strong>My Temple Service</strong> when the ordinance is complete. Open <strong>Circle of Gratitude</strong> in the private chat to send a thank-you. For trades, it opens after both members report completion.</li>
 </ol>
-</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Connected test only. Use fictional names and PDF cards. <a href="./">Original prototype</a></p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your Temple Share account. Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signup" type="button">Create account</button><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Test status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2>Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><label>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request">Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3>Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><section class="panel" id="trade-panel" hidden>
+</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Connected test only. Use fictional names and PDF cards. <a href="./">Original prototype</a></p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your Temple Share account. Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signup" type="button">Create account</button><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Test status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><label>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request">Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3>Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
 <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
 <p>Fictional names and PDF cards only in this prototype.</p>
 <p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p>
-<p id="trade-membership-help" hidden>Request verified membership in Settings before posting an offer.</p>
 <form id="trade-form">
 <h3>Create a trade offer</h3>
 <label>Verified ward<select id="trade-ward" required></select></label>
@@ -53,6 +52,7 @@ const db=supabase.createClient('https://mxlwzrbqsvrujdyonjxb.supabase.co','sb_pu
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 let accountVersion = 0;
 let membershipLoad = 0;
+let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
 async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
 function check(r){if(r.error)throw r.error;return r.data}
@@ -93,6 +93,7 @@ async function show(session) {
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
     $('membership-load-status').textContent = '';
+    $('workflow-membership-message').textContent = '';
     $('ordinances').replaceChildren();
     $('publishward').replaceChildren();
     $('save').disabled = true;
@@ -237,11 +238,57 @@ function clearMembershipLists() {
   }
 }
 
+function readOwnMemberships(uid) {
+  return db.from('memberships').select('id,ward_id,status').eq('user_id', uid);
+}
+
+function updateMembershipNotice() {
+  $('workflow-membership').hidden = !user || recovering ||
+    !['share', 'serve', 'trade'].includes(page) || !$('workflow-membership-message').textContent;
+}
+
+function updateSharingAccess(wards, memberships) {
+  const verifiedWards = new Set(memberships.filter(m => m.status === 'verified').map(m => m.ward_id));
+  const select = $('publishward');
+  const previous = select.value;
+  select.replaceChildren(new Option('Select verified ward', ''), ...wards
+    .filter(ward => verifiedWards.has(ward.ward_id))
+    .map(ward => new Option(ward.ward_name + ' — ' + ward.stake_name, ward.ward_id)));
+  if (previous && verifiedWards.has(previous)) select.value = previous;
+  else if (select.options.length === 2) select.selectedIndex = 1;
+
+  let message = '';
+  if (!verifiedWards.size) {
+    if (memberships.some(m => m.status === 'pending')) {
+      message = 'Your ward membership request is awaiting administrator approval.';
+    } else if (memberships.some(m => m.status === 'revoked')) {
+      message = 'Your ward membership has been revoked. Check your membership in Settings.';
+    } else {
+      message = 'A verified ward membership is required. Request membership in Settings.';
+    }
+  }
+  $('workflow-membership-message').textContent = message;
+  updateMembershipNotice();
+}
+
+async function loadSharingAccess() {
+  if (!user) return;
+  const uid = user.id, version = accountVersion, request = ++sharingAccessLoad;
+  try {
+    const result = await Promise.all([db.rpc('list_wards'), readOwnMemberships(uid)]);
+    if (version !== accountVersion || request !== sharingAccessLoad) return;
+    updateSharingAccess(...result.map(check));
+  } catch {
+    // Membership and error details remain available in Settings.
+  }
+}
+
 async function loadMembership(clearLists = false) {
  const uid = user?.id;
  if (!uid) return;
  const version = accountVersion;
  const request = ++membershipLoad;
+ const accessRequest = ++sharingAccessLoad;
  const isCurrent = () => version === accountVersion && request === membershipLoad;
  const status = $('membership-load-status');
  if (clearLists) {
@@ -252,7 +299,7 @@ async function loadMembership(clearLists = false) {
  try {
    const results = await Promise.all([
      db.rpc('list_wards'),
-     db.from('memberships').select('id,ward_id,status').eq('user_id', uid),
+     readOwnMemberships(uid),
      db.rpc('list_pending_memberships'),
      db.rpc('list_verified_memberships'),
      db.rpc('list_revoked_assignments'),
@@ -268,8 +315,7 @@ async function loadMembership(clearLists = false) {
  status.textContent = '';
  const names=new Map(wards.map(w=>[w.ward_id,w.ward_name+' — '+w.stake_name]));
  $('wardchoice').replaceChildren(new Option('Select a ward',''),...wards.filter(w=>!memberships.some(m=>m.ward_id===w.ward_id)).map(w=>new Option(names.get(w.ward_id),w.ward_id)));
- $('publishward').replaceChildren(new Option('Select verified ward',''),...wards.filter(w=>memberships.some(m=>m.ward_id===w.ward_id&&m.status==='verified')).map(w=>new Option(names.get(w.ward_id),w.ward_id)));
- if($('publishward').options.length===2)$('publishward').selectedIndex=1;
+ if (accessRequest === sharingAccessLoad) updateSharingAccess(wards, memberships);
  $('reinstatement').replaceChildren(...reinstatement.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name;if(m.user_id!==uid)action(x,'Reinstate membership','reinstate_membership',{p_membership_id:m.membership_id},loadMembership,'Restore verified membership and membership-based access?');return x}));if(!reinstatement.length)$('reinstatement').textContent='No authorized entries.';
  $('members').replaceChildren(...memberships.map(m=>{const x=document.createElement('p');x.textContent=(names.get(m.ward_id)||m.ward_id)+' — '+m.status;return x}));
  $('verified').replaceChildren(...verified.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name; if(m.user_id!==uid)action(x,'Revoke membership','revoke_membership',{p_membership_id:m.membership_id},loadMembership,'Revoke verified membership? Existing assignments will not be released.');return x})); if(!verified.length)$('verified').textContent='No authorized entries.'; $('revoked').replaceChildren(...revoked.map(m=>{const x=document.createElement('p');x.textContent=m.deceased_name+' — '+m.ordinance_type+' — '+m.assignment_status;if (m.sharing_method === 'card' && m.assignment_status === 'return_pending') {
@@ -984,7 +1030,6 @@ async function loadFamilyTrades(clearList = false) {
     if (data.wards.some(item => item.id === previous)) ward.value = previous;
     else if (data.wards.length === 1) ward.value = data.wards[0].id;
     $('trade-post').disabled = !data.wards.length;
-    $('trade-membership-help').hidden = Boolean(data.wards.length);
     renderTradeOffers(data, uid);
     if (countRequest === tradeRequestLoad) {
       showTradeRequestCount(data.exchanges.filter(exchange => exchange.can_accept).length);
@@ -995,7 +1040,10 @@ async function loadFamilyTrades(clearList = false) {
     if (current()) $('trade-status').textContent = 'Could not load Family Name Trade. Try refreshing.';
   }
 }
-$('trade-refresh').onclick = () => loadFamilyTrades(true);
+$('trade-refresh').onclick = () => {
+  loadSharingAccess();
+  loadFamilyTrades(true);
+};
 $('trade-review').onclick = async () => {
   const version = accountVersion;
   if (!await loadFamilyTrades(true) || version !== accountVersion || page !== 'trade') return;
@@ -1004,7 +1052,7 @@ $('trade-review').onclick = async () => {
   heading.scrollIntoView({ block: 'center' });
 };
 
-function applyPage(){const active=!!user&&!recovering;$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
@@ -1046,6 +1094,7 @@ function go(p, focusCardId = null) {
 
   if (user && !recovering) {
     focusPageHeading();
+    if (['share', 'serve', 'trade'].includes(p)) loadSharingAccess();
     if (p === 'settings') {
       run(() => loadMembership(true));
     } else if (p === 'trade') {
@@ -1056,6 +1105,13 @@ function go(p, focusCardId = null) {
   }
   window.scrollTo(0, 0);
 }
+$('open-membership-settings').onclick = () => {
+  go('settings');
+  if (page !== 'settings' || !user || recovering) return;
+  const heading = $('membership-title');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'center' });
+};
 function updateServeFilters() {
   const noMatches = filterServeOpportunities();
   if ($('ordinances').querySelector('.cardline')) {
@@ -1066,5 +1122,8 @@ function updateServeFilters() {
 }
 $('serve-type').onchange = updateServeFilters;
 $('serve-name').oninput = updateServeFilters;
-$('listrefresh').onclick=()=>run(() => loadOrdinances(true));for(const id of ['publishward','otype','scope','pdf'])$(id).addEventListener('change',()=>{reviewed=false;$('batchhint').textContent='';renderBatch()});applyPage();
+$('listrefresh').onclick=()=>run(() => {
+  if (page === 'share' || page === 'serve') loadSharingAccess();
+  return loadOrdinances(true);
+});for(const id of ['publishward','otype','scope','pdf'])$(id).addEventListener('change',()=>{reviewed=false;$('batchhint').textContent='';renderBatch()});applyPage();
 </script></body></html>

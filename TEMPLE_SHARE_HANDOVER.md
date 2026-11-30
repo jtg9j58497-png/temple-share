@@ -434,3 +434,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The Home page includes a collapsible How to use Temple Share guide that is available before sign-in. It covers verification, sharing, finding an assignment, trading, chat and returns, and reporting completion with Circle of Gratitude. Instructions use the current control labels.
 - A signed-out Chromium test at 320 pixels opened and closed the disclosure with the keyboard, verified the six workflows, and passed the selected accessibility checks. Sign-in, Share and the trade browser checks also passed.
+
+## Ward verification guidance in the member workflows
+
+- Share, Serve, and Family Name Trade show account-specific guidance when the member has no verified ward. The notice identifies pending approval, revocation, or the need for a membership request. Its shortcut focuses Ward membership in Settings.
+- Opening or refreshing these views checks current membership. Share preserves a valid selected ward and adds newly verified wards to the publishing selector. Supabase continues to enforce all existing permissions.
+- Browser checks covered all three states, the Settings shortcut and keyboard focus, a simulated approval followed by refresh, and the 320-pixel layout. Settings and batch account isolation, the 12-card submission boundary, and incoming trade navigation also passed.
