@@ -212,3 +212,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The older integrated preview now links to the current connected test page for PDF sharing, assigned cards, and administrator review. Removed its obsolete direct PDF Storage calls and upload and download controls. FamilySearch invitations still use the existing review and publication flow on the older preview.
 - The published preview matched commit `ee31ed5e1b47887db4a162ad5df3f305666e5822`. Chromium tests with simulated Supabase responses confirmed the PDF handoff for contributors, assignees, and administrators, and verified that claimable FamilySearch invitations remain visible and the review flow submits a two-name invitation batch. The connected page returned HTTP 200.
+
+## Connected serve filters
+
+- The current I'd Like to Serve page filters already visible opportunities by ordinance type and fictional name. The two filters combine without additional database requests, show when there are no matches, persist across refresh and navigation within the session, and reset on account change or sign-out.
+- The published connected page matched commit `4665727acbb2ed39591e18288a99b83f921a1f45`. Chromium checks with simulated Supabase responses passed for combined filtering, in-session retention, sign-out reset, and the PDF navigation regression. Six views also passed a local 320-pixel layout and axe scan.
