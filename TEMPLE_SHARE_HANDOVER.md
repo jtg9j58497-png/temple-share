@@ -446,3 +446,16 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Used the published browser assets from `dea261794d167331da0da9f7d02ff920dacd2f76` and pointed the app at the isolated hosted rehearsal project. The fictional applicant signed in, saw the missing-membership notice in Share, followed the shortcut to Ward membership, and requested verification. The pending notice appeared in Share, Serve, and Trade.
 - A fictional ward administrator approved the request in a separate browser session. Refreshing Trade in the applicant's original session showed the eligible offer and enabled posting. Serve showed the Claim action, and Share selected the verified ward. Revocation removed those options and restored the revoked notice. Only the initial sign-in for each account was required.
 - Verified the approval and revocation audit events and removed all fictional fixture rows and sessions. The cleanup query found zero records. No files were uploaded, and the connected prototype was untouched.
+
+## Fictional-card prototype release regression
+
+- Verified all four published browser assets against GitHub and ran 29 browser cases against the published source. They passed for account access and reset screens, membership guidance, batch submission and retry, PDF navigation, ordinary and trade chats, trade requests and assigned cards, keyboard focus, and narrow layouts. These browser runs used simulated service responses. The latest member approval and revocation flow also passed separately in signed-in sessions against hosted rehearsal.
+- Ran the three repository privacy scripts together on both the prototype database and the isolated rehearsal database. PDF authorization, Share and Serve privacy, and Family Name Trade privacy passed. Their transactions left zero fictional test stakes.
+- To repeat the database pass with failure on the first error, use the three files in one rehearsal connection. Each script rolls back independently.
+
+  ```sh
+  psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+    -f scripts/check-pdf-card-authorization.sql \
+    -f scripts/check-share-serve-privacy.sql \
+    -f scripts/check-family-trade-privacy.sql
+  ```
