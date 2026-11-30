@@ -15,6 +15,7 @@
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
+<button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
 <p>Fictional names and PDF cards only in this prototype.</p>
 <p class="notice"><strong>Sharer responsibility.</strong> Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p>
 <p id="trade-membership-help" hidden>Request verified membership in Settings before posting an offer.</p>
@@ -31,7 +32,7 @@
 <button type="button" id="trade-refresh">Refresh trades</button><p id="trade-status" role="status"></p>
 <h3>Your trade offers</h3><div id="trade-mine"></div>
 <h3>Available trades</h3><div id="trade-available"></div>
-<h3>Trade requests and exchanges</h3><div id="trade-exchanges"></div>
+<h3 id="trade-exchanges-title" tabindex="-1">Trade requests and exchanges</h3><div id="trade-exchanges"></div>
 </section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Fictional FamilySearch and PDF card tests only. No real names or cards.</p><p class="notice"><strong>Sharer responsibility.</strong> Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified ward<select id="publishward"></select></label><label>Fictional names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><label id="filelabel" hidden>Fictional PDF (one per opportunity)<input id="pdf" type="file" accept="application/pdf,.pdf"></label><p class="hint">For PDF cards, add one name and one file per group. Share up to 12 PDF cards per submission. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
 const redirect='https://jtg9j58497-png.github.io/temple-share/';
@@ -717,6 +718,7 @@ function showTradeRequestCount(count) {
   const badge = $('trade-request-count');
   badge.hidden = count === 0;
   badge.textContent = count ? String(count) : '';
+  $('trade-review').hidden = count === 0;
   const announcement = $('trade-request-announcement');
   const summary = count ? count + (count === 1 ? ' incoming trade request' : ' incoming trade requests') : '';
   if (announcement.textContent !== summary) announcement.textContent = summary;
@@ -900,7 +902,8 @@ function renderTradeOffers(data, uid) {
     return box;
   }));
 
-  requests.replaceChildren(...data.exchanges.map(exchange => {
+  const exchanges = [...data.exchanges].sort((a, b) => Number(b.can_accept === true) - Number(a.can_accept === true));
+  requests.replaceChildren(...exchanges.map(exchange => {
     const description = exchange.status === 'pending'
       ? (exchange.sent_by_me ? 'Waiting for the other member to accept' : 'Trade request received')
       : exchange.status === 'closed' ? 'Exchange closed'
@@ -950,11 +953,19 @@ async function loadFamilyTrades(clearList = false) {
       showTradeRequestCount(data.exchanges.filter(exchange => exchange.can_accept).length);
     }
     $('trade-status').textContent = '';
+    return true;
   } catch {
     if (current()) $('trade-status').textContent = 'Could not load Family Name Trade. Try refreshing.';
   }
 }
 $('trade-refresh').onclick = () => loadFamilyTrades(true);
+$('trade-review').onclick = async () => {
+  const version = accountVersion;
+  if (!await loadFamilyTrades(true) || version !== accountVersion || page !== 'trade') return;
+  const heading = $('trade-exchanges-title');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'center' });
+};
 
 function applyPage(){const active=!!user&&!recovering;$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
 function focusPageHeading() {

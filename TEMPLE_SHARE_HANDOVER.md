@@ -348,3 +348,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The Family Name Trade navigation item displays the number of actionable incoming requests for the current signed-in member. It checks on sign-in, when the page becomes visible, and every 30 seconds while visible. The trade list also updates the count after a recipient acts. The count is local to Temple Share and includes no names or card details.
 - Rolled-back hosted database tests in rehearsal and on the connected prototype verified recipient-only counts, exclusion of ineligible requests, and clearing on acceptance, cancellation and decline. A browser test verified the indicator, screen-reader label, refresh from another view, and clearing on sign-out or account switch, including ignoring a delayed response from the former account.
+
+## Review incoming trade requests
+
+- Family Name Trade offers a Review incoming requests shortcut when the signed-in member has a request they can accept. The shortcut refreshes the list and focuses the Trade requests and exchanges heading. Actionable incoming requests appear before past exchanges. The shortcut disappears when the last actionable request is resolved.
+- A simulated mobile browser flow verified keyboard activation, focus and scroll position, priority ordering, and disappearance after acceptance. No database change was needed.
