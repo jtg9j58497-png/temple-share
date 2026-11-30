@@ -55,6 +55,8 @@ Members can offer family names and ordinance cards for work they need someone el
 
 The owner asked to schedule this feature after completion of testing. This entry records the feature request and proposed copy. Implementation is deferred.
 
+**Private on-site chat requested.** A sharer and server should be able to coordinate privately on Temple Share without sharing email addresses. The proposed conversation starts after a claim or, for Family Name Trade, after both members agree to the exchange. Circle of Gratitude can be offered within the same conversation as a post-completion thank-you option. The current site has only the post-completion Circle of Gratitude, so general chat and its use in Family Name Trade are future work.
+
 ## Working protocol
 Use GitHub and Supabase directly where authorized. Inspect before changing. Prefer reproducible automated tests in isolated environment; never run destructive production tests. Document exact commits and database changes, test results and limitations. Ask owner only for genuine decisions or browser tests; batch browser instructions, verify exact labels and page, provide direct link, no repetitive Continue requests when work can proceed in the current run. Never infer service quality from subscription tier. Maintain a portable record independent of AI vendor.
 
