@@ -283,3 +283,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Rolled-back live tests used a fictional volunteer in another ward of the same stake. The volunteer could claim a stake-wide invitation and opt in or out of email sharing. The sharer received the email only for the consented claim. A ward admin did not gain email access through that role.
 - A verified volunteer from another stake could neither see nor claim the invitations. Revoking the assigned volunteer's final in-scope membership ended the sharer's email access. Rollback left no test wards or invitations.
+
+## Hosted membership approval browser verification
+
+- Ran the published connected-page source against the isolated hosted rehearsal project. A fictional applicant requested a ward membership and saw it as pending. The applicant could neither claim an opportunity nor select a verified publishing ward or see the administrator's pending list. The same ward could not be selected for a duplicate request.
+- A fictional ward administrator approved the application. The same browser session then showed the verified membership, eligible claim actions and the verified publishing ward. Revocation removed the claim actions again in that session. The audit history recorded the approval and revocation in order with the correct actor and membership. The fictional membership was left revoked.
