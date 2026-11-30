@@ -407,3 +407,14 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The check covers optional email sharing, private chat before invitation acceptance, completion and Circle of Gratitude gates, fresh chat and consent after a return and new claim, stale send denial, and read-only thank-yous after revocation. It tests that a nonparticipant ward administrator cannot read the email, chat or thank-you. The check uses fictional records and rolls them back. No messages or invitations are sent outside the database.
 - The check passed on the hosted rehearsal project and a clean local restore, with no fixture records left. A disposable local test confirmed that the check fails when an otherwise valid consented email is missing.
+
+## Repeatable PDF card authorization check
+
+- Run the [PDF card authorization check](./scripts/check-pdf-card-authorization.sql) against a rehearsal database with the current schema and a privileged connection.
+
+  ```sh
+  psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-pdf-card-authorization.sql
+  ```
+
+- The check covers publication without an upload, direct Storage restrictions, access before and after a claim, unauthorized administrator or member downloads, revocation, the administrator confirmation requirement for reposting, reinstatement, voluntary return, and completion. It uses fictional Storage metadata and rolls back each test run. Physical PDF upload and download are covered by the separate hosted rehearsals.
+- The check passed on the hosted rehearsal database and a clean local restore. A disposable local test confirmed it catches a missing restrictive Storage read policy.
