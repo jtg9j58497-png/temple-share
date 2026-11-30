@@ -326,3 +326,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Two fictional verified members submitted live API requests for the same offer in the isolated rehearsal project. PostgreSQL observed both requests waiting on that offer before releasing the lock. Only one pending exchange was created. The other request reported that the offer was no longer available. The successful request retried with its original exchange ID. A pending exchange gave no access to the other card or private chat.
 - Canceling the first request let the second member request the offer. Withdrawing the offer canceled that pending exchange, and neither member gained card access. All three fictional accounts, sessions, trade offers and exchange records were removed. The cleanup query found zero records for this run.
+
+## Accepted trade revocation and recovery verification
+
+- A rolled-back test in the isolated hosted rehearsal database used two accepted fictional trades. A ward administrator revoked one participant. Both pairs of PDFs went on hold, neither participant could download the other member’s PDF or open their trade chat, and the revoked participant could still return the cards they held without seeing the family names.
+- A voluntary return reopened one card in Family Name Trade under its verified Sharer. The ward administrator reposted the other held card after supplying the simulated incomplete-status confirmation. A non-admin and an admin without that confirmation were denied. An admin could not repost a card on behalf of a revoked Sharer.
+- Reinstatement let the returned card’s Sharer restore their offer, while the old exchange and the former download access stayed closed. All released cards stayed in the trade channel. The audit history recorded revocation, repost and reinstatement in order. The fixture used storage metadata inside the rollback for access checks. No PDF files were uploaded, and no fictional ward remained.
