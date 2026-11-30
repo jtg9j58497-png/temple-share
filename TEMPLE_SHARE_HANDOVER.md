@@ -227,3 +227,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - A failed publication keeps the same draft batch and submission key when a contributor leaves Share and returns in the same signed-in tab. While a publication request is pending, the page asks the contributor to wait before navigating. A failed list refresh after confirmed publication no longer marks the batch as unconfirmed.
 - The published HTML matched commit `b31120e22524cf93e3906509a430da46d1a36e80`. Chromium with simulated Supabase responses confirmed unchanged retry payloads after navigation, preservation of publication success after a failed list refresh, and replacement of a rejected PDF after leaving and returning. The duplicate-warning regression passed again.
+
+## Batch isolation across account changes
+
+- The current page clears the batch, selected files, pending confirmation, and submission key when a user signs out or switches accounts. Delayed results from the previous batch cannot change the new account's batch, or start more PDF requests after the account changes. An action already sent to Supabase may still complete under the original session. Ordinary same-session navigation still preserves a batch for retries.
+- The published HTML matched commit `073d5f9d0212b71f591f6503311a7124b6d78306`. Chromium tests with simulated Supabase responses verified a direct account switch while publication was pending, sign-out and sign-in to the same account while PDF preparation was pending, and the existing retry and replacement flows.
