@@ -396,3 +396,14 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The check creates disposable fictional rows in a transaction, then exercises the ordinary member and ward administrator roles. It checks the membership gate, trade visibility, reciprocal assignment, private chat, revocation and return to the trade channel. The transaction rolls back after the check. Storage metadata is simulated, so this script does not exercise file transfer.
 - The script passed on the hosted rehearsal project and a clean local database rebuilt from the recovery package. Both runs left no fixture records. A separate disposable local run confirmed that granting anonymous access to the trade listing causes the script to fail.
+
+## Repeatable Share and Serve privacy check
+
+- Run the [Share and Serve privacy check](./scripts/check-share-serve-privacy.sql) against a rehearsal database with the current schema and a privileged connection.
+
+  ```sh
+  psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-share-serve-privacy.sql
+  ```
+
+- The check covers optional email sharing, private chat before invitation acceptance, completion and Circle of Gratitude gates, fresh chat and consent after a return and new claim, stale send denial, and read-only thank-yous after revocation. It tests that a nonparticipant ward administrator cannot read the email, chat or thank-you. The check uses fictional records and rolls them back. No messages or invitations are sent outside the database.
+- The check passed on the hosted rehearsal project and a clean local restore, with no fixture records left. A disposable local test confirmed that the check fails when an otherwise valid consented email is missing.
