@@ -31,6 +31,13 @@ The build and JavaScript checks verified that registration controls were removed
 - Run the four database regression checks listed in the [handover](./TEMPLE_SHARE_HANDOVER.md). In a browser, publish and claim a fictional PDF, open it as the assigned member, send a private message without email consent, return the card and verify reassignment. Check that completion ends downloads and enables Circle of Gratitude. For Family Name Trade, verify both members must agree before the opposite card or chat opens. Confirm that the deployed cleanup function deletes an eligible fictional file and preserves active files.
 - Verify the rehearsal account, fixture and file cleanup before adding the pilot ward and its scoped administrator. Check that the pilot page accurately describes the invitation process, Sharer responsibility to verify reservations and ordinance status, and the 72-hour retention period after completion or withdrawal.
 
+### Hosted pilot PDF and chat rehearsal
+
+- Three temporary fictional accounts signed in against the dedicated pilot project. The Sharer created a draft, uploaded a one-page PDF and published it. The assigned Server downloaded the exact bytes. The unassigned Server and an unrelated verified member were denied card access before assignment.
+- With email sharing declined, the Server sent an on-site message that the Sharer could read. The unrelated member received no conversation. Returning the card ended the first Server's access. A different verified member then claimed it and downloaded the exact PDF.
+- Reported completion ended downloads for both participants and enabled a Circle of Gratitude thank-you. The new conversation contained only the new assignment’s thank-you. The cleanup function physically removed the fictional PDF through the Storage API after the test adjusted its closure time past 72 hours. The cleanup check then found zero accounts, sessions, profiles, stakes, cards, messages and files.
+- This rehearsal used the hosted APIs and pre-provisioned fictional accounts. Email invitation and redirect setup were deferred at the owner's direction. It sent no email and used no real data.
+
 ## Run the pilot
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
