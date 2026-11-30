@@ -59,6 +59,8 @@ The owner asked to schedule this feature after completion of testing. This entry
 
 **Circle of Gratitude in chat.** After reported completion, show a visible **Circle of Gratitude** button near the top of the conversation with the text “Send a private thank-you.” Either participant can use it to open a thank-you composer in the same thread.
 
+**Agreed thank-you badge.** Show a badge beside a member's name in chat with a plain-language label such as “3 thank-yous received.” Count one Circle of Gratitude thank-you per recipient per completed claim or trade. Participants can still send additional messages. The badge displays only the total. Message text and sender identities stay private. Build the badge alongside the planned chat feature.
+
 ## Working protocol
 Use GitHub and Supabase directly where authorized. Inspect before changing. Prefer reproducible automated tests in isolated environment; never run destructive production tests. Document exact commits and database changes, test results and limitations. Ask owner only for genuine decisions or browser tests; batch browser instructions, verify exact labels and page, provide direct link, no repetitive Continue requests when work can proceed in the current run. Never infer service quality from subscription tier. Maintain a portable record independent of AI vendor.
 
