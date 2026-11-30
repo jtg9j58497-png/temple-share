@@ -217,3 +217,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The current I'd Like to Serve page filters already visible opportunities by ordinance type and fictional name. The two filters combine without additional database requests, show when there are no matches, persist across refresh and navigation within the session, and reset on account change or sign-out.
 - The published connected page matched commit `4665727acbb2ed39591e18288a99b83f921a1f45`. Chromium checks with simulated Supabase responses passed for combined filtering, in-session retention, sign-out reset, and the PDF navigation regression. Six views also passed a local 320-pixel layout and axe scan.
+
+## Duplicate names in connected batch review
+
+- Batch review now warns when a saved name repeats for the same ordinance type, including across groups and with different capitalization. The warning updates when entries change. Contributors can still confirm publication with all entries intact.
+- The published HTML matched commit `e593873588bb9f99fb8541317042881f05bf375f`. Chromium tests with simulated Supabase responses verified matching and distinct types, removal, duplicate entries inside one group, and successful submission of all confirmed entries. The Serve filter checks also passed on the served HTML.
