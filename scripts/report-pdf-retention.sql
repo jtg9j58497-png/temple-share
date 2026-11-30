@@ -19,7 +19,11 @@ WITH pdf_inventory AS (
         CASE WHEN object.metadata->>'size' ~ '^[0-9]{1,18}$'
             THEN (object.metadata->>'size')::bigint
         END AS size_bytes,
-        object.created_at AS uploaded_at
+        object.created_at AS uploaded_at,
+        CASE
+            WHEN card.status = 'reported_complete' THEN card.completed_at
+            WHEN card.status = 'withdrawn' THEN card.updated_at
+        END AS closed_at
     FROM storage.objects object
     LEFT JOIN public.shared_ordinances card
         ON object.name = card.id::text || '/card' AND card.sharing_method = 'card'
@@ -32,7 +36,18 @@ SELECT
     coalesce(sum(size_bytes), 0) AS known_bytes,
     count(*) FILTER (WHERE size_bytes IS NULL) AS files_without_size,
     min(uploaded_at) AS oldest_upload,
-    max(uploaded_at) AS newest_upload
+    max(uploaded_at) AS newest_upload,
+    min(closed_at) AS oldest_recorded_close,
+    max(closed_at) AS newest_recorded_close,
+    CASE WHEN lifecycle IN ('completed', 'withdrawn')
+        THEN count(*) FILTER (WHERE closed_at IS NULL)
+    END AS files_without_close_time,
+    CASE WHEN lifecycle IN ('completed', 'withdrawn')
+        THEN count(*) FILTER (WHERE closed_at <= now() - interval '30 days')
+    END AS files_closed_at_least_30_days,
+    CASE WHEN lifecycle IN ('completed', 'withdrawn')
+        THEN count(*) FILTER (WHERE closed_at <= now() - interval '90 days')
+    END AS files_closed_at_least_90_days
 FROM pdf_inventory
 GROUP BY lifecycle
 ORDER BY lifecycle;

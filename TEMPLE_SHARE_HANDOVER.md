@@ -474,3 +474,6 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
   ```sh
   psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/report-pdf-retention.sql
   ```
+
+- The inventory also summarizes the recorded closure times and counts terminal PDFs at least 30 or 90 days past closure. Completed cards use `completed_at`. Withdrawn cards use `updated_at`, which the withdrawal operation sets, because there is no dedicated withdrawal timestamp. Missing dates are counted separately and excluded from the age totals.
+- Verified the age calculations in a clean local restore and ran the read-only report on both hosted projects. All completed and withdrawn objects had recorded closure dates and none had reached either age marker. The markers are planning figures, and the retention policy remains undecided.
