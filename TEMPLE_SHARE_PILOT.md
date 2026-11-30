@@ -38,6 +38,13 @@ The build and JavaScript checks verified that registration controls were removed
 - Reported completion ended downloads for both participants and enabled a Circle of Gratitude thank-you. The new conversation contained only the new assignment’s thank-you. The cleanup function physically removed the fictional PDF through the Storage API after the test adjusted its closure time past 72 hours. The cleanup check then found zero accounts, sessions, profiles, stakes, cards, messages and files.
 - This rehearsal used the hosted APIs and pre-provisioned fictional accounts. Email invitation and redirect setup were deferred at the owner's direction. It sent no email and used no real data.
 
+### Hosted pilot Family Name Trade rehearsal
+
+- Three fictional verified members signed in on the dedicated pilot backend. Two posted opposite-gender trade cards with actual one-page PDFs. The offer appeared without its protected family name. A pending request appeared in the recipient's incoming count but exposed neither the other name nor an assigned card, PDF, or chat.
+- Acceptance gave each member the correct assignment and matching PDF bytes. Both participants could read the private message. The unrelated verified member received neither the PDF nor a conversation.
+- Reporting one card complete kept Circle of Gratitude unavailable. Reporting both complete ended assigned-card downloads and opened private thank-yous in the trade conversation. The recipient could read the thank-you.
+- After adjusting the two fictional closure times past 72 hours, the retention endpoint deleted both files. Cleanup left zero accounts, sessions, stakes, cards, offers, exchanges, messages, or files. The test used the hosted APIs and sent no invitation emails.
+
 ## Run the pilot
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
