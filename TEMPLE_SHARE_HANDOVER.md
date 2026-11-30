@@ -379,3 +379,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Restored the four fictional PDF files separately from the database. All four matched their original SHA-256 hashes and opened. This rehearsal used local substitutes for managed Auth and Storage. No hosted database was restored and no live records or PDFs were copied.
 
 - Packaged the verified schema-only sequence for the owner as `Temple-Share-Schema-Recovery.zip`. The archive includes a single-transaction restore entry point, checksums, and setup instructions. Replayed the extracted SQL on a clean local target and verified that a second run stops before modifying an existing Temple Share schema.
+
+## Hosted recovery configuration cross-check
+
+- The connected prototype and rehearsal projects both have a private `temple-cards` bucket configured for PDF files up to 5,242,880 bytes. Both have Storage row security enabled, restrictive policies that reserve uploading and downloading for the server path, and no object update or delete policies. Both have the application profile trigger enabled on managed Auth users.
+- The two hosted copies of `upload-temple-card` are active, have JWT verification enabled, and match GitHub byte for byte for `index.ts` and `pdf.ts`. The download-authorization function is invoker-scoped and callable only by the signed-in app role among ordinary app roles. Signed-in members have no direct read grant on the private chat and trade tables.
+- With a publishable key and no login session, both hosted projects returned HTTP 401 for the PDF Edge request and for the download-authorization RPC. The check used a fictional identifier and read configuration only. It did not transfer files, run a hosted restore, or change either project.
