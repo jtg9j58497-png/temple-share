@@ -57,6 +57,8 @@ The owner asked to schedule this feature after completion of testing. This entry
 
 **Agreed private chat design.** A sharer and server will have one private on-site conversation after a claim or, for Family Name Trade, after both members agree to the exchange. Chat will work without sharing email addresses. Circle of Gratitude will be a thank-you option within the same conversation after reported completion. The current site supports post-completion gratitude messages. General chat and its use in Family Name Trade are future work.
 
+**Circle of Gratitude in chat.** After reported completion, show a visible **Circle of Gratitude** button near the top of the conversation with the text “Send a private thank-you.” Either participant can use it to open a thank-you composer in the same thread.
+
 ## Working protocol
 Use GitHub and Supabase directly where authorized. Inspect before changing. Prefer reproducible automated tests in isolated environment; never run destructive production tests. Document exact commits and database changes, test results and limitations. Ask owner only for genuine decisions or browser tests; batch browser instructions, verify exact labels and page, provide direct link, no repetitive Continue requests when work can proceed in the current run. Never infer service quality from subscription tier. Maintain a portable record independent of AI vendor.
 
