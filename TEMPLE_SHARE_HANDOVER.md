@@ -45,6 +45,15 @@ Current Stage 11A.7 session: 44 cumulative checks reported, mostly configuration
 4. Remaining security/privacy: private data exposure, historical gratitude policy decision, admin authority/scope/audit trail, least privilege, abuse controls, leaked-password protection, logs without personal data.
 5. Reliability: backup/restore rehearsal, migration tracking, failure recovery, automated tests, deployment verification.
 6. FamilySearch production authorization and workflow; no unofficial integration or claims of approval. Notifications/email with consent and privacy. UX/accessibility and name fields, policies, visual design, pilot and production readiness. Keep these as backlog, not implemented claims.
+7. After testing is complete, add **Family Name Trade** to Temple Share. See the feature brief below.
+
+## Family Name Trade — after testing
+
+**Proposed site description:** Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.
+
+Members can offer family names and ordinance cards for work they need someone else to do, and find another member willing to exchange. For example, Sally needs help with ordinances for her male ancestors, and Mike needs help with ordinances for his female ancestors. They agree to exchange cards so each can help with the other's family work. The exchange is voluntary and assumes the existing Temple Share membership and private card protections.
+
+The owner asked to schedule this feature after completion of testing. This entry records the feature request and proposed copy. Implementation is deferred.
 
 ## Working protocol
 Use GitHub and Supabase directly where authorized. Inspect before changing. Prefer reproducible automated tests in isolated environment; never run destructive production tests. Document exact commits and database changes, test results and limitations. Ask owner only for genuine decisions or browser tests; batch browser instructions, verify exact labels and page, provide direct link, no repetitive Continue requests when work can proceed in the current run. Never infer service quality from subscription tier. Maintain a portable record independent of AI vendor.
