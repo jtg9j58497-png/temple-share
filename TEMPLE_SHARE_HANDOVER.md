@@ -38,14 +38,16 @@ Temple Share connects people who have family temple ordinance opportunities with
 Prior reports: auth/profile stages 1–5 passed registration, sign-in/out, recovery, own-profile isolation; stage 6 membership foundation and limits; stage 7 contributor availability, claim protection and revoked assignment review; stage 9C restoration browser tests; stage 10 browser regression reported complete. Stage 11A.1–.2 permission inspections; earlier reports of 34, 74 and 85 checks in various sessions are not reconciled and must not be added together. Stage 11A.3–.5 reportedly passed profile/private access checks; recover exact evidence before relying on them. One earlier privacy finding not fully recovered.
 Current Stage 11A.7 session: 44 cumulative checks reported, mostly configuration/source inspections; not 44 independent end-to-end tests. Actual role-based SQL SELECTs: anonymous and three authenticated test identities saw zero of three completed PDF objects. This does not establish active-card isolation. Publication-without-PDF behavioral SQL test blocked by execution tool; no result. User created fictional PDF Security Test as Test Volunteer One, published it, clicked Prepare test PDF and saved a file; file opening not confirmed. User observed Save PDF link disappear automatically without saving: live expiry PASS. Refresh/sign-out/navigation cleanup not verified. Previous assistant gave incorrect labels and page instructions; do not repeat. No further user testing requested after user stopped.
 
-## Resume here — recovery first
-1. Read repository history, live schema/RLS/function definitions and available prior project records. Produce a reproducible evidence ledger with test ID, preconditions, action, expected/actual, evidence and status. Reconcile conflicting counts; do not claim historical completeness. Capture schema-only migrations and rollback strategy without private data. Verify existing test fixture and deployment.
-2. Finish 11A.7 PDF security: authenticated authorized/unauthorized active-card access; anonymous access; revoked membership, held/returned/completed states; missing PDF publish denial; wrong MIME, oversized and malformed PDF rejection; overwrite/delete denial; batch retry and atomicity; browser cleanup on refresh/navigation/logout/account switch and in-flight download. Use supported Storage API and isolated fictional fixtures; avoid direct persistent storage metadata manipulation. Review possible navigation cleanup gap and server-side PDF validation design. Consider safe scanning/quarantine before publish; do not weaken RLS. Do not promise revocation of locally saved files.
-3. Stage 11A.8 transaction/concurrency/duplicate prevention: simultaneous claims, idempotent batch keys, partial failure/retry, limits under concurrency, return/reassignment races, revocation races.
-4. Remaining security/privacy: private data exposure, historical gratitude policy decision, admin authority/scope/audit trail, least privilege, abuse controls, leaked-password protection, logs without personal data.
-5. Reliability: backup/restore rehearsal, migration tracking, failure recovery, automated tests, deployment verification.
-6. Backlog includes member-facing sharing guidance, consent-based notifications, usability, privacy and readiness for a real-card pilot. The owner closed the permission-request task.
-7. **Family Name Trade** is available in the connected prototype. See the trade checkpoint below.
+## Current prototype status
+
+The published site is a fictional-card prototype. Use the checkpoints below as historical evidence and this section for the current handoff.
+
+- Verified ward members can share up to 12 PDFs per submission or up to 100 FamilySearch invitations per batch. The 24-hour limit is 300 new records, including drafts. Share and Family Name Trade explain the member’s responsibility to verify ordinance status and the reservation before submitting.
+- Assigned members have private on-site chat regardless of email consent. Trade members get chat and reciprocal card access after accepting an exchange. Circle of Gratitude is a private thank-you in the conversation after reported completion. Completed thank-yous remain readable to their participants after revocation. New messages require current authorization.
+- The private PDF functions control uploads and downloads. A returned, incomplete card can be reassigned. Completion and withdrawal stop downloads and start the 72-hour retention period for the stored file. The 15-minute scheduler checks for eligible PDFs.
+- Published browser assets and the source of both deployed PDF functions matched GitHub. All four repository database checks passed together on both hosted projects and left zero fixture stakes. The checks covered PDF authorization, Share and Serve privacy, trade privacy, and the retention cutoff. The latest scheduler check and reusable commands are recorded below.
+- Open verification includes receipt and use of an actual password reset email and spoken output from a screen reader. The owner deferred the oversized hosted upload check. The isolated runtime verified the size limit. The earlier browser and hosted tests are labeled by environment below.
+- Any move to a real-card pilot needs a separate scope decision from the owner. Consent-based notifications are a product backlog item. The prototype currently shows incoming trade requests on site. The FamilySearch permission-request task is closed.
 
 ## Family Name Trade
 
@@ -450,14 +452,15 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 ## Fictional-card prototype release regression
 
 - Verified all four published browser assets against GitHub and ran 29 browser cases against the published source. They passed for account access and reset screens, membership guidance, batch submission and retry, PDF navigation, ordinary and trade chats, trade requests and assigned cards, keyboard focus, and narrow layouts. These browser runs used simulated service responses. The latest member approval and revocation flow also passed separately in signed-in sessions against hosted rehearsal.
-- Ran the three repository privacy scripts together on both the prototype database and the isolated rehearsal database. PDF authorization, Share and Serve privacy, and Family Name Trade privacy passed. Their transactions left zero fictional test stakes.
-- To repeat the database pass with failure on the first error, use the three files in one rehearsal connection. Each script rolls back independently.
+- Ran the four repository checks together on both the prototype database and the isolated rehearsal database. PDF authorization, Share and Serve privacy, Family Name Trade privacy, and the 72-hour cutoff passed. Their transactions left zero fictional test stakes.
+- Run these four files against the rehearsal database with failure on the first error. Each script rolls back independently.
 
   ```sh
   psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
     -f scripts/check-pdf-card-authorization.sql \
     -f scripts/check-share-serve-privacy.sql \
-    -f scripts/check-family-trade-privacy.sql
+    -f scripts/check-family-trade-privacy.sql \
+    -f scripts/check-pdf-retention.sql
   ```
 
 ## Hosted PDF retention after lifecycle changes
@@ -487,6 +490,11 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Share and Family Name Trade explain the three-day PDF retention period beside their PDF submission controls. The posted trade PDF field associates the notice with the input for assistive technology.
 - A follow-up check of the live schedule showed four successful runs, zero failures and zero PDFs due for deletion. The scheduled database check skips the HTTP call when no files qualify.
+
+## Retention scheduler health
+
+- Run the [scheduler health report](./scripts/report-pdf-retention-health.sql) with a privileged connection. It reports whether the job is active, successful and failed database checks in the past 24 hours, and how many PDFs are due in the next cleanup batch (up to 100). The [inventory report](./scripts/report-pdf-retention.sql) gives the full due counts by lifecycle. Both reports are read-only and return aggregate information.
+- Both hosted projects showed an active 15-minute schedule, five successful checks and zero failures in the preceding 24 hours, and zero files due. This confirms the database check ran. When files are due, use the corresponding HTTP response or function logs to verify removal, as in the earlier hosted rehearsal.
 
 ## Repeatable PDF retention cutoff check
 
