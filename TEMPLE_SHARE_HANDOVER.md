@@ -202,3 +202,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Both test pages validate the email address before asking Supabase to send a reset link. The button is disabled while the request is pending. Rate limits and service failures have retry guidance, and the success message does not say whether an account exists.
 - The two published pages and the shared script matched commit `cab8193459663f477c54bc438974b6d1d979a547`. Browser checks on both pages passed for input validation, keyboard use, redirect destination, prevention of duplicate submissions, rate limits, generic failures, and retries. These checks used simulated responses, so live reset email delivery remains unverified.
+
+## Contributor restoration on the connected page
+
+- The current connected page regains the existing Restore Sharing function for a contributor's unassigned, suspended listing once the contributor's membership in that exact ward is verified again. The page displays the suspension and requires explicit confirmation. The older integrated preview now links to the connected page for PDF work because its direct Storage calls no longer work.
+- The live database test with a fictional FamilySearch listing confirmed that a revoked contributor could not restore it, reinstatement alone did not make the listing visible to volunteers, and explicit restoration did. The test rolled back all changes. On published commit `2eccd97d16573577e9cb8f6824c525183705dd88`, the two served pages matched GitHub and Chromium with simulated responses verified the reinstatement gate, cancellation, confirmation, refreshed availability and four PDF navigation regressions.
