@@ -197,3 +197,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Both test pages now explain expired or invalid email links and tell users resetting a password to request a new email. Signed-out keyboard focus moves to the notice, followed by Account access. The notice uses fixed text. Valid callbacks continue through Supabase Auth.
 - The two public pages and their shared feedback script matched commit `c3302cabce7d300ec4f04912a073a9a516a64ffd`. Chromium checks on the published files covered expired fragments, invalid query callbacks, normal navigation, valid recovery callbacks, and PDF navigation. A separate test with the current Supabase JavaScript SDK confirmed that a simulated expired callback leaves Account access usable. No reset email was sent.
+
+## Password reset request feedback
+
+- Both test pages validate the email address before asking Supabase to send a reset link. The button is disabled while the request is pending. Rate limits and service failures have retry guidance, and the success message does not say whether an account exists.
+- The two published pages and the shared script matched commit `cab8193459663f477c54bc438974b6d1d979a547`. Browser checks on both pages passed for input validation, keyboard use, redirect destination, prevention of duplicate submissions, rate limits, generic failures, and retries. These checks used simulated responses, so live reset email delivery remains unverified.
