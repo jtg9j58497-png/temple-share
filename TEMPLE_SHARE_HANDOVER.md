@@ -353,3 +353,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Family Name Trade offers a Review incoming requests shortcut when the signed-in member has a request they can accept. The shortcut refreshes the list and focuses the Trade requests and exchanges heading. Actionable incoming requests appear before past exchanges. The shortcut disappears when the last actionable request is resolved.
 - A simulated mobile browser flow verified keyboard activation, focus and scroll position, priority ordering, and disappearance after acceptance. No database change was needed.
+
+## Open the assigned PDF from a trade
+
+- An accepted trade displays Open assigned PDF card while the signed-in member has a downloadable assignment from that exchange. The shortcut opens My Temple Service and focuses that exact card. Downloading still uses the existing private PDF action. A stale shortcut shows an unavailability notice if the assignment disappears before the service view loads.
+- Rolled-back database tests verified the identifiers for both participants and blocked identifiers for pending, held, completed and returned cards, as well as for unrelated members. Browser tests verified keyboard navigation to the exact assignment with duplicate names, the existing PDF download, and a safe fallback when the assignment was withdrawn from the visible list.

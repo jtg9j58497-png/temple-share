@@ -465,7 +465,7 @@ function filterServeOpportunities() {
   return noMatches;
 }
 
-async function loadOrdinances(clearList = false) {
+async function loadOrdinances(clearList = false, focusCardId = null) {
   clearPdfLinks();
   if (!user) return;
   const uid = user.id, request = ++ordinanceLoad;
@@ -506,7 +506,10 @@ async function loadOrdinances(clearList = false) {
     throw error;
   }
   if (user?.id !== uid || request !== ordinanceLoad) return;
-  root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';if(page==='serve')box.dataset.ordinanceType=r.ordinance_type;const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
+  let focusedCardHeading;
+  root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';if(page==='serve')box.dataset.ordinanceType=r.ordinance_type;const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
+if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
+const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
   const canRestore = verifiedWards.has(r.ward_id);
   const note = document.createElement('p');
   note.textContent = canRestore
@@ -530,6 +533,19 @@ if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitati
   if (visible) {
     announcement.textContent = noMatches ? $('serve-no-matches').textContent
       : hasOrdinances ? 'Ordinances loaded.' : 'No visible test ordinances.';
+  }
+  if (focusCardId) {
+    if (focusedCardHeading) {
+      focusedCardHeading.tabIndex = -1;
+      focusedCardHeading.focus({ preventScroll: true });
+      focusedCardHeading.scrollIntoView({ block: 'center' });
+    } else {
+      const note = document.createElement('p');
+      note.className = 'notice';
+      note.textContent = 'This trade card is no longer available to download.';
+      root.prepend(note);
+      announcement.textContent = note.textContent;
+    }
   }
 }
 $('reload').onclick=()=>run(() => loadOrdinances(true));
@@ -907,7 +923,7 @@ function renderTradeOffers(data, uid) {
     const description = exchange.status === 'pending'
       ? (exchange.sent_by_me ? 'Waiting for the other member to accept' : 'Trade request received')
       : exchange.status === 'closed' ? 'Exchange closed'
-      : exchange.both_complete ? 'Both ordinances reported complete' : 'Accepted · find your assigned PDF under My Temple Service';
+      : exchange.both_complete ? 'Both ordinances reported complete' : 'Accepted';
     const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance + ' · ' + description);
     const respond = (label, decision, question) => tradeAction(box, label, 'respond_family_trade',
       {p_exchange_id: exchange.id, p_decision: decision}, question);
@@ -919,7 +935,16 @@ function renderTradeOffers(data, uid) {
         respond('Decline request', 'decline', 'Decline this trade request?');
       }
     }
-    if (exchange.status === 'accepted') addClaimChat(box, exchange, uid);
+    if (exchange.status === 'accepted') {
+      if (exchange.assigned_card_id) {
+        const openCard = document.createElement('button');
+        openCard.type = 'button';
+        openCard.textContent = 'Open assigned PDF card';
+        openCard.onclick = () => go('service', exchange.assigned_card_id);
+        box.append(openCard);
+      }
+      addClaimChat(box, exchange, uid);
+    }
     return box;
   }));
 
@@ -973,7 +998,7 @@ function focusPageHeading() {
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
 }
 
-function go(p) {
+function go(p, focusCardId = null) {
   if (busy || tradeBusy) {
     say('Wait for the current publication request to finish before navigating.');
     return;
@@ -1014,7 +1039,7 @@ function go(p) {
     } else if (p === 'trade') {
       run(() => loadFamilyTrades(true));
     } else if (p !== 'home') {
-      run(() => loadOrdinances(true));
+      run(() => loadOrdinances(true, focusCardId));
     }
   }
   window.scrollTo(0, 0);
