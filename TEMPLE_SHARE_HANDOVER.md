@@ -300,3 +300,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - A single submission accepts up to 12 PDF cards, one name and one PDF per entry. A Sharer can submit additional batches within the existing daily limit. FamilySearch invitation batches retain their 100-name limit.
 - Both submission pages ask the Sharer to verify on FamilySearch that each ordinance is incomplete, that the Sharer holds the reservation, and that others cannot reserve it online.
 - The browser and database enforce the PDF cap. Retrying a previously prepared larger PDF batch with the same key and payload returns its original draft IDs. Local browser and database tests covered the cap and retry behavior. Rolled-back tests in the rehearsal and primary databases confirmed that 12 PDF cards succeeded, a 13th was rejected without partial records, a second PDF batch succeeded, and 13 invitation entries were accepted.
+
+## Hosted quota concurrency verification
+
+- On the isolated hosted rehearsal site, a fictional Sharer signed in through managed Auth and sent two concurrent two-card PDF batch requests at 298 ordinance records in 24 hours. The database observed both API requests waiting on the same quota lock. One batch succeeded and brought the count to 300. The other hit the daily limit and left no drafts or batch record.
+- In the same rehearsal, two concurrent Circle of Gratitude requests reached the quota lock with 99 messages in the previous hour. One succeeded and the other hit the hourly limit. The final count was 100 in the hour and 250 in the day, confirming that older messages did not count against the hourly limit.
+- Removed the fictional accounts, sessions, ward, memberships, drafts, batch record and gratitude messages. The cleanup check found zero test records. The public prototype was unchanged.
