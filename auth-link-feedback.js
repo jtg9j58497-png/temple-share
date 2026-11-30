@@ -17,3 +17,32 @@ function showAuthLinkFeedback() {
   feedback.hidden = false;
   return true;
 }
+
+function bindPasswordReset(auth, redirectTo, reportStatus) {
+  const email = document.getElementById('email');
+  const button = document.getElementById('reset');
+
+  button.onclick = async () => {
+    if (button.disabled || !email.reportValidity()) return;
+
+    const restoreFocus = document.activeElement === button;
+    button.disabled = true;
+    reportStatus('Requesting a password reset email…');
+    try {
+      const result = await auth.resetPasswordForEmail(email.value.trim(), { redirectTo });
+      if (result.error) {
+        if (result.error.status === 429) {
+          reportStatus('Too many reset requests. Wait a moment before trying again.');
+          return;
+        }
+        throw result.error;
+      }
+      reportStatus('If an account exists for that address, check your inbox for a password reset link.');
+    } catch {
+      reportStatus('Could not request a password reset email. Try again.');
+    } finally {
+      button.disabled = false;
+      if (restoreFocus && document.activeElement === document.body) button.focus();
+    }
+  };
+}

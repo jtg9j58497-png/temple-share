@@ -54,7 +54,7 @@ $('signin-form').onsubmit = event => {
     }
   });
 };
-$('reset').onclick=()=>run(async()=>{check(await db.auth.resetPasswordForEmail(email(),{redirectTo:redirect+'auth-test.html'}));say('Password reset requested. Check your inbox.');});
+bindPasswordReset(db.auth, redirect + 'auth-test.html', say);
 $('save').onclick=()=>run(async()=>{if(!user)throw Error('Sign in first.');check(await db.from('profiles').update({full_name:$('name').value,ward_name:$('ward').value,stake_name:$('stake').value}).eq('id',user.id).select('id').single());say('Profile saved.');});
 $('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());recovering=false;await show(null)});
 $('recovery-form').onsubmit = event => {
