@@ -249,11 +249,17 @@ function filterServeOpportunities() {
   return noMatches;
 }
 
-async function loadOrdinances() {
+async function loadOrdinances(clearList = false) {
   clearPdfLinks();
   if (!user) return;
   const uid = user.id, request = ++ordinanceLoad;
   const root = $('ordinances');
+  if (clearList) {
+    const status = document.createElement('p');
+    status.id = 'ordinance-load-status';
+    root.replaceChildren(status);
+    $('serve-no-matches').hidden = true;
+  }
   const loading = $('ordinance-load-status');
   const announcement = $('ordinance-announcement');
   const visible = !$('workflow').hidden;
@@ -307,7 +313,7 @@ if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitati
       : hasOrdinances ? 'Ordinances loaded.' : 'No visible test ordinances.';
   }
 }
-$('reload').onclick=()=>run(loadOrdinances);
+$('reload').onclick=()=>run(() => loadOrdinances(true));
 $('method').onchange=()=>{$('filelabel').hidden=$('method').value!=='card';if($('method').value!=='card')$('pdf').value='';reviewed=false;renderBatch()};
 let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
 function clearBatchForAccountChange() {
@@ -524,10 +530,7 @@ function go(p) {
     if (p === 'settings') {
       run(loadMembership);
     } else if (p !== 'home') {
-      const status = document.createElement('p');
-      status.id = 'ordinance-load-status';
-      root.append(status);
-      run(loadOrdinances);
+      run(() => loadOrdinances(true));
     }
   }
   window.scrollTo(0, 0);
@@ -542,5 +545,5 @@ function updateServeFilters() {
 }
 $('serve-type').onchange = updateServeFilters;
 $('serve-name').oninput = updateServeFilters;
-$('listrefresh').onclick=()=>run(loadOrdinances);for(const id of ['publishward','otype','scope','pdf'])$(id).addEventListener('change',()=>{reviewed=false;$('batchhint').textContent='';renderBatch()});applyPage();
+$('listrefresh').onclick=()=>run(() => loadOrdinances(true));for(const id of ['publishward','otype','scope','pdf'])$(id).addEventListener('change',()=>{reviewed=false;$('batchhint').textContent='';renderBatch()});applyPage();
 </script></body></html>
