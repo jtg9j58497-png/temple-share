@@ -207,3 +207,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The current connected page regains the existing Restore Sharing function for a contributor's unassigned, suspended listing once the contributor's membership in that exact ward is verified again. The page displays the suspension and requires explicit confirmation. The older integrated preview now links to the connected page for PDF work because its direct Storage calls no longer work.
 - The live database test with a fictional FamilySearch listing confirmed that a revoked contributor could not restore it, reinstatement alone did not make the listing visible to volunteers, and explicit restoration did. The test rolled back all changes. On published commit `2eccd97d16573577e9cb8f6824c525183705dd88`, the two served pages matched GitHub and Chromium with simulated responses verified the reinstatement gate, cancellation, confirmation, refreshed availability and four PDF navigation regressions.
+
+## Legacy preview PDF handoff
+
+- The older integrated preview now links to the current connected test page for PDF sharing, assigned cards, and administrator review. Removed its obsolete direct PDF Storage calls and upload and download controls. FamilySearch invitations still use the existing review and publication flow on the older preview.
+- The published preview matched commit `ee31ed5e1b47887db4a162ad5df3f305666e5822`. Chromium tests with simulated Supabase responses confirmed the PDF handoff for contributors, assignees, and administrators, and verified that claimable FamilySearch invitations remain visible and the review flow submits a two-name invitation batch. The connected page returned HTTP 200.
