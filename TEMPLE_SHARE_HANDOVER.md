@@ -385,3 +385,14 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - The connected prototype and rehearsal projects both have a private `temple-cards` bucket configured for PDF files up to 5,242,880 bytes. Both have Storage row security enabled, restrictive policies that reserve uploading and downloading for the server path, and no object update or delete policies. Both have the application profile trigger enabled on managed Auth users.
 - The two hosted copies of `upload-temple-card` are active, have JWT verification enabled, and match GitHub byte for byte for `index.ts` and `pdf.ts`. The download-authorization function is invoker-scoped and callable only by the signed-in app role among ordinary app roles. Signed-in members have no direct read grant on the private chat and trade tables.
 - With a publishable key and no login session, both hosted projects returned HTTP 401 for the PDF Edge request and for the download-authorization RPC. The check used a fictional identifier and read configuration only. It did not transfer files, run a hosted restore, or change either project.
+
+## Repeatable Family Name Trade privacy check
+
+- Run the [trade privacy check](./scripts/check-family-trade-privacy.sql) against a rehearsal database with the current schema and a privileged connection.
+
+  ```sh
+  psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-family-trade-privacy.sql
+  ```
+
+- The check creates disposable fictional rows in a transaction, then exercises the ordinary member and ward administrator roles. It checks the membership gate, trade visibility, reciprocal assignment, private chat, revocation and return to the trade channel. The transaction rolls back after the check. Storage metadata is simulated, so this script does not exercise file transfer.
+- The script passed on the hosted rehearsal project and a clean local database rebuilt from the recovery package. Both runs left no fixture records. A separate disposable local run confirmed that granting anonymous access to the trade listing causes the script to fail.
