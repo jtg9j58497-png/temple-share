@@ -317,17 +317,17 @@ $('publish').onclick = () => run(async () => {
     resetBatch();
     say('Batch published successfully.');
     $('batchhint').textContent = 'Batch published successfully.';
-    await loadOrdinances();
   } catch (error) {
     const guidance = rejectedPdf === null
-      ? 'Publication not confirmed. Retry this same batch without refreshing or signing out. '
-      : 'Select a replacement PDF for the highlighted entry. ';
-    $('batchhint').textContent = guidance + error.message;
+      ? 'Publication could not be confirmed. Retry this same batch.'
+      : 'Select a replacement PDF for the highlighted entry.';
+    $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
     throw error;
   } finally {
     busy = false;
     renderBatch();
   }
+  await loadOrdinances();
 });
 function ask(button, question) {
   return new Promise(resolve => {
@@ -377,8 +377,8 @@ function focusPageHeading() {
 }
 
 function go(p) {
-  if (busy || frozen) {
-    say('Finish or retry the current publication before navigating.');
+  if (busy) {
+    say('Wait for the current publication request to finish before navigating.');
     return;
   }
 
