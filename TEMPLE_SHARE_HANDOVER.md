@@ -465,3 +465,12 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - A rolled-back rehearsal confirmed that returning an ordinary claimed card preserves its private Storage object so the card can be shared again. Completion and withdrawal block further member downloads while keeping the object. A separate read-only check found matching Storage objects for two completed and two withdrawn fictional PDFs uploaded in earlier hosted tests.
 - The current application includes no automatic PDF deletion routine. Retention for completed, withdrawn, and abandoned uploads remains a product decision. Active and returned cards use their original stored PDFs. Previously downloaded copies are handled by the member who saved them.
 - No files or application rows were deleted in this review. The rollback left zero temporary test stakes.
+
+## Read-only PDF retention inventory
+
+- The [PDF inventory report](./scripts/report-pdf-retention.sql) groups stored objects by their current lifecycle. It reports counts, known bytes, missing sizes, and oldest and newest upload times. Held cards, paused sharing, and posted trade offers are reported separately from ordinary drafts and terminal states. The output contains no names or object paths. The script uses a read-only transaction and does not select files for deletion.
+- The report ran successfully against both hosted databases. A clean local restore with fictional objects verified the nine expected lifecycle categories, unknown sizes, upload ages, and exclusion of other buckets. Retention settings and stored files were left unchanged.
+
+  ```sh
+  psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/report-pdf-retention.sql
+  ```
