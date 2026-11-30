@@ -358,3 +358,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - An accepted trade displays Open assigned PDF card while the signed-in member has a downloadable assignment from that exchange. The shortcut opens My Temple Service and focuses that exact card. Downloading still uses the existing private PDF action. A stale shortcut shows an unavailability notice if the assignment disappears before the service view loads.
 - Rolled-back database tests verified the identifiers for both participants and blocked identifiers for pending, held, completed and returned cards, as well as for unrelated members. Browser tests verified keyboard navigation to the exact assignment with duplicate names, the existing PDF download, and a safe fallback when the assignment was withdrawn from the visible list.
+
+## Membership gate after the trade navigation updates
+
+- Rolled-back tests in the isolated rehearsal database and connected prototype verified all six trade RPC grants and no direct member access to the private offer and exchange tables. A fictional applicant set their profile's ward name and requested membership. They could neither browse or create offers nor approve their own membership. An administrator from another ward in the same stake was also denied.
+- Approval by the correct ward administrator enabled browsing and creating an offer. Browsing and pending requests hid the other family name and denied the card and chat. Acceptance gave the participants access to their assigned card and chat. An unrelated verified member could see neither.
+- Revocation removed the PDF shortcut, download authorization and open chat for both sides of the held trade. The former assignee could still see the return action without the other member's family name. Both transactions rolled back, with zero fictional test wards remaining. No application changes were needed.
