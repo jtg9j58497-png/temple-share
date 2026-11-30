@@ -487,3 +487,14 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Share and Family Name Trade explain the three-day PDF retention period beside their PDF submission controls. The posted trade PDF field associates the notice with the input for assistive technology.
 - A follow-up check of the live schedule showed four successful runs, zero failures and zero PDFs due for deletion. The scheduled database check skips the HTTP call when no files qualify.
+
+## Repeatable PDF retention cutoff check
+
+- Run the [retention cutoff check](./scripts/check-pdf-retention.sql) against a rehearsal database with the retention migration installed and a privileged connection.
+
+  ```sh
+  psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-pdf-retention.sql
+  ```
+
+- The check verifies inclusion at exactly 72 hours and exclusion one second before it. It also verifies that active, held, returned, draft, undated, and unlinked files stay out of the deletion list. The withdrawal timestamp remains the basis for eligibility after unrelated updates. Invalid and stale signatures are rejected, and ordinary app roles cannot invoke signing, dispatch, or candidate enumeration.
+- The script passed on both hosted databases with rolled-back fictional metadata and zero fixture stakes remaining. It calls the candidate selector only. The earlier hosted rehearsal verified physical deletion through the Storage API.
