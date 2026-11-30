@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Accept your Temple Share invitation</title>
+  <style>
+    body { margin: 0; background: #f8f7f2; color: #24384c; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 36rem; margin: 4rem auto; padding: 1.5rem; }
+    h1 { font-family: Georgia, serif; line-height: 1.2; }
+    input { box-sizing: border-box; display: block; width: 100%; margin: .3rem 0 1rem;
+      padding: .65rem; border: 1px solid #526779; border-radius: .3rem; font: inherit; }
+    button { padding: .65rem 1rem; border: 0; border-radius: .3rem; font: inherit;
+      color: white; background: #3d657a; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    a { color: #28526a; }
+    :focus-visible { outline: 2px solid #176bbd; outline-offset: 3px; }
+  </style>
+  <script src="./pilot-config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Accept your Temple Share invitation</h1>
+    <p id="status" role="status">Checking the invitation link…</p>
+    <button id="accept" type="button" hidden>Accept invitation</button>
+    <form id="password-form" hidden>
+      <label for="new-password">Choose a password (at least 12 characters)</label>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
+      <button id="save" type="submit">Set password</button>
+    </form>
+    <p><a href="./connected-test.html">Go to Temple Share sign-in</a></p>
+  </main>
+  <script>
+    const tokenHash = new URLSearchParams(location.hash.slice(1)).get('token_hash');
+    if (location.hash) history.replaceState(null, '', location.pathname);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const status = document.getElementById('status');
+      if (!tokenHash) {
+        status.textContent = 'Open the invitation email to use this page.';
+        return;
+      }
+      if (typeof pilotConfig === 'undefined' || typeof supabase === 'undefined') {
+        status.textContent = 'Account setup is unavailable. Reopen the original invitation to try again.';
+        return;
+      }
+      const { auth } = supabase.createClient(pilotConfig.url, pilotConfig.key, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+      const accept = document.getElementById('accept');
+      const form = document.getElementById('password-form');
+      const password = document.getElementById('new-password');
+      const save = document.getElementById('save');
+      status.textContent = 'Accept your invitation, then choose a password for your Temple Share account.';
+      accept.hidden = false;
+
+      accept.onclick = async () => {
+        if (accept.hidden || accept.disabled) return;
+        accept.disabled = true;
+        status.textContent = 'Checking your invitation…';
+        try {
+          const { data, error } = await auth.verifyOtp({ token_hash: tokenHash, type: 'invite' });
+          if (error?.code === 'otp_expired') {
+            accept.hidden = true;
+            status.textContent = 'This invitation expired or has already been used. Contact your pilot organizer for help.';
+            return;
+          }
+          if (error || !data.session) throw new Error('Invitation verification failed');
+          accept.hidden = true;
+          form.hidden = false;
+          status.textContent = 'Invitation accepted. Set your password below.';
+          password.focus();
+        } catch {
+          status.textContent = 'Could not verify the invitation. Try again or contact your pilot organizer.';
+        } finally {
+          accept.disabled = false;
+        }
+      };
+
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (form.hidden || save.disabled) return;
+        save.disabled = true;
+        try {
+          const { error } = await auth.updateUser({ password: password.value });
+          if (error) throw error;
+          password.value = '';
+          form.hidden = true;
+          status.textContent = 'Password set. Go to Temple Share and sign in.';
+          document.querySelector('main a').focus();
+          await auth.signOut({ scope: 'local' });
+        } catch {
+          if (!form.hidden) status.textContent = 'Could not set the password. Try a stronger password or contact your pilot organizer.';
+        } finally {
+          save.disabled = false;
+        }
+      };
+    });
+  </script>
+</body>
+</html>

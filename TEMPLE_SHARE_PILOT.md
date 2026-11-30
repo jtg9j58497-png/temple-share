@@ -9,6 +9,22 @@ Begin with one ward and three to five invited people, including a ward administr
 3. Disable public registration in hosted Auth. Remove registration from the pilot pages and keep sign-in and password recovery available. Restrict email links to the pilot site’s exact URLs and provide a first-password setup path for invited members. Verify direct signup is denied as well as checking the visible page. [Supabase Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) · [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
 4. Configure a sender that can reach an ordinary pilot participant. Supabase’s default SMTP serves project-team addresses. A successful reset to an existing test inbox is therefore insufficient evidence that pilot participants can receive emails. Verify invitation delivery and a complete reset with an authorized rehearsal inbox before sending participant invitations. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
+## Build and configure the pilot pages
+
+Run the builder from a clean checkout. Pass only the pilot project's publishable key and the final HTTPS directory URL. The public prototype files remain separate.
+
+```sh
+python3 scripts/build-pilot.py \
+  --project-ref "$TEMPLE_PILOT_PROJECT_REF" \
+  --publishable-key "$TEMPLE_PILOT_PUBLISHABLE_KEY" \
+  --base-url "$TEMPLE_PILOT_BASE_URL" \
+  ./pilot-output
+```
+
+Set the pilot's Auth Site URL to the deployed directory without a trailing slash. Allow the exact `auth-test.html` password-recovery URL on that host. In the pilot project's **Invite user** email template, link to `{{ .SiteURL }}/accept-invite.html#token_hash={{ .TokenHash }}`. The page uses the pilot project to confirm the invitation when the recipient clicks **Accept invitation**, then lets them choose a password and sign in. It removes the token fragment from the address bar after loading. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+The build and JavaScript checks verified that registration controls were removed and the prototype backend reference was excluded. Tests with simulated Auth responses covered unused and expired links, password retry, and duplicate submissions. Live invitation delivery, hosted first-password setup, and the Auth registration setting remain unverified.
+
 ## Rehearse with fictional cards
 
 - Use a temporary ward administrator and fictional members. Verify an invited member can set a password, sign in and request ward verification. Approval should require the scoped administrator. Verify a signed-out visitor and a pending member cannot browse or open a card, and that an unrelated signed-in member cannot read card or chat data.
