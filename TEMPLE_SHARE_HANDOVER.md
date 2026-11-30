@@ -59,10 +59,6 @@ The owner asked to schedule this feature after completion of testing. This entry
 
 **Circle of Gratitude in chat.** After reported completion, show a visible **Circle of Gratitude** button near the top of the conversation with the text “Send a private thank-you.” Either participant can use it to open a thank-you composer in the same thread.
 
-**Agreed thank-you badge.** Show a badge beside a member's name in chat with a plain-language label such as “3 thank-yous received.” Count one Circle of Gratitude thank-you per recipient per completed claim or trade. Participants can still send additional messages. The badge displays the total received beside the chat partner’s name. Other conversations, messages and sender identities stay private.
-
-**Thank-you levels.** Offer three choices in the thank-you composer in ascending order. **Star** is the first level, **Moon** is the second, and **Sun** is the highest. Use text labels alongside the icons. Each level counts once toward the total.
-
 ## Working protocol
 Use GitHub and Supabase directly where authorized. Inspect before changing. Prefer reproducible automated tests in isolated environment; never run destructive production tests. Document exact commits and database changes, test results and limitations. Ask owner only for genuine decisions or browser tests; batch browser instructions, verify exact labels and page, provide direct link, no repetitive Continue requests when work can proceed in the current run. Never infer service quality from subscription tier. Maintain a portable record independent of AI vendor.
 
@@ -310,6 +306,11 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 ## Private chat for claimed names
 
 - Both participants can open Private chat from My Shared Names or My Temple Service after a claim, independent of FamilySearch email consent. Each new assignment gets a new conversation. An unrelated ward admin cannot read it, and a returned or re-claimed name does not expose its prior chat to the next Server.
-- Once completion is reported, the conversation offers a visible Circle of Gratitude button with Star, Moon and Sun thank-you choices. The recipient’s badge counts one thank-you per completed assignment. Previous gratitude messages remain visible to the participants. If a participant loses the required verified membership, the conversation stops accepting messages and completed assignments retain read-only access to past gratitude.
+- Once completion is reported, the conversation offers a visible Circle of Gratitude button for sending a private thank-you. Previous gratitude messages remain visible to the participants. If a participant loses the required verified membership, the conversation stops accepting messages and completed assignments retain read-only access to past gratitude.
 - Verified hosted browser exchanges in both directions before simulated invitation acceptance with email consent off, and checked both participants’ completed thank-you view and badge count. Rolled-back database tests covered the active PDF assignment, participant-only access, reassignment, stale sends, revocation, historical gratitude and all three levels. The browser also passed the 12-card submission regression.
 - The rehearsal security advisor reported no error-level findings. Its notices identified the private table that has row-level security with no direct-access policies and the two authenticated chat functions. Tests verified that anonymous callers lack function access and authenticated callers lack direct access to the private table.
+
+## Circle of Gratitude simplification
+
+- The owner clarified that Star, Moon and Sun were intended as badges for members based on thank-yous received. The owner chose to set aside badges. The composer now accepts a plain thank-you, and the thread displays the message with its Circle of Gratitude label. Earlier thank-you text remains readable.
+- Browser checks confirmed that regular chat works before completion and that the Circle of Gratitude button opens a plain message field after completion. Database checks confirmed that new and cached clients can send a plain thank-you, earlier messages remain readable, and participant and completion checks still apply.
