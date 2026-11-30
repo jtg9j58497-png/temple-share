@@ -22,4 +22,4 @@ Begin with one ward and three to five invited people, including a ward administr
 
 ## Current status
 
-The public prototype still permits account registration. Both existing hosted projects already contain fictional users, records and PDFs. A separate pilot target, pilot-specific invitation and password setup, and a verified sender remain to be configured. No participant invitations have been sent and no real cards have been introduced.
+The public prototype still permits account registration. Both existing hosted projects already contain fictional users, records and PDFs. With the owner’s approval, the isolated rehearsal project was paused to free an active project slot. The public prototype was verified online. A separate pilot target, pilot-specific invitation and password setup, and a verified sender remain to be configured. No participant invitations have been sent and no real cards have been introduced.
