@@ -171,3 +171,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Improved contrast for the small gold headings on Home. Inline confirmations now have an accessible name, start with keyboard focus on Cancel, support Escape, and return focus to the initiating button when dismissed.
 - Automated axe checks for WCAG 2.0 and 2.1 A/AA rules found zero violations in the five tested signed-in views at desktop and mobile widths using fictional responses. Keyboard tests verified Escape and Cancel focus restoration. The served page matched commit `84abde64bdf30abbfa2c9fe0e120cb03473569bf`, and the desktop accessibility and four PDF navigation checks passed again using the served HTML. Screen-reader usability was outside this pass.
+
+## Assistive technology semantics — 2026-11-29
+
+- The connected test page moves focus to the destination heading after navigation. A persistent polite live region exposes ordinance loading and completion. Errors use the existing global status region and the share form still displays contextual feedback visually.
+- Chromium accessibility-tree checks with simulated Supabase responses verified the persistent loading and completion region, page heading focus, a single live load error, and the named confirmation with Cancel initially focused. The published page matched commit `f52e4bc4d164b4bd0a37f12db410add2d6b62880` and passed those checks and the mobile axe scan. The PDF navigation regression passed before publishing. Spoken output in a screen-reader application was not tested.
