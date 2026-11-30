@@ -241,3 +241,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The current page clears the batch, selected files, pending confirmation, and submission key when a user signs out or switches accounts. Delayed results from the previous batch cannot change the new account's batch, or start more PDF requests after the account changes. An action already sent to Supabase may still complete under the original session. Ordinary same-session navigation still preserves a batch for retries.
 - The published HTML matched commit `073d5f9d0212b71f591f6503311a7124b6d78306`. Chromium tests with simulated Supabase responses verified a direct account switch while publication was pending, sign-out and sign-in to the same account while PDF preparation was pending, and the existing retry and replacement flows.
+
+## Settings isolation across account changes
+
+- Profile fields, membership lists and ward selectors now clear at the same account boundary as the batch. The save button waits for the current profile. Responses from a previous session cannot populate profile fields, membership lists or status feedback from a pending profile save.
+- The published HTML matched commit `42540c0f7a782589c0050dc7a0b73624b7060067`. Chromium checks with simulated Supabase responses verified a direct account switch with a delayed membership response and sign-out followed by sign-in to the same account with a delayed profile response. The account and batch isolation regressions passed on the served HTML.
