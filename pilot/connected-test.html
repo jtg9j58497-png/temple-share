@@ -1,0 +1,1129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Temple Share — Invite-only Pilot</title><style>
+:root{--navy:#263b52;--blue:#416b83;--cream:#faf8f3;--gold:#805f32;--line:#dddcd7;--muted:#63717a}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#263744;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#fff;border-bottom:1px solid var(--line);padding:16px max(20px,calc((100vw - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-family:Georgia,serif;font-size:27px;color:var(--navy);font-weight:bold}nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{font:inherit;cursor:pointer;border:1px solid var(--blue);border-radius:9px;background:var(--blue);color:#fff;padding:10px 17px}button.secondary{background:white;color:var(--blue)}button:disabled{cursor:not-allowed;opacity:.45}.navbtn{padding:7px 12px;background:white;color:var(--navy);border-color:transparent}.navbtn:hover{border-color:var(--line)}main{max-width:1080px;margin:auto;padding:24px 20px 60px}.hero{text-align:center;padding:58px 12px 32px}.hero h1{font-family:Georgia,serif;color:var(--navy);font-size:clamp(34px,5vw,56px);line-height:1.1;margin:0 0 16px}.tagline{color:#8a6c3f;letter-spacing:.04em;font-weight:650}.intro{max-width:690px;margin:22px auto;color:#526370;font-size:19px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px;box-shadow:0 4px 15px #1a28310a}.panel h2,.panel h3{font-family:Georgia,serif;color:var(--navy);margin:0 0 12px}.choice{padding:35px 28px;text-align:center}.choice .symbol{font-size:34px}.choice p{min-height:55px}.choice button{width:100%}.purpose{text-align:center;max-width:790px;margin:42px auto 15px;padding:22px;border-top:1px solid var(--line)}.purpose p{font-family:Georgia,serif;font-size:23px;color:var(--navy)}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-size:12px;font-weight:bold}.muted,.hint{color:var(--muted)}.hint{font-size:13px}label{display:block;font-weight:650;margin:15px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #bfc7ca;border-radius:8px;font:inherit;background:white;color:inherit}textarea{min-height:90px;resize:vertical}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.pill{display:inline-block;border-radius:100px;padding:3px 11px;background:#edf2f3;color:#3e5d67;font-size:13px}.disabledrow{opacity:.5}.notice{background:#f2f5f6;border-left:4px solid #7895a2;padding:13px 16px;border-radius:6px;margin:17px 0}.success{background:#eff7f0;border-color:#7b9b7f}.cards{display:grid;gap:14px}.cardline{border:1px solid var(--line);border-radius:12px;padding:17px;background:#fff}.cardline h3{margin:0;font-family:Georgia,serif;color:var(--navy)}.meta{font-size:14px;color:var(--muted)}.cardline .actions{margin-top:12px}footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line);font-size:13px}.back{margin-bottom:18px}.small{font-size:13px}.sectiontitle{font-family:Georgia,serif;font-size:32px;color:var(--navy);margin:0 0 8px}.toggleline{display:flex;justify-content:space-between;gap:15px;align-items:center;border-top:1px solid var(--line);padding:18px 0}.check{width:auto;margin-right:8px}.hidden{display:none}.message{background:#f7f8f8;border-radius:10px;padding:12px 15px;margin:10px 0}.message strong{color:var(--navy)}@media(max-width:500px){.hero{padding-top:32px}.panel{padding:20px}.brand{font-size:24px}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{background:#fff;color:var(--navy);border-color:var(--line)}.tabs button.active{background:var(--navy);color:#fff}.mini{padding:7px 10px;font-size:13px}.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.method{border:1px solid var(--line);padding:14px;border-radius:10px;margin:8px 0}.status{font-size:13px;color:#536776}.locked{background:#f4f4f4;color:#777;border-color:#ccc}.fieldrow{display:flex;gap:8px;align-items:center}.fieldrow input{flex:1}a{color:var(--blue)}
+
+[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}section.panel{margin:20px 0}details{margin:16px 0;border:1px solid var(--line);border-radius:10px;padding:12px}summary{cursor:pointer;font-weight:650;color:var(--navy)}.inlineconfirm{padding:12px;margin:8px 0;background:#f2f5f6;border-radius:8px}.inlineconfirm button{margin:5px}header{position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #263b5210}.navbtn[aria-current="page"]{background:var(--navy);color:white}details{padding:0;overflow:hidden}details>summary{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#f2f5f6;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'▾';font-size:20px}details[open]>summary:after{content:'▴'}details[open]>summary{border-bottom:1px solid var(--line)}details> :not(summary){margin:12px 16px;max-width:calc(100% - 32px)}.cardline button{margin:4px}.inlineconfirm{border:1px solid #7895a2}.localfeedback{color:var(--navy);font-size:14px}.dashboardlinks{margin:18px auto;justify-content:center}.pageheading{margin:12px 0;color:var(--navy)}@media(max-width:650px){header{position:static}nav{gap:3px}.navbtn{font-size:13px;padding:6px 8px}}
+.quick-help > summary { cursor: pointer; font-weight: 700; }
+.quick-help li + li { margin-top: .55rem; }
+.trade-request-count { margin-inline-start: .25rem; padding: .1rem .42rem; border-radius: 1em; background: #f4e6ce; color: #362716; font-weight: 700; }
+.claim-chat { margin-top: 1rem; overflow-wrap: anywhere; }
+.claim-chat > summary { cursor: pointer; font-weight: 650; }
+.claim-chat textarea { width: 100%; min-height: 5rem; }
+.claim-chat .chat-history { max-height: 24rem; overflow-y: auto; }
+.claim-chat .chat-history p { white-space: pre-wrap; margin: .25rem 0 0; }
+.claim-chat form { margin-top: .75rem; }
+.claim-chat button { margin: .25rem .4rem .25rem 0; }
+</style><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><header><div class="brand">Temple Share</div><nav><button class="navbtn" onclick="go('home')">Home</button><button class="navbtn" onclick="go('share')">I'd Like to Share</button><button class="navbtn" onclick="go('serve')">I'd Like to Serve</button><button class="navbtn" onclick="go('activity')">My Shared Names</button><button class="navbtn" onclick="go('service')">My Temple Service</button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement">Family Name Trade <span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('settings')">Settings</button></nav></header><main><div id="home"><section class="hero"><div class="eyebrow">A modern temple credenza</div><h1 id="home-title" tabindex="-1">Share a Name.<br>Bless a Family.<br>Turn Hearts.</h1><p class="intro">Connecting people who have family temple ordinance opportunities with those willing to serve, one family at a time.</p></section><section class="grid"><div class="panel choice"><div class="symbol">♡</div><h2>I'd Like to Share</h2><p>I have family names that need temple ordinances, and I'd like someone to help.</p><button onclick="go('share')">Share Family Names</button></div><div class="panel choice"><div class="symbol">✦</div><h2>I'd Like to Serve</h2><p>Find a family name shared by someone in my ward or stake.</p><button onclick="go('serve')">Find an Opportunity</button></div></section><div class="actions dashboardlinks" id="dashboardlinks" hidden><button class="secondary" onclick="go('activity')">My Shared Names — manage contributions</button><button class="secondary" onclick="go('service')">My Temple Service — manage assignments</button></div><details class="panel quick-help" id="quick-help">
+<summary>How to use Temple Share</summary>
+<ol>
+<li><strong>Get verified.</strong> Create a Temple Share account. In <strong>Settings</strong>, choose your ward and select <strong>Request membership</strong>. A ward administrator reviews the request.</li>
+<li><strong>Share a name.</strong> In <strong>I'd Like to Share</strong>, enter the name and ordinance. Select <strong>Review and share</strong>, then <strong>Publish reviewed batch</strong>. Each PDF entry uses one name and one card.</li>
+<li><strong>Claim and find a card.</strong> In <strong>I'd Like to Serve</strong>, select <strong>Claim</strong> on an available opportunity. Open <strong>My Temple Service</strong> to find the assignment. For a PDF card, select <strong>Prepare test PDF</strong>, then <strong>Save PDF</strong>. In the invitation test flow, select <strong>I’ve Accepted the Invitation</strong> before reporting completion.</li>
+<li><strong>Arrange a trade.</strong> Under <strong>Family Name Trade</strong>, use <strong>Post trade offer</strong> and request a compatible exchange. After both members agree, <strong>Open assigned PDF card</strong> takes you to the other member’s card in <strong>My Temple Service</strong>.</li>
+<li><strong>Coordinate or return.</strong> Use <strong>Private chat</strong> on a claim or an accepted trade. If you can’t perform an assigned ordinance, use <strong>Return PDF card</strong> or <strong>Request return</strong> in <strong>My Temple Service</strong>.</li>
+<li><strong>Finish and thank.</strong> Select <strong>Report completion</strong> in <strong>My Temple Service</strong> when the ordinance is complete. Open <strong>Circle of Gratitude</strong> in the private chat to send a thank-you. For trades, it opens after both members report completion.</li>
+</ol>
+</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use your invited Temple Share account.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your Temple Share account. Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><label>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request">Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3>Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+<h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
+<p>Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
+<p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
+<button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
+
+<p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p>
+<form id="trade-form">
+<h3>Create a trade offer</h3>
+<label>Verified ward<select id="trade-ward" required></select></label>
+<label>family name<input id="trade-name" maxlength="200" required></label>
+<label>Ordinance<select id="trade-ordinance"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label>
+<label>Gender on the card I’m offering<select id="trade-gender" required><option value="">Select a gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
+<label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label>
+<label>PDF<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-retention" required></label>
+<p class="hint" id="trade-pdf-retention">Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files.</p>
+<button id="trade-post" disabled>Post trade offer</button>
+</form>
+<button type="button" id="trade-refresh">Refresh trades</button><p id="trade-status" role="status"></p>
+<h3>Your trade offers</h3><div id="trade-mine"></div>
+<h3>Available trades</h3><div id="trade-available"></div>
+<h3 id="trade-exchanges-title" tabindex="-1">Trade requests and exchanges</h3><div id="trade-exchanges"></div>
+</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified ward<select id="publishward"></select></label><label>names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><label id="filelabel" hidden>PDF (one per opportunity)<input id="pdf" type="file" accept="application/pdf,.pdf"></label><p class="hint">For PDF cards, add one name and one file per group. Share up to 12 PDF cards per submission. Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
+const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
+const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";
+const db=supabase.createClient(pilotConfig.url, pilotConfig.key);
+let focusAuthLinkFeedback = showAuthLinkFeedback();
+let user=null,recovering=false,page='home'; let ordinanceLoad=0;
+let accountVersion = 0;
+let membershipLoad = 0;
+let sharingAccessLoad = 0;
+let pdfAccessVersion = 0;
+async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
+function check(r){if(r.error)throw r.error;return r.data}
+async function isPlausiblePdf(file) {
+  return file && file.size <= 5 * 1024 * 1024 && await file.slice(0, 5).text() === '%PDF-';
+}
+async function uploadCard(id, file) {
+  const { error } = await db.functions.invoke('upload-temple-card', {
+    body: file,
+    headers: { 'Content-Type': 'application/pdf', 'x-ordinance-id': id }
+  });
+  if (!error) return;
+  const result = await error.context?.json().catch(() => null);
+  const problem = new Error(result?.error || 'Could not upload the PDF. Try again.');
+  problem.replacePdf = [413, 415, 422].includes(error.context?.status);
+  throw problem;
+}
+async function downloadCard(id) {
+  const result = await db.functions.invoke('upload-temple-card', {
+    method: 'GET',
+    headers: { 'x-ordinance-id': id }
+  });
+  if (!result.error) return result.data;
+  if (result.error.context?.status === 404) return null;
+  const body = await result.error.context?.json().catch(() => null);
+  throw new Error(body?.error || 'Could not download the PDF. Try again.');
+}
+function clearPdfLinks(){pdfAccessVersion++;document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
+async function show(session) {
+  clearPdfLinks();
+  ordinanceLoad++;
+  const nextUser = session?.user || null;
+  if (user?.id !== nextUser?.id) {
+    accountVersion++;
+    clearBatchForAccountChange();
+    clearTradeAccount();
+    for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
+    for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
+    clearMembershipLists();
+    $('membership-load-status').textContent = '';
+    $('workflow-membership-message').textContent = '';
+    $('ordinances').replaceChildren();
+    $('publishward').replaceChildren();
+    $('save').disabled = true;
+    $('serve-no-matches').hidden = true;
+  }
+
+  user = nextUser;
+  if (!user) {
+    recovering = false;
+    page = 'home';
+    $('login-guidance').hidden = true;
+    $('login-title').removeAttribute('aria-describedby');
+  }
+  $('login').hidden = !!user;
+  $('recovery').hidden = !recovering;
+  applyPage();
+  if (!user) {
+    say('Signed out. Ready to test.');
+    return;
+  }
+  if (recovering) {
+    clearTradeRequestCount();
+    say('Enter your new password.');
+    return;
+  }
+
+  const version = accountVersion;
+  const uid = user.id;
+  $('identity').textContent = user.email;
+  refreshTradeRequestCount();
+  try {
+    const result = await db.from('profiles').select('full_name,ward_name,stake_name').eq('id', uid).single();
+    if (version !== accountVersion) return;
+    const profile = check(result);
+    $('name').value = profile.full_name;
+    $('ward').value = profile.ward_name;
+    $('stake').value = profile.stake_name;
+    $('save').disabled = false;
+    await loadMembership();
+    if (version !== accountVersion) return;
+    if (page === 'trade') await loadFamilyTrades();
+    else await loadOrdinances();
+    if (version !== accountVersion) return;
+    applyPage();
+    say('Signed in.');
+  } catch (error) {
+    if (version === accountVersion) throw error;
+  }
+}
+const email=()=>$('email').value.trim(), pass=()=>$('password').value;
+$('signin-form').onsubmit = event => {
+  event.preventDefault();
+  const button = $('signin');
+  if (button.disabled) return;
+  button.disabled = true;
+  return run(async () => {
+    try {
+      const result = check(await db.auth.signInWithPassword({ email: email(), password: pass() }));
+      $('password').value = '';
+      await show(result.session);
+      if (user && !recovering) focusPageHeading();
+    } finally {
+      button.disabled = false;
+    }
+  });
+};
+bindPasswordReset(db.auth, redirect + 'auth-test.html', say);
+$('save').onclick = () => run(async () => {
+  if (!user || $('save').disabled) return;
+  const version = accountVersion;
+  try {
+    const result = await db.from('profiles').update({
+      full_name: $('name').value,
+      ward_name: $('ward').value,
+      stake_name: $('stake').value
+    }).eq('id', user.id).select('id').single();
+    if (version !== accountVersion) return;
+    check(result);
+    say('Profile saved.');
+  } catch (error) {
+    if (version === accountVersion) throw error;
+  }
+});
+$('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());recovering=false;await show(null)});
+$('recovery-form').onsubmit = event => {
+  event.preventDefault();
+  const button = $('update');
+  const password = $('newpass');
+  if (!recovering || !user || button.disabled) return;
+  if (password.value.length < 12) {
+    say('Use at least 12 characters.');
+    return;
+  }
+
+  const recoveringUser = user.id;
+  button.disabled = true;
+  return run(async () => {
+    try {
+      const result = check(await db.auth.updateUser({ password: password.value }));
+      if (!recovering || user?.id !== recoveringUser) return;
+      password.value = '';
+      recovering = false;
+      await show({ user: result.user || user });
+      if (user) focusPageHeading();
+      say('Password updated.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+};
+db.auth.onAuthStateChange((event, session) => {
+  if (event === 'USER_UPDATED' && recovering) return;
+  setTimeout(() => run(async () => {
+    if (!recovering && user && user.id === session?.user?.id &&
+        (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN')) {
+      clearPdfLinks();
+      user = session.user;
+      $('identity').textContent = user.email;
+      return;
+    }
+    if (event === 'PASSWORD_RECOVERY') recovering = Boolean(session?.user);
+    await show(session);
+    if (event === 'INITIAL_SESSION' && focusAuthLinkFeedback) {
+      focusAuthLinkFeedback = false;
+      if (!user) $('auth-link-feedback').focus();
+    }
+    if (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') {
+      $('auth-link-feedback').hidden = true;
+    }
+    if (event === 'PASSWORD_RECOVERY' && recovering) {
+      const input = $('newpass');
+      input.focus({ preventScroll: true });
+      $('recovery').scrollIntoView({ block: 'center' });
+    }
+  }), 0);
+});
+
+function clearMembershipLists() {
+  for (const id of ['pending', 'members', 'verified', 'revoked', 'reinstatement', 'wardchoice']) {
+    $(id).replaceChildren();
+  }
+}
+
+function readOwnMemberships(uid) {
+  return db.from('memberships').select('id,ward_id,status').eq('user_id', uid);
+}
+
+function updateMembershipNotice() {
+  $('workflow-membership').hidden = !user || recovering ||
+    !['share', 'serve', 'trade'].includes(page) || !$('workflow-membership-message').textContent;
+}
+
+function updateSharingAccess(wards, memberships) {
+  const verifiedWards = new Set(memberships.filter(m => m.status === 'verified').map(m => m.ward_id));
+  const select = $('publishward');
+  const previous = select.value;
+  select.replaceChildren(new Option('Select verified ward', ''), ...wards
+    .filter(ward => verifiedWards.has(ward.ward_id))
+    .map(ward => new Option(ward.ward_name + ' — ' + ward.stake_name, ward.ward_id)));
+  if (previous && verifiedWards.has(previous)) select.value = previous;
+  else if (select.options.length === 2) select.selectedIndex = 1;
+
+  let message = '';
+  if (!verifiedWards.size) {
+    if (memberships.some(m => m.status === 'pending')) {
+      message = 'Your ward membership request is awaiting administrator approval.';
+    } else if (memberships.some(m => m.status === 'revoked')) {
+      message = 'Your ward membership has been revoked. Check your membership in Settings.';
+    } else {
+      message = 'A verified ward membership is required. Request membership in Settings.';
+    }
+  }
+  $('workflow-membership-message').textContent = message;
+  updateMembershipNotice();
+}
+
+async function loadSharingAccess() {
+  if (!user) return;
+  const uid = user.id, version = accountVersion, request = ++sharingAccessLoad;
+  try {
+    const result = await Promise.all([db.rpc('list_wards'), readOwnMemberships(uid)]);
+    if (version !== accountVersion || request !== sharingAccessLoad) return;
+    updateSharingAccess(...result.map(check));
+  } catch {
+    // Membership and error details remain available in Settings.
+  }
+}
+
+async function loadMembership(clearLists = false) {
+ const uid = user?.id;
+ if (!uid) return;
+ const version = accountVersion;
+ const request = ++membershipLoad;
+ const accessRequest = ++sharingAccessLoad;
+ const isCurrent = () => version === accountVersion && request === membershipLoad;
+ const status = $('membership-load-status');
+ if (clearLists) {
+   clearMembershipLists();
+   status.textContent = 'Loading membership…';
+ }
+ let wards, memberships, pending, verified, revoked, reinstatement;
+ try {
+   const results = await Promise.all([
+     db.rpc('list_wards'),
+     readOwnMemberships(uid),
+     db.rpc('list_pending_memberships'),
+     db.rpc('list_verified_memberships'),
+     db.rpc('list_revoked_assignments'),
+     db.rpc('list_revoked_memberships')
+   ]);
+   if (!isCurrent()) return;
+   [wards, memberships, pending, verified, revoked, reinstatement] = results.map(check);
+ } catch (error) {
+   if (!isCurrent()) return;
+   status.textContent = 'Could not load membership.';
+   throw error;
+ }
+ status.textContent = '';
+ const names=new Map(wards.map(w=>[w.ward_id,w.ward_name+' — '+w.stake_name]));
+ $('wardchoice').replaceChildren(new Option('Select a ward',''),...wards.filter(w=>!memberships.some(m=>m.ward_id===w.ward_id)).map(w=>new Option(names.get(w.ward_id),w.ward_id)));
+ if (accessRequest === sharingAccessLoad) updateSharingAccess(wards, memberships);
+ $('reinstatement').replaceChildren(...reinstatement.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name;if(m.user_id!==uid)action(x,'Reinstate membership','reinstate_membership',{p_membership_id:m.membership_id},loadMembership,'Restore verified membership and membership-based access?');return x}));if(!reinstatement.length)$('reinstatement').textContent='No authorized entries.';
+ $('members').replaceChildren(...memberships.map(m=>{const x=document.createElement('p');x.textContent=(names.get(m.ward_id)||m.ward_id)+' — '+m.status;return x}));
+ $('verified').replaceChildren(...verified.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name; if(m.user_id!==uid)action(x,'Revoke membership','revoke_membership',{p_membership_id:m.membership_id},loadMembership,'Revoke verified membership? Existing assignments will not be released.');return x})); if(!verified.length)$('verified').textContent='No authorized entries.'; $('revoked').replaceChildren(...revoked.map(m=>{const x=document.createElement('p');x.textContent=m.deceased_name+' — '+m.ordinance_type+' — '+m.assignment_status;if (m.sharing_method === 'card' && m.assignment_status === 'return_pending') {
+  x.textContent = m.deceased_name + ' — ' + m.ordinance_type + ' — On hold';
+  action(x, 'Confirm incomplete and repost', 'repost_held_pdf_card',
+    {p_ordinance_id: m.ordinance_id, p_confirmed_incomplete: true}, loadMembership,
+    'Confirm that you checked the Church records and the ordinance is incomplete. Repost the card under the original sharer?');
+} else if (m.sharing_method === 'familysearch') {
+  action(x,'Place on hold','hold_revoked_assignment',{p_ordinance_id:m.ordinance_id},loadMembership,'Hold this assignment for contributor review?');
+}return x}));if(!revoked.length)$('revoked').textContent='No affected assignments visible.'; $('pending').replaceChildren(...pending.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name+' — pending '; for(const d of ['approve','reject']) action(x,d==='approve'?'Approve':'Reject', 'review_membership',{p_membership_id:m.membership_id,p_decision:d},()=>loadMembership(), 'Confirm '+d+' membership?');return x}));
+}
+$('request').onclick=()=>run(async()=>{if(!$('wardchoice').value)throw Error('Select a ward.');$('request').disabled=true;try{check(await db.rpc('request_membership',{p_ward_id:$('wardchoice').value}));await loadMembership();say('Membership requested.')}finally{$('request').disabled=false}});
+$('refresh').onclick=()=>run(() => loadMembership(true));
+
+function action(parent,label,rpc,args,refresh,question){const b=document.createElement('button');b.textContent=label;b.style.margin='4px';b.onclick=()=>run(async()=>{if(question&&!await ask(b,question))return;b.disabled=true;try{check(await db.rpc(rpc,args));await refresh();say(label+' — successful.')}catch(e){if(b.isConnected){const msg=document.createElement('p');msg.setAttribute('role','alert');msg.textContent=e.message||'Request failed';b.after(msg)}throw e}finally{b.disabled=false}});parent.append(b)}
+function addClaimChat(box, ordinance, uid) {
+  const details = document.createElement('details');
+  details.className = 'claim-chat';
+  const title = document.createElement('summary');
+  title.textContent = 'Private chat';
+  const partner = document.createElement('p');
+  const name = document.createElement('strong');
+  partner.append(name);
+  const gratitude = document.createElement('button');
+  gratitude.type = 'button';
+  gratitude.textContent = 'Circle of Gratitude';
+  gratitude.setAttribute('aria-expanded', 'false');
+  gratitude.hidden = true;
+  const gratitudeHelp = document.createElement('p');
+  gratitudeHelp.textContent = 'Send a private thank-you.';
+  gratitudeHelp.hidden = true;
+  const history = document.createElement('div');
+  history.className = 'chat-history';
+  history.tabIndex = 0;
+  history.setAttribute('role', 'region');
+  history.setAttribute('aria-label', 'Conversation messages');
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  const refresh = document.createElement('button');
+  refresh.type = 'button';
+  refresh.textContent = 'Refresh chat';
+  let claimId, timer, savedHistory, loading, sending = false, chatAvailable = false;
+  const active = () => user?.id === uid && details.isConnected && details.open;
+
+  function composer(label, buttonLabel) {
+    const form = document.createElement('form');
+    form.hidden = true;
+    const field = document.createElement('label');
+    field.textContent = label;
+    const input = document.createElement('textarea');
+    input.required = true;
+    input.maxLength = 1000;
+    field.append(input);
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = buttonLabel;
+    form.append(field, send);
+    return { form, input, send };
+  }
+
+  const chat = composer('Message', 'Send message');
+  const thanks = composer('Thank-you message', 'Send thank-you');
+  gratitude.onclick = () => {
+    thanks.form.hidden = !thanks.form.hidden;
+    gratitude.setAttribute('aria-expanded', String(!thanks.form.hidden));
+    if (!thanks.form.hidden) thanks.input.focus();
+  };
+
+  function render(result) {
+    if (!result || (claimId && claimId !== result.claim_id)) {
+      chatAvailable = false;
+      partner.hidden = gratitude.hidden = gratitudeHelp.hidden = chat.form.hidden = thanks.form.hidden = true;
+      gratitude.setAttribute('aria-expanded', 'false');
+      history.replaceChildren();
+      savedHistory = undefined;
+      status.textContent = 'This conversation is unavailable. Refresh the ordinance list to see its current assignment.';
+      return;
+    }
+    claimId = result.claim_id;
+    chatAvailable = result.can_write;
+    partner.hidden = false;
+    name.textContent = result.partner_name;
+    chat.form.hidden = !result.can_write;
+    gratitude.hidden = gratitudeHelp.hidden = !result.can_thank;
+    if (!result.can_thank) {
+      thanks.form.hidden = true;
+      gratitude.setAttribute('aria-expanded', 'false');
+    }
+    if (!result.can_write) status.textContent = 'You can read past thank-yous here. Sending is unavailable.';
+
+    const signature = JSON.stringify([result.partner_name, result.messages]);
+    if (signature === savedHistory) return;
+    savedHistory = signature;
+    const messages = result.messages.map(message => {
+      const item = document.createElement('div');
+      item.className = 'message';
+      const heading = document.createElement('strong');
+      const author = message.mine ? 'You' : result.partner_name;
+      const label = message.is_gratitude ? ' · Circle of Gratitude' : '';
+      heading.textContent = author + label + ' · ' + new Date(message.created_at).toLocaleString();
+      const body = document.createElement('p');
+      body.textContent = message.message;
+      item.append(heading, body);
+      return item;
+    });
+    history.replaceChildren(...(messages.length ? messages : [document.createTextNode('No messages yet.')]));
+    history.scrollTop = history.scrollHeight;
+  }
+
+  async function update(manual = false) {
+    if (!active()) return;
+    if (loading) return loading;
+    if (manual) status.textContent = 'Loading chat…';
+    loading = (async () => {
+      try {
+        const result = check(await db.rpc('get_claim_chat', {p_ordinance_id: ordinance.id}));
+        if (!active()) return;
+        if (manual) status.textContent = '';
+        render(result);
+      } catch {
+        if (!active()) return;
+        if (manual) status.textContent = 'Could not load chat. Try Refresh chat.';
+      } finally {
+        loading = null;
+      }
+    })();
+    return loading;
+  }
+
+  function connectComposer(composition, isGratitude) {
+    composition.form.onsubmit = async event => {
+      event.preventDefault();
+      const message = composition.input.value.trim();
+      if (!active() || !chatAvailable || sending || !message) return;
+      sending = true;
+      composition.send.disabled = true;
+      try {
+        check(await db.rpc('send_claim_chat', {
+          p_ordinance_id: ordinance.id, p_claim_id: claimId, p_message: message,
+          p_is_gratitude: isGratitude
+        }));
+        if (!active()) return;
+        composition.input.value = '';
+        if (loading) await loading;
+        await update();
+        if (active()) status.textContent = isGratitude ? 'Thank-you sent.' : 'Message sent.';
+      } catch {
+        if (!active()) return;
+        await update();
+        if (active()) status.textContent = 'Could not send. Check whether the conversation is still available and try again.';
+      } finally {
+        sending = false;
+        composition.send.disabled = false;
+      }
+    };
+  }
+
+  connectComposer(chat, false);
+  connectComposer(thanks, true);
+  refresh.onclick = () => update(true);
+  details.ontoggle = () => {
+    clearInterval(timer);
+    if (!active()) return;
+    update(true);
+    timer = setInterval(() => {
+      if (!active()) clearInterval(timer);
+      else if (!document.hidden) update();
+    }, 15000);
+  };
+  details.append(title, partner, gratitude, gratitudeHelp, thanks.form, history, chat.form, refresh, status);
+  box.append(details);
+}
+const confirmCardReturn = 'Confirm the ordinance has not been performed and you will no longer use this card. Return it to the sharer now?';
+
+function addRevokedPdfReturns(root, cards) {
+  for (const card of cards) {
+    const box = document.createElement('div');
+    box.className = 'cardline';
+    const title = document.createElement('h3');
+    const claimedDate = card.claimed_at ? new Date(card.claimed_at).toLocaleString() : '';
+    title.textContent = card.ordinance_type + (claimedDate ? ' — assigned ' + claimedDate : '');
+    box.append(title);
+    const status = document.createElement('p');
+    status.textContent = 'On hold — awaiting administrator review';
+    box.append(status);
+    action(box, 'Return PDF card', 'request_ordinance_return',
+      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn);
+    root.append(box);
+  }
+}
+
+function filterServeOpportunities() {
+  const type = $('serve-type').value;
+  const name = $('serve-name').value.trim().toLocaleLowerCase();
+  const cards = $('ordinances').querySelectorAll('.cardline');
+  let matches = 0;
+  for (const card of cards) {
+    const cardName = card.querySelector('h3').textContent.toLocaleLowerCase();
+    card.hidden = (type !== '' && card.dataset.ordinanceType !== type) || !cardName.includes(name);
+    if (!card.hidden) matches++;
+  }
+
+  const noMatches = cards.length > 0 && matches === 0;
+  $('serve-no-matches').hidden = !noMatches;
+  return noMatches;
+}
+
+async function loadOrdinances(clearList = false, focusCardId = null) {
+  clearPdfLinks();
+  if (!user) return;
+  const uid = user.id, request = ++ordinanceLoad;
+  const root = $('ordinances');
+  if (clearList) {
+    const status = document.createElement('p');
+    status.id = 'ordinance-load-status';
+    root.replaceChildren(status);
+    $('serve-no-matches').hidden = true;
+  }
+  const loading = $('ordinance-load-status');
+  const announcement = $('ordinance-announcement');
+  const visible = !$('workflow').hidden;
+  if (loading) loading.textContent = 'Loading ordinances…';
+  if (visible) announcement.textContent = 'Loading ordinances…';
+
+  let rows, returnableCards;
+  let verifiedWards = new Set();
+  try {
+    const [ordinances, revokedCards] = await Promise.all([
+      db.from('shared_ordinances').select('id,contributor_id,volunteer_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only').order('created_at', { ascending: false }),
+      page === 'service' ? db.rpc('list_revoked_pdf_cards_for_return') : Promise.resolve({ data: [] })
+    ]);
+    rows = check(ordinances);
+    returnableCards = check(revokedCards);
+    if (user?.id !== uid || request !== ordinanceLoad) return;
+    if (['activity', 'share'].includes(page) && rows.some(row =>
+      row.contributor_id === uid && row.contributor_suspended &&
+      row.status === 'available' && !row.volunteer_id
+    )) {
+      const memberships = check(await db.from('memberships').select('ward_id,status').eq('user_id', uid));
+      verifiedWards = new Set(memberships.filter(membership => membership.status === 'verified').map(membership => membership.ward_id));
+    }
+  } catch (error) {
+    if (user?.id !== uid || request !== ordinanceLoad) return;
+    if (loading) loading.textContent = 'Could not load ordinances.';
+    announcement.textContent = '';
+    throw error;
+  }
+  if (user?.id !== uid || request !== ordinanceLoad) return;
+  let focusedCardHeading;
+  root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';if(page==='serve')box.dataset.ordinanceType=r.ordinance_type;const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
+if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
+const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
+  const canRestore = verifiedWards.has(r.ward_id);
+  const note = document.createElement('p');
+  note.textContent = canRestore
+    ? 'Your membership is verified again. Choose Restore Sharing to make this name available.'
+    : 'Your membership in the contributing ward must be reinstated before you can restore sharing.';
+  box.append(note);
+  if (canRestore) {
+    a('Restore Sharing', 'restore_suspended_ordinance', {}, 'Restore sharing of this name with eligible volunteers?');
+  }
+}
+if(!own&&!assigned&&r.status==='available'&&!r.contributor_suspended){const consent=document.createElement('input');consent.type='checkbox';consent.className='check';if(r.sharing_method==='familysearch'){const label=document.createElement('label');label.append(consent,document.createTextNode(' Allow the contributor to see my account email for the FamilySearch invitation (optional).'));box.append(label);}const b=document.createElement('button');b.textContent='Claim';b.onclick=()=>run(async()=>{if(!await ask(b,'Claim this ordinance?'))return;b.disabled=true;try{check(await db.rpc('claim_ordinance',{p_ordinance_id:r.id,p_contact_consent:r.sharing_method==='familysearch'&&consent.checked}));await loadOrdinances();say('Claim — successful.')}finally{b.disabled=false}});box.append(b);}if(own&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent'].includes(r.status)){const b=document.createElement('button');b.textContent='Show consented email';const out=document.createElement('p');out.setAttribute('role','status');b.onclick=()=>run(async()=>{out.textContent='';b.disabled=true;try{const address=check(await db.rpc('get_volunteer_email',{p_ordinance_id:r.id}));if(user?.id===uid&&box.isConnected)out.textContent=address||'No consented email available. Coordinate separately.';}finally{b.disabled=false}});box.append(b,out);}if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
+    ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
+  addClaimChat(box, r, uid);
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)a('Withdraw','withdraw_ordinance',{},'Withdraw this ordinance?');if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
+  a('Return PDF card', 'request_ordinance_return', {}, confirmCardReturn);
+}
+if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if(r.sharing_method==='card'&&(own||(assigned&&!r.return_held_at))&&['draft','available','ready_to_perform','return_pending'].includes(r.status)){const b=document.createElement('button');b.textContent='Prepare test PDF';b.onclick=()=>run(async()=>{b.disabled=true;const pdfVersion=pdfAccessVersion;try{const blob=await downloadCard(r.id);if(!blob)throw Error('The PDF has not been uploaded.');if(user?.id!==uid||request!==ordinanceLoad||pdfVersion!==pdfAccessVersion||!box.isConnected)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(r.deceased_name.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'temple-card')+'.pdf';link.textContent='Save PDF';link.className='btn';const previous=box.querySelector('.pdfsave');if(previous){URL.revokeObjectURL(previous.dataset.url);previous.remove()}const wrap=document.createElement('div');wrap.className='pdfsave';wrap.dataset.url=url;wrap.append(link);b.after(wrap);setTimeout(()=>{URL.revokeObjectURL(url);wrap.remove()},30000);link.onclick=()=>{say('PDF save requested. Check your Downloads folder.');};say('PDF ready. Click Save PDF beside this entry.')}finally{b.disabled=false}});box.append(b);if(own&&r.status==='draft') {const note=document.createElement('p');note.textContent='Unpublished draft. Batch drafts must be published through the batch workflow.';box.append(note);}}root.append(box)}addRevokedPdfReturns(root, returnableCards);
+  const hasOrdinances = root.children.length > 0;
+  if (!hasOrdinances) root.textContent = 'No visible test ordinances.';
+  const noMatches = page === 'serve' && filterServeOpportunities();
+  if (visible) {
+    announcement.textContent = noMatches ? $('serve-no-matches').textContent
+      : hasOrdinances ? 'Ordinances loaded.' : 'No visible test ordinances.';
+  }
+  if (focusCardId) {
+    if (focusedCardHeading) {
+      focusedCardHeading.tabIndex = -1;
+      focusedCardHeading.focus({ preventScroll: true });
+      focusedCardHeading.scrollIntoView({ block: 'center' });
+    } else {
+      const note = document.createElement('p');
+      note.className = 'notice';
+      note.textContent = 'This trade card is no longer available to download.';
+      root.prepend(note);
+      announcement.textContent = note.textContent;
+    }
+  }
+}
+$('reload').onclick=()=>run(() => loadOrdinances(true));
+$('method').onchange=()=>{$('filelabel').hidden=$('method').value!=='card';if($('method').value!=='card')$('pdf').value='';reviewed=false;renderBatch()};
+let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
+function clearBatchForAccountChange() {
+  $('deceased').value = '';
+  $('pdf').value = '';
+  $('localstatus').textContent = '';
+  $('method').value = 'familysearch';
+  $('filelabel').hidden = true;
+  $('publishward').selectedIndex = 0;
+  $('otype').selectedIndex = 0;
+  $('scope').selectedIndex = 0;
+  $('shareform').querySelector('.inlineconfirm')?.remove();
+  resetBatch();
+}
+
+function resetBatch(){if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;reviewed=false;editing=null;rejectedPdf=null;renderBatch();}
+function updateDuplicateWarning() {
+  const seen = new Map();
+  const duplicates = new Set();
+  for (const group of groups) {
+    for (const name of group.names) {
+      const key = JSON.stringify([name.normalize('NFC').toLowerCase(), group.type]);
+      if (seen.has(key)) {
+        duplicates.add(seen.get(key));
+      } else {
+        seen.set(key, name + ' — ' + group.type);
+      }
+    }
+  }
+
+  const warning = $('duplicatewarning');
+  const text = duplicates.size
+    ? 'Possible duplicate names: ' + [...duplicates].join('; ') + '. Verify that these are distinct opportunities before publishing.'
+    : '';
+  if (warning.textContent !== text) warning.textContent = text;
+}
+function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
+  const label = document.createElement('label');
+  label.textContent = 'Choose a replacement PDF for ' + g.names[0];
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/pdf,.pdf';
+  input.onchange = () => run(async () => {
+    const version = accountVersion;
+    const file = input.files[0];
+    const plausible = await isPlausiblePdf(file);
+    if (version !== accountVersion || !input.isConnected || input.files[0] !== file) return;
+    if (!plausible) {
+      throw Error('Choose a readable PDF up to 5 MiB.');
+    }
+    g.file = file;
+    rejectedPdf = null;
+    $('batchhint').textContent = 'Replacement selected. Publish this batch again.';
+    $('localstatus').textContent = '';
+    renderBatch();
+  });
+  label.append(input);
+  box.append(label);
+}
+root.append(box)});updateDuplicateWarning();$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf'])$(id).disabled=frozen||busy;}
+async function addGroup(){const version=accountVersion;const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'){
+  const plausible = names.length === 1 && await isPlausiblePdf(file);
+  if (version !== accountVersion) return;
+  if (!plausible) throw Error('Choose one name and a valid PDF up to 5 MB.');
+}const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};const count = groups.reduce((total, group, index) => total + (index === editing ? 0 : group.names.length), 0) + names.length;
+const limit = method === 'card' ? 12 : 100;
+if (count > limit) {
+  throw Error(method === 'card' ? 'A submission can include at most 12 PDF cards.' : 'Maximum 100 opportunities.');
+}
+if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
+$('addgroup').onclick=()=>run(addGroup);
+$('review').onclick=()=>run(async()=>{const version=accountVersion;if($('deceased').value.trim())await addGroup();if(version!==accountVersion)return;if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
+$('deceased').oninput=()=>{reviewed=false;$('batchhint').textContent='';$('localstatus').textContent='';renderBatch()};
+$('publish').onclick = () => run(async () => {
+  if (busy || !groups.length || (!reviewed && !frozen)) return;
+  const version = accountVersion;
+  const isCurrent = () => version === accountVersion;
+  if (!await ask($('publish'), 'Publish this batch?') || !isCurrent()) return;
+
+  busy = true;
+  frozen = true;
+  const submissionKey = batchKey ||= crypto.randomUUID();
+  const submittedGroups = groups.slice();
+  renderBatch();
+  try {
+    const entries = submittedGroups.flatMap(group => group.names.map(name => ({
+      ward_id: group.ward,
+      deceased_name: name,
+      ordinance_type: group.type,
+      sharing_scope: group.scope,
+      sharing_method: group.method
+    })));
+    if (submittedGroups[0].method === 'card') {
+      const ids = check(await db.rpc('prepare_card_batch', { p_submission_key: submissionKey, p_entries: entries }));
+      for (let i = 0; i < ids.length; i++) {
+        if (!isCurrent()) return;
+        const existing = await downloadCard(ids[i]);
+        if (!isCurrent()) return;
+        if (existing) {
+          const stored = new Uint8Array(await existing.arrayBuffer());
+          const selected = new Uint8Array(await submittedGroups[i].file.arrayBuffer());
+          if (stored.length !== selected.length || stored.some((byte, j) => byte !== selected[j])) {
+            throw Error('Existing PDF differs. Contact an administrator.');
+          }
+          continue;
+        }
+        try {
+          await uploadCard(ids[i], submittedGroups[i].file);
+        } catch (error) {
+          if (isCurrent() && error.replacePdf) rejectedPdf = i;
+          throw error;
+        }
+      }
+      if (!isCurrent()) return;
+      check(await db.rpc('publish_card_batch', { p_submission_key: submissionKey }));
+    } else {
+      check(await db.rpc('publish_ordinance_batch', { p_submission_key: submissionKey, p_entries: entries }));
+    }
+    if (!isCurrent()) return;
+    resetBatch();
+    say('Batch published successfully.');
+    $('batchhint').textContent = 'Batch published successfully.';
+  } catch (error) {
+    if (!isCurrent()) return;
+    const guidance = rejectedPdf === null
+      ? 'Publication could not be confirmed. Retry this same batch.'
+      : 'Select a replacement PDF for the highlighted entry.';
+    $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
+    throw error;
+  } finally {
+    if (isCurrent()) {
+      busy = false;
+      renderBatch();
+    }
+  }
+  await loadOrdinances();
+});
+function ask(button, question) {
+  return new Promise(resolve => {
+    if (button.disabled || button.parentElement.querySelector('.inlineconfirm')) {
+      resolve(false);
+      return;
+    }
+
+    button.disabled = true;
+    const confirmation = document.createElement('div');
+    confirmation.className = 'inlineconfirm';
+    confirmation.setAttribute('role', 'group');
+    confirmation.setAttribute('aria-label', question);
+
+    const prompt = document.createElement('p');
+    prompt.textContent = question;
+    const confirm = document.createElement('button');
+    confirm.textContent = 'Confirm';
+    const cancel = document.createElement('button');
+    cancel.textContent = 'Cancel';
+    cancel.className = 'secondary';
+
+    function finish(confirmed) {
+      confirmation.remove();
+      button.disabled = false;
+      button.focus();
+      resolve(confirmed);
+    }
+
+    confirm.onclick = () => finish(true);
+    cancel.onclick = () => finish(false);
+    confirmation.onkeydown = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finish(false);
+      }
+    };
+    confirmation.append(prompt, confirm, cancel);
+    button.after(confirmation);
+    cancel.focus();
+  });
+}
+let tradeLoad = 0;
+let tradeRequestLoad = 0;
+
+function showTradeRequestCount(count) {
+  const badge = $('trade-request-count');
+  badge.hidden = count === 0;
+  badge.textContent = count ? String(count) : '';
+  $('trade-review').hidden = count === 0;
+  const announcement = $('trade-request-announcement');
+  const summary = count ? count + (count === 1 ? ' incoming trade request' : ' incoming trade requests') : '';
+  if (announcement.textContent !== summary) announcement.textContent = summary;
+}
+
+function clearTradeRequestCount() {
+  tradeRequestLoad++;
+  showTradeRequestCount(0);
+}
+
+async function refreshTradeRequestCount() {
+  if (!user || recovering || document.hidden) return;
+  const request = ++tradeRequestLoad;
+  try {
+    const count = check(await db.rpc('count_incoming_family_trades'));
+    if (request === tradeRequestLoad && Number.isSafeInteger(count) && count >= 0) showTradeRequestCount(count);
+  } catch {
+    // The next refresh can retry without interrupting the current view.
+  }
+}
+
+document.addEventListener('visibilitychange', refreshTradeRequestCount);
+setInterval(refreshTradeRequestCount, 30000);
+let tradeBusy = false;
+let tradeSubmission = null;
+
+function clearTradeLists() {
+  for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) $(id).replaceChildren();
+}
+
+function clearTradeAccount() {
+  tradeLoad++;
+  clearTradeRequestCount();
+  tradeBusy = false;
+  tradeSubmission = null;
+  $('trade-form').reset();
+  $('trade-ward').replaceChildren();
+  $('trade-post').disabled = true;
+  $('trade-status').textContent = '';
+  clearTradeLists();
+}
+
+function tradeCard(title, description) {
+  const box = document.createElement('div');
+  box.className = 'cardline';
+  const heading = document.createElement('h4');
+  heading.textContent = title;
+  const text = document.createElement('p');
+  text.textContent = description;
+  box.append(heading, text);
+  return box;
+}
+
+function tradeAction(box, label, rpc, args, question) {
+  action(box, label, rpc, args, () => loadFamilyTrades(), question);
+}
+
+function addTradeDraftActions(box, offer) {
+  if (offer.has_pdf) {
+    tradeAction(box, 'Post saved offer', 'open_family_trade_offer',
+      {p_card_id: offer.id}, 'Post this offer for eligible members to browse?');
+    return;
+  }
+  const form = document.createElement('form');
+  const label = document.createElement('label');
+  const file = document.createElement('input');
+  file.type = 'file';
+  file.accept = 'application/pdf,.pdf';
+  file.required = true;
+  label.append('PDF', file);
+  const submit = document.createElement('button');
+  submit.textContent = 'Upload and post';
+  form.append(label, submit);
+  form.onsubmit = event => {
+    event.preventDefault();
+    publishTrade(submit, file.files[0], async () => offer.id);
+  };
+  box.append(form);
+}
+
+async function publishTrade(button, pdf, getDraft) {
+  if (tradeBusy || !user) return;
+  const version = accountVersion;
+  tradeBusy = true;
+  button.disabled = true;
+  const status = $('trade-status');
+  try {
+    if (!await isPlausiblePdf(pdf)) throw Error('Choose a PDF file no larger than 5 MB.');
+    if (version !== accountVersion) return;
+    status.textContent = 'Saving your trade offer…';
+    const id = await getDraft();
+    if (version !== accountVersion) return;
+    await uploadCard(id, pdf);
+    if (version !== accountVersion) return;
+    check(await db.rpc('open_family_trade_offer', {p_card_id: id}));
+    if (version !== accountVersion) return;
+    if (button.id === 'trade-post') {
+      tradeSubmission = null;
+      const currentWard = $('trade-ward').value;
+      $('trade-form').reset();
+      $('trade-ward').value = currentWard;
+    }
+    await loadFamilyTrades();
+    if (version === accountVersion) status.textContent = 'Trade offer posted.';
+  } catch (error) {
+    if (version !== accountVersion) return;
+    const message = error.message || 'Could not post the offer.';
+    await loadFamilyTrades();
+    if (version === accountVersion) status.textContent = message;
+  } finally {
+    if (version === accountVersion) {
+      tradeBusy = false;
+      button.disabled = button.id === 'trade-post' && !$('trade-ward').value;
+    }
+  }
+}
+
+$('trade-form').onsubmit = event => {
+  event.preventDefault();
+  if ($('trade-post').disabled) return;
+  const payload = {
+    p_ward_id: $('trade-ward').value,
+    p_deceased_name: $('trade-name').value.trim(),
+    p_ordinance_type: $('trade-ordinance').value,
+    p_sharing_scope: $('trade-scope').value,
+    p_card_gender: $('trade-gender').value
+  };
+  const signature = JSON.stringify(payload);
+  publishTrade($('trade-post'), $('trade-pdf').files[0], async () => {
+    if (tradeSubmission?.signature !== signature) tradeSubmission = {signature, key: crypto.randomUUID()};
+    return check(await db.rpc('create_family_trade_offer', {...payload, p_submission_key: tradeSubmission.key}));
+  });
+};
+
+function renderTradeOffers(data, uid) {
+  const owned = $('trade-mine'), browse = $('trade-available'), requests = $('trade-exchanges');
+  const offers = new Map(data.my_offers.map(offer => [offer.id, offer]));
+  const labels = {draft: 'Draft', open: 'Open for trade', pending: 'Trade request pending'};
+
+  owned.replaceChildren(...data.my_offers.map(offer => {
+    const box = tradeCard(offer.name, offer.ordinance + ' · ' + offer.gender + ' card · ' + labels[offer.status]);
+    if (offer.status === 'draft') addTradeDraftActions(box, offer);
+    tradeAction(box, 'Withdraw offer', 'withdraw_ordinance', {p_ordinance_id: offer.id},
+      'Withdraw this offer and cancel any pending exchange for it?');
+    return box;
+  }));
+
+  browse.replaceChildren(...data.available.map(offer => {
+    const box = tradeCard(offer.ordinance, (offer.gender === 'male' ? 'Male' : 'Female') + ' card · ' +
+      (offer.scope === 'stake' ? 'Stake' : 'Ward'));
+    const matches = offer.compatible.filter(id => offers.has(id));
+    if (!matches.length) {
+      const note = document.createElement('p');
+      note.textContent = 'Post an eligible offer for the opposite card gender to request this trade.';
+      box.append(note);
+      return box;
+    }
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    label.append('Your card for this trade', select);
+    for (const id of matches) {
+      const mine = offers.get(id);
+      select.add(new Option(mine.name + ' · ' + mine.ordinance, id));
+    }
+    const request = document.createElement('button');
+    request.textContent = 'Request trade';
+    request.onclick = () => run(async () => {
+      const version = accountVersion;
+      const myCard = select.value;
+      if (!await ask(request, 'Request this exchange? Both cards stay private until the other member accepts.')) return;
+      if (version !== accountVersion || !request.isConnected) return;
+      request.disabled = true;
+      try {
+        check(await db.rpc('propose_family_trade', {p_my_card_id: myCard, p_other_card_id: offer.id}));
+        if (version === accountVersion) await loadFamilyTrades();
+      } finally {
+        request.disabled = false;
+      }
+    });
+    box.append(label, request);
+    return box;
+  }));
+
+  const exchanges = [...data.exchanges].sort((a, b) => Number(b.can_accept === true) - Number(a.can_accept === true));
+  requests.replaceChildren(...exchanges.map(exchange => {
+    const description = exchange.status === 'pending'
+      ? (exchange.sent_by_me ? 'Waiting for the other member to accept' : 'Trade request received')
+      : exchange.status === 'closed' ? 'Exchange closed'
+      : exchange.both_complete ? 'Both ordinances reported complete' : 'Accepted';
+    const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance + ' · ' + description);
+    const respond = (label, decision, question) => tradeAction(box, label, 'respond_family_trade',
+      {p_exchange_id: exchange.id, p_decision: decision}, question);
+    if (exchange.status === 'pending') {
+      if (exchange.sent_by_me) respond('Cancel request', 'cancel', 'Cancel this trade request?');
+      else {
+        if (exchange.can_accept) respond('Accept trade', 'accept',
+          'Accept this exchange? Each of you will receive access to the other member’s card.');
+        respond('Decline request', 'decline', 'Decline this trade request?');
+      }
+    }
+    if (exchange.status === 'accepted') {
+      if (exchange.assigned_card_id) {
+        const openCard = document.createElement('button');
+        openCard.type = 'button';
+        openCard.textContent = 'Open assigned PDF card';
+        openCard.onclick = () => go('service', exchange.assigned_card_id);
+        box.append(openCard);
+      }
+      addClaimChat(box, exchange, uid);
+    }
+    return box;
+  }));
+
+  if (!owned.children.length) owned.textContent = 'You have no open offers or drafts.';
+  if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
+  if (!requests.children.length) requests.textContent = 'You have no trade requests or exchanges.';
+}
+
+async function loadFamilyTrades(clearList = false) {
+  if (!user || page !== 'trade' || (clearList && tradeBusy)) return;
+  if (clearList) {
+    clearTradeLists();
+    $('trade-post').disabled = true;
+  }
+  const uid = user.id, request = ++tradeLoad;
+  const countRequest = ++tradeRequestLoad;
+  const current = () => user?.id === uid && request === tradeLoad && page === 'trade';
+  $('trade-status').textContent = 'Loading Family Name Trade…';
+  try {
+    const data = check(await db.rpc('list_family_name_trades'));
+    if (!current()) return;
+    const ward = $('trade-ward');
+    const previous = ward.value;
+    ward.replaceChildren(new Option('Select a verified ward', ''), ...data.wards.map(item => new Option(item.name, item.id)));
+    if (data.wards.some(item => item.id === previous)) ward.value = previous;
+    else if (data.wards.length === 1) ward.value = data.wards[0].id;
+    $('trade-post').disabled = !data.wards.length;
+    renderTradeOffers(data, uid);
+    if (countRequest === tradeRequestLoad) {
+      showTradeRequestCount(data.exchanges.filter(exchange => exchange.can_accept).length);
+    }
+    $('trade-status').textContent = '';
+    return true;
+  } catch {
+    if (current()) $('trade-status').textContent = 'Could not load Family Name Trade. Try refreshing.';
+  }
+}
+$('trade-refresh').onclick = () => {
+  loadSharingAccess();
+  loadFamilyTrades(true);
+};
+$('trade-review').onclick = async () => {
+  const version = accountVersion;
+  if (!await loadFamilyTrades(true) || version !== accountVersion || page !== 'trade') return;
+  const heading = $('trade-exchanges-title');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'center' });
+};
+
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
+function focusPageHeading() {
+  const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title' };
+  $(headings[page] || 'listtitle').focus({ preventScroll: true });
+}
+
+function go(p, focusCardId = null) {
+  if (busy || tradeBusy) {
+    say('Wait for the current publication request to finish before navigating.');
+    return;
+  }
+
+  clearPdfLinks();
+  ordinanceLoad++;
+  tradeLoad++;
+  if (p !== 'trade') clearTradeLists();
+  page = p;
+  const root = $('ordinances');
+  root.replaceChildren();
+  $('serve-no-matches').hidden = true;
+  $('ordinance-announcement').textContent = '';
+  applyPage();
+
+  if (!user && !recovering) {
+    const guidance = $('login-guidance');
+    guidance.hidden = p === 'home';
+    if (p !== 'home') {
+      const destination = document.querySelector(`nav button[onclick="go('${p}')"]`).textContent;
+      guidance.textContent = 'Sign in to open ' + destination + '.';
+      const title = $('login-title');
+      title.setAttribute('aria-describedby', guidance.id);
+      title.focus({ preventScroll: true });
+      const header = document.querySelector('header');
+      const offset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+      window.scrollTo(0, title.getBoundingClientRect().top + window.scrollY - offset - 12);
+      return;
+    }
+    $('login-title').removeAttribute('aria-describedby');
+  }
+
+  if (user && !recovering) {
+    focusPageHeading();
+    if (['share', 'serve', 'trade'].includes(p)) loadSharingAccess();
+    if (p === 'settings') {
+      run(() => loadMembership(true));
+    } else if (p === 'trade') {
+      run(() => loadFamilyTrades(true));
+    } else if (p !== 'home') {
+      run(() => loadOrdinances(true, focusCardId));
+    }
+  }
+  window.scrollTo(0, 0);
+}
+$('open-membership-settings').onclick = () => {
+  go('settings');
+  if (page !== 'settings' || !user || recovering) return;
+  const heading = $('membership-title');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'center' });
+};
+function updateServeFilters() {
+  const noMatches = filterServeOpportunities();
+  if ($('ordinances').querySelector('.cardline')) {
+    $('ordinance-announcement').textContent = noMatches
+      ? $('serve-no-matches').textContent
+      : 'Matching opportunities updated.';
+  }
+}
+$('serve-type').onchange = updateServeFilters;
+$('serve-name').oninput = updateServeFilters;
+$('listrefresh').onclick=()=>run(() => {
+  if (page === 'share' || page === 'serve') loadSharingAccess();
+  return loadOrdinances(true);
+});for(const id of ['publishward','otype','scope','pdf'])$(id).addEventListener('change',()=>{reviewed=false;$('batchhint').textContent='';renderBatch()});applyPage();
+</script></body></html>
