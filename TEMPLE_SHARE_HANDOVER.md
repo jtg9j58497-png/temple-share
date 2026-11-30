@@ -222,3 +222,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Batch review now warns when a saved name repeats for the same ordinance type, including across groups and with different capitalization. The warning updates when entries change. Contributors can still confirm publication with all entries intact.
 - The published HTML matched commit `e593873588bb9f99fb8541317042881f05bf375f`. Chromium tests with simulated Supabase responses verified matching and distinct types, removal, duplicate entries inside one group, and successful submission of all confirmed entries. The Serve filter checks also passed on the served HTML.
+
+## Batch retry across views
+
+- A failed publication keeps the same draft batch and submission key when a contributor leaves Share and returns in the same signed-in tab. While a publication request is pending, the page asks the contributor to wait before navigating. A failed list refresh after confirmed publication no longer marks the batch as unconfirmed.
+- The published HTML matched commit `b31120e22524cf93e3906509a430da46d1a36e80`. Chromium with simulated Supabase responses confirmed unchanged retry payloads after navigation, preservation of publication success after a failed list refresh, and replacement of a rejected PDF after leaving and returning. The duplicate-warning regression passed again.
