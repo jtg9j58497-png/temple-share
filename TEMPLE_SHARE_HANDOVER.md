@@ -337,3 +337,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Reproduced a stale Accept trade button while the Family Name Trade list was refreshing. Entering or manually refreshing the trade view now removes outdated offers and requests immediately and disables posting while it checks the verified ward. If refreshes overlap, only the latest response updates the list or enables posting.
 - The focused Chromium regression failed before the fix and passed after it, including an older response arriving after a newer response removed eligibility. The broader 22-run browser pass covered account navigation and recovery, settings and batch isolation, PDF publication and download, Serve filters, the legacy preview, chat and Circle of Gratitude, and Family Name Trade at 320 pixels. Browser responses used fictional fixtures. The trade screen had no violations in the selected axe checks.
+
+## Chat continuity during same-account session updates
+
+- A same-account token refresh or repeated sign-in notification previously refreshed the current view and discarded unsent chat text. These notifications now update the current account record while keeping the open conversation, unsent text and keyboard focus. Real sign-out, account changes and password recovery retain their existing handling.
+- Browsers still revoke prepared PDF links for these notifications, and a PDF request started before the notification cannot create a new link afterward. An ongoing assignments list request can finish normally.
+- The focused browser test failed before the fix and passed after it for ordinary claims and Family Name Trade. A separate browser test verified link revocation, interrupted downloads and a successful fresh download with the original bytes. Eight further checks passed for sign-in and recovery, account isolation, navigation, trade refresh and Circle of Gratitude.

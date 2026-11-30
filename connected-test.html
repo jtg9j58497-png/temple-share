@@ -39,6 +39,7 @@ const db=supabase.createClient('https://mxlwzrbqsvrujdyonjxb.supabase.co','sb_pu
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 let accountVersion = 0;
 let membershipLoad = 0;
+let pdfAccessVersion = 0;
 async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
 function check(r){if(r.error)throw r.error;return r.data}
 async function isPlausiblePdf(file) {
@@ -65,7 +66,7 @@ async function downloadCard(id) {
   const body = await result.error.context?.json().catch(() => null);
   throw new Error(body?.error || 'Could not download the PDF. Try again.');
 }
-function clearPdfLinks(){document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
+function clearPdfLinks(){pdfAccessVersion++;document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
 async function show(session) {
   clearPdfLinks();
   ordinanceLoad++;
@@ -190,6 +191,13 @@ $('recovery-form').onsubmit = event => {
 db.auth.onAuthStateChange((event, session) => {
   if (event === 'USER_UPDATED' && recovering) return;
   setTimeout(() => run(async () => {
+    if (!recovering && user && user.id === session?.user?.id &&
+        (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN')) {
+      clearPdfLinks();
+      user = session.user;
+      $('identity').textContent = user.email;
+      return;
+    }
     if (event === 'PASSWORD_RECOVERY') recovering = Boolean(session?.user);
     await show(session);
     if (event === 'INITIAL_SESSION' && focusAuthLinkFeedback) {
@@ -511,7 +519,7 @@ if(!own&&!assigned&&r.status==='available'&&!r.contributor_suspended){const cons
 } if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)a('Withdraw','withdraw_ordinance',{},'Withdraw this ordinance?');if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
   a('Return PDF card', 'request_ordinance_return', {}, confirmCardReturn);
 }
-if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if(r.sharing_method==='card'&&(own||(assigned&&!r.return_held_at))&&['draft','available','ready_to_perform','return_pending'].includes(r.status)){const b=document.createElement('button');b.textContent='Prepare test PDF';b.onclick=()=>run(async()=>{b.disabled=true;try{const blob=await downloadCard(r.id);if(!blob)throw Error('The PDF has not been uploaded.');if(user?.id!==uid||request!==ordinanceLoad||!box.isConnected)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(r.deceased_name.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'fictional-test-card')+'.pdf';link.textContent='Save PDF';link.className='btn';const previous=box.querySelector('.pdfsave');if(previous){URL.revokeObjectURL(previous.dataset.url);previous.remove()}const wrap=document.createElement('div');wrap.className='pdfsave';wrap.dataset.url=url;wrap.append(link);b.after(wrap);setTimeout(()=>{URL.revokeObjectURL(url);wrap.remove()},30000);link.onclick=()=>{say('PDF save requested. Check your Downloads folder.');};say('PDF ready. Click Save PDF beside this entry.')}finally{b.disabled=false}});box.append(b);if(own&&r.status==='draft') {const note=document.createElement('p');note.textContent='Unpublished draft. Batch drafts must be published through the batch workflow.';box.append(note);}}root.append(box)}addRevokedPdfReturns(root, returnableCards);
+if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if(r.sharing_method==='card'&&(own||(assigned&&!r.return_held_at))&&['draft','available','ready_to_perform','return_pending'].includes(r.status)){const b=document.createElement('button');b.textContent='Prepare test PDF';b.onclick=()=>run(async()=>{b.disabled=true;const pdfVersion=pdfAccessVersion;try{const blob=await downloadCard(r.id);if(!blob)throw Error('The PDF has not been uploaded.');if(user?.id!==uid||request!==ordinanceLoad||pdfVersion!==pdfAccessVersion||!box.isConnected)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=(r.deceased_name.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,80)||'fictional-test-card')+'.pdf';link.textContent='Save PDF';link.className='btn';const previous=box.querySelector('.pdfsave');if(previous){URL.revokeObjectURL(previous.dataset.url);previous.remove()}const wrap=document.createElement('div');wrap.className='pdfsave';wrap.dataset.url=url;wrap.append(link);b.after(wrap);setTimeout(()=>{URL.revokeObjectURL(url);wrap.remove()},30000);link.onclick=()=>{say('PDF save requested. Check your Downloads folder.');};say('PDF ready. Click Save PDF beside this entry.')}finally{b.disabled=false}});box.append(b);if(own&&r.status==='draft') {const note=document.createElement('p');note.textContent='Unpublished draft. Batch drafts must be published through the batch workflow.';box.append(note);}}root.append(box)}addRevokedPdfReturns(root, returnableCards);
   const hasOrdinances = root.children.length > 0;
   if (!hasOrdinances) root.textContent = 'No visible test ordinances.';
   const noMatches = page === 'serve' && filterServeOpportunities();
