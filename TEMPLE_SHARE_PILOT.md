@@ -45,6 +45,12 @@ The build and JavaScript checks verified that registration controls were removed
 - Reporting one card complete kept Circle of Gratitude unavailable. Reporting both complete ended assigned-card downloads and opened private thank-yous in the trade conversation. The recipient could read the thank-you.
 - After adjusting the two fictional closure times past 72 hours, the retention endpoint deleted both files. Cleanup left zero accounts, sessions, stakes, cards, offers, exchanges, messages, or files. The test used the hosted APIs and sent no invitation emails.
 
+### Hosted pilot ward approval rehearsal
+
+- A fictional applicant requested membership. The assigned ward administrator could see the request. An administrator from another ward in the same stake and the applicant could neither see the pending review entry nor approve it. Duplicate requests and attempts to create PDF or trade drafts while pending were rejected.
+- The scoped administrator approved the request. The applicant's original signed-in session could then create both types of draft. The other administrator could not revoke the verified membership. When the scoped administrator revoked it, the same applicant session again could not create either type of draft.
+- The private audit history recorded approval followed by revocation with the correct actor and membership. Cleanup found zero accounts, sessions, wards, memberships, administrator assignments, drafts, audit rows, and files. The hosted check sent no email and uploaded no PDF.
+
 ## Run the pilot
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
