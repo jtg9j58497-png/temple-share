@@ -45,17 +45,17 @@ Current Stage 11A.7 session: 44 cumulative checks reported, mostly configuration
 4. Remaining security/privacy: private data exposure, historical gratitude policy decision, admin authority/scope/audit trail, least privilege, abuse controls, leaked-password protection, logs without personal data.
 5. Reliability: backup/restore rehearsal, migration tracking, failure recovery, automated tests, deployment verification.
 6. FamilySearch production authorization and workflow; no unofficial integration or claims of approval. Notifications/email with consent and privacy. UX/accessibility and name fields, policies, visual design, pilot and production readiness. Keep these as backlog, not implemented claims.
-7. After testing is complete, add **Family Name Trade** to Temple Share. See the feature brief below.
+7. **Family Name Trade** is available in the connected prototype. See the trade checkpoint below.
 
-## Family Name Trade — after testing
+## Family Name Trade
 
 **Proposed site description:** Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.
 
 Members can offer family names and ordinance cards for work they need someone else to do, and find another member willing to exchange. For example, Sally needs help with ordinances for her male ancestors, and Mike needs help with ordinances for his female ancestors. They agree to exchange cards so each can help with the other's family work. The exchange is voluntary and assumes the existing Temple Share membership and private card protections.
 
-The owner asked to schedule this feature after completion of testing. This entry records the feature request and proposed copy. Implementation is deferred.
+The exchange workflow uses one PDF card per participant and the existing private PDF upload and download paths.
 
-**Agreed private chat design.** A sharer and server will have one private on-site conversation after a claim or, for Family Name Trade, after both members agree to the exchange. Chat will work without sharing email addresses. Circle of Gratitude will be a thank-you option within the same conversation after reported completion. The connected prototype now supports this conversation for claimed names. Chat for Family Name Trade is pending implementation of the trade workflow.
+**Agreed private chat design.** A sharer and server will have one private on-site conversation after a claim or, for Family Name Trade, after both members agree to the exchange. Chat will work without sharing email addresses. Circle of Gratitude will be a thank-you option within the same conversation after reported completion. The connected prototype supports private conversations for claimed names and accepted trades.
 
 **Circle of Gratitude in chat.** After reported completion, show a visible **Circle of Gratitude** button near the top of the conversation with the text “Send a private thank-you.” Either participant can use it to open a thank-you composer in the same thread.
 
@@ -314,3 +314,10 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The owner clarified that Star, Moon and Sun were intended as badges for members based on thank-yous received. The owner chose to set aside badges. The composer now accepts a plain thank-you, and the thread displays the message with its Circle of Gratitude label. Earlier thank-you text remains readable.
 - Browser checks confirmed that regular chat works before completion and that the Circle of Gratitude button opens a plain message field after completion. Database checks confirmed that new and cached clients can send a plain thank-you, earlier messages remain readable, and participant and completion checks still apply.
+
+## Family Name Trade implementation and verification
+
+- Verified members can post one fictional PDF per offer and request a reciprocal exchange for a card of the opposite gender within both offers’ approved ward or stake scopes. Browsing shows ordinance type and card gender. Family names and PDFs are available to the other member only after acceptance. Requests can be declined or canceled, and offers can be withdrawn. A returned PDF goes back to its original trade channel.
+- Acceptance assigns both cards in one transaction. Participants can save their assigned PDF or report completion under My Temple Service. Family Name Trade shows one private chat for both participants without email disclosure. Circle of Gratitude opens after both report completion.
+- A real hosted browser rehearsal verified both fictional PDF uploads, HTTP 403 for the other member’s download before acceptance, exact-byte downloads on both sides after acceptance, the shared chat, and a private thank-you after both completions. The two completed fictional cards remain in the isolated rehearsal project. The test accounts were disabled and their sessions removed.
+- Rolled-back database tests covered draft and proposal retries, missing PDFs, attempts to publish or claim trade offers through the ordinary workflow, opposite-gender matching, participant-only access, ward and stake boundaries, permission grants, revocation before acceptance, decline and return. The ordinary private chat and plain thank-you browser regression also passed.
