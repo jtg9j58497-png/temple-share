@@ -440,3 +440,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Share, Serve, and Family Name Trade show account-specific guidance when the member has no verified ward. The notice identifies pending approval, revocation, or the need for a membership request. Its shortcut focuses Ward membership in Settings.
 - Opening or refreshing these views checks current membership. Share preserves a valid selected ward and adds newly verified wards to the publishing selector. Supabase continues to enforce all existing permissions.
 - Browser checks covered all three states, the Settings shortcut and keyboard focus, a simulated approval followed by refresh, and the 320-pixel layout. Settings and batch account isolation, the 12-card submission boundary, and incoming trade navigation also passed.
+
+## Hosted browser check of the ward verification notices
+
+- Used the published browser assets from `dea261794d167331da0da9f7d02ff920dacd2f76` and pointed the app at the isolated hosted rehearsal project. The fictional applicant signed in, saw the missing-membership notice in Share, followed the shortcut to Ward membership, and requested verification. The pending notice appeared in Share, Serve, and Trade.
+- A fictional ward administrator approved the request in a separate browser session. Refreshing Trade in the applicant's original session showed the eligible offer and enabled posting. Serve showed the Claim action, and Share selected the verified ward. Revocation removed those options and restored the revoked notice. Only the initial sign-in for each account was required.
+- Verified the approval and revocation audit events and removed all fictional fixture rows and sessions. The cleanup query found zero records. No files were uploaded, and the connected prototype was untouched.
