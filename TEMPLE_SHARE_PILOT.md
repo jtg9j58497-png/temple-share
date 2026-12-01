@@ -57,11 +57,13 @@ The build and JavaScript checks verified that registration controls were removed
 - The published prototype and pilot now explain when no pending requests are visible and hide the request control when there are no additional wards to select. Simulated checks covered pending rows, eligible wards, an empty ward list, loading, and stale results after an account change. Published files matched the tested source.
 - The four database regression checks passed again with the pilot administrator and fictional verified memberships present. Temporary regression rows rolled back.
 
-## Run the pilot
+## Run the real-card pilot after owner approval
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
 - Collect feedback on joining, finding a card, chat, returning an incomplete card, and completion. Use the existing holds and scoped administrator controls if an assignment needs review. Pause new invitations and uploads if card access or private messaging behaves unexpectedly. Keep current members informed through the pilot contact chosen by the owner.
 
 ## Current status
+
+The owner chose to keep the pilot fictional. The pilot page, Share form, and Family Name Trade form all ask users to use fictional names and PDF cards only. Real-member onboarding and email invitations remain deferred.
 
 The public prototype still permits account registration. Both existing hosted projects already contain fictional users, records and PDFs. With the owner’s approval, the isolated rehearsal project was paused to free an active project slot. The public prototype was verified online. The owner approved a $0 project quote and the separate Temple Share Pilot project was created. The schema recovery package was applied as one migration covering versions through `20261130200942`. Both PDF functions are active, the PDF bucket is private and PDF-only, and the 15-minute retention job is scheduled. All four database regression checks passed. The preflight verified zero accounts, wards, ordinance records, trade offers and PDFs. The pilot pages have been built for deployment and public signup is disabled for the separate backend. Pilot Auth redirects, the invitation template, and an email sender still need configuration and live rehearsal. No participant invitations have been sent and no real cards have been introduced.

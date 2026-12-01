@@ -55,14 +55,16 @@ def main():
 
     root = Path(__file__).resolve().parents[1]
     connected = pilot_page((root / "connected-test.html").read_text(encoding="utf-8"), base_url)
-    connected = replace_one(connected, "Temple Share — Connected Test", "Temple Share — Invite-only Pilot")
-    connected = replace_one(connected,
-                            'Connected test only. Use fictional names and PDF cards. <a href="./">Original prototype</a>',
-                            "Invite-only pilot. Use your invited Temple Share account.")
-    for notice in ("Fictional names and PDF cards only in this prototype.",
-                   "Fictional FamilySearch and PDF card tests only. No real names or cards."):
-        connected = replace_one(connected, f"<p>{notice}</p>", "")
-    connected = re.sub(r"\b[Ff]ictional ", "", connected).replace("fictional-test-card", "temple-card")
+    connected = replace_one(connected, "Temple Share — Connected Test", "Temple Share — Fictional Pilot")
+    connected = replace_one(
+        connected,
+        'Connected test only. Use fictional names and PDF cards. <a href="./">Original prototype</a>',
+        "Invite-only pilot. Use fictional names and PDF cards only.",
+    )
+    connected = replace_one(connected, "Fictional names and PDF cards only in this prototype.",
+                            "Use fictional family names and PDF cards only for this pilot.")
+    connected = replace_one(connected, "Fictional FamilySearch and PDF card tests only. No real names or cards.",
+                            "Use fictional family names and PDF cards only for this pilot.")
     auth = pilot_page((root / "auth-test.html").read_text(encoding="utf-8"), base_url)
     auth = replace_one(auth, "Temple Share — Authentication Test", "Temple Share — Account Access")
     auth = replace_one(auth, '<p><strong>Authentication test only.</strong> Use fictional profile information '
