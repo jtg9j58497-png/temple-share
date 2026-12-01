@@ -546,3 +546,9 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Open conversations append new replies when the existing history matches. A reader positioned above the latest message stays in place, and a reader at the bottom follows replies. When the server replaces or withdraws history, the page still rebuilds or clears the old contents.
 - The focused regression reproduced the unwanted jump on the old page and passed on the updated prototype and pilot, including removed history. Run `node scripts/check-chat-reading.cjs connected-test.html`.
 - The chat composer now clears a draft only when that draft was sent successfully and its text has not changed. New text typed while sending and drafts from failed sends stay available. A sent draft clears even if the conversation was collapsed. The regression reproduced the loss of new text on the prior page and verified both updated builds for ordinary messages and thank-yous.
+
+## Repeatable service limit check
+
+- The [service limit check](./scripts/check-service-limits.sql) verifies up to 100 FamilySearch invitations in one batch, 12 PDFs in one new submission, and 300 new ordinance records in a rolling 24 hours, including drafts. A rejected batch leaves no partial record. A retry at the limit returns its existing PDF draft IDs. An older draft frees a slot after it passes outside the window.
+- It also verifies 100 thank-yous in one hour, denial of the 101st, and another 100 after the first hour expires within the same day. The check passed on the prototype and fictional pilot. All rows rolled back. No email was sent and no Storage objects were created.
+- Run on a rehearsal database with `psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-service-limits.sql`.
