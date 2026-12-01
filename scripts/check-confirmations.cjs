@@ -16,6 +16,7 @@ class Element extends EventTarget {
     this.disabled = false;
     this.isConnected = true;
   }
+  reset() {}
   setAttribute() {}
   removeAttribute() {}
   focus() { focused = this; }
@@ -54,7 +55,7 @@ const context = vm.createContext({ document, Event, $, busy:false, tradeBusy:fal
   recovering:false, user:{id:'fictional'}, accountVersion:1, ordinanceLoad:0, tradeLoad:0,
   say(){}, clearPdfLinks(){}, clearTradeLists(){}, applyPage(){}, focusPageHeading(){},
   clearBatchForAccountChange(){}, clearTradeAccount(){}, clearMembershipLists(){},
-  clearAlerts(){}, alertListLoad:0,
+  clearAlerts(){}, resetPasswordChange(){}, alertListLoad:0,
   window:{scrollTo(){}},
 });
 vm.runInContext(confirmations + go + show, context);

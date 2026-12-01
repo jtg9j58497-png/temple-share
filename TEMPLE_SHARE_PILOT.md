@@ -80,7 +80,7 @@ The build and JavaScript checks verified that registration controls were removed
 
 ## Current fictional pilot status
 
-Open the [fictional pilot](https://jtg9j58497-png.github.io/temple-share/pilot/connected-test.html) and sign in with an assigned test account. Use fictional names and PDF cards. The verified ward administrator handles membership requests manually. The account and first-time guides explain how testers join.
+Open the [fictional pilot](https://jtg9j58497-png.github.io/temple-share/pilot/connected-test.html) and sign in with an assigned test account. Use fictional names and PDF cards. The verified ward administrator handles membership requests manually. The account and first-time guides explain how testers join. Assigned testers can change their temporary password under **Settings → Change password**. The pilot checks the current password in a separate session before changing it. The assigned-account rehearsal verified fresh sign-in with the new password, denial of the old password, and the normal pending-membership restrictions.
 
 - The latest preflight found one ward, one scoped administrator and three verified memberships. There were no pending memberships, ordinance records, trade offers or stored PDFs. A populated account inventory is expected after pilot setup.
 - Hosted Auth reports that public signup is disabled and email confirmation is required. Both PDF functions are active, and the private bucket accepts only PDFs up to 5 MiB. The upload and download function requires a user JWT. The retention function uses its separate signed-request check.

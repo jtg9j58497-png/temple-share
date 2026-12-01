@@ -21,14 +21,23 @@ def remove_one(source, pattern):
     return revised
 
 
-def pilot_page(source, base_url):
+def pilot_page(source, base_url, *, shared_backend=False):
     source = remove_one(source, r'<button id="signup"[^>]*>Create account</button>')
     source = remove_one(source, r"^\$\('signup'\)\.onclick=.*\n")
     source = replace_one(source, "const redirect='https://jtg9j58497-png.github.io/temple-share/';",
                          f"const redirect={json.dumps(base_url)};")
-    source = remove_one(source, r"^const db=createTempleShareClient\('[^']+','[^']+'\);\n")
     source = replace_one(source, '<script src="./auth-link-feedback.js?v=2"></script>',
-                         '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script>')
+                       '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script>')
+    if shared_backend:
+        source, count = re.subn(
+            r"^const \[backendUrl, backendKey\] = \['[^']+', '[^']+'\];$",
+            "const [backendUrl, backendKey] = [pilotConfig.url, pilotConfig.key];",
+            source, flags=re.MULTILINE,
+        )
+        if count != 1:
+            raise ValueError("Expected one prototype backend configuration")
+        return source
+    source = remove_one(source, r"^const db=createTempleShareClient\('[^']+','[^']+'\);\n")
     return replace_one(source, f"const redirect={json.dumps(base_url)};",
                        f"const redirect={json.dumps(base_url)};\n"
                        "const db=createTempleShareClient(pilotConfig.url, pilotConfig.key);")
@@ -54,7 +63,7 @@ def main():
         parser.error("Use an HTTPS directory URL without credentials, a query, or a fragment.")
 
     root = Path(__file__).resolve().parents[1]
-    connected = pilot_page((root / "connected-test.html").read_text(encoding="utf-8"), base_url)
+    connected = pilot_page((root / "connected-test.html").read_text(encoding="utf-8"), base_url, shared_backend=True)
     connected = replace_one(connected, "Temple Share — Connected Test", "Temple Share — Fictional Pilot")
     connected = replace_one(
         connected,

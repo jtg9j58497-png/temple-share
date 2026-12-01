@@ -28,7 +28,15 @@
 <li><strong>Coordinate or return.</strong> Use <strong>Private chat</strong> on a claim or an accepted trade. If you can’t perform an assigned ordinance, use <strong>Return PDF card</strong> or <strong>Request return</strong> in <strong>My Temple Service</strong>.</li>
 <li><strong>Finish and thank.</strong> Select <strong>Report completion</strong> in <strong>My Temple Service</strong> when the ordinance is complete. Open <strong>Circle of Gratitude</strong> in the private chat to send a thank-you. For trades, it opens after both members report completion.</li>
 </ol>
-</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div>
+<details id="change-password"><summary>Change password</summary>
+<form id="change-password-form">
+<label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
+<label>New password (at least 12 characters)<input id="changed-password" type="password" autocomplete="new-password" minlength="12" required></label>
+<button id="save-password" type="submit">Save new password</button>
+</form>
+<p id="change-password-status" role="status"></p>
+</details></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
@@ -57,8 +65,9 @@
 </section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
 const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";
-const db=createTempleShareClient(pilotConfig.url, pilotConfig.key);
 let focusAuthLinkFeedback = showAuthLinkFeedback();
+const [backendUrl, backendKey] = [pilotConfig.url, pilotConfig.key];
+const db=createTempleShareClient(backendUrl,backendKey);
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 let accountVersion = 0;
 let membershipLoad = 0;
@@ -101,6 +110,7 @@ async function show(session) {
     clearBatchForAccountChange();
     clearTradeAccount();
     clearAlerts();
+    resetPasswordChange();
     for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
@@ -193,6 +203,52 @@ $('save').onclick = () => run(async () => {
     if (version === accountVersion) throw error;
   }
 });
+function resetPasswordChange() {
+  $('change-password-form').reset();
+  $('change-password').open = false;
+  $('change-password-status').textContent = '';
+  $('save-password').disabled = false;
+}
+
+$('change-password-form').onsubmit = async event => {
+  event.preventDefault();
+  const button = $('save-password');
+  if (!user || recovering || page !== 'settings' || button.disabled) return;
+  const current = $('current-password').value;
+  const password = $('changed-password').value;
+  const status = $('change-password-status');
+  if (!current || password.length < 12) {
+    status.textContent = 'Enter your current password and a new password of at least 12 characters.';
+    return;
+  }
+
+  const version = accountVersion;
+  const isCurrent = () => version === accountVersion && !recovering;
+  const report = message => { if (isCurrent() && page === 'settings') status.textContent = message; };
+  $('change-password-form').reset();
+  button.disabled = true;
+  report('Saving your new password…');
+  const account = user;
+  let passwordAuth;
+  try {
+    passwordAuth = supabase.createClient(backendUrl, backendKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
+        storageKey: 'temple-share-password-change' },
+    }).auth;
+    const signedIn = check(await passwordAuth.signInWithPassword({ email: account.email, password: current }));
+    if (!isCurrent() || page !== 'settings' || signedIn.user?.id !== account.id) return;
+    check(await passwordAuth.updateUser({ password }));
+    report('Password changed. Use your new password the next time you sign in.');
+  } catch (error) {
+    report(error.code === 'reauthentication_needed'
+      ? 'Sign out and sign in again before changing your password.'
+      : 'Could not change your password. Check your current password and try again.');
+  } finally {
+    try { await passwordAuth?.signOut({ scope: 'local' }); } catch { /* The separate session stays in memory. */ }
+    if (isCurrent()) button.disabled = false;
+  }
+};
+
 $('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());recovering=false;await show(null)});
 $('recovery-form').onsubmit = event => {
   event.preventDefault();
@@ -1387,6 +1443,7 @@ function go(p, focusCardId = null) {
     $('chat-alert-list').replaceChildren();
     $('chat-alert-status').textContent = '';
   }
+  if (page === 'settings' && p !== 'settings') $('change-password-form').reset();
   page = p;
   const root = $('ordinances');
   root.replaceChildren();
