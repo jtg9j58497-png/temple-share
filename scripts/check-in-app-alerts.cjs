@@ -7,9 +7,15 @@ const source = html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tr
 
 function element() {
   return {
-    textContent: '', children: [],
-    append(...children) { this.children.push(...children); },
+    textContent: '', children: [], dataset: {},
+    append(...children) {
+      children.forEach(child => { child.parent = this; });
+      this.children.push(...children);
+    },
     replaceChildren(...children) { this.children = children; },
+    querySelector() { return this.open ? this : null; },
+    contains(child) { return child === this; },
+    remove() { this.parent.children = this.parent.children.filter(child => child !== this); },
   };
 }
 
@@ -43,12 +49,30 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   const [card] = $('chat-alert-list').children;
   assert.equal(card.children[0].textContent, 'Chat with Fictional partner');
   assert.deepEqual(card.thread, {id:'fictional-thread', userId:'fixture'});
+  card.open = true;
 
   const reading = context.refreshAlerts();
   pending.shift()({membership_requests: 2, unread_chats: []});
   await reading;
   assert.equal($('chat-alert-count').hidden, true);
   assert.equal($('chat-alert-list').children[0], card, 'A read alert must leave the open conversation in place');
+
+  const another = {id:'another-thread', partner_name:'Second fictional partner'};
+  const polling = context.refreshAlerts();
+  pending.shift()({membership_requests: 2, unread_chats: [another]});
+  await polling;
+  assert.equal($('chat-alert-list').children.length, 2, 'A poll must add newly unread conversations');
+  assert.equal($('chat-alert-list').children[0], card);
+  const updated = $('refresh-chat-alerts').onclick();
+  pending.shift()({membership_requests: 2, unread_chats: [another]});
+  await updated;
+  assert.equal($('chat-alert-list').children[0], card, 'A manual refresh must preserve an open conversation');
+
+  card.open = false;
+  const afterClosing = context.refreshAlerts();
+  pending.shift()({membership_requests: 2, unread_chats: [another]});
+  await afterClosing;
+  assert.deepEqual($('chat-alert-list').children.map(child=>child.thread.id), ['another-thread']);
 
   const stale = $('refresh-chat-alerts').onclick();
   context.accountVersion++;

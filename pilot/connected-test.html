@@ -1037,27 +1037,41 @@ async function refreshAlerts(showList = false) {
   if (!user || recovering || document.hidden) return;
   const version = accountVersion;
   const request = ++alertsLoad;
-  const listRequest = showList ? ++alertListLoad : null;
-  const currentList = () => showList && version === accountVersion && listRequest === alertListLoad && page === 'messages';
+  const listRequest = alertListLoad;
+  const current = () => version === accountVersion && request === alertsLoad;
+  const currentList = () => current() && listRequest === alertListLoad && page === 'messages';
   const status = $('chat-alert-status');
-  if (showList) status.textContent = 'Loading private chats…';
+  const list = $('chat-alert-list');
+  if (showList && !list.children.length) status.textContent = 'Loading private chats…';
   try {
     const data = check(await db.rpc('get_temple_share_alerts'));
-    if (version !== accountVersion) return;
-    if (request === alertsLoad) showAlertCounts(data.membership_requests, data.unread_chats.length);
+    if (!current()) return;
+    showAlertCounts(data.membership_requests, data.unread_chats.length);
     if (!currentList()) return;
-    status.textContent = data.unread_chats.length ? '' : 'No private chats with new messages.';
-    $('chat-alert-list').replaceChildren(...data.unread_chats.map(entry => {
+    const unread = new Set(data.unread_chats.map(entry => entry.id));
+    const cards = new Map(Array.from(list.children, card => [card.dataset.conversationId, card]));
+    for (const [id, card] of cards) {
+      if (!unread.has(id) && !card.querySelector('details[open]') && !card.contains(document.activeElement)) {
+        card.remove();
+      }
+    }
+    for (const entry of data.unread_chats) {
+      if (cards.has(entry.id)) continue;
       const card = document.createElement('div');
       card.className = 'cardline';
+      card.dataset.conversationId = entry.id;
       const heading = document.createElement('h3');
       heading.textContent = 'Chat with ' + entry.partner_name;
       card.append(heading);
       addClaimChat(card, entry, user.id);
-      return card;
-    }));
+      list.append(card);
+    }
+    const message = list.children.length ? '' : 'No private chats with new messages.';
+    if (status.textContent !== message) status.textContent = message;
   } catch {
-    if (currentList()) status.textContent = 'Could not load private chats. Try refreshing.';
+    if (currentList() && (showList || status.textContent === 'Loading private chats…')) {
+      status.textContent = 'Could not load private chats. Try refreshing.';
+    }
   }
 }
 
