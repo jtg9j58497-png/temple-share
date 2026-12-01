@@ -88,6 +88,7 @@ async function show(session) {
   const nextUser = session?.user || null;
   if (user?.id !== nextUser?.id) {
     accountVersion++;
+    cancelConfirmations();
     clearBatchForAccountChange();
     clearTradeAccount();
     for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
@@ -234,6 +235,7 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 function clearMembershipLists() {
+  cancelConfirmations($('membership'));
   for (const id of ['pending', 'members', 'verified', 'revoked', 'reinstatement', 'wardchoice']) {
     $(id).replaceChildren();
   }
@@ -318,6 +320,7 @@ async function loadMembership(clearLists = false) {
    throw error;
  }
  status.textContent = '';
+ cancelConfirmations($('membership'));
  const names=new Map(wards.map(w=>[w.ward_id,w.ward_name+' — '+w.stake_name]));
  const wardsWithMembership = new Set(memberships.map(m => m.ward_id));
  const requestableWards = wards.filter(w => !wardsWithMembership.has(w.ward_id));
@@ -596,6 +599,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   const uid = user.id, request = ++ordinanceLoad;
   const root = $('ordinances');
   if (clearList) {
+    cancelConfirmations(root);
     const status = document.createElement('p');
     status.id = 'ordinance-load-status';
     root.replaceChildren(status);
@@ -632,6 +636,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   }
   if (user?.id !== uid || request !== ordinanceLoad) return;
   let focusedCardHeading;
+  cancelConfirmations(root);
   root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';if(page==='serve')box.dataset.ordinanceType=r.ordinance_type;const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
@@ -773,7 +778,6 @@ function clearBatchForAccountChange() {
   $('publishward').selectedIndex = 0;
   $('otype').selectedIndex = 0;
   $('scope').selectedIndex = 0;
-  $('shareform').querySelector('.inlineconfirm')?.remove();
   resetBatch();
 }
 
@@ -798,7 +802,7 @@ function updateDuplicateWarning() {
     : '';
   if (warning.textContent !== text) warning.textContent = text;
 }
-function renderBatch(){const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
   const input = document.createElement('input');
@@ -899,9 +903,15 @@ $('publish').onclick = () => run(async () => {
   }
   await loadOrdinances();
 });
+function cancelConfirmations(root = document) {
+  for (const confirmation of root.querySelectorAll('.inlineconfirm')) {
+    confirmation.dispatchEvent(new Event('temple-confirmation-cancel'));
+  }
+}
+
 function ask(button, question) {
   return new Promise(resolve => {
-    if (button.disabled || button.parentElement.querySelector('.inlineconfirm')) {
+    if (!button.isConnected || button.disabled || button.parentElement.querySelector('.inlineconfirm')) {
       resolve(false);
       return;
     }
@@ -920,13 +930,17 @@ function ask(button, question) {
     cancel.textContent = 'Cancel';
     cancel.className = 'secondary';
 
-    function finish(confirmed) {
+    let closed = false;
+    function finish(confirmed, restoreFocus = true) {
+      if (closed) return;
+      closed = true;
       confirmation.remove();
       button.disabled = false;
-      button.focus();
+      if (restoreFocus && button.isConnected) button.focus();
       resolve(confirmed);
     }
 
+    confirmation.addEventListener('temple-confirmation-cancel', () => finish(false, false));
     confirm.onclick = () => finish(true);
     cancel.onclick = () => finish(false);
     confirmation.onkeydown = event => {
@@ -975,7 +989,11 @@ let tradeBusy = false;
 let tradeSubmission = null;
 
 function clearTradeLists() {
-  for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) $(id).replaceChildren();
+  for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) {
+    const list = $(id);
+    cancelConfirmations(list);
+    list.replaceChildren();
+  }
 }
 
 function clearTradeAccount() {
@@ -1084,6 +1102,7 @@ $('trade-form').onsubmit = event => {
 
 function renderTradeOffers(data, uid) {
   const owned = $('trade-mine'), browse = $('trade-available'), requests = $('trade-exchanges');
+  for (const list of [owned, browse, requests]) cancelConfirmations(list);
   const offers = new Map(data.my_offers.map(offer => [offer.id, offer]));
   const labels = {draft: 'Draft', open: 'Open for trade', pending: 'Trade request pending'};
 
@@ -1225,6 +1244,7 @@ function go(p, focusCardId = null) {
     return;
   }
 
+  cancelConfirmations();
   clearPdfLinks();
   ordinanceLoad++;
   tradeLoad++;
