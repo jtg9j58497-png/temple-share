@@ -65,11 +65,22 @@ def main():
                             "Use fictional family names and PDF cards only for this pilot.")
     connected = replace_one(connected, "Fictional FamilySearch and PDF card tests only. No real names or cards.",
                             "Use fictional family names and PDF cards only for this pilot.")
+    connected = replace_one(
+        connected,
+        "Create a Temple Share account. In <strong>Settings</strong>",
+        "Sign in with the pilot account your organizer gave you. In <strong>Settings</strong>",
+    )
+    connected = replace_one(
+        connected,
+        "<p>Sign in with your Temple Share account. Temple Share operates independently of FamilySearch.</p>",
+        "<p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p>"
+        "<p>Temple Share operates independently of FamilySearch.</p>",
+    )
     auth = pilot_page((root / "auth-test.html").read_text(encoding="utf-8"), base_url)
     auth = replace_one(auth, "Temple Share — Authentication Test", "Temple Share — Account Access")
     auth = replace_one(auth, '<p><strong>Authentication test only.</strong> Use fictional profile information '
                        'and an email inbox you control. No ordinance information.</p>',
-                       '<p>Use your invited Temple Share account.</p>')
+                       '<p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p>')
     auth = replace_one(auth, '<a href="./">Return to existing prototype</a>',
                        '<a href="./connected-test.html">Return to Temple Share</a>')
     config = {"url": f"https://{args.project_ref}.supabase.co", "key": args.publishable_key}
