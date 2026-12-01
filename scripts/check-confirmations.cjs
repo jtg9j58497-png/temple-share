@@ -4,7 +4,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const confirmations = html.slice(html.indexOf('function cancelConfirmations') >= 0
-  ? html.indexOf('function cancelConfirmations') : html.indexOf('function ask('), html.indexOf('let tradeLoad ='));
+  ? html.indexOf('function cancelConfirmations') : html.indexOf('function ask('), html.indexOf('let alertsLoad ='));
 const go = html.slice(html.indexOf('function go('), html.indexOf("$('open-membership-settings').onclick"));
 const show = html.slice(html.indexOf('async function show('), html.indexOf('const email=()'));
 
@@ -54,6 +54,7 @@ const context = vm.createContext({ document, Event, $, busy:false, tradeBusy:fal
   recovering:false, user:{id:'fictional'}, accountVersion:1, ordinanceLoad:0, tradeLoad:0,
   say(){}, clearPdfLinks(){}, clearTradeLists(){}, applyPage(){}, focusPageHeading(){},
   clearBatchForAccountChange(){}, clearTradeAccount(){}, clearMembershipLists(){},
+  clearAlerts(){}, alertListLoad:0,
   window:{scrollTo(){}},
 });
 vm.runInContext(confirmations + go + show, context);

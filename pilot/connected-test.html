@@ -18,7 +18,7 @@
 .claim-chat .chat-history p { white-space: pre-wrap; margin: .25rem 0 0; }
 .claim-chat form { margin-top: .75rem; }
 .claim-chat button { margin: .25rem .4rem .25rem 0; }
-</style><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header><div class="brand">Temple Share</div><nav aria-label="Primary"><button class="navbtn" onclick="go('home')">Home</button><button class="navbtn" onclick="go('share')">I'd Like to Share</button><button class="navbtn" onclick="go('serve')">I'd Like to Serve</button><button class="navbtn" onclick="go('activity')">My Shared Names</button><button class="navbtn" onclick="go('service')">My Temple Service</button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement">Family Name Trade <span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('settings')">Settings</button></nav></header><main id="main-content" tabindex="-1"><div id="home"><section class="hero"><div class="eyebrow">A modern temple credenza</div><h1 id="home-title" tabindex="-1">Share a Name.<br>Bless a Family.<br>Turn Hearts.</h1><p class="intro">Connecting people who have family temple ordinance opportunities with those willing to serve, one family at a time.</p></section><section class="grid"><div class="panel choice"><div class="symbol">♡</div><h2>I'd Like to Share</h2><p>I have family names that need temple ordinances, and I'd like someone to help.</p><button onclick="go('share')">Share Family Names</button></div><div class="panel choice"><div class="symbol">✦</div><h2>I'd Like to Serve</h2><p>Find a family name shared by someone in my ward or stake.</p><button onclick="go('serve')">Find an Opportunity</button></div></section><div class="actions dashboardlinks" id="dashboardlinks" hidden><button class="secondary" onclick="go('activity')">My Shared Names — manage contributions</button><button class="secondary" onclick="go('service')">My Temple Service — manage assignments</button></div><details class="panel quick-help" id="quick-help">
+</style><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><header><div class="brand">Temple Share</div><nav aria-label="Primary"><button class="navbtn" onclick="go('home')">Home</button><button class="navbtn" onclick="go('share')">I'd Like to Share</button><button class="navbtn" onclick="go('serve')">I'd Like to Serve</button><button class="navbtn" onclick="go('activity')">My Shared Names</button><button class="navbtn" onclick="go('service')">My Temple Service</button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement">Family Name Trade <span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden>Private chats <span class="trade-request-count" id="chat-alert-count" hidden></span></button><button class="navbtn" onclick="go('settings')">Settings <span class="trade-request-count" id="membership-alert-count" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home"><section class="hero"><div class="eyebrow">A modern temple credenza</div><h1 id="home-title" tabindex="-1">Share a Name.<br>Bless a Family.<br>Turn Hearts.</h1><p class="intro">Connecting people who have family temple ordinance opportunities with those willing to serve, one family at a time.</p></section><section class="grid"><div class="panel choice"><div class="symbol">♡</div><h2>I'd Like to Share</h2><p>I have family names that need temple ordinances, and I'd like someone to help.</p><button onclick="go('share')">Share Family Names</button></div><div class="panel choice"><div class="symbol">✦</div><h2>I'd Like to Serve</h2><p>Find a family name shared by someone in my ward or stake.</p><button onclick="go('serve')">Find an Opportunity</button></div></section><div class="actions dashboardlinks" id="dashboardlinks" hidden><button class="secondary" onclick="go('activity')">My Shared Names — manage contributions</button><button class="secondary" onclick="go('service')">My Temple Service — manage assignments</button></div><details class="panel quick-help" id="quick-help">
 <summary>How to use Temple Share</summary>
 <ol>
 <li><strong>Get verified.</strong> Sign in with the pilot account your organizer gave you. In <strong>Settings</strong>, choose your ward and select <strong>Request membership</strong>. A ward administrator reviews the request.</li>
@@ -28,7 +28,7 @@
 <li><strong>Coordinate or return.</strong> Use <strong>Private chat</strong> on a claim or an accepted trade. If you can’t perform an assigned ordinance, use <strong>Return PDF card</strong> or <strong>Request return</strong> in <strong>My Temple Service</strong>.</li>
 <li><strong>Finish and thank.</strong> Select <strong>Report completion</strong> in <strong>My Temple Service</strong> when the ordinance is complete. Open <strong>Circle of Gratitude</strong> in the private chat to send a thank-you. For trades, it opens after both members report completion.</li>
 </ol>
-</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3>Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
@@ -50,7 +50,11 @@
 <h3>Your trade offers</h3><div id="trade-mine"></div>
 <h3>Available trades</h3><div id="trade-available"></div>
 <h3 id="trade-exchanges-title" tabindex="-1">Trade requests and exchanges</h3><div id="trade-exchanges"></div>
-</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Use fictional family names and PDF cards only for this pilot.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified ward<select id="publishward"></select></label><label>Fictional names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><label id="filelabel" hidden>Fictional PDF (one per opportunity)<input id="pdf" type="file" accept="application/pdf,.pdf"></label><p class="hint">For PDF cards, add one name and one file per group. Share up to 12 PDF cards per submission. Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
+</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Use fictional family names and PDF cards only for this pilot.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified ward<select id="publishward"></select></label><label>Fictional names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><label id="filelabel" hidden>Fictional PDF (one per opportunity)<input id="pdf" type="file" accept="application/pdf,.pdf"></label><p class="hint">For PDF cards, add one name and one file per group. Share up to 12 PDF cards per submission. Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+<h2 id="chat-alert-title" tabindex="-1">Private chats</h2>
+<button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
+<p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
+</section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
 const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";
 const db=createTempleShareClient(pilotConfig.url, pilotConfig.key);
@@ -96,6 +100,7 @@ async function show(session) {
     cancelConfirmations();
     clearBatchForAccountChange();
     clearTradeAccount();
+    clearAlerts();
     for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
@@ -124,6 +129,7 @@ async function show(session) {
   }
   if (recovering) {
     clearTradeRequestCount();
+    clearAlerts();
     say('Enter your new password.');
     return;
   }
@@ -132,6 +138,7 @@ async function show(session) {
   const uid = user.id;
   $('identity').textContent = user.email;
   refreshTradeRequestCount();
+  refreshAlerts();
   try {
     const result = await db.from('profiles').select('full_name,ward_name,stake_name').eq('id', uid).single();
     if (version !== accountVersion) return;
@@ -143,6 +150,7 @@ async function show(session) {
     await loadMembership();
     if (version !== accountVersion) return;
     if (page === 'trade') await loadFamilyTrades();
+    else if (page === 'messages') await refreshAlerts(true);
     else await loadOrdinances();
     if (version !== accountVersion) return;
     applyPage();
@@ -351,6 +359,7 @@ async function loadMembership(clearLists = false) {
   action(x,'Place on hold','hold_revoked_assignment',{p_ordinance_id:m.ordinance_id},loadMembership,'Hold this assignment for contributor review?');
 }return x}));if(!revoked.length)$('revoked').textContent='No affected assignments visible.'; $('pending').replaceChildren(...pending.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name+' — pending '; for(const d of ['approve','reject']) action(x,d==='approve'?'Approve':'Reject', 'review_membership',{p_membership_id:m.membership_id,p_decision:d},()=>loadMembership(), 'Confirm '+d+' membership?');return x}));
  if (!pending.length) $('pending').textContent = 'No pending requests visible to you.';
+ refreshAlerts();
 }
 $('request').onclick = () => run(async () => {
   const button = $('request');
@@ -434,6 +443,9 @@ function addClaimChat(box, ordinance, uid) {
   refresh.textContent = 'Refresh chat';
   let claimId, timer, savedPartner, loading, sending = false, chatAvailable = false;
   let savedMessages = [];
+  let unreadCandidates = [];
+  let reportingReads = false;
+  const readMessages = new Set();
   const attached = () => user?.id === uid && details.isConnected;
   const active = () => attached() && details.open;
 
@@ -461,6 +473,27 @@ function addClaimChat(box, ordinance, uid) {
     if (!thanks.form.hidden) thanks.input.focus();
   };
 
+  async function reportReadMessages() {
+    if (!active() || document.hidden || reportingReads ||
+        history.scrollHeight - history.scrollTop - history.clientHeight > 24) return;
+    const ids = unreadCandidates.filter(id => !readMessages.has(id));
+    if (!ids.length) return;
+    reportingReads = true;
+    try {
+      check(await db.rpc('mark_temple_share_chat_read', {
+        p_conversation_id: ordinance.id, p_claim_id: claimId, p_message_ids: ids,
+      }));
+      ids.forEach(id => readMessages.add(id));
+      if (attached()) refreshAlerts();
+    } catch {
+      // Keep unread until the next refresh can retry the update.
+    } finally {
+      reportingReads = false;
+    }
+  }
+
+  history.addEventListener('scroll', reportReadMessages);
+
   function render(result) {
     if (!result || (claimId && claimId !== result.claim_id)) {
       chatAvailable = false;
@@ -469,10 +502,12 @@ function addClaimChat(box, ordinance, uid) {
       history.replaceChildren();
       savedPartner = undefined;
       savedMessages = [];
+      unreadCandidates = [];
       status.textContent = 'This conversation is unavailable. Refresh the ordinance list to see its current assignment.';
       return;
     }
     claimId = result.claim_id;
+    unreadCandidates = result.messages.filter(message => !message.mine).map(message => message.id);
     chatAvailable = result.can_write;
     partner.hidden = false;
     name.textContent = result.partner_name;
@@ -521,6 +556,7 @@ function addClaimChat(box, ordinance, uid) {
         if (!active()) return;
         if (manual) status.textContent = '';
         render(result);
+        reportReadMessages();
       } catch {
         if (!active()) return;
         if (manual) status.textContent = 'Could not load chat. Try Refresh chat.';
@@ -972,6 +1008,63 @@ function ask(button, question) {
     cancel.focus();
   });
 }
+let alertsLoad = 0;
+let alertListLoad = 0;
+
+function showAlertCounts(pending, unread) {
+  const counts = [['membership-alert-count', pending], ['chat-alert-count', unread]];
+  for (const [id, count] of counts) {
+    const badge = $(id);
+    badge.hidden = !count;
+    badge.textContent = count ? String(count) : '';
+  }
+  const announcement = $('site-alert-announcement');
+  const summary = [pending && pending + (pending === 1 ? ' pending membership request' : ' pending membership requests'),
+                   unread && unread + (unread === 1 ? ' chat with new messages' : ' chats with new messages')]
+    .filter(Boolean).join('. ');
+  if (announcement.textContent !== summary) announcement.textContent = summary;
+}
+
+function clearAlerts() {
+  alertsLoad++;
+  alertListLoad++;
+  $('chat-alert-list').replaceChildren();
+  $('chat-alert-status').textContent = '';
+  showAlertCounts(0, 0);
+}
+
+async function refreshAlerts(showList = false) {
+  if (!user || recovering || document.hidden) return;
+  const version = accountVersion;
+  const request = ++alertsLoad;
+  const listRequest = showList ? ++alertListLoad : null;
+  const currentList = () => showList && version === accountVersion && listRequest === alertListLoad && page === 'messages';
+  const status = $('chat-alert-status');
+  if (showList) status.textContent = 'Loading private chats…';
+  try {
+    const data = check(await db.rpc('get_temple_share_alerts'));
+    if (version !== accountVersion) return;
+    if (request === alertsLoad) showAlertCounts(data.membership_requests, data.unread_chats.length);
+    if (!currentList()) return;
+    status.textContent = data.unread_chats.length ? '' : 'No private chats with new messages.';
+    $('chat-alert-list').replaceChildren(...data.unread_chats.map(entry => {
+      const card = document.createElement('div');
+      card.className = 'cardline';
+      const heading = document.createElement('h3');
+      heading.textContent = 'Chat with ' + entry.partner_name;
+      card.append(heading);
+      addClaimChat(card, entry, user.id);
+      return card;
+    }));
+  } catch {
+    if (currentList()) status.textContent = 'Could not load private chats. Try refreshing.';
+  }
+}
+
+$('refresh-chat-alerts').onclick = () => refreshAlerts(true);
+document.addEventListener('visibilitychange', () => refreshAlerts());
+setInterval(() => refreshAlerts(), 30000);
+
 let tradeLoad = 0;
 let tradeRequestLoad = 0;
 
@@ -1250,9 +1343,9 @@ $('trade-review').onclick = async () => {
   heading.scrollIntoView({ block: 'center' });
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Names',service:'My Temple Service'})[page]||'Ordinances';}
 function focusPageHeading() {
-  const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title' };
+  const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
 }
 
@@ -1267,6 +1360,11 @@ function go(p, focusCardId = null) {
   ordinanceLoad++;
   tradeLoad++;
   if (p !== 'trade') clearTradeLists();
+  if (p !== 'messages') {
+    alertListLoad++;
+    $('chat-alert-list').replaceChildren();
+    $('chat-alert-status').textContent = '';
+  }
   page = p;
   const root = $('ordinances');
   root.replaceChildren();
@@ -1296,6 +1394,8 @@ function go(p, focusCardId = null) {
     if (['share', 'serve', 'trade'].includes(p)) loadSharingAccess();
     if (p === 'settings') {
       run(() => loadMembership(true));
+    } else if (p === 'messages') {
+      refreshAlerts(true);
     } else if (p === 'trade') {
       run(() => loadFamilyTrades(true));
     } else if (p !== 'home') {

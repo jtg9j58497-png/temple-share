@@ -11,9 +11,11 @@ class Element {
     this.scrollTop = 0;
     this.clientHeight = 100;
     this.isConnected = true;
+    this.listeners = {};
   }
   get scrollHeight() { return this.children.length * 64; }
   setAttribute() {}
+  addEventListener(name, listener) { this.listeners[name] = listener; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
 }
@@ -23,10 +25,18 @@ const conversation = (...messages) => ({claim_id:'fictional-thread', partner_nam
   can_thank:false, messages:messages.map(message)});
 let result = conversation(1, 2, 3);
 let send = async () => ({});
+const readCalls = [];
 const context = vm.createContext({
-  user:{id:'fixture'}, db:{rpc:async (name,args)=>name==='send_claim_chat' ? send(args) : result},
+  user:{id:'fixture'}, db:{rpc:async (name,args)=>{
+    if(name==='send_claim_chat') return send(args);
+    if(name==='mark_temple_share_chat_read') {
+      readCalls.push([...args.p_message_ids]);
+      return {};
+    }
+    return result;
+  }},
   check:response=>{if(response?.error) throw Error(response.error); return response;},
-  document:{createElement:()=>new Element(), createTextNode:text=>text}, setInterval(){}, clearInterval(){},
+  document:{createElement:()=>new Element(), createTextNode:text=>text}, setInterval(){}, clearInterval(){}, refreshAlerts(){},
 });
 vm.runInContext(source, context);
 const card = new Element();
@@ -39,6 +49,7 @@ details.open = true;
 (async () => {
   await refresh.onclick();
   assert.equal(history.scrollTop, history.scrollHeight, 'An opened conversation starts at the latest message');
+  assert.deepEqual(readCalls, [[1, 2, 3]]);
   const firstMessage = history.children[0];
   history.scrollTop = 8;
   result = conversation(1, 2, 3, 4);
@@ -46,12 +57,23 @@ details.open = true;
   assert.equal(history.scrollTop, 8, 'New messages must respect the reading position');
   assert.equal(history.children[0], firstMessage, 'Previously rendered messages must stay in place');
   assert.equal(history.children.at(-1).children[1].textContent, 'Fictional 4');
+  assert.deepEqual(readCalls, [[1, 2, 3]], 'New messages remain unread while older messages are in view');
 
   history.scrollTop = history.scrollHeight - history.clientHeight;
   result = conversation(1, 2, 3, 4, 5);
   await refresh.onclick();
   assert.equal(history.scrollTop, history.scrollHeight, 'At the bottom, follow the latest reply');
   assert.equal(history.children[0], firstMessage);
+  assert.deepEqual(readCalls, [[1, 2, 3], [4, 5]]);
+
+  context.document.hidden = true;
+  result = conversation(1, 2, 3, 4, 5, 6);
+  await refresh.onclick();
+  await history.listeners.scroll();
+  assert.deepEqual(readCalls, [[1, 2, 3], [4, 5]], 'A hidden tab leaves a new message unread');
+  context.document.hidden = false;
+  await refresh.onclick();
+  assert.deepEqual(readCalls, [[1, 2, 3], [4, 5], [6]]);
 
   result = conversation(4, 5);
   await refresh.onclick();
