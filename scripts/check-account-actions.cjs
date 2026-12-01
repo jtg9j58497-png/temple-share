@@ -5,9 +5,15 @@ const vm = require('node:vm');
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const handlers = html.slice(html.indexOf("$('request').onclick"), html.indexOf('function addClaimChat'));
 const claimStart = html.search(/^if\s*\(!own\s*&&\s*!assigned\s*&&\s*r\.status\s*===\s*'available'/m);
-const claimEnd = html.indexOf("if(own&&r.sharing_method==='familysearch'", claimStart);
+const cardGuard = html.indexOf('const isCurrentCard', claimStart);
+const claimEnd = cardGuard >= 0 ? cardGuard : html.indexOf("if(own&&r.sharing_method==='familysearch'", claimStart);
 assert.ok(claimStart >= 0 && claimEnd > claimStart, 'Could not locate the rendered Claim action');
 const claim = html.slice(claimStart, claimEnd);
+const emailAction = html.slice(claimEnd, html.indexOf('if ((own || assigned)', claimEnd));
+const pdfStart = html.search(/if\s*\(r\.sharing_method\s*===\s*'card'\s*&&\s*\(own\s*\|\|/);
+const pdfAction = html.slice(pdfStart, html.indexOf('root.append(box)}addRevokedPdfReturns', pdfStart));
+const tradeStart = html.indexOf("    const request = document.createElement('button');\n    request.textContent = 'Request trade';");
+const tradeAction = html.slice(tradeStart, html.indexOf('    return box;', tradeStart));
 const deferred = () => {
   let resolve;
   const promise = new Promise(done => { resolve = done; });
@@ -21,14 +27,16 @@ function prepare() {
   const nodes = {request: {disabled:false, hidden:false}, wardchoice: {value:'test-ward'}, refresh:{}};
   let refreshes = 0;
   const context = vm.createContext({
-    user:{id:'fictional'}, accountVersion:1, $:id=>nodes[id],
+    user:{id:'fictional'}, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
     db:{rpc:(name,args)=>{calls.push({name,args}); return context.api();}},
     check:r=>{if (r.error) throw Error(r.error); return r;},
     ask:()=>context.confirm(), say:message=>status.push(message),
     run:async fn=>{try{await fn();}catch(error){errors.push(error.message);}},
     loadMembership:async()=>{refreshes++;}, loadOrdinances:async()=>{refreshes++;},
-    document:{createTextNode:text=>text,createElement:()=>({style:{},isConnected:true,alerts:[],children:[],
-      setAttribute(){},append(...children){this.children.push(...children);},
+    loadFamilyTrades:async()=>{refreshes++;}, downloadCard:()=>{calls.push({name:'download'}); return context.api();},
+    URL:{createObjectURL:()=> 'blob:fictional',revokeObjectURL(){}}, setTimeout(){},
+    document:{createTextNode:text=>text,createElement:()=>({style:{},dataset:{},isConnected:true,alerts:[],children:[],
+      setAttribute(){},querySelector(){},append(...children){this.children.push(...children);},
       after(message){this.alerts.push(message.textContent);}})},
     api:async()=>({}), confirm:async()=>true,
   });
@@ -44,7 +52,25 @@ function prepare() {
     render({id:'fictional-card', status:'available', sharing_method:sharingMethod}, box, false, false);
     return {button:box.children.at(-1), consent:box.children[0].children[0]};
   }
-  return {context, nodes, status, calls, errors, action, claimAction, refreshes:()=>refreshes};
+  function privateAction(kind) {
+    const source = kind === 'pdf' ? pdfAction : emailAction;
+    const render = vm.runInContext(`(r,box,own,assigned,uid,request) => {
+      ${kind === 'pdf' && cardGuard >= 0 ? "const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;" : ''}
+      ${source}
+    }`, context);
+    const box = context.document.createElement('div');
+    const r = kind === 'pdf' ? {sharing_method:'card', status:'ready_to_perform'} :
+      {sharing_method:'familysearch', status:'awaiting_invitation'};
+    render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, true, false, 'fictional', 1);
+    return {box, button:box.children[0], output:box.children[1]};
+  }
+  function requestTrade() {
+    const render = vm.runInContext('(box, label, select, offer) => {' + tradeAction + '}', context);
+    const box = context.document.createElement('div');
+    render(box, {}, {value:'my-card'}, {id:'other-card'});
+    return box.children.at(-1);
+  }
+  return {context, nodes, status, calls, errors, action, claimAction, privateAction, requestTrade, refreshes:()=>refreshes};
 }
 
 (async()=>{
@@ -117,5 +143,48 @@ function prepare() {
     assert.equal(fixture.calls.at(-1).args.p_contact_consent, consent);
   }
   assert.equal(fixture.refreshes(), 3);
+
+  for (const kind of ['email','pdf']) {
+    fixture = prepare();
+    let read = fixture.privateAction(kind);
+    fixture.context.ordinanceLoad++;
+    await read.button.onclick();
+    assert.equal(fixture.calls.length, 0, 'A private read from a replaced list must not start');
+
+    fixture = prepare();
+    pending = deferred();
+    fixture.context.api = ()=>pending.promise;
+    read = fixture.privateAction(kind);
+    click = read.button.onclick();
+    fixture.context.ordinanceLoad++;
+    pending.resolve(kind==='pdf' ? null : {error:'Stale email request'});
+    await click;
+    assert.deepEqual(fixture.errors, []);
+    assert.deepEqual(fixture.status, []);
+  }
+
+  fixture = prepare();
+  fixture.context.api = async()=> 'member@example.invalid';
+  const email = fixture.privateAction('email');
+  await email.button.onclick();
+  assert.equal(email.output.textContent,'member@example.invalid');
+  await fixture.privateAction('pdf').button.onclick();
+  assert.match(fixture.status.at(-1), /PDF ready/);
+
+  fixture = prepare();
+  pending = deferred();
+  fixture.context.api = ()=>pending.promise;
+  click = fixture.requestTrade().onclick();
+  await new Promise(setImmediate);
+  assert.equal(fixture.calls[0].name,'propose_family_trade');
+  fixture.context.accountVersion++;
+  pending.resolve({error:'Stale trade response'});
+  await click;
+  assert.deepEqual(fixture.errors, []);
+  assert.equal(fixture.refreshes(),0);
+  const staleTrade = fixture.requestTrade();
+  fixture.context.accountVersion++;
+  await staleTrade.onclick();
+  assert.equal(fixture.calls.length,1);
   console.log('Same-account actions, stale confirmations and results, and current errors passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
