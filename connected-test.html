@@ -435,7 +435,8 @@ function addClaimChat(box, ordinance, uid) {
   refresh.textContent = 'Refresh chat';
   let claimId, timer, savedPartner, loading, sending = false, chatAvailable = false;
   let savedMessages = [];
-  const active = () => user?.id === uid && details.isConnected && details.open;
+  const attached = () => user?.id === uid && details.isConnected;
+  const active = () => attached() && details.open;
 
   function composer(label, buttonLabel) {
     const form = document.createElement('form');
@@ -534,7 +535,8 @@ function addClaimChat(box, ordinance, uid) {
   function connectComposer(composition, isGratitude) {
     composition.form.onsubmit = async event => {
       event.preventDefault();
-      const message = composition.input.value.trim();
+      const draft = composition.input.value;
+      const message = draft.trim();
       if (!active() || !chatAvailable || sending || !message) return;
       sending = true;
       composition.send.disabled = true;
@@ -543,8 +545,9 @@ function addClaimChat(box, ordinance, uid) {
           p_ordinance_id: ordinance.id, p_claim_id: claimId, p_message: message,
           p_is_gratitude: isGratitude
         }));
+        if (!attached()) return;
+        if (composition.input.value === draft) composition.input.value = '';
         if (!active()) return;
-        composition.input.value = '';
         if (loading) await loading;
         await update();
         if (active()) status.textContent = isGratitude ? 'Thank-you sent.' : 'Message sent.';

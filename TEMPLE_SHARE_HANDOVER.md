@@ -545,3 +545,4 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - Open conversations append new replies when the existing history matches. A reader positioned above the latest message stays in place, and a reader at the bottom follows replies. When the server replaces or withdraws history, the page still rebuilds or clears the old contents.
 - The focused regression reproduced the unwanted jump on the old page and passed on the updated prototype and pilot, including removed history. Run `node scripts/check-chat-reading.cjs connected-test.html`.
+- The chat composer now clears a draft only when that draft was sent successfully and its text has not changed. New text typed while sending and drafts from failed sends stay available. A sent draft clears even if the conversation was collapsed. The regression reproduced the loss of new text on the prior page and verified both updated builds for ordinary messages and thank-yous.

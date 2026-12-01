@@ -22,8 +22,10 @@ const message = id => ({id, mine:false, is_gratitude:false, created_at:'2026-11-
 const conversation = (...messages) => ({claim_id:'fictional-thread', partner_name:'Fictional member', can_write:true,
   can_thank:false, messages:messages.map(message)});
 let result = conversation(1, 2, 3);
+let send = async () => ({});
 const context = vm.createContext({
-  user:{id:'fixture'}, db:{rpc:async()=>result}, check:response=>response,
+  user:{id:'fixture'}, db:{rpc:async (name,args)=>name==='send_claim_chat' ? send(args) : result},
+  check:response=>{if(response?.error) throw Error(response.error); return response;},
   document:{createElement:()=>new Element(), createTextNode:text=>text}, setInterval(){}, clearInterval(){},
 });
 vm.runInContext(source, context);
@@ -58,5 +60,41 @@ details.open = true;
   result = null;
   await refresh.onclick();
   assert.equal(history.children.length, 0, 'Unavailable chat must clear previously visible messages');
-  console.log('Private chat preserves reading position, follows replies at the bottom, and clears inaccessible history');
+
+  result = {...conversation(5),can_thank:true};
+  await refresh.onclick();
+  const forms = details.children.filter(child=>typeof child.onsubmit==='function');
+  const [thankYouForm, messageForm] = forms;
+  const composer = form=>({input:form.children[0].children[0],submit:()=>form.onsubmit({preventDefault(){}})});
+  const regular = composer(messageForm);
+  const thankYou = composer(thankYouForm);
+  let resolveSend;
+  send = args=>{
+    assert.equal(args.p_message,'Fictional first draft');
+    return new Promise(resolve=>{resolveSend=resolve;});
+  };
+  regular.input.value = '  Fictional first draft  ';
+  const sending = regular.submit();
+  regular.input.value = 'Fictional follow-up';
+  resolveSend({});
+  await sending;
+  assert.equal(regular.input.value, 'Fictional follow-up', 'A completed send must keep new text');
+
+  send = args=>{
+    assert.equal(args.p_is_gratitude,true);
+    return new Promise(resolve=>{resolveSend=resolve;});
+  };
+  thankYou.input.value = 'Fictional thank-you';
+  const sendingThanks = thankYou.submit();
+  details.open = false;
+  resolveSend({});
+  await sendingThanks;
+  assert.equal(thankYou.input.value, '', 'A sent draft must clear even when its conversation is closed');
+
+  details.open = true;
+  send = async()=>({error:'Fictional service failure'});
+  thankYou.input.value = 'Fictional retry';
+  await thankYou.submit();
+  assert.equal(thankYou.input.value,'Fictional retry', 'A failed send must keep the draft');
+  console.log('Chat reading position, inaccessible history and draft handling passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
