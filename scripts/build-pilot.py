@@ -27,8 +27,8 @@ def pilot_page(source, base_url):
     source = replace_one(source, "const redirect='https://jtg9j58497-png.github.io/temple-share/';",
                          f"const redirect={json.dumps(base_url)};")
     source = remove_one(source, r"^const db=createTempleShareClient\('[^']+','[^']+'\);\n")
-    source = replace_one(source, '<script src="./auth-link-feedback.js"></script>',
-                         '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js"></script>')
+    source = replace_one(source, '<script src="./auth-link-feedback.js?v=2"></script>',
+                         '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script>')
     return replace_one(source, f"const redirect={json.dumps(base_url)};",
                        f"const redirect={json.dumps(base_url)};\n"
                        "const db=createTempleShareClient(pilotConfig.url, pilotConfig.key);")
