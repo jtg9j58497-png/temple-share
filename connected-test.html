@@ -433,7 +433,8 @@ function addClaimChat(box, ordinance, uid) {
   const refresh = document.createElement('button');
   refresh.type = 'button';
   refresh.textContent = 'Refresh chat';
-  let claimId, timer, savedHistory, loading, sending = false, chatAvailable = false;
+  let claimId, timer, savedPartner, loading, sending = false, chatAvailable = false;
+  let savedMessages = [];
   const active = () => user?.id === uid && details.isConnected && details.open;
 
   function composer(label, buttonLabel) {
@@ -466,7 +467,8 @@ function addClaimChat(box, ordinance, uid) {
       partner.hidden = gratitude.hidden = gratitudeHelp.hidden = chat.form.hidden = thanks.form.hidden = true;
       gratitude.setAttribute('aria-expanded', 'false');
       history.replaceChildren();
-      savedHistory = undefined;
+      savedPartner = undefined;
+      savedMessages = [];
       status.textContent = 'This conversation is unavailable. Refresh the ordinance list to see its current assignment.';
       return;
     }
@@ -482,10 +484,15 @@ function addClaimChat(box, ordinance, uid) {
     }
     if (!result.can_write) status.textContent = 'You can read past thank-yous here. Sending is unavailable.';
 
-    const signature = JSON.stringify([result.partner_name, result.messages]);
-    if (signature === savedHistory) return;
-    savedHistory = signature;
-    const messages = result.messages.map(message => {
+    const nextMessages = result.messages.map(message => JSON.stringify(message));
+    const samePartner = savedPartner === result.partner_name;
+    const keepsHistory = samePartner && savedMessages.every((message, index) => message === nextMessages[index]);
+    if (keepsHistory && savedMessages.length === nextMessages.length) return;
+
+    const append = keepsHistory && savedMessages.length > 0;
+    const keepScrollPosition = append && history.scrollHeight - history.clientHeight - history.scrollTop > 24;
+    const firstNewMessage = append ? savedMessages.length : 0;
+    const messages = result.messages.slice(firstNewMessage).map(message => {
       const item = document.createElement('div');
       item.className = 'message';
       const heading = document.createElement('strong');
@@ -497,8 +504,11 @@ function addClaimChat(box, ordinance, uid) {
       item.append(heading, body);
       return item;
     });
-    history.replaceChildren(...(messages.length ? messages : [document.createTextNode('No messages yet.')]));
-    history.scrollTop = history.scrollHeight;
+    if (append) history.append(...messages);
+    else history.replaceChildren(...(messages.length ? messages : [document.createTextNode('No messages yet.')]));
+    if (!keepScrollPosition) history.scrollTop = history.scrollHeight;
+    savedPartner = result.partner_name;
+    savedMessages = nextMessages;
   }
 
   async function update(manual = false) {

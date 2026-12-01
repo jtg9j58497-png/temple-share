@@ -540,3 +540,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - From a current checkout, run `python3 scripts/check-published-site.py --ref origin/main`. It compares the six published test pages to Git and follows the exact same-origin script URLs listed in their markup, including cache versions. It exits nonzero on a mismatch or a fetch failure. The check uses the public URLs without starting a session or modifying any hosted data.
 - The live run matched all nine page and script URLs. A local rehearsal served an older helper and verified that the check reported the mismatch and returned a failure. The read-only retention report also found the 15-minute schedules enabled on both active projects, with zero recorded failures in the preceding 24 hours and no PDFs due at the time of review.
+
+## Reading earlier private messages
+
+- Open conversations append new replies when the existing history matches. A reader positioned above the latest message stays in place, and a reader at the bottom follows replies. When the server replaces or withdraws history, the page still rebuilds or clears the old contents.
+- The focused regression reproduced the unwanted jump on the old page and passed on the updated prototype and pilot, including removed history. Run `node scripts/check-chat-reading.cjs connected-test.html`.
