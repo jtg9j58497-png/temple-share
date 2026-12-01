@@ -377,7 +377,8 @@ function action(parent, label, rpc, args, refresh, question) {
     if (!isReady()) return;
     button.disabled = true;
     try {
-      const result = await db.rpc(rpc, args);
+      const parameters = typeof args === 'function' ? args() : args;
+      const result = await db.rpc(rpc, parameters);
       if (version !== accountVersion) return;
       check(result);
       await refresh();
@@ -644,7 +645,22 @@ const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sha
     a('Restore Sharing', 'restore_suspended_ordinance', {}, 'Restore sharing of this fictional name with eligible volunteers?');
   }
 }
-if(!own&&!assigned&&r.status==='available'&&!r.contributor_suspended){const consent=document.createElement('input');consent.type='checkbox';consent.className='check';if(r.sharing_method==='familysearch'){const label=document.createElement('label');label.append(consent,document.createTextNode(' Allow the contributor to see my account email for the FamilySearch invitation (optional).'));box.append(label);}const b=document.createElement('button');b.textContent='Claim';b.onclick=()=>run(async()=>{if(!await ask(b,'Claim this fictional ordinance?'))return;b.disabled=true;try{check(await db.rpc('claim_ordinance',{p_ordinance_id:r.id,p_contact_consent:r.sharing_method==='familysearch'&&consent.checked}));await loadOrdinances();say('Claim — successful.')}finally{b.disabled=false}});box.append(b);}if(own&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent'].includes(r.status)){const b=document.createElement('button');b.textContent='Show consented email';const out=document.createElement('p');out.setAttribute('role','status');b.onclick=()=>run(async()=>{out.textContent='';b.disabled=true;try{const address=check(await db.rpc('get_volunteer_email',{p_ordinance_id:r.id}));if(user?.id===uid&&box.isConnected)out.textContent=address||'No consented email available. Coordinate separately.';}finally{b.disabled=false}});box.append(b,out);}if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
+if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
+  const isInvitation = r.sharing_method === 'familysearch';
+  const consent = document.createElement('input');
+  consent.type = 'checkbox';
+  consent.className = 'check';
+  if (isInvitation) {
+    const label = document.createElement('label');
+    label.append(consent, document.createTextNode(' Allow the contributor to see my account email for the FamilySearch invitation (optional).'));
+    box.append(label);
+  }
+  action(box, 'Claim', 'claim_ordinance', () => ({
+    p_ordinance_id: r.id,
+    p_contact_consent: isInvitation && consent.checked,
+  }), loadOrdinances, 'Claim this fictional ordinance?');
+}
+if(own&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent'].includes(r.status)){const b=document.createElement('button');b.textContent='Show consented email';const out=document.createElement('p');out.setAttribute('role','status');b.onclick=()=>run(async()=>{out.textContent='';b.disabled=true;try{const address=check(await db.rpc('get_volunteer_email',{p_ordinance_id:r.id}));if(user?.id===uid&&box.isConnected)out.textContent=address||'No consented email available. Coordinate separately.';}finally{b.disabled=false}});box.append(b,out);}if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
 } if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)a('Withdraw','withdraw_ordinance',{},'Withdraw this ordinance?');if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {

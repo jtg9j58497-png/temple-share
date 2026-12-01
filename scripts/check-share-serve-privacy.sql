@@ -8,6 +8,7 @@ DECLARE
     server uuid := gen_random_uuid();
     next_server uuid := gen_random_uuid();
     ward_admin uuid := gen_random_uuid();
+    applicant uuid := gen_random_uuid();
     stake uuid := gen_random_uuid();
     ward uuid := gen_random_uuid();
     server_email text := 'share-serve-' || server::text || '@example.invalid';
@@ -21,11 +22,11 @@ DECLARE
 BEGIN
     INSERT INTO auth.users (id, email)
     SELECT actor, 'share-serve-' || actor::text || '@example.invalid'
-    FROM unnest(ARRAY[sharer, server, next_server, ward_admin]) AS accounts(actor);
+    FROM unnest(ARRAY[sharer, server, next_server, ward_admin, applicant]) AS accounts(actor);
 
     INSERT INTO public.profiles (id, full_name)
     SELECT actor, 'Fictional Share and Serve test member'
-    FROM unnest(ARRAY[sharer, server, next_server, ward_admin]) AS accounts(actor)
+    FROM unnest(ARRAY[sharer, server, next_server, ward_admin, applicant]) AS accounts(actor)
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO public.stakes (id, name) VALUES (stake, 'Fictional Share and Serve stake ' || stake::text);
@@ -33,6 +34,7 @@ BEGIN
     INSERT INTO public.memberships (user_id, ward_id, status, verified_at)
     SELECT actor, ward, 'verified', now()
     FROM unnest(ARRAY[sharer, server, next_server, ward_admin]) AS accounts(actor);
+    INSERT INTO public.memberships (user_id, ward_id, status) VALUES (applicant, ward, 'pending');
     SELECT id INTO STRICT server_membership FROM public.memberships WHERE user_id = server AND ward_id = ward;
     INSERT INTO public.membership_administrators (user_id, authority, ward_id)
     VALUES (ward_admin, 'ward_admin', ward);
@@ -54,6 +56,17 @@ BEGIN
     private_claim := public.publish_ordinance(
         ward, 'Fictional ancestor without consent', 'Endowment', 'ward', 'familysearch'
     );
+
+    PERFORM set_config('request.jwt.claim.sub', applicant::text, true);
+    IF EXISTS (SELECT 1 FROM public.shared_ordinances WHERE id = consented) THEN
+        RAISE EXCEPTION 'A pending member could see the available ordinance';
+    END IF;
+    BEGIN
+        PERFORM public.claim_ordinance(consented, true);
+        RAISE EXCEPTION 'A pending member claimed the available ordinance';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'Ordinance unavailable' THEN RAISE; END IF;
+    END;
 
     PERFORM set_config('request.jwt.claim.sub', server::text, true);
     PERFORM public.claim_ordinance(consented, true);
