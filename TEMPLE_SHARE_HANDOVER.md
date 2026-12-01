@@ -573,6 +573,10 @@ psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
 
 - The Settings badge counts pending membership requests within the signed-in administrator’s authorized wards. Private chats lists conversations with unread incoming messages for the signed-in participant, including Family Name Trade. New unread conversations appear while Private chats is open. Automatic and manual refresh preserve open conversations and unsent drafts.
 - Counts refresh while the site is visible, about every 30 seconds. Messages are marked read when their conversation is open and the latest messages are in view. The alert summary includes a partner display name and conversation ID, without message text or email addresses.
-- After restoring the schema archive through three-day retention, apply `20261201020000_in_app_alerts.sql` and run `scripts/check-in-app-alerts.sql`. The SQL check rolls back its fictional fixtures. Run `node scripts/check-in-app-alerts.cjs connected-test.html` and `node scripts/check-chat-reading.cjs connected-test.html` to check the interface behavior.
+- The updated schema recovery archive includes `20261201020000_in_app_alerts.sql`. When working from an earlier archive ending at three-day retention, apply this migration after restoring. Run `scripts/check-in-app-alerts.sql` to verify administrator scope and unread chat access. The SQL check rolls back its fictional fixtures. Run `node scripts/check-in-app-alerts.cjs connected-test.html` and `node scripts/check-chat-reading.cjs connected-test.html` to check the interface behavior.
 
 - The Settings and Private chats buttons give their alert counts in words to assistive technology. The live status announces changed counts. Spoken alerts on macOS VoiceOver still need a Mac check.
+
+## Schema recovery through in-app alerts
+
+- The updated `Temple-Share-Schema-Recovery.zip` includes eight migrations after the baseline, through `20261201020000`, and both the retention and alert regression checks. A clean PostgreSQL rehearsal applied the entire sequence with local substitutes for managed Supabase services. Both bundled checks passed, left no fixture records, and the fresh-target guard blocked a repeat restore.
