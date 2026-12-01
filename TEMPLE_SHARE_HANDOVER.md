@@ -533,3 +533,4 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - The connected prototype, older integrated preview, and fictional pilot load Supabase JS 2.120.0 from jsDelivr. The versioned URL served the same bytes as the previous major-version URL during the check. A SHA-384 integrity attribute verifies the bundle. The pilot invitation template uses the same pin.
 - When updating the browser library, fetch the exact version, recompute the bundle's SHA-384 value, update the source pages and invitation template, and rebuild the pilot. Check the sign-in page in a signed-out browser after publishing.
+- If the browser client does not load, the sign-in and password-recovery entry pages show an explicit error, disable unavailable account actions, and offer a Reload page button. A simulated missing client verified the feedback and retry behavior. The normal client path and the account and confirmation regressions passed.

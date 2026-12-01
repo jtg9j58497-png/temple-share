@@ -54,7 +54,7 @@
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
 const redirect='https://jtg9j58497-png.github.io/temple-share/';
 let focusAuthLinkFeedback = showAuthLinkFeedback();
-const db=supabase.createClient('https://mxlwzrbqsvrujdyonjxb.supabase.co','sb_publishable_B2MU0sVGv-DhJ4MQPtN_0w_uUG4RLj_');
+const db=createTempleShareClient('https://mxlwzrbqsvrujdyonjxb.supabase.co','sb_publishable_B2MU0sVGv-DhJ4MQPtN_0w_uUG4RLj_');
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 let accountVersion = 0;
 let membershipLoad = 0;

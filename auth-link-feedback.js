@@ -46,3 +46,24 @@ function bindPasswordReset(auth, redirectTo, reportStatus) {
     }
   };
 }
+
+function createTempleShareClient(url, key) {
+  if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
+    return supabase.createClient(url, key);
+  }
+
+  const message = 'Temple Share could not load the sign-in service.';
+  const status = document.getElementById('status');
+  status.textContent = message;
+  for (const id of ['signup', 'signin', 'reset']) {
+    const button = document.getElementById(id);
+    if (button) button.disabled = true;
+  }
+
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Reload page';
+  retry.onclick = () => location.reload();
+  status.after(retry);
+  throw new Error(message);
+}
