@@ -575,8 +575,15 @@ psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
 - Counts refresh while the site is visible, about every 30 seconds. Messages are marked read when their conversation is open and the latest messages are in view. The alert summary includes a partner display name and conversation ID, without message text or email addresses.
 - The updated schema recovery archive includes `20261201020000_in_app_alerts.sql`. When working from an earlier archive ending at three-day retention, apply this migration after restoring. Run `scripts/check-in-app-alerts.sql` to verify administrator scope and unread chat access. The SQL check rolls back its fictional fixtures. Run `node scripts/check-in-app-alerts.cjs connected-test.html` and `node scripts/check-chat-reading.cjs connected-test.html` to check the interface behavior.
 
-- The Settings and Private chats buttons give their alert counts in words to assistive technology. The live status announces changed counts. Spoken alerts on macOS VoiceOver still need a Mac check.
+- The Settings and Private chats buttons give their alert counts in words to assistive technology. The live status announces changed counts. The owner chose to skip the spoken VoiceOver check.
 
 ## Schema recovery through in-app alerts
 
 - The updated `Temple-Share-Schema-Recovery.zip` includes eight migrations after the baseline, through `20261201020000`, and both the retention and alert regression checks. A clean PostgreSQL rehearsal applied the entire sequence with local substitutes for managed Supabase services. Both bundled checks passed, left no fixture records, and the fresh-target guard blocked a repeat restore.
+
+## Fictional data recovery through in-app alerts
+
+- Restored exact rows across ten tables on a clean local target. Administrator request counts, ordinary chat read and unread state, claim-based PDF access and the 72-hour retention cutoff survived. An unrelated member could neither see the alerts nor read the chat or download the assigned PDF.
+- Restored two separate fictional PDF files by path. Both opened and matched their original SHA-256 hashes. The database restore alone recreated only the PDF metadata.
+- A normal insert generated a new conversation ID in a rolled-back test. The archive now points to Supabase's [data-restore procedure](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) for loading trusted backups without rewriting the saved IDs. The rehearsal enabled normal triggers again before checking application behavior.
+- Auth and Storage were local substitutes in this rehearsal. No hosted data or real accounts were copied.
