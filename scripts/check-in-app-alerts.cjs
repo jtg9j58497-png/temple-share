@@ -4,10 +4,17 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const source = html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tradeLoad ='));
+assert.match(html, /id="membership-alert-count" aria-hidden="true"/);
+assert.match(html, /id="chat-alert-count" aria-hidden="true"/);
+assert.match(html, /id="site-alert-announcement" role="status"/);
 
 function element() {
+  const attributes = new Map();
   return {
     textContent: '', children: [], dataset: {},
+    getAttribute(name) { return attributes.get(name) ?? null; },
+    setAttribute(name, value) { attributes.set(name, value); },
+    removeAttribute(name) { attributes.delete(name); },
     append(...children) {
       children.forEach(child => { child.parent = this; });
       this.children.push(...children);
@@ -45,6 +52,8 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   await opening;
   assert.equal($('membership-alert-count').textContent, '2');
   assert.equal($('chat-alert-count').textContent, '1');
+  assert.equal($('settings-alert-button').getAttribute('aria-label'), 'Settings, 2 pending membership requests');
+  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'Private chats, 1 chat with new messages');
   assert.match($('site-alert-announcement').textContent, /2 pending membership requests\. 1 chat with new messages/);
   const [card] = $('chat-alert-list').children;
   assert.equal(card.children[0].textContent, 'Chat with Fictional partner');
@@ -55,6 +64,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   pending.shift()({membership_requests: 2, unread_chats: []});
   await reading;
   assert.equal($('chat-alert-count').hidden, true);
+  assert.equal($('chat-alert-button').getAttribute('aria-label'), null);
   assert.equal($('chat-alert-list').children[0], card, 'A read alert must leave the open conversation in place');
 
   const another = {id:'another-thread', partner_name:'Second fictional partner'};
@@ -80,6 +90,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   pending.shift()({membership_requests: 2, unread_chats: [unread]});
   await stale;
   assert.equal($('membership-alert-count').hidden, true);
+  assert.equal($('settings-alert-button').getAttribute('aria-label'), null);
   assert.equal($('chat-alert-count').hidden, true);
   assert.equal($('chat-alert-list').children.length, 0);
   assert.equal($('site-alert-announcement').textContent, '');
