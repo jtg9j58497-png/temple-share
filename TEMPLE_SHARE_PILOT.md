@@ -80,6 +80,12 @@ The build and JavaScript checks verified that registration controls were removed
 - Private chat and its in-app alert worked with contact sharing declined. The unrelated administrator could not read the chat. Completion was denied until the tester recorded acceptance in the fictional invitation workflow.
 - This rehearsal exercised the hosted Temple Share APIs. It sent no email or FamilySearch invitation.
 
+### Hosted claim and service-limit checks
+
+- Three pairs of overlapping claims each produced one assignee. A returned FamilySearch listing became available in the original ward after the contributor confirmed it was safe to share again. The reassigned conversation started empty.
+- A ward administrator revoked a volunteer's membership during a live PDF assignment. The card went on hold and the former volunteer could no longer download it. Their return made the card available in the original ward. The next volunteer downloaded matching bytes, and completion ended downloads. The retention job removed the fictional PDF after the test moved its completion date past 72 hours.
+- At the 24-hour ordinance limit and one-hour thank-you limit, two overlapping requests for the final slot produced one success each. The final totals were 300 ordinance records and 100 thank-yous. These checks used isolated fictional accounts and no live invitations.
+
 ## Run the real-card pilot after owner approval
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
