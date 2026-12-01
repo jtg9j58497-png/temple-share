@@ -28,7 +28,7 @@
 <li><strong>Coordinate or return.</strong> Use <strong>Private chat</strong> on a claim or an accepted trade. If you can’t perform an assigned ordinance, use <strong>Return PDF card</strong> or <strong>Request return</strong> in <strong>My Temple Service</strong>.</li>
 <li><strong>Finish and thank.</strong> Select <strong>Report completion</strong> in <strong>My Temple Service</strong> when the ordinance is complete. Open <strong>Circle of Gratitude</strong> in the private chat to send a thank-you. For trades, it opens after both members report completion.</li>
 </ol>
-</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div>
+</details><section class="purpose"><div class="eyebrow">Our Purpose</div><p>Temple Share isn't just about completing ordinances. It's about bringing people together through sacred service.</p><span class="muted">Inspired by the spirit of the temple credenzas of years past.</span></section></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported ward<input id="ward"></label><label>Self-reported stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div>
 <details id="change-password"><summary>Change password</summary>
 <form id="change-password-form">
 <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
@@ -124,6 +124,7 @@ async function show(session) {
   }
 
   user = nextUser;
+  if (user) $('password-change-notice').hidden = true;
   if (!user) {
     recovering = false;
     page = 'home';
@@ -230,6 +231,7 @@ $('change-password-form').onsubmit = async event => {
   report('Saving your new password…');
   const account = user;
   let passwordAuth;
+  let passwordSaved = false;
   try {
     passwordAuth = supabase.createClient(backendUrl, backendKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
@@ -238,15 +240,23 @@ $('change-password-form').onsubmit = async event => {
     const signedIn = check(await passwordAuth.signInWithPassword({ email: account.email, password: current }));
     if (!isCurrent() || page !== 'settings' || signedIn.user?.id !== account.id) return;
     check(await passwordAuth.updateUser({ password }));
-    report('Password changed. Use your new password the next time you sign in.');
+    passwordSaved = true;
   } catch (error) {
     report(error.code === 'reauthentication_needed'
       ? 'Sign out and sign in again before changing your password.'
       : 'Could not change your password. Check your current password and try again.');
+    return;
   } finally {
     try { await passwordAuth?.signOut({ scope: 'local' }); } catch { /* The separate session stays in memory. */ }
-    if (isCurrent()) button.disabled = false;
+    if (isCurrent() && !passwordSaved) button.disabled = false;
   }
+
+  if (!isCurrent()) return;
+  try { await db.auth.signOut({ scope: 'local' }); } catch { /* Auth already revoked the original session. */ }
+  if (user && !isCurrent()) return;
+  await show(null);
+  $('password-change-notice').hidden = false;
+  $('email').focus();
 };
 
 $('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());recovering=false;await show(null)});

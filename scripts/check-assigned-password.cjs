@@ -11,15 +11,20 @@ const nodes = {
   'change-password-form': { reset() { nodes['current-password'].value = nodes['changed-password'].value = ''; } },
   'change-password': { open: true },
   'change-password-status': { textContent: '' },
+  'password-change-notice': { hidden: true },
+  email: { focus() { this.focused = true; } },
   'save-password': { disabled: false },
   'current-password': { value: '' },
   'changed-password': { value: '' },
 };
 const calls = [];
 let finish;
+let signOuts = 0;
 const context = vm.createContext({
   user: { id: 'assigned-fictional-user', email: 'assigned@example.invalid' }, page: 'settings', recovering: false, accountVersion: 1,
   $: id => nodes[id],
+  db: { auth: { async signOut(options) { assert.equal(options.scope, 'local'); signOuts++; } } },
+  async show(session) { assert.equal(session, null); context.user = null; context.accountVersion++; context.resetPasswordChange(); },
   check: response => { if (response.error) throw response.error; return response; },
   backendUrl: 'https://pilot.example.invalid', backendKey: 'fake-public-key',
   supabase: { createClient(url, key, options) {
@@ -65,7 +70,12 @@ const submit = (current, next) => {
   assert.deepEqual(calls[2], { type:'update', password:'Fictional next secret' });
   finish({});
   await successful;
-  assert.match(nodes['change-password-status'].textContent, /Password changed/);
+  assert.equal(signOuts, 1);
+  assert.equal(nodes['password-change-notice'].hidden, false);
+  assert.equal(nodes.email.focused, true);
+  assert.equal(context.user, null);
+  context.user = { id: 'assigned-fictional-user', email: 'assigned@example.invalid' };
+  nodes['password-change-notice'].hidden = true;
 
   const stale = submit('Fictional next secret', 'Different fictional secret');
   await Promise.resolve();
@@ -76,5 +86,7 @@ const submit = (current, next) => {
   assert.equal(nodes['change-password-status'].textContent, '');
   assert.equal(nodes['save-password'].disabled, false);
   assert.equal(nodes['change-password'].open, false);
+  assert.equal(signOuts, 1, 'A stale password response must not sign out a different account');
+  assert.equal(nodes['password-change-notice'].hidden, true);
   console.log('Assigned password change, duplicate submission and account isolation passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
