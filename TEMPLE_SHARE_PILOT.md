@@ -73,6 +73,13 @@ The build and JavaScript checks verified that registration controls were removed
 - The published prototype and pilot now explain when no pending requests are visible and hide the request control when there are no additional wards to select. Simulated checks covered pending rows, eligible wards, an empty ward list, loading, and stale results after an account change. Published files matched the tested source.
 - The four database regression checks passed again with the pilot administrator and fictional verified memberships present. Temporary regression rows rolled back.
 
+### Hosted assigned-account journey without email
+
+- A fictional tester replaced their temporary password. The old login and existing session stopped working, and a fresh sign-in worked with the new password.
+- The tester requested ward membership. Before approval, the account could neither see nor claim an available ordinance. A scoped administrator approved it, and the same session could then see and claim.
+- Private chat and its in-app alert worked with contact sharing declined. The unrelated administrator could not read the chat. Completion was denied until the tester recorded acceptance in the fictional invitation workflow.
+- This rehearsal exercised the hosted Temple Share APIs. It sent no email or FamilySearch invitation.
+
 ## Run the real-card pilot after owner approval
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
