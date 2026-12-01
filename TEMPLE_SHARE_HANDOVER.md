@@ -527,3 +527,4 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 
 - While signed out on the published fictional pilot, selecting I'd Like to Share moved browser focus to Account access. The heading was associated with the sign-in guidance. Tab moved focus through Email, Password, and Sign in in order.
 - The owner enabled VoiceOver on a Mac and reported silence on the web page after both selecting the link and pressing Tab. VoiceOver spoke elsewhere on the computer. Spoken output on the pilot remains unverified. The browser focus result does not establish what a screen reader announces.
+- The connected prototype and the fictional pilot now provide a keyboard-visible Skip to main content link. On the live pilot, the first Tab revealed and focused it, Enter moved focus into the main content, and the next Tab focused Share Family Names. The spoken VoiceOver check is still unverified.
