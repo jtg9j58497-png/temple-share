@@ -552,3 +552,18 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - The [service limit check](./scripts/check-service-limits.sql) verifies up to 100 FamilySearch invitations in one batch, 12 PDFs in one new submission, and 300 new ordinance records in a rolling 24 hours, including drafts. A rejected batch leaves no partial record. A retry at the limit returns its existing PDF draft IDs. An older draft frees a slot after it passes outside the window.
 - It also verifies 100 thank-yous in one hour, denial of the 101st, and another 100 after the first hour expires within the same day. The check passed on the prototype and fictional pilot. All rows rolled back. No email was sent and no Storage objects were created.
 - Run on a rehearsal database with `psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-service-limits.sql`.
+
+## Repeatable ward and stake sharing check
+
+- The [sharing scope check](./scripts/check-sharing-scope.sql) exercises ordinary authenticated members in the originating ward, another ward in the same stake, and a ward outside the stake. It verifies listing visibility and claim permissions for both PDF and FamilySearch invitation sharing. It also checks guarded PDF access and confirms that a voluntary return preserves the original sharer, ward, and stake sharing scope.
+- All six database checks passed together on the prototype and fictional pilot with temporary records rolled back. This check used fictional Storage metadata and sent no emails.
+
+```sh
+psql "$TEMPLE_REHEARSAL_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+  -f scripts/check-pdf-card-authorization.sql \
+  -f scripts/check-share-serve-privacy.sql \
+  -f scripts/check-family-trade-privacy.sql \
+  -f scripts/check-pdf-retention.sql \
+  -f scripts/check-service-limits.sql \
+  -f scripts/check-sharing-scope.sql
+```
