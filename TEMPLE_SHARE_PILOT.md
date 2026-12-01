@@ -51,6 +51,12 @@ The build and JavaScript checks verified that registration controls were removed
 - The scoped administrator approved the request. The applicant's original signed-in session could then create both types of draft. The other administrator could not revoke the verified membership. When the scoped administrator revoked it, the same applicant session again could not create either type of draft.
 - The private audit history recorded approval followed by revocation with the correct actor and membership. Cleanup found zero accounts, sessions, wards, memberships, administrator assignments, drafts, audit rows, and files. The hosted check sent no email and uploaded no PDF.
 
+### Ward membership screen after administrator setup
+
+- The pilot administrator signed in and approved two fictional ward requests through Settings. The audit history verified both approvals. A rolled-back database check verified that revoking one request leaves the other verified.
+- The published prototype and pilot now explain when no pending requests are visible and hide the request control when there are no additional wards to select. Simulated checks covered pending rows, eligible wards, an empty ward list, loading, and stale results after an account change. Published files matched the tested source.
+- The four database regression checks passed again with the pilot administrator and fictional verified memberships present. Temporary regression rows rolled back.
+
 ## Run the pilot
 
 - Invite only the owner-approved participants. The ward administrator verifies each request manually. Members choose what they share, and they verify that the ordinance is incomplete and currently reserved so another person cannot reserve it online. Temple Share uses its own accounts and file storage.
