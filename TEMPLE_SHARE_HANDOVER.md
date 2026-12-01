@@ -514,3 +514,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - Updated the owner's `Temple-Share-Schema-Recovery.zip` in place. The archive now includes the baseline and all seven later migrations through `20261130200942`, the retention cutoff check, and the current steps for deploying the two server functions and restarting cleanup on a recovered project.
 - The instructions cover restoring withdrawal dates when importing a backup that predates retention. They also identify when the recovered schedule starts making eligible terminal PDFs available for deletion.
 - Validated the updated archive's checksums, migration order and exact source files against GitHub. The first six later migrations were exercised in a clean local restore, and the new retention migration and scheduler were verified in the hosted rehearsal. This update combined those verified pieces without replacing a hosted database.
+
+## Account changes during pending actions
+
+- Membership requests and shared action buttons isolate confirmations, responses, and feedback to the account that started the action. A button removed while its confirmation is open cannot start a write. A request already sent may still complete under its original account.
+- The focused script failed against the prior page and passed against the updated prototype and fictional pilot builds. It checks account changes during confirmation and while a write is pending, plus normal success and error handling. Run it with `node scripts/check-account-actions.cjs connected-test.html`.

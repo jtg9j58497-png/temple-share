@@ -93,6 +93,7 @@ async function show(session) {
     for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
+    $('request').disabled = false;
     $('membership-load-status').textContent = '';
     $('workflow-membership-message').textContent = '';
     $('ordinances').replaceChildren();
@@ -343,10 +344,59 @@ async function loadMembership(clearLists = false) {
 }return x}));if(!revoked.length)$('revoked').textContent='No affected assignments visible.'; $('pending').replaceChildren(...pending.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name+' — pending '; for(const d of ['approve','reject']) action(x,d==='approve'?'Approve':'Reject', 'review_membership',{p_membership_id:m.membership_id,p_decision:d},()=>loadMembership(), 'Confirm '+d+' membership?');return x}));
  if (!pending.length) $('pending').textContent = 'No pending requests visible to you.';
 }
-$('request').onclick=()=>run(async()=>{if(!$('wardchoice').value)throw Error('Select a ward.');$('request').disabled=true;try{check(await db.rpc('request_membership',{p_ward_id:$('wardchoice').value}));await loadMembership();say('Membership requested.')}finally{$('request').disabled=false}});
-$('refresh').onclick=()=>run(() => loadMembership(true));
+$('request').onclick = () => run(async () => {
+  const button = $('request');
+  if (!user || button.hidden || button.disabled) return;
+  const wardId = $('wardchoice').value;
+  if (!wardId) throw Error('Select a ward.');
+  const version = accountVersion;
+  button.disabled = true;
+  try {
+    const result = await db.rpc('request_membership', {p_ward_id: wardId});
+    if (version !== accountVersion) return;
+    check(result);
+    await loadMembership();
+    if (version === accountVersion) say('Membership requested.');
+  } catch (error) {
+    if (version === accountVersion) throw error;
+  } finally {
+    if (version === accountVersion) button.disabled = false;
+  }
+});
+$('refresh').onclick = () => run(() => loadMembership(true));
 
-function action(parent,label,rpc,args,refresh,question){const b=document.createElement('button');b.textContent=label;b.style.margin='4px';b.onclick=()=>run(async()=>{if(question&&!await ask(b,question))return;b.disabled=true;try{check(await db.rpc(rpc,args));await refresh();say(label+' — successful.')}catch(e){if(b.isConnected){const msg=document.createElement('p');msg.setAttribute('role','alert');msg.textContent=e.message||'Request failed';b.after(msg)}throw e}finally{b.disabled=false}});parent.append(b)}
+function action(parent, label, rpc, args, refresh, question) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.style.margin = '4px';
+  const version = accountVersion;
+  const isReady = () => version === accountVersion && button.isConnected && !button.disabled;
+  button.onclick = () => run(async () => {
+    if (!isReady()) return;
+    if (question && !await ask(button, question)) return;
+    if (!isReady()) return;
+    button.disabled = true;
+    try {
+      const result = await db.rpc(rpc, args);
+      if (version !== accountVersion) return;
+      check(result);
+      await refresh();
+      if (version === accountVersion) say(label + ' — successful.');
+    } catch (error) {
+      if (version !== accountVersion) return;
+      if (button.isConnected) {
+        const message = document.createElement('p');
+        message.setAttribute('role', 'alert');
+        message.textContent = error.message || 'Request failed';
+        button.after(message);
+      }
+      throw error;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  parent.append(button);
+}
 function addClaimChat(box, ordinance, uid) {
   const details = document.createElement('details');
   details.className = 'claim-chat';
