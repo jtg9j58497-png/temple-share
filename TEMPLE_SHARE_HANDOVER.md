@@ -528,3 +528,8 @@ Connect this existing repository to the receiving coding agent (Claude Code, Cod
 - While signed out on the published fictional pilot, selecting I'd Like to Share moved browser focus to Account access. The heading was associated with the sign-in guidance. Tab moved focus through Email, Password, and Sign in in order.
 - The owner enabled VoiceOver on a Mac and reported silence on the web page after both selecting the link and pressing Tab. VoiceOver spoke elsewhere on the computer. Spoken output on the pilot remains unverified. The browser focus result does not establish what a screen reader announces.
 - The connected prototype and the fictional pilot now provide a keyboard-visible Skip to main content link. On the live pilot, the first Tab revealed and focused it, Enter moved focus into the main content, and the next Tab focused Share Family Names. The spoken VoiceOver check is still unverified.
+
+## Browser client version
+
+- The connected prototype, older integrated preview, and fictional pilot load Supabase JS 2.120.0 from jsDelivr. The versioned URL served the same bytes as the previous major-version URL during the check. A SHA-384 integrity attribute verifies the bundle. The pilot invitation template uses the same pin.
+- When updating the browser library, fetch the exact version, recompute the bundle's SHA-384 value, update the source pages and invitation template, and rebuild the pilot. Check the sign-in page in a signed-out browser after publishing.
