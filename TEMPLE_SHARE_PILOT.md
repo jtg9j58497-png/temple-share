@@ -21,9 +21,25 @@ python3 scripts/build-pilot.py \
   ./pilot-output
 ```
 
-Set the pilot's Auth Site URL to the deployed directory without a trailing slash. Allow the exact `auth-test.html` password-recovery URL on that host. In the pilot project's **Invite user** email template, link to `{{ .SiteURL }}/accept-invite.html#token_hash={{ .TokenHash }}`. The page uses the pilot project to confirm the invitation when the recipient clicks **Accept invitation**, then lets them choose a password and sign in. It removes the token fragment from the address bar after loading. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+Use these settings in the pilot project's **Authentication** dashboard.
 
-The build and JavaScript checks verified that registration controls were removed and the prototype backend reference was excluded. Tests with simulated Auth responses covered unused and expired links, password retry, and duplicate submissions. With the owner’s change saved, the hosted Auth API reported that public signup was disabled and rejected a direct signup with `signup_disabled`. Email confirmation remained required. The pilot pages are built for the `/temple-share/pilot/` path on GitHub Pages. Live invitation delivery and hosted first-password setup are deferred for the fictional pilot.
+| Setting | Value |
+| --- | --- |
+| Site URL | `https://jtg9j58497-png.github.io/temple-share/pilot` |
+| Password recovery redirect URL | `https://jtg9j58497-png.github.io/temple-share/pilot/auth-test.html` |
+| Invite user subject | `Your Temple Share pilot invitation` |
+| Invite user body | [Pilot invitation HTML](./scripts/pilot/invite-email.html) |
+
+The [invitation page](https://jtg9j58497-png.github.io/temple-share/pilot/accept-invite.html) keeps the token in the URL fragment only until the page loads. It verifies the token after the recipient selects **Accept invitation**, then lets them choose a password. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+The build and JavaScript checks verified that registration controls were removed and the prototype backend reference was excluded. Tests with simulated Auth responses covered unused and expired links, password retry, and duplicate submissions. With the owner’s change saved, the hosted Auth API reported that public signup was disabled and rejected a direct signup with `signup_disabled`. Email confirmation remained required. The pilot pages are built for the `/temple-share/pilot/` path on GitHub Pages. The one-inbox invitation rehearsal is prepared. Actual email delivery and hosted first-password setup still need verification.
+
+## Rehearse one invitation
+
+1. Verify the configured sender and choose one owner-controlled inbox without an existing pilot Auth account. Supabase's default sender is limited to project-team recipients. To verify an ordinary recipient, use the pilot's configured custom sender and a non-team test inbox.
+2. Send one approved invitation using the hosted **Authentication → Users → Invite user** action. Record whether the email arrives and whether its link opens the pilot invitation page. Keep the link and password out of test notes.
+3. The recipient selects **Accept invitation**, chooses a password of at least 12 characters, and signs in from a fresh browser session. Verify that the account can request ward membership and that sharing stays unavailable until a scoped administrator approves the request.
+4. Check that the invitation fails after use. Record what passed before considering real participant invitations.
 
 ## Rehearse with fictional cards
 
@@ -72,4 +88,4 @@ Open the [fictional pilot](https://jtg9j58497-png.github.io/temple-share/pilot/c
 - Pending membership alerts appear in Settings for the scoped administrator. Participants see new messages in Private chats for ordinary assignments and accepted Family Name Trades. The signed-out alert API request was denied. The published pages and their local scripts matched the checked-in version.
 - All seven database regression checks passed on the fictional pilot. They cover card authorization, Share and Serve privacy, trade privacy, retention, service limits, ward and stake sharing, and in-app alerts. Test records rolled back.
 
-Live email delivery and SMS remain deferred. Moving to a real-member pilot requires the owner's approval and a verified invitation and first-password flow for an ordinary recipient.
+The one-inbox rehearsal awaits a confirmed recipient and sender. SMS remains deferred. Moving to a real-member pilot requires the owner's approval and a verified invitation and first-password flow for an ordinary recipient.
