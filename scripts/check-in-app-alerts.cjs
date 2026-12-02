@@ -53,7 +53,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   assert.equal($('membership-alert-count').textContent, '2');
   assert.equal($('chat-alert-count').textContent, '1');
   assert.equal($('settings-alert-button').getAttribute('aria-label'), 'Settings, 2 pending membership requests');
-  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'Private chats, 1 chat with new messages');
+  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'Private Chats, 1 chat with new messages');
   assert.match($('site-alert-announcement').textContent, /2 pending membership requests\. 1 chat with new messages/);
   const [card] = $('chat-alert-list').children;
   assert.equal(card.children[0].textContent, 'Chat with Fictional partner');
