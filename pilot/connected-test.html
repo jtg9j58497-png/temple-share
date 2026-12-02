@@ -39,11 +39,11 @@
 }
 .ts-masthead-inner::after { transform: scaleX(-1); }
 .ts-masthead .ts-logo img { width: clamp(12rem, 28vw, 20rem); }
-header.ts-navigation { justify-content: center; padding-block: .55rem; }
-.ts-navigation nav { justify-content: center; }
+header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,1.5rem); }
+.ts-navigation nav { justify-content: center; width: 100%; max-width: 80rem; gap: .25rem .22rem; }
 
-.ts-navigation .navbtn { display: inline-flex; align-items: center; justify-content: center; gap: .38rem; }
-.ts-nav-icon { display: inline-grid; place-items: center; flex: 0 0 1.15rem; width: 1.15rem; color: var(--blue-deep); font-size: 1.12rem; font-weight: 700; line-height: 1; }
+.ts-navigation .navbtn { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 2.75rem; padding: .4rem clamp(.2rem,.35vw,.4rem); font-family: Arial, var(--sans); font-size: clamp(.82rem,1.32vw,.9rem); white-space: nowrap; }
+.ts-nav-icon { display: inline-grid; place-items: center; flex: 0 0 .8rem; width: .8rem; color: var(--blue-deep); font-size: 1.12rem; font-weight: 700; line-height: 1; }
 .ts-nav-icon--share { color: #795529; }
 .ts-nav-icon--serve { color: #34586a; }
 .ts-nav-icon--trade { color: #48634b; }
