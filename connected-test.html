@@ -95,7 +95,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <summary class="primary">How to use Temple Share</summary>
 <ol>
 <li><strong>Get verified.</strong> Sign in to Temple Share. In <strong>Settings</strong>, choose your Ward and select <strong>Request membership</strong>. Wait for your Ward admin to approve it.</li>
-<li><strong>Share a card.</strong> Select <strong>Share Family Name Cards</strong>. Confirm in FamilySearch that the ordinance is incomplete and reserved to you. Enter the name and ordinance, then choose how to share. Select <strong>Review and share</strong>, then <strong>Publish reviewed batch</strong>. FamilySearch can print up to three cards on one 8½ × 11-inch sheet for you to cut apart. Upload each card you share in its own PDF.</li>
+<li><strong>Share a card.</strong> Select <strong>Share Family Name Cards</strong>. Confirm in FamilySearch that the ordinance is incomplete and reserved to you. Enter the name and ordinance, then choose how to share. Select <strong>Share Name Cards</strong> to share everything together. To include another PDF, select <strong>Add another card</strong> before sharing. FamilySearch can print up to three cards on one 8½ × 11-inch sheet for you to cut apart. Upload each card you share in its own PDF.</li>
 <li><strong>Send a FamilySearch invitation.</strong> After someone claims the name in Temple Share, open the reservation in FamilySearch and choose <strong>Share with Individual</strong>. Send the invitation there, then select <strong>I’ve Sent the Invitation</strong> in Temple Share. See the <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a>.</li>
 <li><strong>Accept a card.</strong> Select <strong>Accept Shared Name Cards</strong> and <strong>Claim</strong> the card you can help with. Find it in <strong>My Accepted Name Cards</strong>. Use <strong>Prepare PDF Name Card</strong> and <strong>Save PDF</strong> for a PDF card. For a FamilySearch invitation, accept it there, then select <strong>I’ve Accepted the Invitation</strong> here.</li>
 <li><strong>Trade cards.</strong> Open <strong>Family Name Trade</strong> to post an offer or request a trade. Once both members agree, select <strong>Open assigned PDF card</strong>.</li>
@@ -134,7 +134,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <h3>Your trade offers</h3><div id="trade-mine"></div>
 <h3>Available trades</h3><div id="trade-available"></div>
 <h3 id="trade-exchanges-title" tabindex="-1">Trade requests and exchanges</h3><div id="trade-exchanges"></div>
-</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Fictional FamilySearch and PDF card tests only. No real names or cards.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified Ward<select id="publishward"></select></label><label>Fictional names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Share entry, select just the card you plan to share when saving the PDF. Share up to 12 PDF cards per submission. Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Fictional FamilySearch and PDF card tests only. No real names or cards.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified Ward<select id="publishward"></select></label><label for="deceased" id="sharing-names-label">Fictional names (one per line)</label><textarea id="deceased"></textarea><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing" hidden>FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Share deletes each PDF three days after reported completion or withdrawal.</p><div class="actions"><button id="addgroup" type="button" class="secondary">Add another group</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -1007,20 +1007,20 @@ root.append(box)}addRevokedPdfReturns(root, returnableCards);
     }
   }
 }
-$('reload').onclick=()=>run(() => loadOrdinances(true));
 $('method').onchange = () => {
   const isCard = $('method').value === 'card';
   $('filelabel').hidden = !isCard;
+  $('share-pdf-printing').hidden = !isCard;
+  $('sharing-names-label').textContent = isCard ? 'Fictional family name on this card' : 'Fictional names (one per line)';
   $('invitation-help').hidden = isCard;
   $('card-relationship-label').hidden = !isCard;
   if (!isCard) {
     $('pdf').value = '';
     $('card-relationship').value = '';
   }
-  reviewed = false;
   renderBatch();
 };
-let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
+let groups=[], batchKey=null, frozen=false, busy=false,  editing=null, rejectedPdf=null;
 function clearBatchForAccountChange() {
   $('deceased').value = '';
   $('pdf').value = '';
@@ -1028,6 +1028,8 @@ function clearBatchForAccountChange() {
   $('method').value = 'familysearch';
   $('invitation-help').hidden = false;
   $('filelabel').hidden = true;
+  $('share-pdf-printing').hidden = true;
+  $('sharing-names-label').textContent = 'Fictional names (one per line)';
   $('card-relationship-label').hidden = true;
   $('card-relationship').value = '';
   $('publishward').selectedIndex = 0;
@@ -1036,11 +1038,13 @@ function clearBatchForAccountChange() {
   resetBatch();
 }
 
-function resetBatch(){if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;reviewed=false;editing=null;rejectedPdf=null;renderBatch();}
+function resetBatch(){if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;editing=null;rejectedPdf=null;renderBatch();}
 function updateDuplicateWarning() {
   const seen = new Map();
   const duplicates = new Set();
-  for (const group of groups) {
+  const drafts = groups.filter((group, index) => index !== editing);
+  drafts.push({ names: sharingNames(), type: $('otype').value });
+  for (const group of drafts) {
     for (const name of group.names) {
       const key = JSON.stringify([name.normalize('NFC').toLowerCase(), group.type]);
       if (seen.has(key)) {
@@ -1053,11 +1057,11 @@ function updateDuplicateWarning() {
 
   const warning = $('duplicatewarning');
   const text = duplicates.size
-    ? 'Possible duplicate names: ' + [...duplicates].join('; ') + '. Verify that these are distinct opportunities before publishing.'
+    ? 'Possible duplicate names: ' + [...duplicates].join('; ') + '. Verify that these are distinct opportunities before sharing.'
     : '';
   if (warning.textContent !== text) warning.textContent = text;
 }
-function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});box.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
   const input = document.createElement('input');
@@ -1073,38 +1077,123 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
     }
     g.file = file;
     rejectedPdf = null;
-    $('batchhint').textContent = 'Replacement selected. Publish this batch again.';
+    $('batchhint').textContent = 'Replacement selected. Select Retry Sharing.';
     $('localstatus').textContent = '';
     renderBatch();
   });
   label.append(input);
   box.append(label);
 }
-root.append(box)});updateDuplicateWarning();$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf','card-relationship'])$(id).disabled=frozen||busy;}
-async function addGroup(){const version=accountVersion;const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'){
-  const plausible = names.length === 1 && await isPlausiblePdf(file);
-  if (version !== accountVersion) return;
-  if (!plausible) throw Error('Choose one fictional name and a valid PDF up to 5 MB.');
-}const g={names,method,file:method==='card'?file:null,relationship:method==='card'?$('card-relationship').value.trim():'',ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};const count = groups.reduce((total, group, index) => total + (index === editing ? 0 : group.names.length), 0) + names.length;
-const limit = method === 'card' ? 12 : 100;
-if (count > limit) {
-  throw Error(method === 'card' ? 'A submission can include at most 12 PDF cards.' : 'Maximum 100 opportunities.');
+    root.append(box);
+  });
+  updateDuplicateWarning();
+  $('publish').textContent = frozen ? (busy ? 'Sharing…' : 'Retry Sharing') : 'Share Name Cards';
+  $('publish').disabled = busy || rejectedPdf !== null;
+  $('addgroup').hidden = frozen;
+  $('addgroup').textContent = editing !== null
+    ? 'Save changes'
+    : $('method').value === 'card' ? 'Add another card' : 'Add another group';
+  for (const id of ['addgroup','deceased','publishward','otype','scope','method','pdf','card-relationship']) {
+    $(id).disabled = frozen || busy;
+  }
 }
-if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
-$('addgroup').onclick=()=>run(addGroup);
-$('review').onclick=()=>run(async()=>{const version=accountVersion;if($('deceased').value.trim())await addGroup();if(version!==accountVersion)return;if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
-$('deceased').oninput=()=>{reviewed=false;$('batchhint').textContent='';$('localstatus').textContent='';renderBatch()};
+
+function sharingNames() {
+  return $('deceased').value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+}
+
+async function addGroup(version) {
+  const names = sharingNames();
+  if (!names.length) throw Error('Enter a fictional family name.');
+  const method = $('method').value;
+  const file = $('pdf').files[0] || (editing !== null ? groups[editing]?.file : null);
+  const ward = $('publishward').value;
+  if (!ward || names.some(name => name.length > 200)) {
+    throw Error('Select a verified Ward and use names of at most 200 characters.');
+  }
+  if (groups.some((group, index) => index !== editing && group.method !== method)) {
+    throw Error('Share PDF cards and FamilySearch invitations in separate submissions.');
+  }
+  if (method === 'card') {
+    if (names.length !== 1) throw Error('Enter one name per PDF. Use Add another card to include more PDFs.');
+    const plausible = await isPlausiblePdf(file);
+    if (version !== accountVersion) return;
+    if (!plausible) throw Error('Choose a readable PDF up to 5 MiB.');
+  }
+  const count = groups.reduce((total, group, index) => total + (index === editing ? 0 : group.names.length), 0) + names.length;
+  const limit = method === 'card' ? 12 : 100;
+  if (count > limit) {
+    throw Error(method === 'card' ? 'A submission can include at most 12 PDF cards.' : 'A submission can include at most 100 names.');
+  }
+  const group = {
+    names,
+    method,
+    file: method === 'card' ? file : null,
+    relationship: method === 'card' ? $('card-relationship').value.trim() : '',
+    ward,
+    type: $('otype').value,
+    scope: $('scope').value
+  };
+  if (editing === null) groups.push(group);
+  else groups[editing] = group;
+  editing = null;
+  $('deceased').value = '';
+  $('pdf').value = '';
+  $('card-relationship').value = '';
+}
+
+$('addgroup').onclick = () => run(async () => {
+  if (busy || frozen) return;
+  const version = accountVersion;
+  busy = true;
+  renderBatch();
+  try {
+    await addGroup(version);
+    if (version !== accountVersion) return;
+    $('localstatus').textContent = '';
+    $('batchhint').textContent = 'Ready to share. Add more names or select Share Name Cards.';
+  } finally {
+    if (version === accountVersion) {
+      busy = false;
+      renderBatch();
+    }
+  }
+  if (version === accountVersion) $('deceased').focus();
+});
+
+$('deceased').oninput = updateDuplicateWarning;
 $('publish').onclick = () => run(async () => {
-  if (busy || !groups.length || (!reviewed && !frozen)) return;
+  if (busy || rejectedPdf !== null) return;
   const version = accountVersion;
   const isCurrent = () => version === accountVersion;
-  if (!await ask($('publish'), 'Publish this fictional batch?') || !isCurrent()) return;
-
+  $('localstatus').textContent = '';
+  $('batchhint').textContent = '';
   busy = true;
-  frozen = true;
-  const submissionKey = batchKey ||= crypto.randomUUID();
-  const submittedGroups = groups.slice();
   renderBatch();
+  try {
+    if (!frozen) {
+      if (editing !== null || sharingNames().length || $('pdf').files[0] || $('card-relationship').value.trim()) {
+        await addGroup(version);
+        if (!isCurrent()) return;
+      }
+      if (!groups.length) throw Error('Enter a fictional family name.');
+      frozen = true;
+    }
+    $('batchhint').textContent = 'Sharing name cards…';
+    await shareNameCards(version);
+  } finally {
+    if (isCurrent()) {
+      busy = false;
+      renderBatch();
+    }
+  }
+});
+
+async function shareNameCards(version) {
+  const isCurrent = () => version === accountVersion;
+  const submissionKey = batchKey ||= crypto.randomUUID();
+  renderBatch();
+  const submittedGroups = groups.slice();
   try {
     const entries = submittedGroups.flatMap(group => group.names.map(name => ({
       ward_id: group.ward,
@@ -1143,23 +1232,17 @@ $('publish').onclick = () => run(async () => {
     }
     if (!isCurrent()) return;
     resetBatch();
-    say('Batch published successfully.');
-    $('batchhint').textContent = 'Batch published successfully.';
+    $('batchhint').textContent = entries.length === 1 ? 'Name card shared.' : entries.length + ' name cards shared.';
   } catch (error) {
     if (!isCurrent()) return;
     const guidance = rejectedPdf === null
-      ? 'Publication could not be confirmed. Retry this same batch.'
+      ? 'Sharing could not be confirmed. Select Retry Sharing.'
       : 'Select a replacement PDF for the highlighted entry.';
     $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
     throw error;
-  } finally {
-    if (isCurrent()) {
-      busy = false;
-      renderBatch();
-    }
   }
   await loadOrdinances();
-});
+}
 function cancelConfirmations(root = document) {
   for (const confirmation of root.querySelectorAll('.inlineconfirm')) {
     confirmation.dispatchEvent(new Event('temple-confirmation-cancel'));
@@ -1655,5 +1738,7 @@ $('serve-name').oninput = updateServeFilters;
 $('listrefresh').onclick=()=>run(() => {
   if (page === 'share' || page === 'serve') loadSharingAccess();
   return loadOrdinances(true);
-});for(const id of ['publishward','otype','scope','pdf'])$(id).addEventListener('change',()=>{reviewed=false;$('batchhint').textContent='';renderBatch()});applyPage();
+});
+$('otype').addEventListener('change', updateDuplicateWarning);
+applyPage();
 </script></body></html>
