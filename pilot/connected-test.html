@@ -42,14 +42,18 @@
 header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,1.5rem); }
 .ts-navigation nav { justify-content: center; width: 100%; max-width: 80rem; gap: .25rem .22rem; }
 
-.ts-navigation .navbtn { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 2.75rem; padding: .4rem clamp(.2rem,.35vw,.4rem); font-family: Arial, var(--sans); font-size: clamp(.82rem,1.32vw,.9rem); white-space: nowrap; }
-.ts-nav-icon { display: inline-grid; place-items: center; flex: 0 0 .8rem; width: .8rem; color: var(--blue-deep); font-size: 1.12rem; font-weight: 700; line-height: 1; }
+.ts-navigation .navbtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .4rem clamp(.2rem,.35vw,.4rem); font-family: Arial, var(--sans); font-size: clamp(.82rem,1.32vw,.9rem); white-space: nowrap; }
+.ts-nav-icon { display: inline-grid; place-items: center; flex: none; color: var(--blue-deep); font-size: 1.12rem; font-weight: 700; line-height: 1; }
 .ts-nav-icon--share { color: #795529; }
 .ts-nav-icon--serve { color: #34586a; }
 .ts-nav-icon--trade { color: #48634b; }
-.ts-nav-icon--chat { position: relative; flex-basis: .9rem; width: .9rem; height: .68rem; margin-inline: .12rem; border: 1.5px solid currentColor; border-radius: .2rem; }
+.ts-nav-icon--chat { position: relative; width: .9rem; height: .68rem; border: 1.5px solid currentColor; border-radius: .2rem; }
 .ts-nav-icon--chat::after { content: ""; position: absolute; left: .12rem; bottom: -.22rem; width: .23rem; height: .24rem; border-left: 1.5px solid currentColor; transform: skewY(-35deg); }
 .ts-navigation .trade-request-count { margin-inline-start: 0; }
+@media (max-width: 72rem) {
+  .ts-navigation nav { column-gap: .125rem; }
+  .ts-navigation .navbtn { padding-inline: .2rem; }
+}
 .ts-guide > .ts-guide-sections {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
