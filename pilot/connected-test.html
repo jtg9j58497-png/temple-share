@@ -92,6 +92,7 @@
 <label>Gender on the card I’m offering<select id="trade-gender" required><option value="">Select a gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
 <label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label>
 <label>Fictional PDF for this family name<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention" required></label>
+<label>How is this person related to you? (optional)<input id="trade-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="trade-relationship-help"><span id="trade-relationship-help" class="hint">Shown to the person who receives this card.</span></label>
 <p class="hint" id="trade-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Share entry, select just the card you plan to share when saving the PDF.</p>
 <p class="hint" id="trade-pdf-retention">Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files.</p>
 <button id="trade-post" disabled>Post trade offer</button>
@@ -100,7 +101,7 @@
 <h3>Your trade offers</h3><div id="trade-mine"></div>
 <h3>Available trades</h3><div id="trade-available"></div>
 <h3 id="trade-exchanges-title" tabindex="-1">Trade requests and exchanges</h3><div id="trade-exchanges"></div>
-</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Use fictional family names and PDF cards only for this pilot.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified Ward<select id="publishward"></select></label><label>Fictional names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><p class="hint" id="share-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Share entry, select just the card you plan to share when saving the PDF. Share up to 12 PDF cards per submission. Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Use fictional family names and PDF cards only for this pilot.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified Ward<select id="publishward"></select></label><label>Fictional names (one per line)<textarea id="deceased"></textarea></label><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Share entry, select just the card you plan to share when saving the PDF. Share up to 12 PDF cards per submission. Temple Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files. FamilySearch invitation groups may contain multiple names.</p><p id="localstatus"></p><div class="actions"><button id="addgroup">Save group &amp; continue</button><button id="review">Review and share</button><button id="publish" hidden>Publish reviewed batch</button><button id="reload" class="secondary">Refresh ordinances</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><p id="batchhint" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -775,6 +776,25 @@ function filterServeOpportunities() {
   return noMatches;
 }
 
+async function loadCardRelationships(ids) {
+  if (!ids.length) return new Map();
+  try {
+    const notes = check(await db.rpc('list_card_relationships', {p_card_ids: ids}));
+    return new Map(notes.map(note => [note.card_id, note.relationship]));
+  } catch {
+    return new Map();
+  }
+}
+
+function showCardRelationship(box, relationship) {
+  if (!relationship) return;
+  const note = document.createElement('p');
+  const label = document.createElement('strong');
+  label.textContent = 'Relationship to Sharer';
+  note.append(label, ' · ' + relationship);
+  box.append(note);
+}
+
 async function loadOrdinances(clearList = false, focusCardId = null) {
   clearPdfLinks();
   if (!user) return;
@@ -793,7 +813,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (loading) loading.textContent = 'Loading ordinances…';
   if (visible) announcement.textContent = 'Loading ordinances…';
 
-  let rows, returnableCards;
+  let rows, returnableCards, relationships;
   let verifiedWards = new Set();
   try {
     const [ordinances, revokedCards] = await Promise.all([
@@ -802,6 +822,10 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
     ]);
     rows = check(ordinances);
     returnableCards = check(revokedCards);
+    if (user?.id !== uid || request !== ordinanceLoad) return;
+    relationships = await loadCardRelationships(rows
+      .filter(row => row.sharing_method === 'card' && (row.contributor_id === uid || row.volunteer_id === uid))
+      .map(row => row.id));
     if (user?.id !== uid || request !== ordinanceLoad) return;
     if (['activity', 'share'].includes(page) && rows.some(row =>
       row.contributor_id === uid && row.contributor_suspended &&
@@ -820,6 +844,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   let focusedCardHeading;
   cancelConfirmations(root);
   root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';if(page==='serve')box.dataset.ordinanceType=r.ordinance_type;const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
+showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
   const canRestore = verifiedWards.has(r.ward_id);
@@ -949,7 +974,17 @@ root.append(box)}addRevokedPdfReturns(root, returnableCards);
   }
 }
 $('reload').onclick=()=>run(() => loadOrdinances(true));
-$('method').onchange=()=>{$('filelabel').hidden=$('method').value!=='card';if($('method').value!=='card')$('pdf').value='';reviewed=false;renderBatch()};
+$('method').onchange = () => {
+  const isCard = $('method').value === 'card';
+  $('filelabel').hidden = !isCard;
+  $('card-relationship-label').hidden = !isCard;
+  if (!isCard) {
+    $('pdf').value = '';
+    $('card-relationship').value = '';
+  }
+  reviewed = false;
+  renderBatch();
+};
 let groups=[], batchKey=null, frozen=false, busy=false, reviewed=false, editing=null, rejectedPdf=null;
 function clearBatchForAccountChange() {
   $('deceased').value = '';
@@ -957,6 +992,8 @@ function clearBatchForAccountChange() {
   $('localstatus').textContent = '';
   $('method').value = 'familysearch';
   $('filelabel').hidden = true;
+  $('card-relationship-label').hidden = true;
+  $('card-relationship').value = '';
   $('publishward').selectedIndex = 0;
   $('otype').selectedIndex = 0;
   $('scope').selectedIndex = 0;
@@ -984,7 +1021,7 @@ function updateDuplicateWarning() {
     : '';
   if (warning.textContent !== text) warning.textContent = text;
 }
-function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline';const p=document.createElement('p');p.textContent=g.names.join(', ')+' — '+g.type+' — '+g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Group removed. Review the remaining groups.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Save or clear the current group first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing group. Select a replacement PDF if needed.';}reviewed=false;renderBatch()});box.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
   const input = document.createElement('input');
@@ -1007,17 +1044,17 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
   label.append(input);
   box.append(label);
 }
-root.append(box)});updateDuplicateWarning();$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf'])$(id).disabled=frozen||busy;}
+root.append(box)});updateDuplicateWarning();$('publish').hidden=!reviewed&&!frozen;$('publish').disabled=busy||rejectedPdf!==null;for(const id of ['addgroup','review','deceased','publishward','otype','scope','method','pdf','card-relationship'])$(id).disabled=frozen||busy;}
 async function addGroup(){const version=accountVersion;const names=$('deceased').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)throw Error('Enter fictional names.');const method=$('method').value;const file=$('pdf').files[0]||(editing!==null?groups[editing]?.file:null);if(!$('publishward').value||names.some(n=>n.length>200))throw Error('Select a verified ward and use names of at most 200 characters.');if(groups.some((g,i)=>i!==editing&&g.method!==method))throw Error('Use one sharing method per batch.');if(method==='card'){
   const plausible = names.length === 1 && await isPlausiblePdf(file);
   if (version !== accountVersion) return;
   if (!plausible) throw Error('Choose one fictional name and a valid PDF up to 5 MB.');
-}const g={names,method,file:method==='card'?file:null,ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};const count = groups.reduce((total, group, index) => total + (index === editing ? 0 : group.names.length), 0) + names.length;
+}const g={names,method,file:method==='card'?file:null,relationship:method==='card'?$('card-relationship').value.trim():'',ward:$('publishward').value,type:$('otype').value,scope:$('scope').value};const count = groups.reduce((total, group, index) => total + (index === editing ? 0 : group.names.length), 0) + names.length;
 const limit = method === 'card' ? 12 : 100;
 if (count > limit) {
   throw Error(method === 'card' ? 'A submission can include at most 12 PDF cards.' : 'Maximum 100 opportunities.');
 }
-if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
+if(editing===null)groups.push(g);else groups[editing]=g;editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value='';reviewed=false;$('batchhint').textContent='Group saved. Add another group or review your batch.';$('localstatus').textContent='';renderBatch();}
 $('addgroup').onclick=()=>run(addGroup);
 $('review').onclick=()=>run(async()=>{const version=accountVersion;if($('deceased').value.trim())await addGroup();if(version!==accountVersion)return;if(!groups.length)throw Error('Add at least one group.');if(editing!==null)throw Error('Finish editing first.');reviewed=true;renderBatch();$('batchhint').textContent='Review all groups above. Confirm publication only when correct.';});
 $('deceased').oninput=()=>{reviewed=false;$('batchhint').textContent='';$('localstatus').textContent='';renderBatch()};
@@ -1038,10 +1075,12 @@ $('publish').onclick = () => run(async () => {
       deceased_name: name,
       ordinance_type: group.type,
       sharing_scope: group.scope,
-      sharing_method: group.method
+      sharing_method: group.method,
+      ...(group.relationship ? { relationship: group.relationship } : {})
     })));
     if (submittedGroups[0].method === 'card') {
-      const ids = check(await db.rpc('prepare_card_batch', { p_submission_key: submissionKey, p_entries: entries }));
+      const prepare = entries.some(entry => entry.relationship) ? 'prepare_related_card_batch' : 'prepare_card_batch';
+      const ids = check(await db.rpc(prepare, { p_submission_key: submissionKey, p_entries: entries }));
       for (let i = 0; i < ids.length; i++) {
         if (!isCurrent()) return;
         const existing = await downloadCard(ids[i]);
@@ -1352,16 +1391,18 @@ $('trade-form').onsubmit = event => {
     p_deceased_name: $('trade-name').value.trim(),
     p_ordinance_type: $('trade-ordinance').value,
     p_sharing_scope: $('trade-scope').value,
-    p_card_gender: $('trade-gender').value
+    p_card_gender: $('trade-gender').value,
+    ...($('trade-relationship').value.trim() ? { p_relationship: $('trade-relationship').value.trim() } : {})
   };
   const signature = JSON.stringify(payload);
   publishTrade($('trade-post'), $('trade-pdf').files[0], async () => {
     if (tradeSubmission?.signature !== signature) tradeSubmission = {signature, key: crypto.randomUUID()};
-    return check(await db.rpc('create_family_trade_offer', {...payload, p_submission_key: tradeSubmission.key}));
+    const create = payload.p_relationship ? 'create_related_family_trade_offer' : 'create_family_trade_offer';
+    return check(await db.rpc(create, {...payload, p_submission_key: tradeSubmission.key}));
   });
 };
 
-function renderTradeOffers(data, uid) {
+function renderTradeOffers(data, uid, relationships = new Map()) {
   const owned = $('trade-mine'), browse = $('trade-available'), requests = $('trade-exchanges');
   for (const list of [owned, browse, requests]) cancelConfirmations(list);
   const offers = new Map(data.my_offers.map(offer => [offer.id, offer]));
@@ -1369,6 +1410,7 @@ function renderTradeOffers(data, uid) {
 
   owned.replaceChildren(...data.my_offers.map(offer => {
     const box = tradeCard(offer.name, offer.ordinance + ' · ' + offer.gender + ' card · ' + labels[offer.status]);
+    showCardRelationship(box, relationships.get(offer.id));
     if (offer.status === 'draft') addTradeDraftActions(box, offer);
     tradeAction(box, 'Withdraw offer', 'withdraw_ordinance', {p_ordinance_id: offer.id},
       'Withdraw this offer and cancel any pending exchange for it?');
@@ -1471,7 +1513,9 @@ async function loadFamilyTrades(clearList = false) {
     if (data.wards.some(item => item.id === previous)) ward.value = previous;
     else if (data.wards.length === 1) ward.value = data.wards[0].id;
     $('trade-post').disabled = !data.wards.length;
-    renderTradeOffers(data, uid);
+    const relationships = await loadCardRelationships(data.my_offers.map(offer => offer.id));
+    if (!current()) return;
+    renderTradeOffers(data, uid, relationships);
     if (countRequest === tradeRequestLoad) {
       showTradeRequestCount(data.exchanges.filter(exchange => exchange.can_accept).length);
     }
