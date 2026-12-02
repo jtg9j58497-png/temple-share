@@ -77,6 +77,29 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 }
 .ts-guide-section p { margin: 0; overflow-wrap: anywhere; }
 .ts-guide-section p + p { margin-top: .65rem; }
+
+.ts-serve-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.ts-serve-choices > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: .75rem;
+  background: var(--paper);
+}
+.ts-serve-choices h3 { margin: 0 0 .45rem; }
+.ts-serve-choices p { margin: 0 0 .75rem; }
+.ts-serve-choices button { margin-top: auto; }
+.ts-serve-choices select, #serve-name { width: 100%; }
+.ts-serve-choices select { margin-bottom: .75rem; }
+#serve-no-matches { color: var(--ink); }
 </style><link rel="stylesheet" href="../temple-share-theme.css"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="../temple-share-logo.png?v=4852c21-heart" alt="Temple Share" width="704" height="212"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
     <div class="ts-hero-content">
       <p class="ts-hero-eyebrow">A modern Temple credenza</p>
@@ -133,7 +156,8 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
         </section>
         <section class="ts-guide-section">
           <h2>Accept Shared Name Cards</h2>
-          <p>On Home, click <strong>Accept Shared Name Cards</strong>. Pick a card, then click <strong>Claim</strong> and <strong>Confirm</strong>.</p>
+          <p>On Home, click <strong>Accept Shared Name Cards</strong>. Pick a card at random from your Ward or another Ward in your Stake. To help someone you know, choose their name under <strong>Serve a Specific Member</strong>. You can also search by family name.</p>
+          <p>When you find a card you can help with, click <strong>Claim</strong> and <strong>Confirm</strong>.</p>
           <p>Go to <strong>My Accepted Name Cards</strong>. Click <strong>Prepare PDF Name Card</strong>, then <strong>Save PDF</strong>. Print the card and take it to the Temple.</p>
         </section>
         <section class="ts-guide-section">
@@ -185,7 +209,30 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <h3>Your trade offers</h3><div id="trade-mine"></div>
 <h3>Available trades</h3><div id="trade-available"></div>
 <h3 id="trade-exchanges-title" tabindex="-1">Trade requests and exchanges</h3><div id="trade-exchanges"></div>
-</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Use fictional family names and PDF cards only for this pilot.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified Ward<select id="publishward"></select></label><label for="deceased" id="sharing-names-label">Fictional names (one per line)</label><textarea id="deceased"></textarea><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing" hidden>FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Share deletes each PDF three days after reported completion or withdrawal.</p><div class="actions"><button id="addgroup" type="button" class="secondary">Add another group</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden><label for="serve-type">Ordinance type</label><select id="serve-type"><option value="">All ordinance types</option><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select><label for="serve-name">Search by fictional name</label><input id="serve-name" type="search"></div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden>No opportunities match your filters.</p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+</section><section class="panel" id="workflow" hidden><div id="shareform"><h2 id="share-title" tabindex="-1">Share Family Names</h2><p>Use fictional family names and PDF cards only for this pilot. Eligible volunteers can see your profile name on cards you share. Add your name in Settings so they can find you.</p><p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p><label>Verified Ward<select id="publishward"></select></label><label for="deceased" id="sharing-names-label">Fictional names (one per line)</label><textarea id="deceased"></textarea><label>Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing" hidden>FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Share deletes each PDF three days after reported completion or withdrawal.</p><div class="actions"><button id="addgroup" type="button" class="secondary">Add another group</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden>
+  <div class="ts-serve-choices">
+    <section>
+      <h3>Serve in My Ward</h3>
+      <p>Pick a random available card from your Ward.</p>
+      <button type="button" id="serve-own-ward" disabled>Pick a card from my Ward</button>
+    </section>
+    <section>
+      <h3>Serve in Another Ward</h3>
+      <p>Pick a random card shared with your Stake.</p>
+      <label for="serve-other-ward">Choose a Ward</label>
+      <select id="serve-other-ward" disabled><option value="">Any other Ward in my Stake</option></select>
+      <button type="button" id="serve-stake-ward" disabled>Pick a card from another Ward</button>
+    </section>
+    <section>
+      <h3>Serve a Specific Member</h3>
+      <p>Choose a sharer to see all the cards they have available for you.</p>
+      <label for="serve-sharer">Choose a sharer</label>
+      <select id="serve-sharer" disabled><option value="">Select a sharer</option></select>
+    </section>
+  </div>
+  <label for="serve-name">Search by family name</label>
+  <input id="serve-name" type="search" disabled>
+</div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden></p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -238,7 +285,7 @@ async function show(session) {
     clearTradeAccount();
     clearAlerts();
     resetPasswordChange();
-    for (const id of ['name', 'ward', 'stake', 'newpass', 'serve-type', 'serve-name']) $(id).value = '';
+    for (const id of ['name', 'ward', 'stake', 'newpass']) $(id).value = '';
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
     $('request').disabled = false;
@@ -247,7 +294,7 @@ async function show(session) {
     $('ordinances').replaceChildren();
     $('publishward').replaceChildren();
     $('save').disabled = true;
-    $('serve-no-matches').hidden = true;
+    resetServeChoices();
   }
 
   user = nextUser;
@@ -844,20 +891,126 @@ function addRevokedPdfReturns(root, cards) {
   }
 }
 
-function filterServeOpportunities() {
-  const type = $('serve-type').value;
-  const name = $('serve-name').value.trim().toLocaleLowerCase();
-  const cards = $('ordinances').querySelectorAll('.cardline');
-  let matches = 0;
-  for (const card of cards) {
-    const cardName = card.querySelector('h3').textContent.toLocaleLowerCase();
-    card.hidden = (type !== '' && card.dataset.ordinanceType !== type) || !cardName.includes(name);
-    if (!card.hidden) matches++;
-  }
+let serveMode = '';
+let randomServeCard = '';
 
-  const noMatches = cards.length > 0 && matches === 0;
-  $('serve-no-matches').hidden = !noMatches;
-  return noMatches;
+function resetServeChoices() {
+  serveMode = '';
+  randomServeCard = '';
+  for (const id of ['serve-other-ward', 'serve-sharer']) {
+    const select = $(id);
+    select.options.length = 1;
+    select.value = '';
+  }
+  $('serve-name').value = '';
+  $('serve-no-matches').hidden = true;
+  setServeChoicesLoading(true);
+}
+
+function setServeChoicesLoading(loading) {
+  for (const id of ['serve-own-ward', 'serve-other-ward', 'serve-stake-ward', 'serve-sharer', 'serve-name']) {
+    $(id).disabled = loading;
+  }
+}
+
+function serveCards() {
+  return [...$('ordinances').querySelectorAll('.cardline[data-serve-id]')];
+}
+
+function updateServeChoices() {
+  const wards = new Map();
+  const sharers = new Map();
+  const cards = serveCards();
+  for (const {dataset} of cards) {
+    if (dataset.ownWard === 'false') wards.set(dataset.wardId, dataset.wardName);
+    if (dataset.sharerName) {
+      if (!sharers.has(dataset.sharerId)) sharers.set(dataset.sharerId, {name: dataset.sharerName, wards: new Set()});
+      sharers.get(dataset.sharerId).wards.add(dataset.wardName);
+    }
+  }
+  const labels = [...sharers].map(([id, {name, wards}]) => [id, name + ' — ' + [...wards].sort().join(', ')]);
+  for (const [id, options] of [['serve-other-ward', [...wards]], ['serve-sharer', labels]]) {
+    const select = $(id);
+    const previous = select.value;
+    select.options.length = 1;
+    options.sort((a, b) => a[1].localeCompare(b[1]));
+    for (const [value, label] of options) select.add(new Option(label, value));
+    if (options.some(([value]) => value === previous)) select.value = previous;
+  }
+  setServeChoicesLoading(false);
+  $('serve-sharer').disabled = sharers.size === 0;
+  $('serve-other-ward').disabled = wards.size === 0;
+}
+
+function renderServeResults() {
+  const sharer = $('serve-sharer').value;
+  const name = $('serve-name').value.trim().toLocaleLowerCase();
+  const hasQuery = serveMode === 'random' || (serveMode === 'sharer' && !!sharer) || (serveMode === 'name' && !!name);
+  let matches = 0;
+  const cards = serveCards();
+  for (const card of cards) {
+    const data = card.dataset;
+    const show = hasQuery && (
+      (serveMode === 'random' && data.serveId === randomServeCard) ||
+      (serveMode === 'sharer' && data.sharerId === sharer) ||
+      (serveMode === 'name' && card.querySelector('h3').textContent.toLocaleLowerCase().includes(name))
+    );
+    card.hidden = !show;
+    if (show) matches++;
+  }
+  const status = $('serve-no-matches');
+  status.hidden = matches > 0 || (!hasQuery && cards.length > 0);
+  status.textContent = hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
+  if (!hasQuery && cards.length > 0) status.textContent = '';
+  $('ordinance-announcement').textContent = matches
+    ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
+    : status.textContent;
+}
+
+function pickServeCard(ownWard) {
+  const ward = $('serve-other-ward').value;
+  const pool = serveCards().filter(({dataset}) =>
+    ownWard ? dataset.ownWard === 'true' : dataset.ownWard === 'false' && (!ward || dataset.wardId === ward));
+  const others = pool.filter(card => card.dataset.serveId !== randomServeCard);
+  const choices = others.length ? others : pool;
+  const card = choices[Math.floor(Math.random() * choices.length)];
+  randomServeCard = card?.dataset.serveId || '';
+  serveMode = 'random';
+  $('serve-sharer').value = '';
+  $('serve-name').value = '';
+  cancelConfirmations($('ordinances'));
+  renderServeResults();
+  if (card) {
+    const heading = card.querySelector('h3');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+const ordinanceFields = 'id,contributor_id,volunteer_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only';
+
+async function readServeOrdinances(uid, request) {
+  const rows = [];
+  const batchSize = 200;
+  let previousId;
+  for (;;) {
+    if (user?.id !== uid || request !== ordinanceLoad) return [];
+    let query = db.from('shared_ordinances').select(ordinanceFields)
+      .eq('status', 'available').eq('contributor_suspended', false).eq('family_trade_only', false)
+      .is('volunteer_id', null).neq('contributor_id', uid).order('id').limit(batchSize);
+    if (previousId) query = query.gt('id', previousId);
+    const batch = check(await query);
+    if (!batch.length || user?.id !== uid || request !== ordinanceLoad) return rows;
+    const details = check(await db.rpc('list_serve_card_details', {p_card_ids: batch.map(row => row.id)}));
+    const byId = new Map(details.map(detail => [detail.card_id, detail]));
+    for (const row of batch) {
+      const detail = byId.get(row.id);
+      if (detail) rows.push({...row, serveDetail: detail});
+    }
+    if (batch.length < batchSize) return rows;
+    previousId = batch.at(-1).id;
+  }
 }
 
 async function loadCardRelationships(ids) {
@@ -890,6 +1043,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
     status.id = 'ordinance-load-status';
     root.replaceChildren(status);
     $('serve-no-matches').hidden = true;
+    if (page === 'serve') setServeChoicesLoading(true);
   }
   const loading = $('ordinance-load-status');
   const announcement = $('ordinance-announcement');
@@ -901,7 +1055,8 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   let verifiedWards = new Set();
   try {
     const [ordinances, revokedCards] = await Promise.all([
-      db.from('shared_ordinances').select('id,contributor_id,volunteer_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only').order('created_at', { ascending: false }),
+      page === 'serve' ? readServeOrdinances(uid, request).then(data => ({data}))
+        : db.from('shared_ordinances').select(ordinanceFields).order('created_at', { ascending: false }),
       page === 'service' ? db.rpc('list_revoked_pdf_cards_for_return') : Promise.resolve({ data: [] })
     ]);
     rows = check(ordinances);
@@ -927,7 +1082,16 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (user?.id !== uid || request !== ordinanceLoad) return;
   let focusedCardHeading;
   cancelConfirmations(root);
-  root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';if(page==='serve')box.dataset.ordinanceType=r.ordinance_type;const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
+  root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
+if (page === 'serve') {
+  const detail = r.serveDetail;
+  Object.assign(box.dataset, {serveId: r.id, sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
+    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name});
+  const source = document.createElement('p');
+  source.textContent = detail.sharer_name
+    ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
+  box.append(source);
+}
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
@@ -1037,11 +1201,12 @@ if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitati
 }
 root.append(box)}addRevokedPdfReturns(root, returnableCards);
   const hasOrdinances = root.children.length > 0;
-  if (!hasOrdinances) root.textContent = 'No visible test ordinances.';
-  const noMatches = page === 'serve' && filterServeOpportunities();
-  if (visible) {
-    announcement.textContent = noMatches ? $('serve-no-matches').textContent
-      : hasOrdinances ? 'Ordinances loaded.' : 'No visible test ordinances.';
+  if (page === 'serve') {
+    updateServeChoices();
+    renderServeResults();
+  } else {
+    if (!hasOrdinances) root.textContent = 'No visible test ordinances.';
+    if (visible) announcement.textContent = hasOrdinances ? 'Ordinances loaded.' : 'No visible test ordinances.';
   }
   if (focusCardId) {
     if (focusedCardHeading) {
@@ -1706,7 +1871,7 @@ $('trade-review').onclick = async () => {
   heading.scrollIntoView({ block: 'center' });
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Available opportunities',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('listtitle').textContent=({share:'My recent shared names',serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
@@ -1729,6 +1894,7 @@ function go(p, focusCardId = null) {
     $('chat-alert-status').textContent = '';
   }
   if (page === 'settings' && p !== 'settings') $('change-password-form').reset();
+  if (p === 'serve' && page !== 'serve') resetServeChoices();
   page = p;
   const root = $('ordinances');
   root.replaceChildren();
@@ -1775,16 +1941,30 @@ $('open-membership-settings').onclick = () => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'center' });
 };
-function updateServeFilters() {
-  const noMatches = filterServeOpportunities();
-  if ($('ordinances').querySelector('.cardline')) {
-    $('ordinance-announcement').textContent = noMatches
-      ? $('serve-no-matches').textContent
-      : 'Matching opportunities updated.';
+$('serve-own-ward').onclick = () => pickServeCard(true);
+$('serve-stake-ward').onclick = () => pickServeCard(false);
+$('serve-other-ward').onchange = () => {
+  if (serveMode === 'random') {
+    serveMode = '';
+    randomServeCard = '';
+    cancelConfirmations($('ordinances'));
+    renderServeResults();
   }
-}
-$('serve-type').onchange = updateServeFilters;
-$('serve-name').oninput = updateServeFilters;
+};
+$('serve-sharer').onchange = () => {
+  serveMode = 'sharer';
+  randomServeCard = '';
+  $('serve-name').value = '';
+  cancelConfirmations($('ordinances'));
+  renderServeResults();
+};
+$('serve-name').oninput = () => {
+  serveMode = 'name';
+  randomServeCard = '';
+  $('serve-sharer').value = '';
+  cancelConfirmations($('ordinances'));
+  renderServeResults();
+};
 $('listrefresh').onclick=()=>run(() => {
   if (page === 'share' || page === 'serve') loadSharingAccess();
   return loadOrdinances(true);
