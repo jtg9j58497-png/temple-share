@@ -55,8 +55,8 @@
     <p>It’s about supporting each other<br>in this sacred work.</p>
     <span class="muted">Inspired by the spirit of Temple credenzas of years past.</span>
   </section><div class="ts-name-links" id="dashboardlinks" hidden>
-      <button class="action secondary" type="button" onclick="go('activity')">My Shared Name Cards</button>
-      <button class="action secondary" type="button" onclick="go('service')">My Accepted Name Cards</button>
+      <button class="action secondary" type="button" onclick="go('activity')">View Shared Name Cards</button>
+      <button class="action secondary" type="button" onclick="go('service')">View Accepted Name Cards</button>
       <button class="action secondary" type="button" onclick="go('trade')">View Family Name Trades</button>
     </div>
     <details class="ts-guide" id="quick-help">
@@ -77,7 +77,7 @@
 <button id="save-password" type="submit">Save new password</button>
 </form>
 <p id="change-password-status" role="status"></p>
-</details></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Test status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</details></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Test status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange Temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
@@ -357,6 +357,7 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 function clearMembershipLists() {
+  $('ward-administration').hidden = true;
   cancelConfirmations($('membership'));
   for (const id of ['pending', 'members', 'verified', 'revoked', 'reinstatement', 'wardchoice']) {
     $(id).replaceChildren();
@@ -420,22 +421,22 @@ async function loadMembership(clearLists = false) {
  const accessRequest = ++sharingAccessLoad;
  const isCurrent = () => version === accountVersion && request === membershipLoad;
  const status = $('membership-load-status');
+ const administration = $('ward-administration');
+ administration.hidden = true;
+ for (const id of ['verified', 'revoked', 'reinstatement']) $(id).replaceChildren();
  if (clearLists) {
    clearMembershipLists();
    status.textContent = 'Loading membership…';
  }
- let wards, memberships, pending, verified, revoked, reinstatement;
+ let wards, memberships, pending;
  try {
    const results = await Promise.all([
      db.rpc('list_wards'),
      readOwnMemberships(uid),
-     db.rpc('list_pending_memberships'),
-     db.rpc('list_verified_memberships'),
-     db.rpc('list_revoked_assignments'),
-     db.rpc('list_revoked_memberships')
+     db.rpc('list_pending_memberships')
    ]);
    if (!isCurrent()) return;
-   [wards, memberships, pending, verified, revoked, reinstatement] = results.map(check);
+   [wards, memberships, pending] = results.map(check);
  } catch (error) {
    if (!isCurrent()) return;
    status.textContent = 'Could not load membership.';
@@ -457,8 +458,28 @@ async function loadMembership(clearLists = false) {
    : 'No wards are available to request.';
  requestHelp.hidden = canRequest;
  if (accessRequest === sharingAccessLoad) updateSharingAccess(wards, memberships);
- $('reinstatement').replaceChildren(...reinstatement.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name;if(m.user_id!==uid)action(x,'Reinstate membership','reinstate_membership',{p_membership_id:m.membership_id},loadMembership,'Restore verified membership and membership-based access?');return x}));if(!reinstatement.length)$('reinstatement').textContent='No authorized entries.';
  $('members').replaceChildren(...memberships.map(m=>{const x=document.createElement('p');x.textContent=(names.get(m.ward_id)||m.ward_id)+' — '+m.status;return x}));
+ $('pending').replaceChildren(...pending.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name+' — pending '; for(const d of ['approve','reject']) action(x,d==='approve'?'Approve':'Reject', 'review_membership',{p_membership_id:m.membership_id,p_decision:d},()=>loadMembership(), 'Confirm '+d+' membership?');return x}));
+ if (!pending.length) $('pending').textContent = 'No pending requests visible to you.';
+ refreshAlerts();
+ let verified, revoked, reinstatement;
+ try {
+   const permissions = await Promise.all(wards.map(ward =>
+     db.rpc('can_manage_membership', {p_ward_id: ward.ward_id})));
+   if (!isCurrent() || !permissions.map(check).includes(true)) return;
+   const results = await Promise.all([
+     db.rpc('list_verified_memberships'),
+     db.rpc('list_revoked_assignments'),
+     db.rpc('list_revoked_memberships')
+   ]);
+   if (!isCurrent()) return;
+   [verified, revoked, reinstatement] = results.map(check);
+ } catch (error) {
+   if (!isCurrent()) return;
+   status.textContent = 'Could not load Ward Administration.';
+   throw error;
+ }
+ $('reinstatement').replaceChildren(...reinstatement.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name;if(m.user_id!==uid)action(x,'Reinstate membership','reinstate_membership',{p_membership_id:m.membership_id},loadMembership,'Restore verified membership and membership-based access?');return x}));if(!reinstatement.length)$('reinstatement').textContent='No authorized entries.';
  $('verified').replaceChildren(...verified.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name; if(m.user_id!==uid)action(x,'Revoke membership','revoke_membership',{p_membership_id:m.membership_id},loadMembership,'Revoke verified membership? Existing assignments will not be released.');return x})); if(!verified.length)$('verified').textContent='No authorized entries.'; $('revoked').replaceChildren(...revoked.map(m=>{const x=document.createElement('p');x.textContent=m.deceased_name+' — '+m.ordinance_type+' — '+m.assignment_status;if (m.sharing_method === 'card' && m.assignment_status === 'return_pending') {
   x.textContent = m.deceased_name + ' — ' + m.ordinance_type + ' — On hold';
   action(x, 'Confirm incomplete and repost', 'repost_held_pdf_card',
@@ -466,9 +487,8 @@ async function loadMembership(clearLists = false) {
     'Confirm that you checked the Church records and the ordinance is incomplete. Repost the card under the original sharer?');
 } else if (m.sharing_method === 'familysearch') {
   action(x,'Place on hold','hold_revoked_assignment',{p_ordinance_id:m.ordinance_id},loadMembership,'Hold this assignment for contributor review?');
-}return x}));if(!revoked.length)$('revoked').textContent='No affected assignments visible.'; $('pending').replaceChildren(...pending.map(m=>{const x=document.createElement('p');x.textContent=m.full_name+' — '+m.ward_name+' — pending '; for(const d of ['approve','reject']) action(x,d==='approve'?'Approve':'Reject', 'review_membership',{p_membership_id:m.membership_id,p_decision:d},()=>loadMembership(), 'Confirm '+d+' membership?');return x}));
- if (!pending.length) $('pending').textContent = 'No pending requests visible to you.';
- refreshAlerts();
+}return x}));if(!revoked.length)$('revoked').textContent='No affected assignments visible.';
+ administration.hidden = false;
 }
 $('request').onclick = () => run(async () => {
   const button = $('request');
