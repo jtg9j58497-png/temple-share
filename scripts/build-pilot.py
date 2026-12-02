@@ -78,11 +78,6 @@ def main():
                             "Use fictional family names and PDF cards only for this pilot.")
     connected = replace_one(
         connected,
-        "Create a Temple Share account. In <strong>Settings</strong>",
-        "Sign in with the pilot account your organizer gave you. In <strong>Settings</strong>",
-    )
-    connected = replace_one(
-        connected,
         "<p>Sign in with your Temple Share account. Temple Share operates independently of FamilySearch.</p>",
         "<p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p>"
         "<p>Temple Share operates independently of FamilySearch.</p>",

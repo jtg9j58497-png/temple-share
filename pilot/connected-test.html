@@ -62,9 +62,9 @@
     <details class="ts-guide" id="quick-help">
 <summary class="primary">How to use Temple Share</summary>
 <ol>
-<li><strong>Get verified.</strong> Sign in with the pilot account your organizer gave you. In <strong>Settings</strong>, choose your Ward and select <strong>Request membership</strong>. Wait for your Ward admin to approve it.</li>
-<li><strong>Share a card.</strong> Select <strong>Share Family Name Cards</strong>. Enter the name and ordinance, then choose how to share. Select <strong>Review and share</strong>, then <strong>Publish reviewed batch</strong>. FamilySearch can print up to three cards on one 8½ × 11-inch sheet for you to cut apart. Upload each card you share in its own PDF.</li>
-<li><strong>Accept a card.</strong> Select <strong>Accept Shared Name Cards</strong> and <strong>Claim</strong> the card you can help with. Find it in <strong>My Accepted Name Cards</strong>. Use <strong>Prepare test PDF</strong> and <strong>Save PDF</strong> for a PDF card. For a FamilySearch invitation, accept it there, then select <strong>I’ve Accepted the Invitation</strong> here.</li>
+<li><strong>Get verified.</strong> Sign in to Temple Share. In <strong>Settings</strong>, choose your Ward and select <strong>Request membership</strong>. Wait for your Ward admin to approve it.</li>
+<li><strong>Share a card.</strong> Select <strong>Share Family Name Cards</strong>. Confirm in FamilySearch that the ordinance is incomplete and reserved to you. Enter the name and ordinance, then choose how to share. Select <strong>Review and share</strong>, then <strong>Publish reviewed batch</strong>. FamilySearch can print up to three cards on one 8½ × 11-inch sheet for you to cut apart. Upload each card you share in its own PDF.</li>
+<li><strong>Accept a card.</strong> Select <strong>Accept Shared Name Cards</strong> and <strong>Claim</strong> the card you can help with. Find it in <strong>My Accepted Name Cards</strong>. Use <strong>Prepare PDF</strong> and <strong>Save PDF</strong> for a PDF card. For a FamilySearch invitation, accept it there, then select <strong>I’ve Accepted the Invitation</strong> here.</li>
 <li><strong>Trade cards.</strong> Open <strong>Family Name Trade</strong> to post an offer or request a trade. Once both members agree, select <strong>Open assigned PDF card</strong>.</li>
 <li><strong>Ask a question or return a card.</strong> Use <strong>Private chat</strong> to contact the other person. If you can’t complete the ordinance, open <strong>My Accepted Name Cards</strong> and choose <strong>Return PDF card</strong> or <strong>Request return</strong>.</li>
 <li><strong>Report completion and say thanks.</strong> When the ordinance is done, select <strong>Report completion</strong> in <strong>My Accepted Name Cards</strong>. To send a thank-you, open <strong>Circle of Gratitude</strong> in private chat. For a trade, it opens after both members report completion.</li>
@@ -879,7 +879,7 @@ if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_hel
 if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
     ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
   const button = document.createElement('button');
-  button.textContent = 'Prepare test PDF';
+  button.textContent = 'Prepare PDF';
   button.onclick = () => run(async () => {
     if (!isCurrentCard() || button.disabled) return;
     const pdfVersion = pdfAccessVersion;
