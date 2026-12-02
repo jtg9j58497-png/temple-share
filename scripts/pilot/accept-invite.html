@@ -16,12 +16,13 @@
     button:disabled { opacity: .65; cursor: wait; }
     a { color: #28526a; }
     :focus-visible { outline: 2px solid #176bbd; outline-offset: 3px; }
-  </style>
+  </style><link rel="stylesheet" href="../temple-share-theme.css">
   <script src="./pilot-config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous" defer></script>
 </head>
-<body>
+<body class="ts-account ts-invitation">
   <main>
+    <span class="ts-logo"><img src="../temple-share-logo.png" alt="Temple Share" width="704" height="212"></span>
     <h1>Accept your Temple Share invitation</h1>
     <p id="status" role="status">Checking the invitation link…</p>
     <button id="accept" type="button" hidden>Accept invitation</button>
