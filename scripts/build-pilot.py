@@ -26,8 +26,8 @@ def pilot_page(source, base_url, *, shared_backend=False):
     source = remove_one(source, r"^\$\('signup'\)\.onclick=.*\n")
     source = replace_one(source, "const redirect='https://jtg9j58497-png.github.io/temple-share/';",
                          f"const redirect={json.dumps(base_url)};")
-    source = replace_one(source, '<script src="./auth-link-feedback.js?v=2"></script>',
-                       '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script>')
+    source = replace_one(source, '<script src="./auth-link-feedback.js?v=3"></script>',
+                       '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=3"></script>')
     source = replace_one(source, 'href="./temple-share-theme.css"', 'href="../temple-share-theme.css"')
     source = replace_one(source, 'src="./temple-share-logo.png', 'src="../temple-share-logo.png')
     if shared_backend:

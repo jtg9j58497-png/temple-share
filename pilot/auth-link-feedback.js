@@ -47,9 +47,9 @@ function bindPasswordReset(auth, redirectTo, reportStatus) {
   };
 }
 
-function createTempleShareClient(url, key) {
+function createTempleShareClient(url, key, options) {
   if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
-    return supabase.createClient(url, key);
+    return supabase.createClient(url, key, options);
   }
 
   const message = 'Temple Share could not load the sign-in service.';

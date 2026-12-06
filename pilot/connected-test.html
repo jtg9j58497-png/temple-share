@@ -100,7 +100,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .ts-serve-choices select, #serve-name { width: 100%; }
 .ts-serve-choices select { margin-bottom: .75rem; }
 #serve-no-matches { color: var(--ink); }
-</style><link rel="stylesheet" href="../temple-share-theme.css"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="../temple-share-logo.png?v=4852c21-heart" alt="Temple Share" width="704" height="212"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
+</style><link rel="stylesheet" href="../temple-share-theme.css"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=3"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="../temple-share-logo.png?v=4852c21-heart" alt="Temple Share" width="704" height="212"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
     <div class="ts-hero-content">
       <p class="ts-hero-eyebrow">A modern Temple credenza</p>
       <h1 id="home-title" tabindex="-1">Share a Name.<span style="color: #fdf2e2">Bless a Family.</span><span>Turn Hearts.</span></h1>
@@ -177,7 +177,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
           <p>To ask a question, open the card’s <strong>Private chat</strong>. To say thanks, choose <strong>Circle of Gratitude</strong> in the chat. If you can’t finish the work, click <strong>Return PDF card</strong> or <strong>Request return</strong>.</p>
         </section>
       </div>
-    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div>
+    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Send password reset email</button></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div>
 <details id="change-password"><summary>Change password</summary>
 <form id="change-password-form">
 <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
@@ -185,7 +185,14 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <button id="save-password" type="submit">Save new password</button>
 </form>
 <p id="change-password-status" role="status"></p>
-</details></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</details>
+<section id="passkey-settings" hidden>
+<h3>Passkeys</h3>
+<p>Use your device’s face, fingerprint, or screen lock to sign in.</p>
+<button id="add-passkey" type="button" class="secondary">Add a passkey</button>
+<div id="passkey-list"></div>
+<p id="passkey-settings-status" class="hint" role="status"></p>
+</section></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange Temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
@@ -241,9 +248,12 @@ const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('lo
 const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";
 let focusAuthLinkFeedback = showAuthLinkFeedback();
 const [backendUrl, backendKey] = [pilotConfig.url, pilotConfig.key];
-const db=createTempleShareClient(backendUrl,backendKey);
+const db=createTempleShareClient(backendUrl,backendKey, {
+  auth: { experimental: { passkey: true } }
+});
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 let accountVersion = 0;
+let passkeyListVersion = 0;
 let membershipLoad = 0;
 let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
@@ -285,6 +295,10 @@ async function show(session) {
     clearTradeAccount();
     clearAlerts();
     resetPasswordChange();
+    $('passkey-list').replaceChildren();
+    $('passkey-settings-status').textContent = '';
+    $('passkey-signin-status').textContent = '';
+    $('add-passkey').disabled = false;
     for (const id of ['name', 'ward', 'stake', 'newpass']) $(id).value = '';
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
@@ -362,6 +376,107 @@ $('signin-form').onsubmit = event => {
   });
 };
 bindPasswordReset(db.auth, redirect + 'auth-test.html', say);
+
+async function enablePasskeyControls() {
+  if (!window.isSecureContext || !window.PublicKeyCredential ||
+      typeof db.auth.signInWithPasskey !== 'function' ||
+      typeof db.auth.registerPasskey !== 'function' ||
+      !db.auth.passkey) return;
+
+  const response = await fetch(backendUrl + '/auth/v1/settings', {
+    headers: { apikey: backendKey }
+  });
+  if (!response.ok || (await response.json()).passkeys_enabled !== true) return;
+  $('passkey-signin').hidden = false;
+  $('passkey-settings').hidden = false;
+  if (user && !recovering && page === 'settings') await loadPasskeys();
+}
+
+$('use-passkey').onclick = async () => {
+  const passwordButton = $('signin');
+  if (user || recovering || passwordButton.disabled || $('passkey-signin').hidden) return;
+  const button = $('use-passkey');
+  const status = $('passkey-signin-status');
+  const version = accountVersion;
+  passwordButton.disabled = button.disabled = true;
+  status.textContent = 'Waiting for your device…';
+  try {
+    check(await db.auth.signInWithPasskey());
+    $('password').value = '';
+  } catch {
+    if (version === accountVersion) {
+      status.textContent = 'Passkey sign-in did not finish. Try again or sign in with your password.';
+    }
+  } finally {
+    passwordButton.disabled = button.disabled = false;
+  }
+};
+
+async function loadPasskeys() {
+  if ($('passkey-settings').hidden || !user || recovering) return;
+  const version = accountVersion;
+  const request = ++passkeyListVersion;
+  const isCurrent = () => version === accountVersion && request === passkeyListVersion;
+  const root = $('passkey-list');
+  const status = $('passkey-settings-status');
+  try {
+    const data = check(await db.auth.passkey.list());
+    if (!isCurrent()) return;
+    root.replaceChildren(...data.map(key => {
+      const row = document.createElement('div');
+      row.className = 'actions';
+      const label = document.createElement('span');
+      label.textContent = key.friendly_name || 'Passkey';
+      row.append(label);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary';
+      remove.textContent = 'Remove passkey';
+      remove.setAttribute('aria-label', 'Remove ' + label.textContent);
+      remove.onclick = async () => {
+        if (!await ask(remove, 'Remove this passkey?') || version !== accountVersion || !remove.isConnected) return;
+        remove.disabled = true;
+        try {
+          check(await db.auth.passkey.delete({ passkeyId: key.id }));
+          if (version !== accountVersion) return;
+          status.textContent = 'Passkey removed.';
+          $('add-passkey').focus();
+          await loadPasskeys();
+        } catch {
+          if (version === accountVersion) status.textContent = 'Could not remove the passkey. Try again.';
+        } finally {
+          remove.disabled = false;
+        }
+      };
+      row.append(remove);
+      return row;
+    }));
+  } catch {
+    if (isCurrent()) status.textContent = 'Could not load your passkeys. Open Settings again to retry.';
+  }
+}
+
+$('add-passkey').onclick = async () => {
+  const button = $('add-passkey');
+  if (!user || recovering || button.disabled || $('passkey-settings').hidden) return;
+  const status = $('passkey-settings-status');
+  const version = accountVersion;
+  button.disabled = true;
+  status.textContent = 'Waiting for your device…';
+  try {
+    check(await db.auth.registerPasskey());
+    if (version !== accountVersion) return;
+    status.textContent = 'Passkey added. You can use it the next time you sign in.';
+    await loadPasskeys();
+  } catch {
+    if (version === accountVersion) status.textContent = 'Passkey setup did not finish. Try again.';
+  } finally {
+    if (version === accountVersion) button.disabled = false;
+  }
+};
+
+enablePasskeyControls().catch(() => {});
+
 $('save').onclick = () => run(async () => {
   if (!user || $('save').disabled) return;
   const version = accountVersion;
@@ -1949,6 +2064,7 @@ function go(p, focusCardId = null) {
     focusPageHeading();
     if (['share', 'serve', 'trade'].includes(p)) loadSharingAccess();
     if (p === 'settings') {
+      loadPasskeys();
       run(() => loadMembership(true));
     } else if (p === 'messages') {
       refreshAlerts(true);
