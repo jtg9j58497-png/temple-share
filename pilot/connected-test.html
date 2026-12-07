@@ -43,6 +43,21 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .ts-navigation nav { justify-content: center; width: 100%; max-width: 80rem; gap: .25rem .22rem; }
 
 .ts-navigation .navbtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .4rem clamp(.2rem,.35vw,.4rem); font-family: Arial, var(--sans); font-size: clamp(.82rem,1.32vw,.9rem); white-space: nowrap; }
+.ts-navigation .navbtn { position: relative; isolation: isolate; }
+.ts-navigation .navbtn:is(:hover, [aria-current="page"]) {
+  background: transparent;
+  border-color: transparent;
+}
+.ts-navigation .navbtn:is(:hover, [aria-current="page"])::before {
+  content: "";
+  position: absolute;
+  inset: .4rem 0;
+  z-index: -1;
+  border: 1px solid #7b929c;
+  border-radius: 8px;
+  background: #e5edf0;
+  pointer-events: none;
+}
 .ts-nav-icon { display: inline-grid; place-items: center; flex: none; color: var(--blue-deep); font-size: 1.12rem; font-weight: 700; line-height: 1; }
 .ts-nav-icon--share { color: #795529; }
 .ts-nav-icon--serve { color: #34586a; }
