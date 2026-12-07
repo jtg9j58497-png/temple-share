@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the pilot pages from a clean Temple Share checkout into a new directory."""
+"""Build the pilot pages from a clean Temple Name Share checkout into a new directory."""
 
 import argparse
 import json
@@ -26,10 +26,10 @@ def pilot_page(source, base_url, *, shared_backend=False):
     source = remove_one(source, r"^\$\('signup'\)\.onclick=.*\n")
     source = replace_one(source, "const redirect='https://jtg9j58497-png.github.io/temple-share/';",
                          f"const redirect={json.dumps(base_url)};")
-    source = replace_one(source, '<script src="./auth-link-feedback.js?v=3"></script>',
-                       '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=3"></script>')
-    source = replace_one(source, 'href="./temple-share-theme.css"', 'href="../temple-share-theme.css"')
-    source = replace_one(source, 'src="./temple-share-logo.png', 'src="../temple-share-logo.png')
+    source = replace_one(source, '<script src="./auth-link-feedback.js?v=4"></script>',
+                       '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=4"></script>')
+    source = replace_one(source, 'href="./temple-share-theme.css?v=name-share"', 'href="../temple-share-theme.css?v=name-share"')
+    source = replace_one(source, 'src="./temple-name-share-logo.webp', 'src="../temple-name-share-logo.webp')
     if shared_backend:
         source, count = re.subn(
             r"^const \[backendUrl, backendKey\] = \['[^']+', '[^']+'\];$",
@@ -66,7 +66,7 @@ def main():
 
     root = Path(__file__).resolve().parents[1]
     connected = pilot_page((root / "connected-test.html").read_text(encoding="utf-8"), base_url, shared_backend=True)
-    connected = replace_one(connected, "Temple Share — Connected Test", "Temple Share — Fictional Pilot")
+    connected = replace_one(connected, "Temple Name Share — Connected Test", "Temple Name Share — Fictional Pilot")
     connected = replace_one(
         connected,
         'Connected test only. Use fictional names and PDF cards. <a href="./">Original prototype</a>',
@@ -78,17 +78,17 @@ def main():
                             "Use fictional family names and PDF cards only for this pilot.")
     connected = replace_one(
         connected,
-        "<p>Sign in with your Temple Share account. Temple Share operates independently of FamilySearch.</p>",
+        "<p>Sign in with your Temple Name Share account. Temple Name Share operates independently of FamilySearch.</p>",
         "<p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p>"
-        "<p>Temple Share operates independently of FamilySearch.</p>",
+        "<p>Temple Name Share operates independently of FamilySearch.</p>",
     )
     auth = pilot_page((root / "auth-test.html").read_text(encoding="utf-8"), base_url)
-    auth = replace_one(auth, "Temple Share — Authentication Test", "Temple Share — Account Access")
+    auth = replace_one(auth, "Temple Name Share — Authentication Test", "Temple Name Share — Account Access")
     auth = replace_one(auth, '<p><strong>Authentication test only.</strong> Use fictional profile information '
                        'and an email inbox you control. No ordinance information.</p>',
                        '<p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p>')
     auth = replace_one(auth, '<a href="./">Return to existing prototype</a>',
-                       '<a href="./connected-test.html">Return to Temple Share</a>')
+                       '<a href="./connected-test.html">Return to Temple Name Share</a>')
     config = {"url": f"https://{args.project_ref}.supabase.co", "key": args.publishable_key}
     pages = {
         "connected-test.html": connected.replace("Test status", "Status"),

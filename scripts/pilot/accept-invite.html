@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Accept your Temple Share invitation</title>
+  <title>Accept your Temple Name Share invitation</title>
   <style>
     body { margin: 0; background: #f8f7f2; color: #24384c; font: 1rem/1.5 system-ui, sans-serif; }
     main { max-width: 36rem; margin: 4rem auto; padding: 1.5rem; }
@@ -16,14 +16,14 @@
     button:disabled { opacity: .65; cursor: wait; }
     a { color: #28526a; }
     :focus-visible { outline: 2px solid #176bbd; outline-offset: 3px; }
-  </style><link rel="stylesheet" href="../temple-share-theme.css">
+  </style><link rel="stylesheet" href="../temple-share-theme.css?v=name-share">
   <script src="./pilot-config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous" defer></script>
 </head>
 <body class="ts-account ts-invitation">
   <main>
-    <span class="ts-logo"><img src="../temple-share-logo.png" alt="Temple Share" width="704" height="212"></span>
-    <h1>Accept your Temple Share invitation</h1>
+    <span class="ts-logo"><img src="../temple-name-share-logo.webp" alt="Temple Name Share" width="800" height="400"></span>
+    <h1>Accept your Temple Name Share invitation</h1>
     <p id="status" role="status">Checking the invitation link…</p>
     <button id="accept" type="button" hidden>Accept invitation</button>
     <form id="password-form" hidden>
@@ -31,7 +31,7 @@
       <input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
       <button id="save" type="submit">Set password</button>
     </form>
-    <p><a href="./connected-test.html">Go to Temple Share sign-in</a></p>
+    <p><a href="./connected-test.html">Go to Temple Name Share sign-in</a></p>
   </main>
   <script>
     const tokenHash = new URLSearchParams(location.hash.slice(1)).get('token_hash');
@@ -54,7 +54,7 @@
       const form = document.getElementById('password-form');
       const password = document.getElementById('new-password');
       const save = document.getElementById('save');
-      status.textContent = 'Accept your invitation, then choose a password for your Temple Share account.';
+      status.textContent = 'Accept your invitation, then choose a password for your Temple Name Share account.';
       accept.hidden = false;
 
       accept.onclick = async () => {
@@ -89,7 +89,7 @@
           if (error) throw error;
           password.value = '';
           form.hidden = true;
-          status.textContent = 'Password set. Go to Temple Share and sign in.';
+          status.textContent = 'Password set. Go to Temple Name Share and sign in.';
           document.querySelector('main a').focus();
           await auth.signOut({ scope: 'local' });
         } catch {
