@@ -1023,7 +1023,7 @@ function addRevokedPdfReturns(root, cards) {
 
 let serveMode = '';
 let randomServeCard = '';
-let randomServeOwnWard = true;
+let randomServeEmptyMessage = '';
 
 function resetServeChoices() {
   serveMode = '';
@@ -1097,26 +1097,41 @@ function renderServeResults() {
   const hasVolunteerCards = cards.some(card => card.dataset.myShare !== 'true');
   const status = $('serve-no-matches');
   status.hidden = matches + ownMatches > 0 || (!hasQuery && hasVolunteerCards);
-  status.textContent = serveMode === 'random' ? (randomServeOwnWard ? 'No eligible cards from other members of your Ward are currently available.' : 'No eligible cards shared with your Stake are currently available from the selected Ward or other Wards.') : hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
+  status.textContent = serveMode === 'random' ? randomServeEmptyMessage : hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
   if (!hasQuery && hasVolunteerCards) status.textContent = '';
   $('ordinance-announcement').textContent = matches
     ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
     : ownMatches ? 'Found cards you shared. Open My Shared Name Cards to manage them.' : status.textContent;
 }
 
-function pickServeCard(ownWard) {
-  randomServeOwnWard = ownWard;
-  const ward = $('serve-other-ward').value;
-  const pool = serveCards().filter(({dataset}) =>
-    dataset.myShare !== 'true' && (ownWard ? dataset.ownWard === 'true' : dataset.ownWard === 'false' && (!ward || dataset.wardId === ward)));
-  const others = pool.filter(card => card.dataset.serveId !== randomServeCard);
-  const choices = others.length ? others : pool;
-  const card = choices[Math.floor(Math.random() * choices.length)];
-  randomServeCard = card?.dataset.serveId || '';
-  serveMode = 'random';
+async function pickServeCard(ownWard) {
+  const wardSelect = $('serve-other-ward');
+  const ward = wardSelect.value;
+  const wardName = wardSelect.selectedOptions[0]?.textContent;
+  const previousCard = randomServeCard;
+  const uid = user.id;
+  const request = ordinanceLoad + 1;
+
+  serveMode = '';
   $('serve-sharer').value = '';
   $('serve-name').value = '';
-  cancelConfirmations($('ordinances'));
+  await loadOrdinances(true);
+  if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve') return;
+
+  const pool = serveCards().filter(({dataset}) =>
+    dataset.myShare !== 'true' && (ownWard ? dataset.ownWard === 'true' : dataset.ownWard === 'false' && (!ward || dataset.wardId === ward)));
+  const others = pool.filter(card => card.dataset.serveId !== previousCard);
+  const choices = others.length ? others : pool;
+  const card = choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
+  randomServeCard = card?.dataset.serveId || '';
+  if (ownWard) {
+    randomServeEmptyMessage = 'No cards from other members of your Ward are available to you right now.';
+  } else if (ward) {
+    randomServeEmptyMessage = 'No cards from ' + wardName + ' are available to you through Stake sharing right now.';
+  } else {
+    randomServeEmptyMessage = 'No cards from other Wards are available to you through Stake sharing right now.';
+  }
+  serveMode = 'random';
   renderServeResults();
   if (card) {
     const heading = card.querySelector('h3');
@@ -1218,8 +1233,11 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
     }
   } catch (error) {
     if (user?.id !== uid || request !== ordinanceLoad) return;
-    if (loading) loading.textContent = 'Could not load ordinances.';
-    announcement.textContent = '';
+    const message = page === 'serve' && loading
+      ? 'Could not load available cards. Choose Refresh ordinances to try again.'
+      : 'Could not load ordinances.';
+    if (loading) loading.textContent = message;
+    announcement.textContent = visible ? message : '';
     throw error;
   }
   if (user?.id !== uid || request !== ordinanceLoad) return;
@@ -2104,8 +2122,8 @@ $('open-membership-settings').onclick = () => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'center' });
 };
-$('serve-own-ward').onclick = () => pickServeCard(true);
-$('serve-stake-ward').onclick = () => pickServeCard(false);
+$('serve-own-ward').onclick = () => run(() => pickServeCard(true));
+$('serve-stake-ward').onclick = () => run(() => pickServeCard(false));
 $('serve-other-ward').onchange = () => {
   if (serveMode === 'random') {
     serveMode = '';
