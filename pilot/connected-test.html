@@ -207,7 +207,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <button id="add-passkey" type="button" class="secondary">Add a passkey</button>
 <div id="passkey-list"></div>
 <p id="passkey-settings-status" class="hint" role="status"></p>
-</section></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" type="password" autocomplete="new-password" required minlength="12"></label><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</section></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
 <p>Exchange Temple ordinance cards with another member. Help with one of their family names while they help with one of yours.</p>
 <p>Browse offers by ordinance and card gender. Your PDF and family name are shared with your trade partner after both of you agree.</p>
@@ -569,8 +569,18 @@ $('recovery-form').onsubmit = event => {
   const button = $('update');
   const password = $('newpass');
   if (!recovering || !user || button.disabled) return;
+  const error = $('recovery-error');
+  error.hidden = true;
+  password.removeAttribute('aria-invalid');
+  const showError = message => {
+    error.textContent = message;
+    error.hidden = false;
+    password.setAttribute('aria-invalid', 'true');
+    password.focus();
+    say(message);
+  };
   if (password.value.length < 12) {
-    say('Use at least 12 characters.');
+    showError('Use at least 12 characters.');
     return;
   }
 
@@ -578,7 +588,13 @@ $('recovery-form').onsubmit = event => {
   button.disabled = true;
   return run(async () => {
     try {
-      const result = check(await db.auth.updateUser({ password: password.value }));
+      const response = await db.auth.updateUser({ password: password.value });
+      if (response.error) {
+        if (!recovering || user?.id !== recoveringUser) return;
+        showError(response.error.code === 'same_password' || /different from the old password/i.test(response.error.message || '') ? 'Please enter a new password that is different from your current password.' : 'Could not update your password. Please try again or request a new reset link.');
+        return;
+      }
+      const result = check(response);
       if (!recovering || user?.id !== recoveringUser) return;
       password.value = '';
       recovering = false;
