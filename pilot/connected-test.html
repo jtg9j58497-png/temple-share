@@ -254,7 +254,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   </div>
   <label for="serve-name">Search by family name</label>
   <input id="serve-name" type="search" disabled>
-</div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" hidden></p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+</div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p id="serve-no-matches" role="status" tabindex="-1" hidden></p><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -1023,6 +1023,7 @@ function addRevokedPdfReturns(root, cards) {
 
 let serveMode = '';
 let randomServeCard = '';
+let randomServeOwnWard = true;
 
 function resetServeChoices() {
   serveMode = '';
@@ -1096,7 +1097,7 @@ function renderServeResults() {
   const hasVolunteerCards = cards.some(card => card.dataset.myShare !== 'true');
   const status = $('serve-no-matches');
   status.hidden = matches + ownMatches > 0 || (!hasQuery && hasVolunteerCards);
-  status.textContent = hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
+  status.textContent = serveMode === 'random' ? (randomServeOwnWard ? 'No eligible cards from other members of your Ward are currently available.' : 'No eligible cards shared with your Stake are currently available from the selected Ward or other Wards.') : hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
   if (!hasQuery && hasVolunteerCards) status.textContent = '';
   $('ordinance-announcement').textContent = matches
     ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
@@ -1104,6 +1105,7 @@ function renderServeResults() {
 }
 
 function pickServeCard(ownWard) {
+  randomServeOwnWard = ownWard;
   const ward = $('serve-other-ward').value;
   const pool = serveCards().filter(({dataset}) =>
     dataset.myShare !== 'true' && (ownWard ? dataset.ownWard === 'true' : dataset.ownWard === 'false' && (!ward || dataset.wardId === ward)));
@@ -1120,7 +1122,11 @@ function pickServeCard(ownWard) {
     const heading = card.querySelector('h3');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'nearest' });
+    heading.scrollIntoView({ block: 'center' });
+  } else {
+    const status = $('serve-no-matches');
+    status.focus({ preventScroll: true });
+    status.scrollIntoView({ block: 'center' });
   }
 }
 
