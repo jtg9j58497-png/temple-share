@@ -22,24 +22,35 @@ function bindPasswordReset(auth, redirectTo, reportStatus) {
   const email = document.getElementById('email');
   const button = document.getElementById('reset');
 
+  const feedback = document.createElement('p');
+  feedback.setAttribute('role', 'status');
+  feedback.hidden = true;
+  button.parentElement.after(feedback);
+  function report(message, error = false) {
+    feedback.textContent = message;
+    feedback.hidden = false;
+    feedback.style.cssText = error ? 'color:#a61919;background:#fff1f0;border:1px solid #dba6a6;padding:12px;font-weight:700;border-radius:6px' : 'padding:8px 0';
+    reportStatus(message);
+  }
   button.onclick = async () => {
     if (button.disabled || !email.reportValidity()) return;
 
     const restoreFocus = document.activeElement === button;
     button.disabled = true;
-    reportStatus('Requesting a password reset email…');
+    report('Requesting a password reset email…');
     try {
       const result = await auth.resetPasswordForEmail(email.value.trim(), { redirectTo });
       if (result.error) {
-        if (result.error.status === 429) {
-          reportStatus('Too many reset requests. Wait a moment before trying again.');
+        if (result.error.status === 429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(result.error.code)) {
+          report('Too many reset requests. Please wait before requesting another email.', true);
           return;
         }
         throw result.error;
       }
-      reportStatus('If an account exists for that address, check your inbox for a password reset link.');
-    } catch {
-      reportStatus('Could not request a password reset email. Try again.');
+      report('If an account exists for that address, check your inbox for a password reset link.');
+    } catch (error) {
+      const status = Number(error?.status);
+      report(status >= 500 ? 'The email service could not send a reset request. Contact the pilot organizer.' : 'Could not request a password reset email. Contact the pilot organizer if this persists.', true);
     } finally {
       button.disabled = false;
       if (restoreFocus && document.activeElement === document.body) button.focus();
