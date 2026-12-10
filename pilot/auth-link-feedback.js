@@ -78,3 +78,51 @@ function createTempleShareClient(url, key, options) {
   status.after(retry);
   throw new Error(message);
 }
+
+
+/* Password visibility is local to the field; never copy or transmit its value. */
+function installPasswordVisibility() {
+  for (const field of document.querySelectorAll('input[type="password"]')) {
+    if (!field.id || field.dataset.visibilityControl) continue;
+    const label = field.closest('label');
+    if (!label) continue;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'password-visibility-toggle';
+    toggle.setAttribute('aria-controls', field.id);
+    toggle.style.cssText = 'display:block;background:transparent;border:0;color:#263b52;text-decoration:underline;font:inherit;font-size:.9rem;padding:6px 0;margin:0 0 10px;cursor:pointer;text-align:left;min-height:32px';
+    const fieldName = label.textContent.trim();
+    function setVisible(visible) {
+      field.type = visible ? 'text' : 'password';
+      toggle.textContent = visible ? 'Hide password' : 'Show password';
+      toggle.setAttribute('aria-label', toggle.textContent + ' — ' + fieldName);
+    }
+    setVisible(false);
+    field.dataset.visibilityControl = 'true';
+    label.after(toggle);
+    toggle.addEventListener('click', () => setVisible(field.type === 'password'));
+    // Re-mask when leaving the field and its control, submitting, or resetting.
+    for (const control of [field, toggle]) {
+      control.addEventListener('focusout', event => {
+        if (event.relatedTarget !== field && event.relatedTarget !== toggle) setVisible(false);
+      });
+    }
+    field.addEventListener('input', () => {
+      if (!field.value) setVisible(false);
+    });
+    if (field.form) {
+      field.form.addEventListener('submit', () => setVisible(false), true);
+      field.form.addEventListener('reset', () => setVisible(false));
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) setVisible(false);
+    });
+    window.addEventListener('pagehide', () => setVisible(false));
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', installPasswordVisibility, { once: true });
+} else {
+  installPasswordVisibility();
+}
