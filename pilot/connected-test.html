@@ -44,19 +44,28 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 
 .ts-navigation .navbtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .4rem clamp(.2rem,.35vw,.4rem); font-family: Arial, var(--sans); font-size: clamp(.82rem,1.32vw,.9rem); white-space: nowrap; }
 .ts-navigation .navbtn { position: relative; isolation: isolate; }
-.ts-navigation .navbtn:is(:hover, [aria-current="page"]) {
+.ts-navigation nav button.navbtn {
   background: transparent;
   border-color: transparent;
 }
-.ts-navigation .navbtn:is(:hover, [aria-current="page"])::before {
+.ts-navigation .navbtn::before {
   content: "";
   position: absolute;
   inset: .4rem 0;
   z-index: -1;
-  border: 1px solid #7b929c;
+  border: 1px solid transparent;
   border-radius: 8px;
-  background: #e5edf0;
   pointer-events: none;
+}
+.ts-navigation .navbtn[aria-current="page"]::before {
+  border-color: #7b929c;
+  background: #e5edf0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ts-navigation .navbtn:hover::before {
+    border-color: #7b929c;
+    background: #e5edf0;
+  }
 }
 .ts-nav-icon { display: inline-grid; place-items: center; flex: none; color: var(--blue-deep); font-size: 1.12rem; font-weight: 700; line-height: 1; }
 .ts-nav-icon--share { color: #795529; }
@@ -2349,7 +2358,7 @@ $('trade-review').onclick = async () => {
   heading.scrollIntoView({ block: 'center' });
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&active;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${active ? page : 'home'}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';for(const id of ['listtitle','listrefresh','ordinances']) $(id).hidden=page==='share';$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';for(const id of ['listtitle','listrefresh','ordinances']) $(id).hidden=page==='share';$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
