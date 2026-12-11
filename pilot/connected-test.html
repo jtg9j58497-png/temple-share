@@ -116,7 +116,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .ts-serve-choices select { margin-bottom: .75rem; }
 #serve-no-matches { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; border-radius: 6px; padding: 12px 16px; font-weight: 700; margin: 12px 0; }
 </style><link rel="stylesheet" href="../temple-share-theme.css?v=name-share"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
-#batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
+#batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
 .share-success-burst{display:inline-grid;place-items:center;flex:0 0 58px;height:58px;background:#247443;color:white;font-size:30px;clip-path:polygon(50% 0%,61% 12%,75% 7%,81% 23%,96% 25%,92% 41%,100% 50%,92% 61%,96% 75%,81% 77%,75% 93%,61% 88%,50% 100%,39% 88%,25% 93%,19% 77%,4% 75%,8% 61%,0% 50%,8% 41%,4% 25%,19% 23%,25% 7%,39% 12%)}
 </style><style>
 .compact-serve-card.cardline{padding:12px 16px;display:block;border:1px solid var(--gold);border-radius:12px}
@@ -244,15 +244,15 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details><button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
 <h3>Create a trade offer</h3>
 <label>Ward<select id="trade-ward" required></select></label>
-<div id="trade-rows"><div class="trade-entry"><span class="trade-number">1.</span><label>Fictional family name<input id="trade-name" maxlength="200" required></label>
+<div id="trade-rows"><div class="trade-entry"><span class="trade-number">1.</span><label>Fictional family name<input id="trade-name" maxlength="200"></label>
 <label>Ordinance<select id="trade-ordinance"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label>
-<label>Gender on the card I’m offering<select id="trade-gender" required><option value="">Select a gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
+<label>Gender on the card I’m offering<select id="trade-gender"><option value="">Select a gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
 
-<label>Fictional PDF for this family name<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention" required></label>
+<label>Fictional PDF for this family name<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention"></label>
 <label>How is this person related to you? (optional)<input id="trade-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="trade-relationship-help"><span id="trade-relationship-help" class="hint">Shown to the person who receives this card.</span></label>
 <button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><p class="hint" id="trade-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Name Share entry, select just the card you plan to share when saving the PDF.</p>
 <p class="hint" id="trade-pdf-retention">Temple Name Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files.</p>
-<button id="trade-post" disabled>Post trade offer</button>
+<button id="trade-post" disabled>Post trade offers</button>
 </form></details>
 <p id="trade-status" role="status"></p>
 <details id="trade-find-section"><summary>Available Trades</summary><div id="trade-available"></div></details>
@@ -2115,14 +2115,16 @@ function wireTradeRow(row){
  select.addEventListener('change',paint);paint();
  row.querySelector('.trade-remove').onclick=()=>{if(!tradeBusy&&tradeRows.children.length>1){row.remove();renumberTradeRows();}};
 }
-wireTradeRow(tradeRows.firstElementChild);renumberTradeRows();
-$('trade-add-row').onclick=()=>{if(tradeBusy||tradeRows.children.length>=12)return;const row=tradeTemplate.cloneNode(true);for(const el of row.querySelectorAll('[id]'))el.removeAttribute('id');const previous=tradeRows.lastElementChild.querySelectorAll('select');const next=row.querySelectorAll('select');next[0].value=previous[0].value;next[1].value=previous[1].value;tradeRows.append(row);wireTradeRow(row);renumberTradeRows();row.querySelector('input').focus();};
-$('trade-form').addEventListener('reset',()=>{while(tradeRows.children.length>1)tradeRows.lastElementChild.remove();delete tradeRows.firstElementChild.dataset.key;queueMicrotask(()=>{colorOrdinance(tradeRows.firstElementChild.querySelector('select'),tradeRows.firstElementChild.querySelector('select').value);renumberTradeRows();});});
+function addTradeRow(focus=false){if(tradeBusy||tradeRows.children.length>=12)return;const row=tradeTemplate.cloneNode(true);for(const el of row.querySelectorAll('[id]'))el.removeAttribute('id');const previous=tradeRows.lastElementChild.querySelectorAll('select');const next=row.querySelectorAll('select');next[0].value=previous[0].value;next[1].value=previous[1].value;tradeRows.append(row);wireTradeRow(row);renumberTradeRows();if(focus)row.querySelector('input').focus();}
+wireTradeRow(tradeRows.firstElementChild);addTradeRow();addTradeRow();renumberTradeRows();
+$('trade-add-row').onclick=()=>addTradeRow(true);
+$('trade-form').addEventListener('reset',()=>{while(tradeRows.children.length>1)tradeRows.lastElementChild.remove();delete tradeRows.firstElementChild.dataset.key;queueMicrotask(()=>{colorOrdinance(tradeRows.firstElementChild.querySelector('select'),tradeRows.firstElementChild.querySelector('select').value);addTradeRow();addTradeRow();renumberTradeRows();});});
 $('trade-form').onsubmit=event=>{
  event.preventDefault();if(tradeBusy||$('trade-post').disabled||!user)return;
  run(async()=>{
  const version=accountVersion,button=$('trade-post'),status=$('trade-status');
- const rows=[...tradeRows.children].map(row=>{const [name,pdf,relationship]=row.querySelectorAll('input');const [ordinance,gender]=row.querySelectorAll('select');return {row,pdf:pdf.files[0],payload:{p_ward_id:$('trade-ward').value,p_deceased_name:name.value.trim(),p_ordinance_type:ordinance.value,p_sharing_scope:$('trade-scope').value,p_card_gender:gender.value,...(relationship.value.trim()?{p_relationship:relationship.value.trim()}:{})}};});
+ const rows=[...tradeRows.children].map(row=>{const [name,pdf,relationship]=row.querySelectorAll('input');const [ordinance,gender]=row.querySelectorAll('select');return {row,pdf:pdf.files[0],used:!!(name.value.trim()||pdf.files[0]||relationship.value.trim()||gender.value),payload:{p_ward_id:$('trade-ward').value,p_deceased_name:name.value.trim(),p_ordinance_type:ordinance.value,p_sharing_scope:$('trade-scope').value,p_card_gender:gender.value,...(relationship.value.trim()?{p_relationship:relationship.value.trim()}:{})}};}).filter(entry=>entry.used);
+ if(!rows.length){status.style.color='#a61919';status.textContent='Enter at least one name and its PDF card.';return;}
  tradeBusy=true;button.disabled=true;renumberTradeRows();const controls=[...$('trade-form').querySelectorAll('input,select')];controls.forEach(el=>el.disabled=true);
  let posted=0;
  try{
@@ -2142,7 +2144,7 @@ $('trade-form').onsubmit=event=>{
  tradeRows.append(tradeTemplate.cloneNode(true));wireTradeRow(tradeRows.firstElementChild);
  const ward=$('trade-ward').value;$('trade-form').reset();$('trade-ward').value=ward;
  }catch(error){if(version!==accountVersion)return;status.style.color='#a61919';status.textContent=posted+' offers posted. '+error.message+' Remaining entries can be retried.';}
- finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){status.style.color='#176b39';status.textContent='✓ '+posted+' trade offer'+(posted===1?'':'s')+' successfully posted.';}}}
+ finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){status.style.color='#176b39';const burst=document.createElement('span');burst.className='share-success-burst';burst.setAttribute('aria-hidden','true');burst.textContent='✓';const message=document.createElement('span');message.textContent=posted+' trade offer'+(posted===1?'':'s')+' successfully posted.';status.replaceChildren(burst,message);status.scrollIntoView({block:'nearest'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&burst.animate)burst.animate([{transform:'scale(.65)',opacity:.5},{transform:'scale(1.18)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:650,easing:'ease-out'});}}}
  });
 };
 
