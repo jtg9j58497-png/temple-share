@@ -2117,7 +2117,8 @@ async function publishTrade(button, pdf, getDraft) {
   }
 }
 
-for(const [button,section] of [['trade-create-choice','trade-create-section'],['trade-find-choice','trade-find-section']]) $(button).onclick=()=>{const target=$(section);target.open=section==='trade-create-section'?!target.open:true;if(target.open){(section==='trade-create-section'?target.querySelector('h3'):target.querySelector('summary')).focus({preventScroll:true});target.scrollIntoView({block:'start'});};};
+$('trade-create-choice').onclick=()=>{const target=$('trade-create-section');target.open=!target.open;if(target.open){target.querySelector('h3').focus({preventScroll:true});target.scrollIntoView({block:'start'});}};
+$('trade-find-choice').onclick=async()=>{const target=$('trade-find-section');target.open=true;target.scrollIntoView({block:'start'});const list=$('trade-available');if(!list.children.length)list.textContent='Loading available trades…';try{const loaded=await loadFamilyTrades();if(page==='trade'&&!loaded)list.textContent='Unable to refresh available trades. Please try again.';}catch(error){if(page==='trade')list.textContent='Unable to load available trades. Please try again.';}if(page==='trade'&&target.open)target.scrollIntoView({block:'start'});};
 const tradeRows=$('trade-rows');
 const tradeTemplate=tradeRows.firstElementChild.cloneNode(true);
 function renumberTradeRows(){[...tradeRows.children].forEach((row,i)=>{row.querySelector('.trade-number').textContent=tradeRows.children.length===1?'':String(i+1)+'.';row.querySelector('.trade-remove').disabled=tradeBusy;row.querySelector('.trade-remove').setAttribute('aria-label',tradeRows.children.length===1?'Clear name card entry':'Remove name card '+(i+1));});$('trade-add-row').disabled=tradeBusy||tradeRows.children.length>=12;}
