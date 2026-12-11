@@ -426,8 +426,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
   <label for="serve-name">Search by family name</label>
   <input id="serve-name" type="search" disabled>
-  <button id="serve-all" type="button" class="secondary">View All Available Name Cards</button>
-</div><button id="listrefresh" class="secondary">Refresh ordinances</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="cards"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+  <button id="serve-all" type="button" class="secondary" hidden>Clear filter</button>
+</div><button id="listrefresh" class="secondary">Refresh list</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="cards"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -1245,6 +1245,7 @@ function resetServeChoices() {
     select.value = '';
   }
   $('serve-name').value = '';
+  $('serve-all').hidden = true;
   $('serve-no-matches').hidden = true;
   setServeChoicesLoading(true);
 }
@@ -1289,6 +1290,7 @@ function renderServeResults() {
   const sharer = $('serve-sharer').value;
   const name = $('serve-name').value.trim().toLocaleLowerCase();
   const hasQuery = serveMode === 'random' || (serveMode === 'sharer' && !!sharer) || (serveMode === 'name' && !!name);
+  $('serve-all').hidden = !hasQuery;
   let matches = 0;
   let ownMatches = 0;
   const cards = serveCards();
@@ -2546,7 +2548,15 @@ $('open-membership-settings').onclick = () => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'center' });
 };
-$('serve-all').onclick = () => { serveMode = ''; randomServeCard = ''; $('serve-name').value = ''; $('serve-sharer').value = ''; renderServeResults(); };
+$('serve-all').onclick = () => {
+  serveMode = '';
+  randomServeCard = '';
+  const search = $('serve-name');
+  search.value = '';
+  $('serve-sharer').value = '';
+  renderServeResults();
+  (search.disabled ? $('listrefresh') : search).focus({ preventScroll: true });
+};
 $('serve-own-ward').onclick = () => run(() => pickServeCard(true));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard(false));
 $('serve-other-ward').onchange = () => {
