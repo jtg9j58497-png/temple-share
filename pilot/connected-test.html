@@ -108,21 +108,21 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   gap: 1rem;
   margin-block: 1rem;
 }
-.ts-serve-choices > section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--gold);
-  border-radius: .75rem;
-  background: var(--paper);
+.ts-serve-choices > .ts-card {
+  gap: .9rem;
+  padding-inline: clamp(.9rem, 1.8vw, 1.4rem);
 }
 .ts-serve-choices h3 { margin: 0 0 .45rem; }
-.ts-serve-choices p { margin: 0 0 .75rem; }
-.ts-serve-choices button { margin-top: auto; }
-.ts-serve-choices select, #serve-name { width: 100%; }
-.ts-serve-choices select { margin-bottom: .75rem; }
+.serve-choice-field {
+  width: 100%;
+  text-align: left;
+}
+.serve-choice-field label {
+  margin-top: 0;
+}
+.serve-choice-field select, #serve-name {
+  width: 100%;
+}
 #serve-no-matches { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; border-radius: 6px; padding: 12px 16px; font-weight: 700; margin: 12px 0; }
 
 #numbered-names select {
@@ -395,23 +395,36 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </details>
 </div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden>
   <div class="ts-serve-choices">
-    <section>
-      <h3>Serve in My Ward</h3>
-      <p>Review and accept a randomly selected card from your Ward.</p>
-      <button type="button" id="serve-own-ward" disabled>Accept a card from my Ward</button>
+    <section class="ts-card">
+      <span class="ts-card-icon" aria-hidden="true">⌂</span>
+      <div>
+        <h3>Serve in My Ward</h3>
+        <p>Review and accept a randomly selected card from your Ward.</p>
+      </div>
+      <button class="action primary" type="button" id="serve-own-ward" disabled>Accept a card from my Ward</button>
     </section>
-    <section>
-      <h3>Serve in Another Ward</h3>
-      <p>Review and accept a randomly selected card shared with your Stake.</p>
-      <label for="serve-other-ward">Choose a Ward</label>
-      <select id="serve-other-ward" disabled><option value="">Any other Ward in my Stake</option></select>
-      <button type="button" id="serve-stake-ward" disabled>Accept a card from another Ward</button>
+    <section class="ts-card">
+      <span class="ts-card-icon" aria-hidden="true">⇄</span>
+      <div>
+        <h3>Serve in Another Ward</h3>
+        <p>Review and accept a randomly selected card shared with your Stake.</p>
+      </div>
+      <div class="serve-choice-field">
+        <label for="serve-other-ward">Choose a Ward</label>
+        <select id="serve-other-ward" disabled><option value="">Any other Ward in my Stake</option></select>
+      </div>
+      <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a card from another Ward</button>
     </section>
-    <section>
-      <h3>Serve a Specific Member</h3>
-      <p>Choose a sharer to see all the cards they have available for you.</p>
-      <label for="serve-sharer">Choose a sharer</label>
-      <select id="serve-sharer" disabled><option value="">Select a sharer</option></select>
+    <section class="ts-card">
+      <span class="ts-card-icon" aria-hidden="true">♡</span>
+      <div>
+        <h3>Serve a Specific Member</h3>
+        <p>Choose a sharer to see all the cards they have available for you.</p>
+      </div>
+      <div class="serve-choice-field">
+        <label for="serve-sharer">Choose a sharer</label>
+        <select id="serve-sharer" disabled><option value="">Select a sharer</option></select>
+      </div>
     </section>
   </div>
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
