@@ -260,7 +260,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
 </section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
-const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
+const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s;$('localstatus').style.color='';$('localstatus').style.fontWeight=''};
 const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";
 let focusAuthLinkFeedback = showAuthLinkFeedback();
 const [backendUrl, backendKey] = [pilotConfig.url, pilotConfig.key];
@@ -273,7 +273,7 @@ let passkeyListVersion = 0;
 let membershipLoad = 0;
 let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
-async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
+async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed');$('localstatus').style.color='#a61919';$('localstatus').style.fontWeight='700';}}
 function check(r){if(r.error)throw r.error;return r.data}
 async function isPlausiblePdf(file) {
   return file && file.size <= 5 * 1024 * 1024 && await file.slice(0, 5).text() === '%PDF-';
@@ -369,7 +369,7 @@ async function show(session) {
     else await loadOrdinances();
     if (version !== accountVersion) return;
     applyPage();
-    say('Signed in.');
+    say('');
   } catch (error) {
     if (version === accountVersion) throw error;
   }
@@ -1472,6 +1472,7 @@ function updateDuplicateWarning() {
   }
 
   const warning = $('duplicatewarning');
+  warning.style.color = '#a61919';
   const text = duplicates.size
     ? 'Possible duplicate names: ' + [...duplicates].join('; ') + '. Verify that these are distinct opportunities before sharing.'
     : '';
@@ -1639,6 +1640,7 @@ $('publish').onclick = () => run(async () => {
   const isCurrent = () => version === accountVersion;
   $('localstatus').textContent = '';
   $('batchhint').textContent = '';
+  $('batchhint').style.color = '';
   busy = true;
   renderBatch();
   try {
@@ -1703,12 +1705,14 @@ async function shareNameCards(version) {
     }
     if (!isCurrent()) return;
     resetBatch();
-    $('batchhint').textContent = entries.length === 1 ? 'Name card shared.' : entries.length + ' name cards shared.';
+    $('batchhint').textContent = entries.length === 1 ? 'Name card successfully shared.' : entries.length + ' name cards successfully shared.';
+    $('batchhint').style.color = '#176b39';
   } catch (error) {
     if (!isCurrent()) return;
     const guidance = rejectedPdf === null
       ? 'Sharing could not be confirmed. Select Retry Sharing.'
       : 'Select a replacement PDF for the highlighted entry.';
+    $('batchhint').style.color = '#a61919';
     $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
     throw error;
   }
