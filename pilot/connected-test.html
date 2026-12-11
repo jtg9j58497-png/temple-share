@@ -254,7 +254,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <p class="hint" id="trade-pdf-retention">Temple Name Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files.</p>
 <button id="trade-post" disabled>Post trade offer</button>
 </form></details>
-<button type="button" id="trade-refresh" class="secondary mini">Refresh trades</button><p id="trade-status" role="status"></p>
+<p id="trade-status" role="status"></p>
 <details id="trade-find-section"><summary>Available Trades</summary><div id="trade-available"></div></details>
 <details id="trade-mine-section"><summary>My Trade Offers</summary><div id="trade-mine"></div></details>
 <details id="trade-exchange-section"><summary id="trade-exchanges-title" tabindex="-1">My Trade Requests &amp; Exchanges</summary><div id="trade-exchanges"></div></details>
@@ -2250,13 +2250,10 @@ async function loadFamilyTrades(clearList = false) {
     $('trade-status').textContent = '';
     return true;
   } catch {
-    if (current()) $('trade-status').textContent = 'Could not load Family Name Trade. Try refreshing.';
+    if (current()) $('trade-status').textContent = 'Could not load Family Name Trade. Reopen this page to try again.';
   }
 }
-$('trade-refresh').onclick = () => {
-  loadSharingAccess();
-  loadFamilyTrades(true);
-};
+
 $('trade-review').onclick = async () => {
   const version = accountVersion;
   if (!await loadFamilyTrades(true) || version !== accountVersion || page !== 'trade') return;
