@@ -1332,7 +1332,7 @@ if (page === 'serve') {
 }
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
-const p=document.createElement('p');p.textContent=r.ordinance_type;p.style.fontWeight='700';p.style.marginBottom='4px';box.append(p);
+const p=document.createElement('p');p.textContent=r.ordinance_type;p.style.fontWeight='700';p.style.marginBottom='4px';p.style.padding='8px 12px';p.style.borderRadius='4px';colorOrdinance(p,r.ordinance_type);box.append(p);
 const methodLabel=document.createElement('p');methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch invitation':'PDF card';methodLabel.style.margin='4px 0';box.append(methodLabel);
 const statusLabel=document.createElement('p');
 const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:['Awaiting invitation','#875500'],invitation_sent:['Invitation sent','#245d91'],ready_to_perform:['Ready to perform','#216b39'],reported_complete:['Completed — reported by volunteer','#216b39'],return_pending:['Return requested','#a61919'],withdrawn:['Withdrawn','#555']};
@@ -1562,6 +1562,19 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
   syncNumberedNames();
 }
 
+function colorOrdinance(element, type) {
+  const palette = {
+    'Baptism and Confirmation':['#FFF4C2','#806000'],
+    'Baptism':['#FFF4C2','#806000'],
+    'Confirmation':['#FFE6CC','#984B12'],
+    'Initiatory':['#F9DCDC','#9A3030'],
+    'Endowment':['#EAE0F5','#63418A'],
+    'Sealing to Parents':['#DCECE7','#286652'],
+    'Sealing to Spouse':['#F5DDED','#8D326C']
+  };
+  const colors=palette[type]||['#f2f3f4','#243746'];
+  element.style.backgroundColor=colors[0];element.style.color=colors[1];
+}
 function syncNumberedNames() {
   const root = $('numbered-names');
   const values = $('deceased').value.split(/\r?\n/);
@@ -1597,7 +1610,9 @@ function syncNumberedNames() {
     ordinance.value = (editing === null ? previous[i] || previous[i-1] : null) || $('otype').value;
     ordinance.disabled = input.disabled;
     ordinance.setAttribute('aria-label','Ordinance for family name ' + (i+1));
-    ordinance.onchange = () => { if ($('method').value === 'card') $('otype').value = ordinance.value; updateDuplicateWarning(); };
+    colorOrdinance(ordinance, ordinance.value);
+    for(const option of ordinance.options) colorOrdinance(option,option.value);
+    ordinance.onchange = () => { colorOrdinance(ordinance,ordinance.value); if ($('method').value === 'card') $('otype').value = ordinance.value; updateDuplicateWarning(); };
     row.style.display='grid'; row.style.gridTemplateColumns='auto minmax(0,1fr) minmax(0,1fr)'; row.style.alignItems='center'; row.style.gap='8px';
     row.append(label, input, ordinance); root.append(row);
   }
