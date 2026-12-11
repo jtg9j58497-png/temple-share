@@ -1137,8 +1137,11 @@ async function pickServeCard(ownWard) {
 
   const pool = serveCards().filter(({dataset}) =>
     dataset.myShare !== 'true' && (ownWard ? dataset.ownWard === 'true' : dataset.ownWard === 'false' && (!ward || dataset.wardId === ward)));
-  const others = pool.filter(card => card.dataset.serveId !== previousCard);
-  const choices = others.length ? others : pool;
+  const oldestBySharer = new Map();
+  for (const candidate of pool) {
+    if (!oldestBySharer.has(candidate.dataset.sharerId)) oldestBySharer.set(candidate.dataset.sharerId, candidate);
+  }
+  const choices = [...oldestBySharer.values()];
   const card = choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
   randomServeCard = card?.dataset.serveId || '';
   if (ownWard) {
@@ -1162,7 +1165,7 @@ async function pickServeCard(ownWard) {
   }
 }
 
-const ordinanceFields = 'id,contributor_id,volunteer_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only';
+const ordinanceFields = 'id,contributor_id,volunteer_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only,created_at';
 
 async function readServeOrdinances(uid, request) {
   const rows = [];
@@ -1235,6 +1238,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
       page === 'service' ? db.rpc('list_revoked_pdf_cards_for_return') : Promise.resolve({ data: [] })
     ]);
     rows = check(ordinances);
+    if (page === 'serve') rows.sort((a,b) => String(a.created_at).localeCompare(String(b.created_at)) || a.id.localeCompare(b.id));
     returnableCards = check(revokedCards);
     if (user?.id !== uid || request !== ordinanceLoad) return;
     relationships = await loadCardRelationships(rows
@@ -1504,7 +1508,7 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
   $('addgroup').hidden = frozen;
   $('addgroup').textContent = editing !== null
     ? 'Save changes'
-    : $('method').value === 'card' ? 'Add another card' : 'Add another group';
+    : $('method').value === 'card' ? 'Add another card' : '+ Add Names for a Different Ordinance';
   for (const id of ['addgroup','deceased','publishward','otype','scope','method','pdf','card-relationship']) {
     $(id).disabled = frozen || busy;
   }
