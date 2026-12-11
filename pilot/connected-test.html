@@ -143,6 +143,16 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .share-instructions p {
   margin: 0;
 }
+.share-instructions .notice {
+  margin: 0;
+}
+.share-instructions .notice p + p {
+  margin-top: .45rem;
+}
+.share-instructions ol {
+  margin: .35rem 0 0;
+  padding-inline-start: 1.5rem;
+}
 .share-instructions {
   display: grid;
   align-content: center;
@@ -316,7 +326,15 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     </div>
     <div class="share-instructions">
       <p>Use fictional family names and PDF cards only for this pilot. Eligible volunteers can see your profile name on cards you share. Add your name in Settings so they can find you.</p>
-      <p class="notice"><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit. Before sharing real names, verify on FamilySearch that each ordinance is still incomplete, that you hold its reservation, and that it is unavailable for anyone else to reserve online.</p>
+      <div class="notice">
+        <p><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit.</p>
+        <p>Before sharing real names, verify all three details in FamilySearch.</p>
+        <ol>
+          <li>The ordinance is still incomplete.</li>
+          <li>You hold the reservation.</li>
+          <li>No one else can reserve it online.</li>
+        </ol>
+      </div>
     </div>
   </div>
   <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label for="deceased" id="sharing-names-label">Fictional family names</label><textarea id="deceased" hidden></textarea><div id="numbered-names" style="display:grid;gap:8px"></div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing" hidden>FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden>
