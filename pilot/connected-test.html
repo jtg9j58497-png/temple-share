@@ -1628,16 +1628,20 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
 
 function colorOrdinance(element, type) {
   const palette = {
-    'Baptism and Confirmation':['#FFF3B0','#806000'],
-    'Baptism':['#FFF3B0','#806000'],
+    'Baptism and Confirmation':['#FFF3B0','#806000','#171717'],
+    'Baptism':['#FFF3B0','#806000','#171717'],
     'Confirmation':['#FFE6CC','#984B12'],
     'Initiatory':['#F9DCDC','#9A3030'],
     'Endowment':['#EAE0F5','#63418A'],
     'Sealing to Parents':['#DDEAF8','#245D91'],
     'Sealing to Spouse':['#DCECE7','#286652']
   };
-  const colors=palette[type]||['#f2f3f4','#243746'];
-  element.style.backgroundColor=colors[0];element.style.color='#171717';element.style.fontFamily='Arial, sans-serif';element.style.fontWeight='500';element.style.border='1px solid '+colors[1];
+  const [background, border, text = border] = palette[type] || ['#f2f3f4', '#243746', '#171717'];
+  element.style.backgroundColor = background;
+  element.style.color = text;
+  element.style.fontFamily = 'Arial, sans-serif';
+  element.style.fontWeight = '500';
+  element.style.border = '1px solid ' + border;
 }
 function syncNumberedNames(requestedCount, retainedTypes) {
   const root = $('numbered-names');
