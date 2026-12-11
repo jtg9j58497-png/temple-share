@@ -2195,12 +2195,40 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     const box = tradeCard('Available trade', (offer.gender === 'male' ? 'Male' : 'Female') + ' card · ' +
       (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance);
     const matches = offer.compatible.filter(id => offers.has(id));
-    if (!matches.length) {
-      const note = document.createElement('p');
-      note.textContent = 'Post an eligible offer for the opposite card gender to request this trade.';
-      box.append(note);
-      return box;
-    }
+    const addNew=document.createElement('button');
+    addNew.type='button';addNew.textContent=matches.length?'Add a new name card':'Request Trade';
+    const form=document.createElement('form');form.hidden=true;
+    const info=document.createElement('p');info.textContent='Add a '+(offer.gender==='male'?'female':'male')+' name card to offer in exchange.';
+    const name=document.createElement('input');name.required=true;name.maxLength=200;
+    const ordinance=$('trade-ordinance').cloneNode(true);ordinance.removeAttribute('id');ordinance.value=offer.ordinance;colorOrdinance(ordinance,ordinance.value);ordinance.onchange=()=>colorOrdinance(ordinance,ordinance.value);
+    const ward=$('trade-ward').cloneNode(true);ward.removeAttribute('id');ward.required=true;ward.value=$('trade-ward').value;
+    const pdf=document.createElement('input');pdf.type='file';pdf.accept='application/pdf,.pdf';pdf.required=true;
+    const field=(title,input)=>{const label=document.createElement('label');label.append(title,input);return label;};
+    const submit=document.createElement('button');submit.textContent='Submit Trade Request';
+    const feedback=document.createElement('p');feedback.setAttribute('role','status');
+    form.append(info,field('Ward',ward),field('Family name',name),field('Ordinance',ordinance),field('PDF name card',pdf),submit,feedback);
+    addNew.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden)name.focus();};
+    const account=accountVersion;let draftId=null,key=crypto.randomUUID(),signature='';
+    form.onsubmit=async event=>{
+      event.preventDefault();if(tradeBusy||account!==accountVersion||!form.isConnected)return;
+      tradeBusy=true;submit.disabled=true;feedback.style.color='#a61919';
+      try{
+        if(!name.value.trim()||!await isPlausiblePdf(pdf.files[0]))throw Error('Enter a name and choose a readable PDF up to 5 MiB.');
+        if(account!==accountVersion)return;
+        const payload={p_ward_id:ward.value,p_deceased_name:name.value.trim(),p_ordinance_type:ordinance.value,p_sharing_scope:offer.scope==='stake'?'stake':'ward',p_card_gender:offer.gender==='male'?'female':'male'};
+        const next=JSON.stringify(payload);if(next!==signature){key=crypto.randomUUID();draftId=null;signature=next;}
+        feedback.textContent='Preparing your trade request…';
+        if(!draftId)draftId=check(await db.rpc('create_family_trade_offer',{...payload,p_submission_key:key}));
+        if(account!==accountVersion)return;
+        await uploadCard(draftId,pdf.files[0]);if(account!==accountVersion)return;
+        check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(account!==accountVersion)return;
+        check(await db.rpc('propose_family_trade',{p_my_card_id:draftId,p_other_card_id:offer.id}));if(account!==accountVersion)return;
+        await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';$('trade-status').textContent='✓ Trade request successfully sent.';}
+      }catch(error){if(account===accountVersion)feedback.textContent=(error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Trade Offers.':'');}
+      finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
+    };
+    box.append(addNew,form);
+    if (!matches.length) return box;
     const label = document.createElement('label');
     const select = document.createElement('select');
     label.append('Your card for this trade', select);
