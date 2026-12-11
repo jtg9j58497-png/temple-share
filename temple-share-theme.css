@@ -220,7 +220,7 @@ button:not(.secondary,.navbtn):is(:hover,:focus-visible):not(:disabled), .btn:no
 button.secondary, .btn.secondary { background: var(--paper); color: var(--blue-deep); border-color: #7b929c; }
 button.secondary:is(:hover,:focus-visible):not(:disabled), .btn.secondary:is(:hover,:focus-visible) { background: #e5edf0; }
 .tabs button:not(.active,.secondary,.navbtn) { background: var(--paper); color: var(--blue-deep); border-color: #7b929c; }
-.tabs button[aria-selected="true"], .tabs button.active { background: var(--blue-deep); color: #fff; }
+.tabs button[aria-selected="true"], .tabs button.active { border: 2px solid transparent; background: linear-gradient(var(--blue-deep), var(--blue-deep)) padding-box, var(--gold-frame) border-box; color: #fff; }
 :focus-visible { outline: 3px solid #1b606c; outline-offset: 3px; }
 .panel, .cardline { border-color: var(--line); box-shadow: 0 5px 16px #172e3e09; }
 footer { background: var(--paper); }
