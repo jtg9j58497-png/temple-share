@@ -403,14 +403,14 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">⇄</span>
       <div>
-        <h3>Serve in Another Ward</h3>
+        <h3>Serve in My Stake</h3>
         <p>Review and accept a randomly selected card shared with your Stake.</p>
       </div>
       <div class="serve-choice-field">
-        <label for="serve-other-ward">Choose a Ward</label>
-        <select id="serve-other-ward" disabled><option value="">Any other Ward in my Stake</option></select>
+        <label for="serve-other-ward">Choose where to serve</label>
+        <select id="serve-other-ward" disabled><option value="">Anywhere in my Stake</option></select>
       </div>
-      <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a card from another Ward</button>
+      <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a card</button>
     </section>
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">♡</span>
@@ -1267,7 +1267,7 @@ function updateServeChoices() {
   const cards = serveCards();
   for (const {dataset} of cards) {
     if (dataset.myShare === 'true') continue;
-    if (dataset.ownWard === 'false') wards.set(dataset.wardId, dataset.wardName);
+    if (dataset.sharingScope === 'stake' && dataset.ownWard === 'false') wards.set(dataset.wardId, dataset.wardName);
     if (dataset.sharerName) {
       if (!sharers.has(dataset.sharerId)) sharers.set(dataset.sharerId, {name: dataset.sharerName, wards: new Set()});
       sharers.get(dataset.sharerId).wards.add(dataset.wardName);
@@ -1343,8 +1343,11 @@ async function pickServeCard(ownWard) {
   await loadOrdinances(true);
   if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve') return;
 
-  const pool = serveCards().filter(({dataset}) =>
-    dataset.myShare !== 'true' && (ownWard ? dataset.ownWard === 'true' : dataset.ownWard === 'false' && (!ward || dataset.wardId === ward)));
+  const pool = serveCards().filter(({dataset}) => {
+    if (dataset.myShare === 'true') return false;
+    if (ownWard) return dataset.ownWard === 'true';
+    return dataset.sharingScope === 'stake' && (!ward || dataset.wardId === ward);
+  });
   const oldestBySharer = new Map();
   for (const candidate of [...pool].sort((a,b)=>a.dataset.submitted.localeCompare(b.dataset.submitted)||a.dataset.serveId.localeCompare(b.dataset.serveId))) {
     if (!oldestBySharer.has(candidate.dataset.sharerId)) oldestBySharer.set(candidate.dataset.sharerId, candidate);
@@ -1357,7 +1360,7 @@ async function pickServeCard(ownWard) {
   } else if (ward) {
     randomServeEmptyMessage = 'No cards from ' + wardName + ' are available to you through Stake sharing right now.';
   } else {
-    randomServeEmptyMessage = 'No cards from other Wards are available to you through Stake sharing right now.';
+    randomServeEmptyMessage = 'No cards shared with your Stake are available to you right now.';
   }
   serveMode = 'random';
   renderServeResults();
@@ -1498,7 +1501,7 @@ if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||pag
 if (page === 'serve') {
   const detail = r.serveDetail;
   Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, submitted: String(r.created_at), sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
-    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name});
+    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name, sharingScope: r.sharing_scope});
   const source = document.createElement('p');
   source.textContent = detail.sharer_name
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
