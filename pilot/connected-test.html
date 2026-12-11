@@ -1332,7 +1332,16 @@ if (page === 'serve') {
 }
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
-const p=document.createElement('p');p.textContent=r.ordinance_type+' — '+r.sharing_method+' — '+r.sharing_scope+' — '+(r.contributor_suspended&&r.status==='available'?'Sharing suspended':r.status==='return_pending'?(r.return_held_at?(r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution'):'Return pending review'):r.status.replaceAll('_',' '))+' — '+(own?'My contribution':assigned?'My assignment':'Available');box.append(p);const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
+const p=document.createElement('p');p.textContent=r.ordinance_type;p.style.fontWeight='700';p.style.marginBottom='4px';box.append(p);
+const methodLabel=document.createElement('p');methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch invitation':'PDF card';methodLabel.style.margin='4px 0';box.append(methodLabel);
+const statusLabel=document.createElement('p');
+const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:['Awaiting invitation','#875500'],invitation_sent:['Invitation sent','#245d91'],ready_to_perform:['Ready to perform','#216b39'],reported_complete:['Completed — reported by volunteer','#216b39'],return_pending:['Return requested','#a61919'],withdrawn:['Withdrawn','#555']};
+let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
+if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
+if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution';statusColor='#a61919';}
+statusLabel.textContent=statusText;statusLabel.style.color=statusColor;statusLabel.style.fontWeight='700';statusLabel.style.margin='4px 0 12px';box.append(statusLabel);
+if(own&&r.status==='available'){const scopeLabel=document.createElement('p');scopeLabel.textContent=r.sharing_scope==='stake'?'Shared with Stake':'Shared with Ward';box.append(scopeLabel);}
+const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
   const canRestore = verifiedWards.has(r.ward_id);
   const note = document.createElement('p');
   note.textContent = canRestore
