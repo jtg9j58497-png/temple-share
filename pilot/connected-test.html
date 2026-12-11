@@ -255,6 +255,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
   <label for="serve-name">Search by family name</label>
   <input id="serve-name" type="search" disabled>
+  <button id="serve-all" type="button" class="secondary">View All Available Name Cards</button>
 </div><button id="listrefresh" class="secondary">Refresh ordinances</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="cards"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
@@ -1111,7 +1112,7 @@ function renderServeResults() {
   const cards = serveCards();
   for (const card of cards) {
     const data = card.dataset;
-    const show = hasQuery && (
+    const show = !hasQuery || (
       (serveMode === 'random' && data.serveId === randomServeCard) ||
       (serveMode === 'sharer' && data.sharerId === sharer) ||
       (serveMode === 'name' && card.querySelector('h3').textContent.toLocaleLowerCase().includes(name))
@@ -1121,6 +1122,17 @@ function renderServeResults() {
       if (data.myShare === 'true') ownMatches++;
       else matches++;
     }
+  }
+  for (const heading of $('ordinances').querySelectorAll('[data-ordinance-category]')) heading.remove();
+  let category = null;
+  for (const card of cards) {
+    if (card.hidden || card.dataset.ordinanceType === category) continue;
+    category = card.dataset.ordinanceType;
+    const heading = document.createElement('h2');
+    heading.dataset.ordinanceCategory = category;
+    heading.textContent = category;
+    heading.style.margin = '18px 0 4px';
+    card.before(heading);
   }
   const hasVolunteerCards = cards.some(card => card.dataset.myShare !== 'true');
   const status = $('serve-no-matches');
@@ -1276,11 +1288,12 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   let focusedCardHeading;
   cancelConfirmations(root);
   root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;
-if (page === 'serve' && own) {
+if (page === 'serve' && own && r.status === 'available' && !r.volunteer_id && !r.contributor_suspended && !r.family_trade_only) {
   const box = document.createElement('div');
   box.className = 'cardline';
   box.dataset.serveId = r.id;
   box.dataset.myShare = 'true';
+  box.dataset.ordinanceType = r.ordinance_type;
   const heading = document.createElement('h3');
   heading.textContent = r.deceased_name;
   const note = document.createElement('p');
@@ -1299,7 +1312,7 @@ if (page === 'serve' && own) {
 if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box=document.createElement('div');box.className='cardline';const h=document.createElement('h3');h.textContent=r.deceased_name;box.append(h);
 if (page === 'serve') {
   const detail = r.serveDetail;
-  Object.assign(box.dataset, {serveId: r.id, submitted: String(r.created_at), sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
+  Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, submitted: String(r.created_at), sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
     ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name});
   const source = document.createElement('p');
   source.textContent = detail.sharer_name
@@ -2225,6 +2238,7 @@ $('open-membership-settings').onclick = () => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'center' });
 };
+$('serve-all').onclick = () => { serveMode = ''; randomServeCard = ''; $('serve-name').value = ''; $('serve-sharer').value = ''; renderServeResults(); };
 $('serve-own-ward').onclick = () => run(() => pickServeCard(true));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard(false));
 $('serve-other-ward').onchange = () => {
