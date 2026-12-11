@@ -163,6 +163,41 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+details.share-help {
+  margin: .5rem 0 0;
+  border: 0;
+}
+details.share-help > summary,
+details.share-help[open] > summary {
+  display: list-item;
+  width: fit-content;
+  max-width: 100%;
+  padding: .2rem 0;
+  list-style: revert;
+  background: transparent;
+  color: var(--blue-deep);
+  font-size: .88rem;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+details.share-help > summary::after {
+  content: none;
+}
+.share-help-content {
+  display: grid;
+  gap: .45rem;
+  margin-top: .4rem;
+  font-size: .9rem;
+}
+.share-help-content > p,
+.share-help-content > ol {
+  margin: 0;
+}
+.share-help-content > ol {
+  padding-inline-start: 1.5rem;
+}
+
 </style><link rel="stylesheet" href="../temple-share-theme.css?v=name-share"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
 #batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
 .share-success-burst{display:inline-grid;place-items:center;flex:0 0 58px;height:58px;background:#247443;color:white;font-size:30px;clip-path:polygon(50% 0%,61% 12%,75% 7%,81% 23%,96% 25%,92% 41%,100% 50%,92% 61%,96% 75%,81% 77%,75% 93%,61% 88%,50% 100%,39% 88%,25% 93%,19% 77%,4% 75%,8% 61%,0% 50%,8% 41%,4% 25%,19% 23%,25% 7%,39% 12%)}
@@ -334,10 +369,31 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
           <li>You hold the reservation.</li>
           <li>No one else can reserve it online.</li>
         </ol>
+        <details class="share-help">
+          <summary>How do I verify these in FamilySearch?</summary>
+          <div class="share-help-content">
+            <p>Open <strong>Temple</strong> → <strong>My Reservations</strong> and find the family name. Check the status of the specific ordinance you plan to share. Check <strong>Completed</strong> if you’re unsure whether the work was recorded.</p>
+            <p>Use the <strong>Legend</strong> to check whether the ordinance is available for others to reserve. If it’s available to request online or you’re unsure who holds the reservation, leave it out.</p>
+            <a href="https://articles.familysearch.org/hc/en-us/articles/41491430525083-What-do-the-different-temple-icons-and-statuses-mean" target="_blank" rel="noopener noreferrer">FamilySearch guide to ordinance statuses</a>
+          </div>
+        </details>
       </div>
     </div>
   </div>
-  <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label for="deceased" id="sharing-names-label">Fictional family names</label><textarea id="deceased" hidden></textarea><div id="numbered-names" style="display:grid;gap:8px"></div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><p class="hint" id="share-pdf-printing" hidden>FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden>
+  <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label for="deceased" id="sharing-names-label">Fictional family names</label><textarea id="deceased" hidden></textarea><div id="numbered-names" style="display:grid;gap:8px"></div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+  <p class="hint" id="share-pdf-printing">FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p>
+  <details class="share-help">
+    <summary>How do I prepare a PDF name card?</summary>
+    <div class="share-help-content">
+      <ol>
+        <li>On FamilySearch.org, open <strong>Temple</strong> → <strong>My Reservations</strong> and select the family name for this card.</li>
+        <li>Choose <strong>Print</strong> → <strong>Print Family Name Cards</strong>. Keep only the ordinance or ordinances you plan to share on that card, then continue to the PDF.</li>
+        <li>Download the PDF from your browser and upload it here for the matching family name.</li>
+      </ol>
+      <a href="https://articles.familysearch.org/hc/en-us/articles/41338655821467-How-do-I-print-family-name-cards-from-home" target="_blank" rel="noopener noreferrer">FamilySearch printing instructions for web and mobile</a>
+    </div>
+  </details>
+</div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="cards"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><h2 id="listtitle" tabindex="-1" style="margin-top:24px">Ordinances</h2><div id="serve-filters" hidden>
   <div class="ts-serve-choices">
     <section>
       <h3>Serve in My Ward</h3>
@@ -1577,7 +1633,7 @@ root.append(box)}addRevokedPdfReturns(root, returnableCards);
 $('method').onchange = () => {
   const isCard = $('method').value === 'card';
   $('filelabel').hidden = !isCard;
-  $('share-pdf-printing').hidden = !isCard;
+  $('share-pdf-guidance').hidden = !isCard;
   $('sharing-names-label').textContent = isCard ? 'Fictional family name on this card' : 'Fictional family names';
   $('invitation-help').hidden = isCard;
   $('card-relationship-label').hidden = !isCard;
@@ -1595,7 +1651,7 @@ function clearBatchForAccountChange() {
   $('method').value = 'familysearch';
   $('invitation-help').hidden = false;
   $('filelabel').hidden = true;
-  $('share-pdf-printing').hidden = true;
+  $('share-pdf-guidance').hidden = true;
   $('sharing-names-label').textContent = 'Fictional family names';
   $('card-relationship-label').hidden = true;
   $('card-relationship').value = '';
