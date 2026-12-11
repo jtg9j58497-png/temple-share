@@ -2196,7 +2196,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance);
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
-    addNew.type='button';addNew.textContent=matches.length?'Add a new name card':'Request Trade';
+    addNew.type='button';addNew.textContent=matches.length?'Add a new name card':'Offer a Card in Exchange';
     const form=document.createElement('form');form.hidden=true;
     const info=document.createElement('p');info.textContent='Add a '+(offer.gender==='male'?'female':'male')+' name card to offer in exchange.';
     const name=document.createElement('input');name.required=true;name.maxLength=200;
