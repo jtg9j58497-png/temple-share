@@ -1653,16 +1653,15 @@ function colorOrdinance(element, type) {
   const palette = {
     'Baptism and Confirmation':['#FFF3B0','#806000','#171717'],
     'Baptism':['#FFF3B0','#806000','#171717'],
-    'Confirmation':['#FFE6CC','#984B12'],
-    'Initiatory':['#F9DCDC','#9A3030'],
-    'Endowment':['#EAE0F5','#63418A'],
-    'Sealing to Parents':['#DDEAF8','#245D91'],
-    'Sealing to Spouse':['#DCECE7','#286652']
+    'Confirmation':['#FFE6CC','#984B12','#894410'],
+    'Initiatory':['#F9DCDC','#9A3030','#8B2B2B'],
+    'Endowment':['#EAE0F5','#63418A','#593B7C'],
+    'Sealing to Parents':['#DDEAF8','#245D91','#205483'],
+    'Sealing to Spouse':['#DCECE7','#286652','#245C4A']
   };
   const [background, border, text = border] = palette[type] || ['#f2f3f4', '#243746', '#171717'];
   element.style.backgroundColor = background;
   element.style.color = text;
-  element.style.textShadow = text === border ? '0 1px 0 rgb(0 0 0 / 85%)' : '';
   element.style.fontFamily = 'Arial, sans-serif';
   element.style.fontWeight = '500';
   element.style.border = '1px solid ' + border;
