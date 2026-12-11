@@ -1642,6 +1642,7 @@ function colorOrdinance(element, type) {
   const [background, border, text = border] = palette[type] || ['#f2f3f4', '#243746', '#171717'];
   element.style.backgroundColor = background;
   element.style.color = text;
+  element.style.textShadow = text === border ? '0 1px 1px rgb(0 0 0 / 32%)' : '';
   element.style.fontFamily = 'Arial, sans-serif';
   element.style.fontWeight = '500';
   element.style.border = '1px solid ' + border;
