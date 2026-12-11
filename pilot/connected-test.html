@@ -255,7 +255,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
   <label for="serve-name">Search by family name</label>
   <input id="serve-name" type="search" disabled>
-</div><button id="listrefresh" class="secondary">Refresh ordinances</button><div id="ordinances" class="cards"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+</div><button id="listrefresh" class="secondary">Refresh ordinances</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="cards"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -311,6 +311,7 @@ async function show(session) {
     clearTradeAccount();
     clearAlerts();
     resetPasswordChange();
+    $('takeback-status').textContent = '';
     $('passkey-list').replaceChildren();
     $('passkey-settings-status').textContent = '';
     $('passkey-signin-status').textContent = '';
@@ -789,6 +790,9 @@ $('request').onclick = () => run(async () => {
 });
 $('refresh').onclick = () => run(() => loadMembership(true));
 
+function addTakeBack(box,r) {
+  action(box,'Take Back My Name Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'No one has accepted this name card yet. Would you like to remove it from the shared list so you can perform the ordinance yourself?');
+}
 function action(parent, label, rpc, args, refresh, question) {
   const button = document.createElement('button');
   button.textContent = label;
@@ -806,7 +810,14 @@ function action(parent, label, rpc, args, refresh, question) {
       if (version !== accountVersion) return;
       check(result);
       await refresh();
-      if (version === accountVersion) say(label + ' — successful.');
+      if (version === accountVersion) {
+        if (label === 'Take Back My Name Card') {
+          const status = $('takeback-status');
+          status.textContent = '✓ Your name card has been successfully taken back and is no longer available to other members.';
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && status.animate) status.animate([{opacity:0.35,transform:'translateY(5px)',backgroundColor:'#c8ebd4'},{opacity:1,transform:'translateY(0)',backgroundColor:'#c8ebd4',offset:0.22},{opacity:1,transform:'translateY(0)',backgroundColor:'transparent'}],{duration:1800,easing:'ease-out'});
+          status.scrollIntoView({block:'nearest'});
+        } else say(label + ' — successful.');
+      }
     } catch (error) {
       if (version !== accountVersion) return;
       if (button.isConnected) {
@@ -1118,7 +1129,7 @@ function renderServeResults() {
   if (!hasQuery && hasVolunteerCards) status.textContent = '';
   $('ordinance-announcement').textContent = matches
     ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
-    : ownMatches ? 'Found cards you shared. Open My Shared Name Cards to manage them.' : status.textContent;
+    : ownMatches ? 'Found cards you shared. You may take them back.' : status.textContent;
 }
 
 async function pickServeCard(ownWard) {
@@ -1273,13 +1284,15 @@ if (page === 'serve' && own) {
   const heading = document.createElement('h3');
   heading.textContent = r.deceased_name;
   const note = document.createElement('p');
-  note.textContent = 'You shared this card. Eligible volunteers can claim it.';
+  note.textContent = 'You shared this family name. You may take it back if you wish to perform the ordinance yourself.';
   const manage = document.createElement('button');
   manage.type = 'button';
   manage.className = 'secondary';
   manage.textContent = 'View My Shared Name Cards';
   manage.onclick = () => go('activity');
-  box.append(heading, note, manage);
+  box.append(heading, note);
+  addTakeBack(box,r);
+  box.append(manage);
   root.append(box);
   continue;
 }
@@ -1347,7 +1360,7 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
-} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)a('Withdraw','withdraw_ordinance',{},'Withdraw this ordinance?');if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
   a('Return PDF card', 'request_ordinance_return', {}, confirmCardReturn);
 }
 if(assigned&&r.sharing_method==='familysearch'&&['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status))a('Request return','request_ordinance_return',{},'Request return?');if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
@@ -1749,7 +1762,7 @@ function ask(button, question) {
     const prompt = document.createElement('p');
     prompt.textContent = question;
     const confirm = document.createElement('button');
-    confirm.textContent = 'Confirm';
+    confirm.textContent = button.textContent === 'Take Back My Name Card' ? 'Yes, Take It Back' : 'Confirm';
     const cancel = document.createElement('button');
     cancel.textContent = 'Cancel';
     cancel.className = 'secondary';
@@ -2165,6 +2178,7 @@ function go(p, focusCardId = null) {
   if (page === 'settings' && p !== 'settings') $('change-password-form').reset();
   if (p === 'serve' && page !== 'serve') resetServeChoices();
   page = p;
+  $('takeback-status').textContent = '';
   const root = $('ordinances');
   root.replaceChildren();
   $('serve-no-matches').hidden = true;
