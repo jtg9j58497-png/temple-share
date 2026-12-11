@@ -1313,7 +1313,7 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
   consent.className = 'check';
   if (isInvitation) {
     const label = document.createElement('label');
-    label.append(consent, document.createTextNode(' Allow the contributor to see my account email for the FamilySearch invitation (optional).'));
+    label.append(consent, document.createTextNode(' Allow the sharer to see my email address to send me a FamilySearch invitation.'));
     box.append(label);
   }
   action(box, 'Claim', 'claim_ordinance', () => ({
