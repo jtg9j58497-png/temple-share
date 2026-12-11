@@ -144,7 +144,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 .compact-trade-card h4{font-family:Georgia,serif;margin:0 0 6px}
 .compact-trade-card p{margin:5px 0}
 .trade-ordinance-label{width:min(100%,320px);text-align:center;padding:10px 12px;border-radius:4px}
-</style><style>@keyframes tradeShareBurst{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}#trade-status .share-success-burst,#batchhint .share-success-burst{animation:tradeShareBurst 650ms ease-out both}@media(prefers-reduced-motion:reduce){#trade-status .share-success-burst,#batchhint .share-success-burst{animation:none}}</style></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="../temple-name-share-logo.webp" alt="Temple Name Share" width="800" height="400"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
+</style><style>@keyframes tradeShareBurst{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}#trade-status .share-success-burst,#batchhint .share-success-burst{animation:tradeShareBurst 650ms ease-out both}@media(prefers-reduced-motion:reduce){#trade-status .share-success-burst,#batchhint .share-success-burst{animation:none}}</style><style>.trade-entry{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:8px;align-items:end;border-bottom:1px solid #ddd;padding:8px 0}.trade-entry label{margin:0;font-size:.85rem}.trade-entry label:has(input[type=file]){grid-column:2/4}.trade-entry label:has(input[type=text]){grid-column:4/6}.trade-remove{grid-column:5;grid-row:1;color:#a61919!important;padding:8px}.trade-number{align-self:center}@media(max-width:700px){.trade-entry{grid-template-columns:auto 1fr auto}.trade-entry label{grid-column:2!important}.trade-remove{grid-column:3}}</style></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="../temple-name-share-logo.webp" alt="Temple Name Share" width="800" height="400"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
     <div class="ts-hero-content">
       <p class="ts-hero-eyebrow">A modern Temple credenza</p>
       <h1 id="home-title" tabindex="-1">Share a Name.<span style="color: #fdf2e2">Bless a Family.</span><span>Turn Hearts.</span></h1>
@@ -244,13 +244,13 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details><button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
 <h3>Create a trade offer</h3>
 <label>Ward<select id="trade-ward" required></select></label>
-<label>Fictional family name<input id="trade-name" maxlength="200" required></label>
+<div id="trade-rows"><div class="trade-entry"><span class="trade-number">1.</span><label>Fictional family name<input id="trade-name" maxlength="200" required></label>
 <label>Ordinance<select id="trade-ordinance"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label>
 <label>Gender on the card I’m offering<select id="trade-gender" required><option value="">Select a gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
-<label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label>
+
 <label>Fictional PDF for this family name<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention" required></label>
 <label>How is this person related to you? (optional)<input id="trade-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="trade-relationship-help"><span id="trade-relationship-help" class="hint">Shown to the person who receives this card.</span></label>
-<p class="hint" id="trade-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Name Share entry, select just the card you plan to share when saving the PDF.</p>
+<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><p class="hint" id="trade-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Name Share entry, select just the card you plan to share when saving the PDF.</p>
 <p class="hint" id="trade-pdf-retention">Temple Name Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files.</p>
 <button id="trade-post" disabled>Post trade offer</button>
 </form></details>
@@ -2106,28 +2106,44 @@ async function publishTrade(button, pdf, getDraft) {
 }
 
 for(const [button,section] of [['trade-create-choice','trade-create-section'],['trade-find-choice','trade-find-section']]) $(button).onclick=()=>{const target=$(section);target.open=true;target.querySelector('summary').focus({preventScroll:true});target.scrollIntoView({block:'start'});};
-const tradeOrdinance=$('trade-ordinance');
-function refreshTradeOrdinanceColor(){colorOrdinance(tradeOrdinance,tradeOrdinance.value);for(const option of tradeOrdinance.options)colorOrdinance(option,option.value);}
-tradeOrdinance.addEventListener('change',refreshTradeOrdinanceColor);
-$('trade-form').addEventListener('reset',()=>queueMicrotask(refreshTradeOrdinanceColor));
-refreshTradeOrdinanceColor();
-$('trade-form').onsubmit = event => {
-  event.preventDefault();
-  if ($('trade-post').disabled) return;
-  const payload = {
-    p_ward_id: $('trade-ward').value,
-    p_deceased_name: $('trade-name').value.trim(),
-    p_ordinance_type: $('trade-ordinance').value,
-    p_sharing_scope: $('trade-scope').value,
-    p_card_gender: $('trade-gender').value,
-    ...($('trade-relationship').value.trim() ? { p_relationship: $('trade-relationship').value.trim() } : {})
-  };
-  const signature = JSON.stringify(payload);
-  publishTrade($('trade-post'), $('trade-pdf').files[0], async () => {
-    if (tradeSubmission?.signature !== signature) tradeSubmission = {signature, key: crypto.randomUUID()};
-    const create = payload.p_relationship ? 'create_related_family_trade_offer' : 'create_family_trade_offer';
-    return check(await db.rpc(create, {...payload, p_submission_key: tradeSubmission.key}));
-  });
+const tradeRows=$('trade-rows');
+const tradeTemplate=tradeRows.firstElementChild.cloneNode(true);
+function renumberTradeRows(){[...tradeRows.children].forEach((row,i)=>{row.querySelector('.trade-number').textContent=(i+1)+'.';row.querySelector('.trade-remove').disabled=tradeBusy||tradeRows.children.length===1;});$('trade-add-row').disabled=tradeBusy||tradeRows.children.length>=12;}
+function wireTradeRow(row){
+ const select=row.querySelector('select');
+ const paint=()=>{colorOrdinance(select,select.value);for(const option of select.options)colorOrdinance(option,option.value);};
+ select.addEventListener('change',paint);paint();
+ row.querySelector('.trade-remove').onclick=()=>{if(!tradeBusy&&tradeRows.children.length>1){row.remove();renumberTradeRows();}};
+}
+wireTradeRow(tradeRows.firstElementChild);renumberTradeRows();
+$('trade-add-row').onclick=()=>{if(tradeBusy||tradeRows.children.length>=12)return;const row=tradeTemplate.cloneNode(true);for(const el of row.querySelectorAll('[id]'))el.removeAttribute('id');const previous=tradeRows.lastElementChild.querySelectorAll('select');const next=row.querySelectorAll('select');next[0].value=previous[0].value;next[1].value=previous[1].value;tradeRows.append(row);wireTradeRow(row);renumberTradeRows();row.querySelector('input').focus();};
+$('trade-form').addEventListener('reset',()=>{while(tradeRows.children.length>1)tradeRows.lastElementChild.remove();delete tradeRows.firstElementChild.dataset.key;queueMicrotask(()=>{colorOrdinance(tradeRows.firstElementChild.querySelector('select'),tradeRows.firstElementChild.querySelector('select').value);renumberTradeRows();});});
+$('trade-form').onsubmit=event=>{
+ event.preventDefault();if(tradeBusy||$('trade-post').disabled||!user)return;
+ run(async()=>{
+ const version=accountVersion,button=$('trade-post'),status=$('trade-status');
+ const rows=[...tradeRows.children].map(row=>{const [name,pdf,relationship]=row.querySelectorAll('input');const [ordinance,gender]=row.querySelectorAll('select');return {row,pdf:pdf.files[0],payload:{p_ward_id:$('trade-ward').value,p_deceased_name:name.value.trim(),p_ordinance_type:ordinance.value,p_sharing_scope:$('trade-scope').value,p_card_gender:gender.value,...(relationship.value.trim()?{p_relationship:relationship.value.trim()}:{})}};});
+ tradeBusy=true;button.disabled=true;renumberTradeRows();const controls=[...$('trade-form').querySelectorAll('input,select')];controls.forEach(el=>el.disabled=true);
+ let posted=0;
+ try{
+ for(const entry of rows){if(!entry.payload.p_deceased_name||!entry.payload.p_card_gender||!await isPlausiblePdf(entry.pdf))throw Error('Each name needs a gender and a readable PDF up to 5 MiB.');}
+ for(const entry of rows){
+ if(version!==accountVersion)return;
+ status.textContent='Posting trade offer '+(posted+1)+' of '+rows.length+'…';
+ const signature=JSON.stringify(entry.payload);
+ if(entry.row.dataset.signature!==signature){entry.row.dataset.signature=signature;entry.row.dataset.key=crypto.randomUUID();}
+ const create=entry.payload.p_relationship?'create_related_family_trade_offer':'create_family_trade_offer';
+ const id=check(await db.rpc(create,{...entry.payload,p_submission_key:entry.row.dataset.key}));
+ if(version!==accountVersion)return;
+ await uploadCard(id,entry.pdf);if(version!==accountVersion)return;
+ check(await db.rpc('open_family_trade_offer',{p_card_id:id}));if(version!==accountVersion)return;
+ posted++;entry.row.remove();
+ }
+ tradeRows.append(tradeTemplate.cloneNode(true));wireTradeRow(tradeRows.firstElementChild);
+ const ward=$('trade-ward').value;$('trade-form').reset();$('trade-ward').value=ward;
+ }catch(error){if(version!==accountVersion)return;status.style.color='#a61919';status.textContent=posted+' offers posted. '+error.message+' Remaining entries can be retried.';}
+ finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){status.style.color='#176b39';status.textContent='✓ '+posted+' trade offer'+(posted===1?'':'s')+' successfully posted.';}}}
+ });
 };
 
 function renderTradeOffers(data, uid, relationships = new Map()) {
