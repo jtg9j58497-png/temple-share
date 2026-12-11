@@ -2185,7 +2185,13 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     return box;
   }));
 
-  browse.replaceChildren(...[...data.available].sort((a,b)=>['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(a.ordinance)-['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(b.ordinance)||a.gender.localeCompare(b.gender)).map(offer => {
+  browse.replaceChildren(...[...data.available,...data.my_offers.filter(offer=>offer.status==='open').map(offer=>({...offer,isOwn:true}))].sort((a,b)=>['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(a.ordinance)-['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(b.ordinance)||a.gender.localeCompare(b.gender)).map(offer => {
+    if(offer.isOwn){
+      const box=tradeCard(offer.name,'Your trade offer · '+(offer.gender==='male'?'Male':'Female')+' card · Available',offer.ordinance);
+      showCardRelationship(box,relationships.get(offer.id));
+      tradeAction(box,'Withdraw Offer','withdraw_ordinance',{p_ordinance_id:offer.id},'Withdraw this trade offer?');
+      return box;
+    }
     const box = tradeCard('Available trade', (offer.gender === 'male' ? 'Male' : 'Female') + ' card · ' +
       (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance);
     const matches = offer.compatible.filter(id => offers.has(id));
