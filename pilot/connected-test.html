@@ -1707,6 +1707,15 @@ async function shareNameCards(version) {
     resetBatch();
     $('batchhint').textContent = entries.length === 1 ? 'Name card successfully shared.' : entries.length + ' name cards successfully shared.';
     $('batchhint').style.color = '#176b39';
+    $('batchhint').style.fontWeight = '700';
+    $('batchhint').textContent = '✓ ' + $('batchhint').textContent;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && $('batchhint').animate) {
+      $('batchhint').animate([
+        {opacity:0.35,transform:'translateY(5px)',backgroundColor:'#c8ebd4'},
+        {opacity:1,transform:'translateY(0)',backgroundColor:'#c8ebd4',offset:0.22},
+        {opacity:1,transform:'translateY(0)',backgroundColor:'transparent'}
+      ],{duration:1800,easing:'ease-out'});
+    }
   } catch (error) {
     if (!isCurrent()) return;
     const guidance = rejectedPdf === null
