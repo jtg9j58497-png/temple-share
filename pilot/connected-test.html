@@ -1575,13 +1575,13 @@ function colorOrdinance(element, type) {
   const colors=palette[type]||['#f2f3f4','#243746'];
   element.style.backgroundColor=colors[0];element.style.color=colors[1];
 }
-function syncNumberedNames() {
+function syncNumberedNames(requestedCount, retainedTypes) {
   const root = $('numbered-names');
   const values = $('deceased').value.split(/\r?\n/);
-  const count = $('method').value === 'card' ? 1 : Math.min(100, Math.max(3, values.length + 1));
+  const count = $('method').value === 'card' ? 1 : Math.min(100, Math.max(1, requestedCount ?? (root.children.length ? Math.max(root.children.length, values.length) : Math.max(3, values.length + 1))));
   $('add-name-line').hidden = $('name-line-help').hidden = $('method').value === 'card';
   $('add-name-line').disabled = $('deceased').disabled || count >= 100;
-  const previous = [...root.querySelectorAll('select')].map(x=>x.value);
+  const previous = retainedTypes ?? [...root.querySelectorAll('select')].map(x=>x.value);
   root.replaceChildren();
   for (let i = 0; i < count; i++) {
     const row = document.createElement('div');
@@ -1600,7 +1600,7 @@ function syncNumberedNames() {
       updateDuplicateWarning();
       if (i === root.querySelectorAll('input').length - 1 && input.value.trim() && $('method').value !== 'card' && i < 99) {
         const position = input.selectionStart;
-        syncNumberedNames();
+        syncNumberedNames(i + 2);
         const next = $('family-name-' + i);
         next.focus(); next.setSelectionRange(position, position);
       }
@@ -1614,14 +1614,33 @@ function syncNumberedNames() {
     for(const option of ordinance.options) colorOrdinance(option,option.value);
     ordinance.onchange = () => { colorOrdinance(ordinance,ordinance.value); if ($('method').value === 'card') $('otype').value = ordinance.value; updateDuplicateWarning(); };
     row.style.display='grid'; row.style.gridTemplateColumns='auto minmax(0,1fr) minmax(0,1fr)'; row.style.alignItems='center'; row.style.gap='8px';
-    row.append(label, input, ordinance); root.append(row);
+    row.append(label, input, ordinance);
+    if ($('method').value !== 'card') {
+      row.style.gridTemplateColumns='auto minmax(0,1fr) minmax(0,1fr) auto';
+      const remove=document.createElement('button');
+      remove.type='button';remove.className='secondary';remove.textContent='×';
+      remove.title='Remove this name line';remove.setAttribute('aria-label','Remove family name line '+(i+1));
+      remove.style.color='#a61919';remove.style.padding='8px 12px';remove.disabled=input.disabled;
+      remove.onclick=()=>{
+        if ($('deceased').disabled) return;
+        const names=[...root.querySelectorAll('input')].map(x=>x.value);
+        const types=[...root.querySelectorAll('select')].map(x=>x.value);
+        names.splice(i,1);types.splice(i,1);
+        $('deceased').value=names.join('\n');
+        syncNumberedNames(Math.max(1,names.length),types);
+        updateDuplicateWarning();
+        $('family-name-'+Math.min(i,Math.max(0,names.length-1)))?.focus();
+      };
+      row.append(remove);
+    }
+    root.append(row);
   }
 }
 $('add-name-line').onclick = () => {
   const fields = [...$('numbered-names').querySelectorAll('input')];
   if ($('deceased').disabled || fields.length >= 100 || $('method').value === 'card') return;
   $('deceased').value = fields.map(x => x.value).join('\n');
-  syncNumberedNames();
+  syncNumberedNames(fields.length + 1);
   $('family-name-' + fields.length)?.focus();
 };
 function sharingEntries() {
