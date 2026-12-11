@@ -192,7 +192,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
           <p>To ask a question, open the card’s <strong>Private chat</strong>. To say thanks, choose <strong>Circle of Gratitude</strong> in the chat. If you can’t finish the work, click <strong>Return PDF card</strong> or <strong>Request return</strong>.</p>
         </section>
       </div>
-    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div>
+    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" tabindex="-1">Account access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div></section><section class="panel" id="profile" hidden><h2 id="settings-title" tabindex="-1">My profile</h2><p id="identity"></p><label>Full name<input id="name"></label><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:700"></p>
 <details id="change-password"><summary>Change password</summary>
 <form id="change-password-form">
 <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
@@ -312,6 +312,7 @@ async function show(session) {
     clearTradeAccount();
     clearAlerts();
     resetPasswordChange();
+    $('profile-save-status').textContent = '';
     $('takeback-status').textContent = '';
     $('passkey-list').replaceChildren();
     $('passkey-settings-status').textContent = '';
@@ -495,9 +496,13 @@ $('add-passkey').onclick = async () => {
 
 enablePasskeyControls().catch(() => {});
 
-$('save').onclick = () => run(async () => {
-  if (!user || $('save').disabled) return;
+$('save').onclick = async () => {
+  const button = $('save'), status = $('profile-save-status');
+  if (!user || button.disabled) return;
   const version = accountVersion;
+  button.disabled = true;
+  status.style.color = '';
+  status.textContent = 'Saving profile…';
   try {
     const result = await db.from('profiles').update({
       full_name: $('name').value,
@@ -506,11 +511,17 @@ $('save').onclick = () => run(async () => {
     }).eq('id', user.id).select('id').single();
     if (version !== accountVersion) return;
     check(result);
+    status.style.color = '#216b39';
+    status.textContent = 'Profile saved successfully.';
     say('Profile saved.');
   } catch (error) {
-    if (version === accountVersion) throw error;
+    if (version !== accountVersion) return;
+    status.style.color = '#a61919';
+    status.textContent = 'Profile could not be saved. ' + (error.message || 'Please try again.');
+  } finally {
+    button.disabled = false;
   }
-});
+};
 function resetPasswordChange() {
   $('change-password-form').reset();
   $('change-password').open = false;
