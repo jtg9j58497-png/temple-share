@@ -143,8 +143,8 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 }
 
 main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
-  #workflow:not([hidden]) #shareform:not([hidden]) #batchlist:has(.name-card),
-  #trade-panel:not([hidden]) .name-card-grid:has(.name-card)) {
+  #workflow:not([hidden]) #shareform:not([hidden]) #batchlist:not(:empty),
+  #trade-panel:not([hidden]) .name-card-grid:not(:empty)) {
   max-width: 81rem;
 }
 .name-card-grid {
