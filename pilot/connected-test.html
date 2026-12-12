@@ -190,6 +190,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+#serve-no-matches a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 #serve-no-matches, #serve-load-error { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; border-radius: 6px; padding: 12px 16px; font-weight: 700; margin: 12px 0; }
 
 #workflow-list-header {
@@ -774,7 +775,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   <div id="serve-results-heading" class="serve-browse-heading" hidden>
     <h3>Cards Available to Accept</h3>
   </div>
-  <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
+  <p id="serve-no-matches" role="status" tabindex="-1" hidden><span id="serve-result-message"></span><span id="serve-own-cards-guidance" hidden> To view cards you shared, open <a id="serve-own-cards-link" href="#workflow-list-header">My Shared Name Cards</a>.</span></p>
   <p id="serve-load-error" role="status" hidden></p>
 </div><button id="listrefresh" class="secondary">Refresh List</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="name-card-grid"></div><p id="ordinance-pilot-note" class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
@@ -1680,10 +1681,12 @@ function renderServeResults() {
     if (show) matches++;
   }
   status.hidden = matches > 0;
-  status.textContent = matches ? '' : serveMode === 'random' ? randomServeEmptyMessage : 'No available cards match that choice.';
+  const emptyMessage = serveMode === 'random' ? randomServeEmptyMessage : 'No available cards match that choice.';
+  $('serve-result-message').textContent = matches ? '' : emptyMessage;
+  $('serve-own-cards-guidance').hidden = matches > 0 || serveMode !== 'random';
   $('ordinance-announcement').textContent = matches
     ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
-    : status.textContent;
+    : emptyMessage;
 }
 
 async function pickServeCard(sharingScope) {
@@ -1705,7 +1708,7 @@ async function pickServeCard(sharingScope) {
   const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   randomServeCard = card?.dataset.serveId || '';
   const scopeLabel = wardOnly ? 'Ward' : 'Stake';
-  randomServeEmptyMessage = `No ${scopeLabel} cards are available for you to accept right now. To view cards you shared, go to My Shared Name Cards.`;
+  randomServeEmptyMessage = `No ${scopeLabel} cards are available for you to accept right now.`;
   serveMode = 'random';
   renderServeResults();
   if (card) {
@@ -3053,6 +3056,10 @@ $('serve-all').onclick = () => {
   cancelConfirmations($('ordinances'));
   renderServeResults();
   $('serve-name').focus({preventScroll:true});
+};
+$('serve-own-cards-link').onclick = event => {
+  event.preventDefault();
+  go('activity');
 };
 $('serve-own-ward').onclick = () => run(() => pickServeCard('ward'));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
