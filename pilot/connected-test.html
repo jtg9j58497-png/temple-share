@@ -453,8 +453,12 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   gap: .85rem;
 }
 #trade-panel .trade-management-grid > button {
-  display: block;
-  padding: .85rem 1rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: .85rem 2.7rem .85rem 1rem;
   border-color: #bfd0d6;
   border-radius: .8rem;
   background: #edf4f6;
@@ -463,6 +467,20 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 #trade-panel .trade-management-grid > button:not([aria-disabled="true"]):is(:hover, [aria-expanded="true"]) {
   border-color: #7b929c;
   background: #e0edf1;
+}
+#trade-panel .trade-management-grid > button:not([aria-disabled="true"])::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 1.15rem;
+  inset-inline-end: 1.15rem;
+  width: .5rem;
+  height: .5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#trade-panel .trade-management-grid > button[aria-expanded="true"]::after {
+  transform: rotate(225deg);
 }
 .trade-management-title {
   display: block;
@@ -600,7 +618,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   <li><strong>Post a card.</strong> Upload the PDF for a family name that needs someone of the opposite gender to perform the ordinance.</li>
   <li><strong>Request a trade.</strong> Choose an available trade, then select one of your eligible offers or upload a new card to offer in exchange.</li>
   <li><strong>Accept the request.</strong> The member who posted the trade chooses <strong>Accept trade</strong>. Each member then gets access to the card the other person offered.</li>
-  <li><strong>Find your card and chat.</strong> Both members open <strong>Trade Requests &amp; Exchanges</strong> and find the accepted trade.
+  <li><strong>Find your card and chat.</strong> Both members open <strong>Trade Requests &amp; Accepted Trades</strong> and find the accepted trade.
     <ul>
       <li>To download the card, choose <strong>Open assigned PDF card</strong>, then <strong>Prepare PDF Name Card</strong> and <strong>Save PDF</strong>.</li>
       <li>To send a message, open <strong>Private chat</strong> on the trade.</li>
@@ -636,22 +654,22 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
   <div class="trade-management-grid">
     <button type="button" class="secondary" id="trade-mine-section-toggle" aria-disabled="true" aria-expanded="false" aria-controls="trade-mine-section">
-      <span class="trade-management-title">My Trade Offers</span>
-      <span class="trade-management-description">View drafts and cards you’ve posted for trade.</span>
-      <span class="trade-management-empty" hidden>No open offers or drafts yet.</span>
+      <span class="trade-management-title">Cards I’ve Offered</span>
+      <span class="trade-management-description">Finish a draft or withdraw a card you’ve offered for trade.</span>
+      <span class="trade-management-empty" hidden>No offered cards or drafts yet.</span>
     </button>
     <button type="button" class="secondary" id="trade-exchange-section-toggle" aria-disabled="true" aria-expanded="false" aria-controls="trade-exchange-section">
-      <span class="trade-management-title">Trade Requests &amp; Exchanges</span>
-      <span class="trade-management-description">See trade requests you’ve sent or received. After a trade is accepted, come here to get your new card or message your trade partner.</span>
-      <span class="trade-management-empty" hidden>No trade requests or exchanges yet.</span>
+      <span class="trade-management-title">Trade Requests &amp; Accepted Trades</span>
+      <span class="trade-management-description">Respond to requests you receive or check requests you’ve sent. After acceptance, open your exchanged card or message your trade partner.</span>
+      <span class="trade-management-empty" hidden>No trade requests or accepted trades yet.</span>
     </button>
   </div>
   <section id="trade-mine-section" class="trade-management-results" hidden aria-labelledby="trade-mine-title">
-    <h4 id="trade-mine-title" tabindex="-1">My Trade Offers</h4>
+    <h4 id="trade-mine-title" tabindex="-1">Cards I’ve Offered</h4>
     <div id="trade-mine" class="name-card-grid"></div>
   </section>
   <section id="trade-exchange-section" class="trade-management-results" hidden aria-labelledby="trade-exchanges-title">
-    <h4 id="trade-exchanges-title" tabindex="-1">Trade Requests &amp; Exchanges</h4>
+    <h4 id="trade-exchanges-title" tabindex="-1">Trade Requests &amp; Accepted Trades</h4>
     <div id="trade-exchanges" class="name-card-grid"></div>
   </section>
 </section>
@@ -2799,7 +2817,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(account!==accountVersion)return;
         check(await db.rpc('propose_family_trade',{p_my_card_id:draftId,p_other_card_id:offer.id}));if(account!==accountVersion)return;
         await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';$('trade-status').textContent='✓ Trade request successfully sent.';}
-      }catch(error){if(account===accountVersion)feedback.textContent=(error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Trade Offers.':'');}
+      }catch(error){if(account===accountVersion)feedback.textContent=(error.message||'Could not send request.')+(draftId?' Your saved card may be available under Cards I’ve Offered.':'');}
       finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
     };
     box.append(addNew,form);
@@ -2909,7 +2927,6 @@ function updateTradeManagementAvailability(loaded) {
     const hasCards = section.querySelector('.name-card-grid').childElementCount > 0;
     const empty = loaded && !hasCards;
     button.setAttribute('aria-disabled', String(!hasCards));
-    button.querySelector('.trade-management-description').hidden = empty && id === 'trade-mine-section';
     button.querySelector('.trade-management-empty').hidden = !empty;
     if (!hasCards && !section.hidden) showTradeManagement();
   }
