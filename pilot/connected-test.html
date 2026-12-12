@@ -135,12 +135,10 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   background: linear-gradient(105deg, #e5eef1, #f9fbfc);
 }
 #workflow-list-header.shared-list-header h2 {
-  display: inline-block;
   margin: 0;
-  border-radius: .2rem;
-  color: var(--ink);
-  font: 700 clamp(1.4rem, 2.5vw, 1.9rem)/1.2 var(--sans);
-  letter-spacing: -.035em;
+}
+#workflow-list-header.shared-list-header h2:focus {
+  outline: none;
 }
 
 main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
