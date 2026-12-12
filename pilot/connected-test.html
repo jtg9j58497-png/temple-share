@@ -482,8 +482,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </div>
   <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><div id="name-fields">
   <div class="name-field-header">
-    <label for="deceased" id="sharing-names-label">Fictional family names</label>
-    <strong>Choose an ordinance</strong>
+    <label for="deceased" id="sharing-names-label">Fictional Family Names</label>
+    <strong>Choose an Ordinance</strong>
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
@@ -1759,7 +1759,7 @@ $('method').onchange = () => {
   const isCard = $('method').value === 'card';
   $('filelabel').hidden = !isCard;
   $('share-pdf-guidance').hidden = !isCard;
-  $('sharing-names-label').textContent = isCard ? 'Fictional family name on this card' : 'Fictional family names';
+  $('sharing-names-label').textContent = isCard ? 'Fictional Family Name on This Card' : 'Fictional Family Names';
   $('invitation-help').hidden = isCard;
   $('card-relationship-label').hidden = !isCard;
   if (!isCard) {
