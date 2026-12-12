@@ -327,6 +327,46 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 .trade-choices section button{margin-top:auto}
 #trade-panel details{padding:12px 16px;border:1px solid var(--gold);border-radius:9px}
 #trade-panel summary{cursor:pointer;font-weight:600}
+#trade-panel details.trade-disclosure {
+  margin: .85rem 0;
+  padding: 0;
+  border: 1px solid #bfd0d6;
+  border-radius: .8rem;
+}
+#trade-panel .trade-disclosure > summary {
+  gap: 1rem;
+  padding: .85rem 1rem;
+  background: #edf4f6;
+}
+#trade-panel .trade-instructions > summary {
+  background: #f6efe5;
+}
+.trade-disclosure-title {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.trade-disclosure-description {
+  display: block;
+  margin-top: .15rem;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 400;
+}
+#trade-panel .trade-disclosure > summary::after {
+  content: "";
+  flex: 0 0 .6rem;
+  width: .6rem;
+  height: .6rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-.15rem) rotate(45deg);
+}
+#trade-panel .trade-disclosure[open] > summary::after {
+  transform: translateY(.15rem) rotate(225deg);
+}
+
 </style><style>@keyframes tradeShareBurst{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}#trade-status .share-success-burst,#batchhint .share-success-burst{animation:tradeShareBurst 650ms ease-out both}@media(prefers-reduced-motion:reduce){#trade-status .share-success-burst,#batchhint .share-success-burst{animation:none}}</style><style>.trade-entry{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:8px;align-items:end;border-bottom:1px solid #ddd;padding:8px 0}.trade-entry label{margin:0;font-size:.85rem}.trade-entry label:has(input[type=file]){grid-column:2/4}.trade-entry label:has(input[type=text]){grid-column:4/6}.trade-remove{grid-column:5;grid-row:1;color:#a61919!important;padding:8px}.trade-number{align-self:center}@media(max-width:700px){.trade-entry{grid-template-columns:auto 1fr auto}.trade-entry label{grid-column:2!important}.trade-remove{grid-column:3}}</style><style>
 #trade-rows .trade-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start;background:radial-gradient(ellipse at 100% 0%, #cbdce4, #e5edf0 68%) padding-box, var(--gold-frame) border-box;border:3px solid transparent;border-radius:1.15rem;box-shadow:0 5px 16px #172e3e09;padding:14px;margin:16px 0}
 #trade-rows .trade-entry>.trade-number{grid-area:1/1/2/3;font-weight:700;padding:6px 48px 10px 0;border-bottom:1px solid #d7dfe2}
@@ -433,8 +473,12 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <p id="passkey-settings-status" class="hint" role="status"></p>
 </section></section><section class="panel" id="recovery" hidden><h2>Reset password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" tabindex="-1">Ward membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked" class="name-card-grid"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
-<p>Need someone of the opposite gender to perform a Temple ordinance? Let’s trade.</p><div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h2>I’d Like to Offer a Trade</h2><p>Share a family name in exchange for help with another.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h2>I’d Like to Accept a Trade</h2><p>Find another member who needs your help.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div><details class="trade-instructions"><summary>How Family Name Trade Works</summary>
-<ol class="trade-steps"><li><strong>Offer a card</strong> — Share a family name that needs an ordinance performed by someone of the opposite gender.</li><li><strong>Find a trade</strong> — Find another member who needs your help.</li><li><strong>Exchange cards</strong> — Once both members agree, each receives the other's PDF name card.</li></ol>
+<p>Need someone of the opposite gender to perform a Temple ordinance? Let’s trade.</p><div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h2>I’d Like to Offer a Trade</h2><p>Share a family name in exchange for help with another.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h2>I’d Like to Accept a Trade</h2><p>Find another member who needs your help.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div><details class="trade-instructions trade-disclosure"><summary><span><span class="trade-disclosure-title">How a Trade Works</span><span class="trade-disclosure-description">See when cards and private chat become available.</span></span></summary>
+<ol class="trade-steps">
+  <li><strong>Post a card.</strong> Upload the PDF for a family name that needs someone of the opposite gender to perform the ordinance.</li>
+  <li><strong>Request a trade.</strong> Choose an available trade, then select one of your eligible offers or upload a new card to offer in exchange.</li>
+  <li><strong>Accept and exchange.</strong> The original sharer accepts or declines. Once accepted, both members can open each other’s PDF and use Private chat under My Trade Requests &amp; Exchanges.</li>
+</ol>
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
 <p class="hint">During pilot testing, use fictional names and PDF cards only.</p></details><button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
 <h3 tabindex="-1">Create a trade offer</h3>
@@ -450,9 +494,9 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <button id="trade-post" disabled>Post trade offers</button>
 </form></details>
 <p id="trade-status" role="status"></p>
-<details id="trade-find-section"><summary>Available Trades</summary><div id="trade-results-heading" hidden><button type="button" id="trade-results-back" class="secondary">← Back to Family Name Trade</button><h2 id="trade-results-title" tabindex="-1">Available Trades</h2></div><div id="trade-available" class="name-card-grid"></div></details>
-<details id="trade-mine-section"><summary>My Trade Offers</summary><div id="trade-mine" class="name-card-grid"></div></details>
-<details id="trade-exchange-section"><summary id="trade-exchanges-title" tabindex="-1">My Trade Requests &amp; Exchanges</summary><div id="trade-exchanges" class="name-card-grid"></div></details>
+<details id="trade-find-section" class="trade-disclosure"><summary><span><span class="trade-disclosure-title">Available Trades</span><span class="trade-disclosure-description">Find a card you can help with and offer one in exchange.</span></span></summary><div id="trade-results-heading" hidden><button type="button" id="trade-results-back" class="secondary">← Back to Family Name Trade</button><h2 id="trade-results-title" tabindex="-1">Available Trades</h2></div><div id="trade-available" class="name-card-grid"></div></details>
+<details id="trade-mine-section" class="trade-disclosure"><summary><span><span class="trade-disclosure-title">My Trade Offers</span><span class="trade-disclosure-description">See your drafts and the cards you’ve offered for trade.</span></span></summary><div id="trade-mine" class="name-card-grid"></div></details>
+<details id="trade-exchange-section" class="trade-disclosure"><summary id="trade-exchanges-title" tabindex="-1"><span><span class="trade-disclosure-title">My Trade Requests &amp; Exchanges</span><span class="trade-disclosure-description">Respond to requests, open exchanged cards, or message your trade partner.</span></span></summary><div id="trade-exchanges" class="name-card-grid"></div></details>
 </section><section class="panel" id="workflow" hidden><div id="shareform">
   <div class="share-intro">
     <div class="ts-card">
