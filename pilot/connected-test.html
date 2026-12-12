@@ -18,6 +18,7 @@
 .claim-chat .chat-history p { white-space: pre-wrap; margin: .25rem 0 0; }
 .claim-chat form { margin-top: .75rem; }
 .claim-chat button { margin: .25rem .4rem .25rem 0; }
+.claim-chat > button { margin-inline: 16px; }
 
 .ts-masthead {
   background: radial-gradient(ellipse at center, #f8f0e3, transparent 72%), var(--paper);
@@ -183,6 +184,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   max-width: 100%;
   min-width: 0;
 }
+.name-card > button { margin-inline-start: 0; }
 .name-card-grid > #ordinance-load-status {
   grid-column: 1 / -1;
 }
