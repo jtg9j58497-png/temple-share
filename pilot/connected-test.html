@@ -210,6 +210,16 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   min-width: 0;
 }
 .name-card > button { margin-inline-start: 0; }
+.name-card button.name-card-action {
+  width: 100%;
+  min-height: 3rem;
+  margin: .25rem 0 !important;
+  padding: .5rem .6rem;
+  border-width: 2px;
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
 .name-card-grid > #ordinance-load-status {
   grid-column: 1 / -1;
 }
@@ -341,7 +351,6 @@ details.share-help > summary::after {
 .share-success-burst{display:inline-grid;place-items:center;flex:0 0 58px;height:58px;background:#247443;color:white;font-size:30px;clip-path:polygon(50% 0%,61% 12%,75% 7%,81% 23%,96% 25%,92% 41%,100% 50%,92% 61%,96% 75%,81% 77%,75% 93%,61% 88%,50% 100%,39% 88%,25% 93%,19% 77%,4% 75%,8% 61%,0% 50%,8% 41%,4% 25%,19% 23%,25% 7%,39% 12%)}
 </style><style>
 .compact-serve-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.compact-serve-footer > button{margin:0!important;padding:5px 10px;font-size:.85rem;min-height:36px}
 .compact-serve-footer .inlineconfirm{flex-basis:100%}
 </style><style>
 body{font-family:Arial,sans-serif}
@@ -1211,7 +1220,8 @@ $('request').onclick = () => run(async () => {
 $('refresh').onclick = () => run(() => loadMembership(true));
 
 function addTakeBack(box,r) {
-  action(box,'Take Back My Name Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'No one has accepted this name card yet. Would you like to remove it from the shared list so you can perform the ordinance yourself?');
+  const button = action(box,'Take Back My Name Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'No one has accepted this name card yet. Would you like to remove it from the shared list so you can perform the ordinance yourself?');
+  button.classList.add('name-card-action', 'secondary');
 }
 function action(parent, label, rpc, args, refresh, question, extraContent) {
   const button = document.createElement('button');
@@ -1252,6 +1262,7 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
     }
   });
   parent.append(button);
+  return button;
 }
 function addClaimChat(box, ordinance, uid) {
   const details = document.createElement('details');
@@ -1766,10 +1777,11 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
   const consentLabel = document.createElement('label');
   consentLabel.append(consent, document.createTextNode(' Allow the sharer to see my email address to send me a FamilySearch invitation.'));
   const footer=document.createElement('div');footer.className='compact-serve-footer';footer.append(methodLabel);box.append(footer);
-  action(footer, 'Accept Card', 'claim_ordinance', () => ({
+  const button = action(footer, 'Accept Card', 'claim_ordinance', () => ({
     p_ordinance_id: r.id,
     p_contact_consent: isInvitation && consent.checked,
   }), loadOrdinances, 'Accept this name card?', isInvitation ? consentLabel : null);
+  button.classList.add('name-card-action');
 }
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
 if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent'].includes(r.status)) {
