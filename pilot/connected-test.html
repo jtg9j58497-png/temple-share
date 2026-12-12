@@ -1763,15 +1763,9 @@ if (page === 'serve' && own && r.status === 'available' && !r.volunteer_id && !r
   heading.textContent = r.deceased_name;
   const note = document.createElement('p');
   note.textContent = 'You shared this family name. You may take it back if you wish to perform the ordinance yourself.';
-  const manage = document.createElement('button');
-  manage.type = 'button';
-  manage.className = 'secondary';
-  manage.textContent = 'View My Shared Name Cards';
-  manage.onclick = () => go('activity');
   box.append(heading, ordinanceLabel(r.ordinance_type), note);
   appendCardDate(box, 'Shared', r.published_at);
   addTakeBack(box,r);
-  box.append(manage);
   root.append(box);
   continue;
 }
