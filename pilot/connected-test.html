@@ -220,6 +220,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   font-weight: 650;
   line-height: 1.25;
 }
+@media (max-width: 22rem) {
+  .name-card button.name-card-action {
+    min-height: 3.625rem;
+  }
+}
 .name-card-grid > #ordinance-load-status {
   grid-column: 1 / -1;
 }
