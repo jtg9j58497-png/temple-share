@@ -244,7 +244,8 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   min-width: 0;
 }
 
-#numbered-names input::placeholder {
+#numbered-names input::placeholder,
+#serve-name::placeholder {
   color: var(--muted);
   opacity: 1;
 }
@@ -654,7 +655,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </div>
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
   <label for="serve-name">Search by family name</label>
-  <input id="serve-name" type="search" disabled>
+  <input id="serve-name" type="search" placeholder="Enter a family name" disabled>
   <button id="serve-all" type="button" class="secondary" hidden>Clear filter</button>
 </div><button id="listrefresh" class="secondary">Refresh list</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="name-card-grid"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
