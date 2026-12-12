@@ -110,6 +110,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   gap: 1rem;
   margin-block: 1rem;
 }
+.share-intro .ts-card h2,
 .ts-serve-choices .ts-card h3 { font: 700 clamp(1.4rem,2.2vw,1.85rem)/1.18 var(--sans); letter-spacing: -.04em; margin: 0 0 .6rem; }
 .serve-choice-field {
   width: 100%;
@@ -204,15 +205,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   margin-bottom: 1.25rem;
 }
 .share-intro > .ts-card {
-  align-self: center;
   justify-content: center;
-  gap: .5rem;
-  padding: .8rem 1rem;
 }
 #share-title:focus {
   outline: none;
 }
-.share-intro .ts-card h2,
 .share-instructions p {
   margin: 0;
 }
@@ -230,6 +227,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   display: grid;
   align-content: center;
   gap: .75rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
 }
 @media (max-width: 44rem) {
   .share-intro {
@@ -269,6 +267,10 @@ details.share-help > summary::after {
 }
 .share-help-content > ol {
   padding-inline-start: 1.5rem;
+}
+.share-instructions details.share-help > summary,
+.share-instructions .share-help-content {
+  font-size: 1rem;
 }
 
 </style><link rel="stylesheet" href="../temple-share-theme.css?v=name-share"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
