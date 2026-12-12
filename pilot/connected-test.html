@@ -142,10 +142,41 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   letter-spacing: -.035em;
 }
 
+main:has(#ordinances.shared-name-grid) {
+  max-width: 81rem;
+}
+#ordinances.shared-name-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(.9rem, 2vw, 1.4rem);
+  align-items: start;
+}
 .cardline.shared-name-card {
-  background: #e5eef1;
-  border-color: #a9bec8;
+  min-width: 0;
+  padding: clamp(.9rem, 1.5vw, 1.25rem);
+  border: 3px solid transparent;
+  border-radius: 1.15rem;
+  background: radial-gradient(ellipse at top right, #e5eef1, #fff 90%) padding-box,
+    var(--gold-frame) border-box;
   box-shadow: 3px 5px 10px rgb(23 46 62 / 12%);
+  overflow-wrap: anywhere;
+}
+.shared-name-card h3 {
+  margin: 0 0 .55rem;
+  color: var(--ink);
+  font: 700 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--sans);
+  letter-spacing: -.025em;
+}
+.shared-name-card > p {
+  margin: .4rem 0;
+}
+.shared-name-card > .ordinance-label {
+  width: fit-content;
+  max-width: 100%;
+}
+@media (forced-colors: active) {
+  .cardline.shared-name-card {
+    border-color: CanvasText;
+  }
 }
 
 #numbered-names select {
@@ -1539,7 +1570,7 @@ if (page === 'serve') {
 }
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
-const p=document.createElement('p');p.textContent=r.ordinance_type;p.style.fontWeight='700';p.style.marginBottom='4px';p.style.padding='8px 12px';p.style.borderRadius='4px';colorOrdinance(p,r.ordinance_type);box.append(p);
+const p=document.createElement('p');p.className='ordinance-label';p.textContent=r.ordinance_type;p.style.fontWeight='700';p.style.marginBottom='4px';p.style.padding='8px 12px';p.style.borderRadius='4px';colorOrdinance(p,r.ordinance_type);box.append(p);
 if(page==='serve'){box.classList.add('compact-serve-card');const top=document.createElement('div');top.className='compact-serve-top';top.append(h,p);box.prepend(top);}
 const methodLabel=document.createElement('p');methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch invitation':'PDF card';methodLabel.style.margin='4px 0';box.append(methodLabel);
 const statusLabel=document.createElement('p');
@@ -2509,7 +2540,7 @@ $('trade-review').onclick = async () => {
   heading.scrollIntoView({ block: 'center' });
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';for(const id of ['workflow-list-header','listrefresh','ordinances']) $(id).hidden=page==='share';$('workflow-list-header').classList.toggle('shared-list-header',page==='activity');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';for(const id of ['workflow-list-header','listrefresh','ordinances']) $(id).hidden=page==='share';$('workflow-list-header').classList.toggle('shared-list-header',page==='activity');$('ordinances').classList.toggle('shared-name-grid',page==='activity');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
