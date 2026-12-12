@@ -212,6 +212,10 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .name-card > p {
   margin: .4rem 0;
 }
+.name-card > .name-card-date {
+  color: var(--muted);
+  font-size: .85rem;
+}
 .name-card > .ordinance-label {
   width: 14rem;
   max-width: 100%;
@@ -1760,6 +1764,7 @@ if (page === 'serve' && own && r.status === 'available' && !r.volunteer_id && !r
   manage.textContent = 'View My Shared Name Cards';
   manage.onclick = () => go('activity');
   box.append(heading, ordinanceLabel(r.ordinance_type), note);
+  appendCardDate(box, 'Shared', r.published_at);
   addTakeBack(box,r);
   box.append(manage);
   root.append(box);
@@ -1778,6 +1783,7 @@ if (page === 'serve') {
   source.textContent = detail.sharer_name
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
   box.append(source);
+  appendCardDate(box, 'Shared', r.published_at);
 }
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
@@ -2008,6 +2014,21 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
     $(id).disabled = frozen || busy;
   }
   syncNumberedNames();
+}
+
+function appendCardDate(box, label, timestamp) {
+  if (!timestamp) return;
+  const date = new Date(timestamp);
+  if (!Number.isFinite(date.getTime())) return;
+  const options = { month: 'short', day: 'numeric' };
+  if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+  const time = document.createElement('time');
+  time.dateTime = date.toISOString();
+  time.textContent = date.toLocaleDateString('en-US', options);
+  const caption = document.createElement('p');
+  caption.className = 'name-card-date';
+  caption.append(label + ' ', time);
+  box.append(caption);
 }
 
 function ordinanceLabel(type) {
@@ -2459,7 +2480,7 @@ function clearTradeAccount() {
   clearTradeLists();
 }
 
-function tradeCard(title, description, ordinance) {
+function tradeCard(title, description, ordinance, offeredAt) {
   const box = document.createElement('div');
   box.className = 'cardline name-card';
   const heading = document.createElement('h4');
@@ -2469,6 +2490,7 @@ function tradeCard(title, description, ordinance) {
   box.append(heading);
   if (ordinance) box.append(ordinanceLabel(ordinance));
   box.append(text);
+  appendCardDate(box, 'Offered', offeredAt);
   return box;
 }
 
@@ -2621,7 +2643,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
   const labels = {draft: 'Draft', open: 'Open for trade', pending: 'Trade request pending'};
 
   owned.replaceChildren(...data.my_offers.map(offer => {
-    const box = tradeCard(offer.name, offer.gender + ' card · ' + labels[offer.status],offer.ordinance);
+    const box = tradeCard(offer.name, offer.gender + ' card · ' + labels[offer.status],offer.ordinance,offer.offered_at);
     showCardRelationship(box, relationships.get(offer.id));
     if (offer.status === 'draft') addTradeDraftActions(box, offer);
     tradeAction(box, 'Withdraw offer', 'withdraw_ordinance', {p_ordinance_id: offer.id},
@@ -2631,13 +2653,13 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
 
   browse.replaceChildren(...[...data.available,...data.my_offers.filter(offer=>offer.status==='open').map(offer=>({...offer,isOwn:true}))].sort((a,b)=>['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(a.ordinance)-['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(b.ordinance)||a.gender.localeCompare(b.gender)).map(offer => {
     if(offer.isOwn){
-      const box=tradeCard(offer.name,'Your trade offer · '+(offer.gender==='male'?'Male':'Female')+' card · Available',offer.ordinance);
+      const box=tradeCard(offer.name,'Your trade offer · '+(offer.gender==='male'?'Male':'Female')+' card · Available',offer.ordinance,offer.offered_at);
       showCardRelationship(box,relationships.get(offer.id));
       tradeAction(box,'Withdraw Offer','withdraw_ordinance',{p_ordinance_id:offer.id},'Withdraw this trade offer?');
       return box;
     }
     const box = tradeCard('Available trade', (offer.gender === 'male' ? 'Male' : 'Female') + ' card · ' +
-      (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance);
+      (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance,offer.offered_at);
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
     addNew.type='button';addNew.textContent=matches.length?'Add a new name card':'Offer a Card in Exchange';
