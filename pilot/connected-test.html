@@ -158,6 +158,14 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .serve-choice-field select, #serve-name {
   width: 100%;
 }
+.serve-browse-heading {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+.serve-browse-heading h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); }
+.serve-browse-heading p { margin: 0; color: var(--muted); }
 .serve-list-filters {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -712,6 +720,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
         <select id="serve-sharer" disabled><option value="">Select a sharer</option></select>
       </div>
     </section>
+  </div>
+  <div class="serve-browse-heading">
+    <h3>Browse Shared Name Cards</h3>
+    <p>This list includes cards you can accept and available cards you’ve shared.</p>
   </div>
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
   <div class="serve-list-filters">
