@@ -147,7 +147,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 }
 .share-intro .ts-card h2,
 .ts-serve-choices .ts-card h3,
-.trade-choices .ts-card h3 { font: 700 clamp(1.4rem,2.2vw,1.85rem)/1.18 var(--sans); letter-spacing: -.04em; margin: 0 0 .6rem; }
+.trade-choices .ts-card h4 { font: 700 clamp(1.4rem,2.2vw,1.85rem)/1.18 var(--sans); letter-spacing: -.04em; margin: 0 0 .6rem; }
 .serve-choice-field {
   width: 100%;
   text-align: left;
@@ -440,8 +440,11 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 #trade-panel .trade-instructions[open] {
   text-align: left;
 }
+.trade-section-title { font-size: clamp(1.25rem, 2vw, 1.6rem); }
 .trade-management {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
 }
 #trade-review {
   display: block;
@@ -624,7 +627,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
 <p class="hint">During pilot testing, use fictional names and PDF cards only.</p></details>
 </div>
-<div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h3>Offer a Trade</h3><p>Share a family name in exchange for help with another.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade Offer</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h3>Find a Trade</h3><p>Browse cards other members have offered in exchange.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
+<section aria-labelledby="trade-start-title">
+<h3 id="trade-start-title" class="trade-section-title">Start a Trade</h3>
+<div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h4>Offer a Trade</h4><p>Post a PDF name card so another member can request a trade with you.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade Offer</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h4>Find a Trade</h4><p>Choose another member’s offer and send a trade request.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div>
+</section><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
 <h3 tabindex="-1">Create a trade offer</h3>
 <label>Ward<select id="trade-ward" required></select></label>
 <p class="hint">Enter a fictional family name and attach its PDF name card below.</p>
@@ -646,7 +652,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </div>
   <div id="trade-available" class="name-card-grid"></div>
 </section>
-<section class="trade-management" aria-label="Manage trade offers and requests">
+<section class="trade-management" aria-labelledby="trade-manage-title">
+  <h3 id="trade-manage-title" class="trade-section-title">Manage Your Trade Activity</h3>
   <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
   <div class="trade-management-grid">
     <div class="trade-management-card">
