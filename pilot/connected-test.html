@@ -193,6 +193,34 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   }
 }
 
+#name-fields {
+  --name-field-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+}
+#name-fields.single-card {
+  --name-field-columns: 2rem minmax(0, 1fr) minmax(0, 1fr);
+}
+.name-field-header,
+#numbered-names .fieldrow {
+  display: grid;
+  grid-template-columns: var(--name-field-columns);
+  gap: 8px;
+}
+.name-field-header {
+  align-items: end;
+  margin: 1rem 0 .35rem;
+}
+.name-field-header label {
+  grid-column: 2;
+  margin: 0;
+}
+#numbered-names {
+  display: grid;
+  gap: 8px;
+}
+#numbered-names .fieldrow > :is(input, select, button) {
+  min-width: 0;
+}
+
 #numbered-names input::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -452,7 +480,14 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
       </div>
     </div>
   </div>
-  <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><label for="deceased" id="sharing-names-label">Fictional family names</label><textarea id="deceased" hidden></textarea><div id="numbered-names" style="display:grid;gap:8px"></div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+  <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><div id="name-fields">
+  <div class="name-field-header">
+    <label for="deceased" id="sharing-names-label">Fictional family names</label>
+    <strong>Choose an ordinance</strong>
+  </div>
+  <textarea id="deceased" hidden></textarea>
+  <div id="numbered-names"></div>
+</div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
   <p class="hint" id="share-pdf-printing">FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p>
   <details class="share-help">
     <summary>How do I prepare a PDF name card?</summary>
@@ -1840,9 +1875,11 @@ function colorOrdinance(element, type) {
 }
 function syncNumberedNames(requestedCount, retainedTypes) {
   const root = $('numbered-names');
+  const singleCard = $('method').value === 'card';
+  $('name-fields').classList.toggle('single-card', singleCard);
   const values = $('deceased').value.split(/\r?\n/);
-  const count = $('method').value === 'card' ? 1 : Math.min(100, Math.max(1, requestedCount ?? (root.children.length ? Math.max(root.children.length, values.length) : Math.max(3, values.length + 1))));
-  $('add-name-line').hidden = $('name-line-help').hidden = $('method').value === 'card';
+  const count = singleCard ? 1 : Math.min(100, Math.max(1, requestedCount ?? (root.children.length ? Math.max(root.children.length, values.length) : Math.max(3, values.length + 1))));
+  $('add-name-line').hidden = $('name-line-help').hidden = singleCard;
   $('add-name-line').disabled = $('deceased').disabled || count >= 100;
   const previous = retainedTypes ?? [...root.querySelectorAll('select')].map(x=>x.value);
   root.replaceChildren();
@@ -1877,10 +1914,8 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     colorOrdinance(ordinance, ordinance.value);
     for(const option of ordinance.options) colorOrdinance(option,option.value);
     ordinance.onchange = () => { colorOrdinance(ordinance,ordinance.value); if ($('method').value === 'card') $('otype').value = ordinance.value; updateDuplicateWarning(); };
-    row.style.display='grid'; row.style.gridTemplateColumns='auto minmax(0,1fr) minmax(0,1fr)'; row.style.alignItems='center'; row.style.gap='8px';
     row.append(label, input, ordinance);
-    if ($('method').value !== 'card') {
-      row.style.gridTemplateColumns='auto minmax(0,1fr) minmax(0,1fr) auto';
+    if (!singleCard) {
       const remove=document.createElement('button');
       remove.type='button';remove.className='secondary';remove.textContent='×';
       remove.title='Remove this name line';remove.setAttribute('aria-label','Remove family name line '+(i+1));
