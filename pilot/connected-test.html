@@ -414,7 +414,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   background: #edf4f6;
   text-align: left;
 }
-#trade-panel .trade-management-grid > button:is(:hover, [aria-expanded="true"]) {
+#trade-panel .trade-management-grid > button:not([aria-disabled="true"]):is(:hover, [aria-expanded="true"]) {
   border-color: #7b929c;
   background: #e0edf1;
 }
@@ -424,7 +424,9 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   font-size: 1.05rem;
   font-weight: 700;
 }
-.trade-management-description {
+.trade-management-grid > button[aria-disabled="true"] { cursor: default; }
+.trade-management-description,
+.trade-management-empty {
   display: block;
   margin-top: .15rem;
   color: var(--muted);
@@ -581,13 +583,15 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <section class="trade-management" aria-label="Manage trade offers and requests">
   <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
   <div class="trade-management-grid">
-    <button type="button" class="secondary" id="trade-mine-section-toggle" aria-expanded="false" aria-controls="trade-mine-section">
+    <button type="button" class="secondary" id="trade-mine-section-toggle" aria-disabled="true" aria-expanded="false" aria-controls="trade-mine-section">
       <span class="trade-management-title">My Trade Offers</span>
       <span class="trade-management-description">View drafts and cards you’ve posted for trade.</span>
+      <span class="trade-management-empty" hidden>No open offers or drafts yet.</span>
     </button>
-    <button type="button" class="secondary" id="trade-exchange-section-toggle" aria-expanded="false" aria-controls="trade-exchange-section">
+    <button type="button" class="secondary" id="trade-exchange-section-toggle" aria-disabled="true" aria-expanded="false" aria-controls="trade-exchange-section">
       <span class="trade-management-title">Trade Requests &amp; Exchanges</span>
       <span class="trade-management-description">Review requests you’ve sent or received. Open cards and chat once a trade is accepted.</span>
+      <span class="trade-management-empty" hidden>No trade requests or exchanges yet.</span>
     </button>
   </div>
   <section id="trade-mine-section" class="trade-management-results" hidden aria-labelledby="trade-mine-title">
@@ -2427,6 +2431,7 @@ function clearTradeLists() {
     cancelConfirmations(list);
     list.replaceChildren();
   }
+  updateTradeManagementAvailability(false);
 }
 
 function clearTradeAccount() {
@@ -2699,9 +2704,8 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     return box;
   }));
 
-  if (!owned.children.length) owned.textContent = 'You have no open offers or drafts.';
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
-  if (!requests.children.length) requests.textContent = 'You have no trade requests or exchanges.';
+  updateTradeManagementAvailability(true);
 }
 
 async function loadFamilyTrades(clearList = false) {
@@ -2736,7 +2740,21 @@ async function loadFamilyTrades(clearList = false) {
   }
 }
 
+function updateTradeManagementAvailability(loaded) {
+  for (const id of ['trade-mine-section', 'trade-exchange-section']) {
+    const section = $(id);
+    const button = $(id + '-toggle');
+    const hasCards = section.querySelector('.name-card-grid').childElementCount > 0;
+    const empty = loaded && !hasCards;
+    button.setAttribute('aria-disabled', String(!hasCards));
+    button.querySelector('.trade-management-description').hidden = empty;
+    button.querySelector('.trade-management-empty').hidden = !empty;
+    if (!hasCards && !section.hidden) showTradeManagement();
+  }
+}
+
 function showTradeManagement(sectionId) {
+  if (sectionId && $(sectionId + '-toggle').getAttribute('aria-disabled') === 'true') return;
   for (const id of ['trade-mine-section', 'trade-exchange-section']) {
     const visible = id === sectionId;
     $(id).hidden = !visible;
