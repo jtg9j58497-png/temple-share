@@ -201,7 +201,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 
 .share-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: clamp(1rem, 2.5vw, 1.75rem);
   margin-bottom: 1.25rem;
 }
@@ -226,6 +226,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   display: grid;
   align-content: center;
   gap: .75rem;
+}
+@media (max-width: 44rem) {
+  .share-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 details.share-help {
