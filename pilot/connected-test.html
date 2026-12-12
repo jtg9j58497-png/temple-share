@@ -433,6 +433,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   font-size: .9rem;
   font-weight: 400;
 }
+.trade-management-description:not([hidden]) + .trade-management-empty {
+  margin-top: .45rem;
+  font-size: .85rem;
+}
 .trade-management-results {
   margin-top: 1rem;
 }
@@ -590,7 +594,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     </button>
     <button type="button" class="secondary" id="trade-exchange-section-toggle" aria-disabled="true" aria-expanded="false" aria-controls="trade-exchange-section">
       <span class="trade-management-title">Trade Requests &amp; Exchanges</span>
-      <span class="trade-management-description">Review requests you’ve sent or received. Open cards and chat once a trade is accepted.</span>
+      <span class="trade-management-description">See trade requests you’ve sent or received. After a trade is accepted, come here to get your new card or message your trade partner.</span>
       <span class="trade-management-empty" hidden>No trade requests or exchanges yet.</span>
     </button>
   </div>
@@ -2747,7 +2751,7 @@ function updateTradeManagementAvailability(loaded) {
     const hasCards = section.querySelector('.name-card-grid').childElementCount > 0;
     const empty = loaded && !hasCards;
     button.setAttribute('aria-disabled', String(!hasCards));
-    button.querySelector('.trade-management-description').hidden = empty;
+    button.querySelector('.trade-management-description').hidden = empty && id === 'trade-mine-section';
     button.querySelector('.trade-management-empty').hidden = !empty;
     if (!hasCards && !section.hidden) showTradeManagement();
   }
