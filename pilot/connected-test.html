@@ -366,7 +366,13 @@ details.share-help > summary::after {
 }
 
 </style><link rel="stylesheet" href="../temple-share-theme.css?v=field-tint"><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
-#batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
+#batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
+#trade-status:has(.share-success-burst) {
+  flex-wrap: wrap;
+}
+#trade-status > button {
+  font-size: .9rem;
+}
 .share-success-burst{display:inline-grid;place-items:center;flex:0 0 58px;height:58px;background:#247443;color:white;font-size:30px;clip-path:polygon(50% 0%,61% 12%,75% 7%,81% 23%,96% 25%,92% 41%,100% 50%,92% 61%,96% 75%,81% 77%,75% 93%,61% 88%,50% 100%,39% 88%,25% 93%,19% 77%,4% 75%,8% 61%,0% 50%,8% 41%,4% 25%,19% 23%,25% 7%,39% 12%)}
 </style><style>
 .compact-serve-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -2493,6 +2499,31 @@ function addTradeDraftActions(box, offer) {
   box.append(form);
 }
 
+function showTradePostConfirmation(text) {
+  const status = $('trade-status');
+  const burst = document.createElement('span');
+  burst.className = 'share-success-burst';
+  burst.setAttribute('aria-hidden', 'true');
+  burst.textContent = '✓';
+  const message = document.createElement('span');
+  message.textContent = text;
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'secondary';
+  dismiss.textContent = 'Dismiss';
+  dismiss.onclick = () => {
+    status.replaceChildren();
+    const browsing = $('trade-panel').classList.contains('trade-browse-only');
+    $(browsing ? 'trade-results-back' : 'trade-mine-section-toggle').focus({ preventScroll: true });
+  };
+  status.style.color = '';
+  status.replaceChildren(burst, message, dismiss);
+  status.scrollIntoView({
+    block: 'nearest',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
+}
+
 async function publishTrade(button, pdf, getDraft) {
   if (tradeBusy || !user) return;
   const version = accountVersion;
@@ -2517,11 +2548,7 @@ async function publishTrade(button, pdf, getDraft) {
     }
     await loadFamilyTrades();
     if (version === accountVersion) {
-      const burst=document.createElement('span');
-      burst.className='share-success-burst';burst.setAttribute('aria-hidden','true');burst.textContent='✓';
-      const message=document.createElement('span');message.textContent='Trade offer successfully posted.';
-      status.replaceChildren(burst,message);
-      status.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      showTradePostConfirmation('Trade offer successfully posted.');
     }
   } catch (error) {
     if (version !== accountVersion) return;
@@ -2583,7 +2610,7 @@ $('trade-form').onsubmit=event=>{
  tradeRows.append(tradeTemplate.cloneNode(true));wireTradeRow(tradeRows.firstElementChild);
  const ward=$('trade-ward').value;$('trade-form').reset();$('trade-ward').value=ward;
  }catch(error){if(version!==accountVersion)return;status.style.color='#a61919';status.textContent=posted+' offers posted. '+error.message+' Remaining entries can be retried.';}
- finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){status.style.color='#176b39';const burst=document.createElement('span');burst.className='share-success-burst';burst.setAttribute('aria-hidden','true');burst.textContent='✓';const message=document.createElement('span');message.textContent=posted+' trade offer'+(posted===1?'':'s')+' successfully posted.';status.replaceChildren(burst,message);status.scrollIntoView({block:'nearest'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&burst.animate)burst.animate([{transform:'scale(.65)',opacity:.5},{transform:'scale(1.18)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:650,easing:'ease-out'});}}}
+ finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){showTradePostConfirmation(posted + (posted === 1 ? ' trade offer' : ' trade offers') + ' successfully posted.');}}}
  });
 };
 
