@@ -638,7 +638,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
       <span class="ts-card-icon" aria-hidden="true">⌂</span>
       <div>
         <h3>Serve in My Ward</h3>
-        <p>Review and accept a randomly selected card from your Ward.</p>
+        <p>Review and accept a randomly selected card shared with your Ward.</p>
       </div>
       <button class="action primary" type="button" id="serve-own-ward" disabled>Accept a card from my Ward</button>
     </section>
@@ -646,11 +646,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
       <span class="ts-card-icon" aria-hidden="true">⇄</span>
       <div>
         <h3>Serve Across My Stake</h3>
-        <p>Review and accept a randomly selected card shared with your Stake by another Ward.</p>
-      </div>
-      <div class="serve-choice-field">
-        <label for="serve-other-ward">Choose a Ward</label>
-        <select id="serve-other-ward" disabled><option value="">Any other Ward in my Stake</option></select>
+        <p>Review and accept a randomly selected card shared with your Stake.</p>
       </div>
       <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a Stake card</button>
     </section>
@@ -1492,11 +1488,9 @@ let randomServeEmptyMessage = '';
 function resetServeChoices() {
   serveMode = '';
   randomServeCard = '';
-  for (const id of ['serve-other-ward', 'serve-sharer']) {
-    const select = $(id);
-    select.options.length = 1;
-    select.value = '';
-  }
+  const sharer = $('serve-sharer');
+  sharer.options.length = 1;
+  sharer.value = '';
   $('serve-name').value = '';
   $('serve-all').hidden = true;
   $('serve-no-matches').hidden = true;
@@ -1504,7 +1498,7 @@ function resetServeChoices() {
 }
 
 function setServeChoicesLoading(loading) {
-  for (const id of ['serve-own-ward', 'serve-other-ward', 'serve-stake-ward', 'serve-sharer', 'serve-name']) {
+  for (const id of ['serve-own-ward', 'serve-stake-ward', 'serve-sharer', 'serve-name']) {
     $(id).disabled = loading;
   }
 }
@@ -1514,29 +1508,24 @@ function serveCards() {
 }
 
 function updateServeChoices() {
-  const wards = new Map();
   const sharers = new Map();
   const cards = serveCards();
   for (const {dataset} of cards) {
     if (dataset.myShare === 'true') continue;
-    if (dataset.sharingScope === 'stake' && dataset.ownWard === 'false') wards.set(dataset.wardId, dataset.wardName);
     if (dataset.sharerName) {
       if (!sharers.has(dataset.sharerId)) sharers.set(dataset.sharerId, {name: dataset.sharerName, wards: new Set()});
       sharers.get(dataset.sharerId).wards.add(dataset.wardName);
     }
   }
   const labels = [...sharers].map(([id, {name, wards}]) => [id, name + ' — ' + [...wards].sort().join(', ')]);
-  for (const [id, options] of [['serve-other-ward', [...wards]], ['serve-sharer', labels]]) {
-    const select = $(id);
-    const previous = select.value;
-    select.options.length = 1;
-    options.sort((a, b) => a[1].localeCompare(b[1]));
-    for (const [value, label] of options) select.add(new Option(label, value));
-    if (options.some(([value]) => value === previous)) select.value = previous;
-  }
+  const select = $('serve-sharer');
+  const previous = select.value;
+  select.options.length = 1;
+  labels.sort((a, b) => a[1].localeCompare(b[1]));
+  for (const [value, label] of labels) select.add(new Option(label, value));
+  if (labels.some(([value]) => value === previous)) select.value = previous;
   setServeChoicesLoading(false);
   $('serve-sharer').disabled = sharers.size === 0;
-  $('serve-other-ward').disabled = wards.size === 0;
 }
 
 function renderServeResults() {
@@ -1570,11 +1559,8 @@ function renderServeResults() {
     : ownMatches ? 'Found cards you shared. You may take them back.' : status.textContent;
 }
 
-async function pickServeCard(ownWard) {
-  const wardSelect = $('serve-other-ward');
-  const ward = wardSelect.value;
-  const wardName = wardSelect.selectedOptions[0]?.textContent;
-  const previousCard = randomServeCard;
+async function pickServeCard(sharingScope) {
+  const wardOnly = sharingScope === 'ward';
   const uid = user.id;
   const request = ordinanceLoad + 1;
 
@@ -1584,25 +1570,14 @@ async function pickServeCard(ownWard) {
   await loadOrdinances(true);
   if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve') return;
 
-  const pool = serveCards().filter(({dataset}) => {
-    if (dataset.myShare === 'true') return false;
-    if (ownWard) return dataset.ownWard === 'true';
-    return dataset.ownWard === 'false' && dataset.sharingScope === 'stake' && (!ward || dataset.wardId === ward);
-  });
-  const oldestBySharer = new Map();
-  for (const candidate of [...pool].sort((a,b)=>a.dataset.submitted.localeCompare(b.dataset.submitted)||a.dataset.serveId.localeCompare(b.dataset.serveId))) {
-    if (!oldestBySharer.has(candidate.dataset.sharerId)) oldestBySharer.set(candidate.dataset.sharerId, candidate);
-  }
-  const choices = [...oldestBySharer.values()];
-  const card = choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
+  const pool = serveCards().filter(({dataset}) =>
+    dataset.myShare !== 'true' && dataset.sharingScope === sharingScope &&
+    (!wardOnly || dataset.ownWard === 'true'));
+  const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   randomServeCard = card?.dataset.serveId || '';
-  if (ownWard) {
-    randomServeEmptyMessage = 'No cards from other members of your Ward are available to you right now.';
-  } else if (ward) {
-    randomServeEmptyMessage = 'No cards from ' + wardName + ' are available to you through Stake sharing right now.';
-  } else {
-    randomServeEmptyMessage = 'No other Wards have cards shared with your Stake right now.';
-  }
+  randomServeEmptyMessage = wardOnly
+    ? 'No cards shared with your Ward are available right now.'
+    : 'No cards shared with your Stake are available right now.';
   serveMode = 'random';
   renderServeResults();
   if (card) {
@@ -1745,8 +1720,8 @@ h.textContent = r.deceased_name;
 box.append(h);
 if (page === 'serve') {
   const detail = r.serveDetail;
-  Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, submitted: String(r.created_at), sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
-    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name, sharingScope: r.sharing_scope});
+  Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
+    ownWard: String(detail.is_my_ward), wardName: detail.ward_name, sharingScope: r.sharing_scope});
   const source = document.createElement('p');
   source.textContent = detail.sharer_name
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
@@ -2827,16 +2802,8 @@ $('serve-all').onclick = () => {
   renderServeResults();
   (search.disabled ? $('listrefresh') : search).focus({ preventScroll: true });
 };
-$('serve-own-ward').onclick = () => run(() => pickServeCard(true));
-$('serve-stake-ward').onclick = () => run(() => pickServeCard(false));
-$('serve-other-ward').onchange = () => {
-  if (serveMode === 'random') {
-    serveMode = '';
-    randomServeCard = '';
-    cancelConfirmations($('ordinances'));
-    renderServeResults();
-  }
-};
+$('serve-own-ward').onclick = () => run(() => pickServeCard('ward'));
+$('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
 $('serve-sharer').onchange = () => {
   serveMode = 'sharer';
   randomServeCard = '';
