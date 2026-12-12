@@ -165,7 +165,6 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   margin-bottom: 1rem;
 }
 .serve-browse-heading h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); }
-.serve-browse-heading p { margin: 0; color: var(--muted); }
 .serve-list-filters {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -722,8 +721,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     </section>
   </div>
   <div class="serve-browse-heading">
-    <h3>Browse Shared Name Cards</h3>
-    <p>This list includes cards you can accept and available cards you’ve shared.</p>
+    <h3>Cards Available to Accept</h3>
   </div>
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
   <div class="serve-list-filters">
@@ -1588,7 +1586,6 @@ function updateServeChoices() {
   const sharers = new Map();
   const cards = serveCards();
   for (const {dataset} of cards) {
-    if (dataset.myShare === 'true') continue;
     if (dataset.sharerName) {
       if (!sharers.has(dataset.sharerId)) sharers.set(dataset.sharerId, {name: dataset.sharerName, wards: new Set()});
       sharers.get(dataset.sharerId).wards.add(dataset.wardName);
@@ -1620,7 +1617,6 @@ function renderServeResults() {
   const hasQuery = hasSearch || !!ordinance;
   $('serve-all').hidden = !hasQuery;
   let matches = 0;
-  let ownMatches = 0;
   const cards = serveCards();
   for (const card of cards) {
     const data = card.dataset;
@@ -1630,19 +1626,15 @@ function renderServeResults() {
       (serveMode === 'name' && card.querySelector('h3').textContent.toLocaleLowerCase().includes(name));
     const show = matchesSearch && (!ordinance || data.ordinanceType === ordinance);
     card.hidden = !show;
-    if (show) {
-      if (data.myShare === 'true') ownMatches++;
-      else matches++;
-    }
+    if (show) matches++;
   }
-  const hasVolunteerCards = cards.some(card => card.dataset.myShare !== 'true');
   const status = $('serve-no-matches');
-  status.hidden = matches + ownMatches > 0 || (!hasQuery && hasVolunteerCards);
+  status.hidden = matches > 0;
   status.textContent = serveMode === 'random' ? randomServeEmptyMessage : hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
-  if (!hasQuery && hasVolunteerCards) status.textContent = '';
+  if (matches) status.textContent = '';
   $('ordinance-announcement').textContent = matches
     ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
-    : ownMatches ? 'Found cards you shared. You may take them back.' : status.textContent;
+    : status.textContent;
 }
 
 async function pickServeCard(sharingScope) {
@@ -1658,7 +1650,7 @@ async function pickServeCard(sharingScope) {
   if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve') return;
 
   const pool = serveCards().filter(({dataset}) =>
-    dataset.myShare !== 'true' && dataset.sharingScope === sharingScope &&
+    dataset.sharingScope === sharingScope &&
     (!wardOnly || dataset.ownWard === 'true'));
   const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   randomServeCard = card?.dataset.serveId || '';
@@ -1690,16 +1682,16 @@ async function readServeOrdinances(uid, request) {
     if (user?.id !== uid || request !== ordinanceLoad) return [];
     let query = db.from('shared_ordinances').select(serveOrdinanceFields)
       .eq('status', 'available').eq('contributor_suspended', false).eq('family_trade_only', false)
-      .is('volunteer_id', null).order('id').limit(batchSize);
+      .neq('contributor_id', uid).is('volunteer_id', null).order('id').limit(batchSize);
     if (previousId) query = query.gt('id', previousId);
     const batch = check(await query);
     if (!batch.length || user?.id !== uid || request !== ordinanceLoad) return rows;
-    const ids = batch.filter(row => row.contributor_id !== uid).map(row => row.id);
-    const details = ids.length ? check(await db.rpc('list_serve_card_details', {p_card_ids: ids})) : [];
+    const ids = batch.map(row => row.id);
+    const details = check(await db.rpc('list_serve_card_details', {p_card_ids: ids}));
     const byId = new Map(details.map(detail => [detail.card_id, detail]));
     for (const row of batch) {
       const detail = byId.get(row.id);
-      if (row.contributor_id === uid || detail) rows.push({...row, serveDetail: detail});
+      if (detail) rows.push({...row, serveDetail: detail});
     }
     if (batch.length < batchSize) return rows;
     previousId = batch.at(-1).id;
@@ -1783,22 +1775,6 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   let focusedCardHeading;
   cancelConfirmations(root);
   root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;
-if (page === 'serve' && own && r.status === 'available' && !r.volunteer_id && !r.contributor_suspended && !r.family_trade_only) {
-  const box = document.createElement('div');
-  box.className = 'cardline name-card';
-  box.dataset.serveId = r.id;
-  box.dataset.myShare = 'true';
-  box.dataset.ordinanceType = r.ordinance_type;
-  const heading = document.createElement('h3');
-  heading.textContent = r.deceased_name;
-  const note = document.createElement('p');
-  note.textContent = 'You shared this family name. You may take it back if you wish to perform the ordinance yourself.';
-  box.append(heading, ordinanceLabel(r.ordinance_type), note);
-  appendCardDate(box, 'Shared', r.published_at);
-  addTakeBack(box,r);
-  root.append(box);
-  continue;
-}
 if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended)||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box = document.createElement('div');
 box.className = 'cardline name-card';
 const h = document.createElement('h3');
