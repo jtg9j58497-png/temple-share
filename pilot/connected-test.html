@@ -583,14 +583,14 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">⇄</span>
       <div>
-        <h3>Serve in My Stake</h3>
-        <p>Review and accept a randomly selected card shared with your Stake.</p>
+        <h3>Serve Across My Stake</h3>
+        <p>Review and accept a randomly selected card shared with your Stake by another Ward.</p>
       </div>
       <div class="serve-choice-field">
-        <label for="serve-other-ward">Choose where to serve</label>
-        <select id="serve-other-ward" disabled><option value="">Anywhere in my Stake</option></select>
+        <label for="serve-other-ward">Choose a Ward</label>
+        <select id="serve-other-ward" disabled><option value="">Any other Ward in my Stake</option></select>
       </div>
-      <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a card</button>
+      <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a Stake card</button>
     </section>
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">♡</span>
@@ -1523,7 +1523,7 @@ async function pickServeCard(ownWard) {
   const pool = serveCards().filter(({dataset}) => {
     if (dataset.myShare === 'true') return false;
     if (ownWard) return dataset.ownWard === 'true';
-    return dataset.sharingScope === 'stake' && (!ward || dataset.wardId === ward);
+    return dataset.ownWard === 'false' && dataset.sharingScope === 'stake' && (!ward || dataset.wardId === ward);
   });
   const oldestBySharer = new Map();
   for (const candidate of [...pool].sort((a,b)=>a.dataset.submitted.localeCompare(b.dataset.submitted)||a.dataset.serveId.localeCompare(b.dataset.serveId))) {
@@ -1537,7 +1537,7 @@ async function pickServeCard(ownWard) {
   } else if (ward) {
     randomServeEmptyMessage = 'No cards from ' + wardName + ' are available to you through Stake sharing right now.';
   } else {
-    randomServeEmptyMessage = 'No cards shared with your Stake are available to you right now.';
+    randomServeEmptyMessage = 'No other Wards have cards shared with your Stake right now.';
   }
   serveMode = 'random';
   renderServeResults();
