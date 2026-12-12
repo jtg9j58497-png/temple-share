@@ -222,6 +222,13 @@ button.secondary:is(:hover,:focus-visible):not(:disabled), .btn.secondary:is(:ho
 .tabs button:not(.active,.secondary,.navbtn) { background: var(--paper); color: var(--blue-deep); border-color: #7b929c; }
 .tabs button[aria-selected="true"], .tabs button.active { border: 2px solid transparent; background: linear-gradient(var(--blue-deep), var(--blue-deep)) padding-box, var(--gold-frame) border-box; color: #fff; }
 :focus-visible { outline: 3px solid #1b606c; outline-offset: 3px; }
+input:not([type]),
+input:is([type="text"], [type="email"], [type="password"], [type="search"],
+  [type="url"], [type="tel"], [type="number"]),
+select,
+textarea {
+  background-color: #edf4f6;
+}
 .panel, .cardline { border-color: var(--line); box-shadow: 0 5px 16px #172e3e09; }
 footer { background: var(--paper); }
 .ts-account main { width: min(calc(100% - 2rem), 45rem); margin: clamp(1.5rem, 5vw, 4rem) auto; }
