@@ -193,6 +193,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   }
 }
 
+#numbered-names input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 #numbered-names select {
   text-align: center;
   text-align-last: center;
@@ -1848,6 +1853,7 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     label.textContent = (i + 1) + '.';
     const input = document.createElement('input');
     input.id = 'family-name-' + i;
+    input.placeholder = 'Enter full name';
     label.htmlFor = input.id;
     input.maxLength = 200;
     input.value = values[i] || '';
