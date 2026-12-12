@@ -142,9 +142,9 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   letter-spacing: -.035em;
 }
 
-main:has(> #workflow:not([hidden]) #ordinances:not([hidden]),
-  > #workflow:not([hidden]) #shareform:not([hidden]) #batchlist:has(.name-card),
-  > #trade-panel:not([hidden]) .name-card-grid:has(.name-card)) {
+main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
+  #workflow:not([hidden]) #shareform:not([hidden]) #batchlist:has(.name-card),
+  #trade-panel:not([hidden]) .name-card-grid:has(.name-card)) {
   max-width: 81rem;
 }
 .name-card-grid {
@@ -1521,7 +1521,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   } catch (error) {
     if (user?.id !== uid || request !== ordinanceLoad) return;
     const message = page === 'serve' && loading
-      ? 'Could not load available cards. Choose Refresh ordinances to try again.'
+      ? 'Could not load available cards. Choose Refresh list to try again.'
       : 'Could not load ordinances.';
     if (loading) loading.textContent = message;
     announcement.textContent = visible ? message : '';
