@@ -1704,9 +1704,8 @@ async function pickServeCard(sharingScope) {
     (!wardOnly || dataset.ownWard === 'true'));
   const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   randomServeCard = card?.dataset.serveId || '';
-  randomServeEmptyMessage = wardOnly
-    ? 'No cards shared with your Ward are available right now.'
-    : 'No cards shared with your Stake are available right now.';
+  const scopeLabel = wardOnly ? 'Ward' : 'Stake';
+  randomServeEmptyMessage = `No ${scopeLabel} cards are available for you to accept right now. To view cards you shared, go to My Shared Name Cards.`;
   serveMode = 'random';
   renderServeResults();
   if (card) {
