@@ -158,6 +158,17 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .serve-choice-field select, #serve-name {
   width: 100%;
 }
+#serve-search-toggle {
+  margin-top: .8rem;
+  padding: .3rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue-deep);
+  font-size: .9rem;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+#serve-search-fields { margin-top: .75rem; }
 .serve-browse-heading {
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
   padding-top: 1rem;
@@ -179,7 +190,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
     grid-template-columns: minmax(0, 1fr);
   }
 }
-#serve-no-matches { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; border-radius: 6px; padding: 12px 16px; font-weight: 700; margin: 12px 0; }
+#serve-no-matches, #serve-load-error { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; border-radius: 6px; padding: 12px 16px; font-weight: 700; margin: 12px 0; }
 
 #workflow-list-header {
   margin-top: 24px;
@@ -206,6 +217,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 }
 
 main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
+  #workflow:not([hidden]) #serve-filters:not([hidden]),
   #workflow:not([hidden]) #shareform:not([hidden]) #batchlist:not(:empty),
   #trade-panel:not([hidden]) .name-card-grid:not(:empty)) {
   max-width: 81rem;
@@ -720,22 +732,26 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
       </div>
     </section>
   </div>
-  <div class="serve-browse-heading">
+  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields">Search by Family Name or Ordinance</button>
+  <div id="serve-search-fields" hidden>
+    <div class="serve-list-filters">
+      <div>
+        <label for="serve-name">Search by Family Name</label>
+        <input id="serve-name" type="search" placeholder="Enter Family Name" disabled>
+      </div>
+      <div>
+        <label for="serve-ordinance">Select an Ordinance</label>
+        <select id="serve-ordinance" disabled><option value="">All Ordinances</option></select>
+      </div>
+    </div>
+    <button id="serve-all" type="button" class="secondary" hidden>Clear filters</button>
+  </div>
+  <div id="serve-results-heading" class="serve-browse-heading" hidden>
     <h3>Cards Available to Accept</h3>
   </div>
   <p id="serve-no-matches" role="status" tabindex="-1" hidden></p>
-  <div class="serve-list-filters">
-    <div>
-      <label for="serve-name">Search by Family Name</label>
-      <input id="serve-name" type="search" placeholder="Enter Family Name" disabled>
-    </div>
-    <div>
-      <label for="serve-ordinance">Select an Ordinance</label>
-      <select id="serve-ordinance" disabled><option value="">All Ordinances</option></select>
-    </div>
-  </div>
-  <button id="serve-all" type="button" class="secondary" hidden>Clear filter</button>
-</div><button id="listrefresh" class="secondary">Refresh List</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="name-card-grid"></div><p class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+  <p id="serve-load-error" role="status" hidden></p>
+</div><button id="listrefresh" class="secondary">Refresh List</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:700"></p><div id="ordinances" class="name-card-grid"></div><p id="ordinance-pilot-note" class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -1569,6 +1585,7 @@ function resetServeChoices() {
   $('serve-name').value = '';
   $('serve-all').hidden = true;
   $('serve-no-matches').hidden = true;
+  $('serve-load-error').hidden = true;
   setServeChoicesLoading(true);
 }
 
@@ -1613,25 +1630,32 @@ function renderServeResults() {
   const sharer = $('serve-sharer').value;
   const name = $('serve-name').value.trim().toLocaleLowerCase();
   const ordinance = $('serve-ordinance').value;
-  const hasSearch = serveMode === 'random' || (serveMode === 'sharer' && !!sharer) || (serveMode === 'name' && !!name);
-  const hasQuery = hasSearch || !!ordinance;
-  $('serve-all').hidden = !hasQuery;
+  const searching = serveMode === 'search';
+  const showResults = serveMode === 'random' || (serveMode === 'sharer' && !!sharer) || (searching && !!(name || ordinance));
+  $('serve-search-toggle').setAttribute('aria-expanded', String(searching));
+  $('serve-search-fields').hidden = !searching;
+  $('serve-all').hidden = !searching || !showResults;
+  for (const id of ['serve-results-heading', 'ordinances', 'ordinance-pilot-note']) $(id).hidden = !showResults;
+  $('listrefresh').hidden = !showResults && $('serve-load-error').hidden;
+  const status = $('serve-no-matches');
+  if (!showResults) {
+    status.hidden = true;
+    $('ordinance-announcement').textContent = '';
+    return;
+  }
   let matches = 0;
   const cards = serveCards();
   for (const card of cards) {
     const data = card.dataset;
-    const matchesSearch = !hasSearch ||
-      (serveMode === 'random' && data.serveId === randomServeCard) ||
+    const show = (serveMode === 'random' && data.serveId === randomServeCard) ||
       (serveMode === 'sharer' && data.sharerId === sharer) ||
-      (serveMode === 'name' && card.querySelector('h3').textContent.toLocaleLowerCase().includes(name));
-    const show = matchesSearch && (!ordinance || data.ordinanceType === ordinance);
+      (searching && (!ordinance || data.ordinanceType === ordinance) &&
+        (!name || card.querySelector('h3').textContent.toLocaleLowerCase().includes(name)));
     card.hidden = !show;
     if (show) matches++;
   }
-  const status = $('serve-no-matches');
   status.hidden = matches > 0;
-  status.textContent = serveMode === 'random' ? randomServeEmptyMessage : hasQuery ? 'No available cards match that choice.' : 'There are no available cards to serve right now.';
-  if (matches) status.textContent = '';
+  status.textContent = matches ? '' : serveMode === 'random' ? randomServeEmptyMessage : 'No available cards match that choice.';
   $('ordinance-announcement').textContent = matches
     ? matches === 1 ? 'One available card found.' : matches + ' available cards found.'
     : status.textContent;
@@ -1646,8 +1670,9 @@ async function pickServeCard(sharingScope) {
   $('serve-sharer').value = '';
   $('serve-name').value = '';
   $('serve-ordinance').value = '';
+  renderServeResults();
   await loadOrdinances(true);
-  if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve') return;
+  if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve' || serveMode !== '') return;
 
   const pool = serveCards().filter(({dataset}) =>
     dataset.sharingScope === sharingScope &&
@@ -1722,6 +1747,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (!user) return;
   const uid = user.id, request = ++ordinanceLoad;
   const root = $('ordinances');
+  if (page === 'serve') $('serve-load-error').hidden = true;
   if (clearList) {
     cancelConfirmations(root);
     const status = document.createElement('p');
@@ -1764,10 +1790,15 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
     }
   } catch (error) {
     if (user?.id !== uid || request !== ordinanceLoad) return;
-    const message = page === 'serve' && loading
+    const message = page === 'serve'
       ? 'Could not load available cards. Choose Refresh List to try again.'
       : 'Could not load ordinances.';
-    if (loading) loading.textContent = message;
+    if (page === 'serve') {
+      if (loading) loading.remove();
+      $('serve-load-error').textContent = message;
+      $('serve-load-error').hidden = false;
+      $('listrefresh').hidden = false;
+    } else if (loading) loading.textContent = message;
     announcement.textContent = visible ? message : '';
     throw error;
   }
@@ -2907,7 +2938,7 @@ $('trade-review').onclick = async () => {
   showTradeManagement('trade-exchange-section');
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';for(const id of ['workflow-list-header','listrefresh','ordinances']) $(id).hidden=page==='share';$('workflow-list-header').classList.toggle('shared-list-header',page==='activity');$('workflow-list-header').classList.toggle('serve-list-header',page==='serve');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('dashboardlinks').hidden=!active;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('workflow-list-header').hidden = page === 'share'; if (page === 'serve') renderServeResults(); else { for (const id of ['listrefresh', 'ordinances']) $(id).hidden = page === 'share'; $('ordinance-pilot-note').hidden = false; }$('workflow-list-header').classList.toggle('shared-list-header',page==='activity');$('workflow-list-header').classList.toggle('serve-list-header',page==='serve');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
@@ -2930,7 +2961,7 @@ function go(p, focusCardId = null) {
     $('chat-alert-status').textContent = '';
   }
   if (page === 'settings' && p !== 'settings') $('change-password-form').reset();
-  if (p === 'serve' && page !== 'serve') resetServeChoices();
+  if (p === 'serve') resetServeChoices();
   setTradeBrowse(false);
   page = p;
   $('takeback-status').textContent = '';
@@ -2980,15 +3011,22 @@ $('open-membership-settings').onclick = () => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'center' });
 };
-$('serve-all').onclick = () => {
-  serveMode = '';
+$('serve-search-toggle').onclick = () => {
+  serveMode = serveMode === 'search' ? '' : 'search';
   randomServeCard = '';
-  const search = $('serve-name');
-  search.value = '';
+  $('serve-name').value = '';
   $('serve-sharer').value = '';
   $('serve-ordinance').value = '';
+  cancelConfirmations($('ordinances'));
   renderServeResults();
-  (search.disabled ? $('listrefresh') : search).focus({ preventScroll: true });
+  if (serveMode === 'search' && !$('serve-name').disabled) $('serve-name').focus();
+};
+$('serve-all').onclick = () => {
+  $('serve-name').value = '';
+  $('serve-ordinance').value = '';
+  cancelConfirmations($('ordinances'));
+  renderServeResults();
+  $('serve-name').focus({preventScroll:true});
 };
 $('serve-own-ward').onclick = () => run(() => pickServeCard('ward'));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
@@ -2999,21 +3037,12 @@ $('serve-sharer').onchange = () => {
   cancelConfirmations($('ordinances'));
   renderServeResults();
 };
-$('serve-ordinance').onchange = () => {
-  if (serveMode === 'random') {
-    serveMode = '';
-    randomServeCard = '';
-  }
+function updateServeSearch() {
   cancelConfirmations($('ordinances'));
   renderServeResults();
-};
-$('serve-name').oninput = () => {
-  serveMode = 'name';
-  randomServeCard = '';
-  $('serve-sharer').value = '';
-  cancelConfirmations($('ordinances'));
-  renderServeResults();
-};
+}
+$('serve-ordinance').onchange = updateServeSearch;
+$('serve-name').oninput = updateServeSearch;
 $('listrefresh').onclick=()=>run(() => {
   if (page === 'share' || page === 'serve') loadSharingAccess();
   return loadOrdinances(true);
