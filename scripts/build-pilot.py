@@ -28,8 +28,8 @@ def pilot_page(source, base_url, *, shared_backend=False):
                          f"const redirect={json.dumps(base_url)};")
     source = replace_one(source, '<script src="./auth-link-feedback.js?v=4"></script>',
                        '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=4"></script>')
-    source = replace_one(source, 'href="./temple-share-theme.css?v=logo-c"', 'href="../temple-share-theme.css?v=logo-c"')
-    source = replace_one(source, 'src="./temple-name-share-logo-c.webp', 'src="../temple-name-share-logo-c.webp')
+    source = replace_one(source, 'href="./temple-share-theme.css?v=horizontal-logo"', 'href="../temple-share-theme.css?v=horizontal-logo"')
+    source = replace_one(source, 'src="./temple-name-share-logo-horizontal.webp', 'src="../temple-name-share-logo-horizontal.webp')
     if shared_backend:
         source, count = re.subn(
             r"^const \[backendUrl, backendKey\] = \['[^']+', '[^']+'\];$",

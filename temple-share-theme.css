@@ -204,7 +204,7 @@ body { background: var(--cream); color: var(--ink); font-family: var(--sans); }
 header { background: var(--paper); }
 .brand { display: inline-flex; align-items: center; color: var(--ink); }
 .ts-logo { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); font: 700 1.35rem/1.1 var(--sans); letter-spacing: -.035em; }
-.ts-logo img { display: block; width: clamp(5rem, 10vw, 6.5rem); height: auto; }
+.ts-logo img { display: block; width: clamp(9rem, 16vw, 12rem); height: auto; }
 nav .navbtn { background: transparent; color: var(--ink); }
 nav .navbtn:hover, nav .navbtn[aria-current="page"] { background: #e5edf0; color: var(--ink); border-color: #7b929c; }
 button:not(.secondary,.navbtn), .btn:not(.secondary) {
