@@ -875,6 +875,7 @@ async function show(session) {
 
   const version = accountVersion;
   const uid = user.id;
+  const initialOrdinanceLoad = ordinanceLoad;
   $('identity').textContent = user.email;
   refreshTradeRequestCount();
   refreshAlerts();
@@ -888,9 +889,12 @@ async function show(session) {
     $('save').disabled = false;
     await loadMembership();
     if (version !== accountVersion) return;
-    if (page === 'trade') await loadFamilyTrades();
-    else if (page === 'messages') await refreshAlerts(true);
-    else await loadOrdinances();
+    // Navigation may have started loading the destination during sign-in.
+    if (initialOrdinanceLoad === ordinanceLoad) {
+      if (page === 'trade') await loadFamilyTrades();
+      else if (page === 'messages') await refreshAlerts(true);
+      else await loadOrdinances();
+    }
     if (version !== accountVersion) return;
     applyPage();
     say('');
