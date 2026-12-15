@@ -126,12 +126,14 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   text-align: center;
 }
 #trade-title,
+#share-title,
 #workflow-list-header.serve-list-header h2 {
   margin: 0 0 .55rem;
   font-size: clamp(1.9rem, 3vw, 2.75rem);
   line-height: 1.15;
 }
 #trade-title:focus,
+#share-title:focus,
 #workflow-list-header.serve-list-header h2:focus {
   outline: none;
 }
@@ -145,7 +147,6 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .trade-page-invitation {
   color: #34586a;
 }
-.share-intro .ts-card h2,
 .ts-serve-choices .ts-card h3,
 .trade-choices .ts-card h4 { font: 700 clamp(1.4rem,2.2vw,1.85rem)/1.18 var(--sans); letter-spacing: -.04em; margin: 0 0 .6rem; }
 .serve-choice-field {
@@ -327,20 +328,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   text-align-last: center;
 }
 
-.share-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: clamp(1rem, 2.5vw, 1.75rem);
-  margin-bottom: 1.25rem;
-}
-.share-intro > .ts-card {
-  justify-content: center;
-}
 #share-title {
-  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  text-align: center;
 }
-#share-title:focus {
-  outline: none;
+.share-instructions > h3 {
+  margin: 0;
 }
 .share-instructions p {
   margin: 0;
@@ -357,14 +349,9 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 .share-instructions {
   display: grid;
-  align-content: center;
   gap: .75rem;
+  margin-bottom: 1.25rem;
   font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
-}
-@media (max-width: 44rem) {
-  .share-intro {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 details.share-help {
@@ -441,7 +428,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 #trade-panel .trade-instructions[open] {
   text-align: left;
 }
-.trade-section-title { font-size: clamp(1.25rem, 2vw, 1.6rem); text-align: center; }
+.trade-section-title, .share-instructions > h3 { font-size: clamp(1.25rem, 2vw, 1.6rem); text-align: center; }
 .trade-management {
   margin-top: 1.75rem;
   padding-top: 1rem;
@@ -682,32 +669,28 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </section>
 </section>
 </section><section class="panel" id="workflow" hidden><div id="shareform">
-  <div class="share-intro">
-    <div class="ts-card">
-      <span class="ts-card-icon" aria-hidden="true">♡</span>
-      <h2 id="share-title" tabindex="-1">Share<br>Family Names</h2>
+  <h2 id="share-title" tabindex="-1">Share Family Names</h2>
+  <section class="share-instructions" aria-labelledby="share-instructions-title">
+    <h3 id="share-instructions-title">Instructions</h3>
+    <p>Use fictional family names and PDF cards only for this pilot. Eligible volunteers can see your profile name on cards you share. Add your name in Settings so they can find you.</p>
+    <div class="notice">
+      <p><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit.</p>
+      <p>Before sharing real names, verify all three details in FamilySearch.</p>
+      <ol>
+        <li>The ordinance is still incomplete.</li>
+        <li>You hold the reservation.</li>
+        <li>No one else can reserve it online.</li>
+      </ol>
+      <details class="share-help">
+        <summary>How do I verify these in FamilySearch?</summary>
+        <div class="share-help-content">
+          <p>Open <strong>Temple</strong> → <strong>My Reservations</strong> and find the family name. Check the status of the specific ordinance you plan to share. Check <strong>Completed</strong> if you’re unsure whether the work was recorded.</p>
+          <p>Use the <strong>Legend</strong> to check whether the ordinance is available for others to reserve. If it’s available to request online or you’re unsure who holds the reservation, leave it out.</p>
+          <a href="https://articles.familysearch.org/hc/en-us/articles/41491430525083-What-do-the-different-temple-icons-and-statuses-mean" target="_blank" rel="noopener noreferrer">FamilySearch guide to ordinance statuses</a>
+        </div>
+      </details>
     </div>
-    <div class="share-instructions">
-      <p>Use fictional family names and PDF cards only for this pilot. Eligible volunteers can see your profile name on cards you share. Add your name in Settings so they can find you.</p>
-      <div class="notice">
-        <p><strong>Sharer responsibility.</strong> You choose what to share and are responsible for the names and cards you submit.</p>
-        <p>Before sharing real names, verify all three details in FamilySearch.</p>
-        <ol>
-          <li>The ordinance is still incomplete.</li>
-          <li>You hold the reservation.</li>
-          <li>No one else can reserve it online.</li>
-        </ol>
-        <details class="share-help">
-          <summary>How do I verify these in FamilySearch?</summary>
-          <div class="share-help-content">
-            <p>Open <strong>Temple</strong> → <strong>My Reservations</strong> and find the family name. Check the status of the specific ordinance you plan to share. Check <strong>Completed</strong> if you’re unsure whether the work was recorded.</p>
-            <p>Use the <strong>Legend</strong> to check whether the ordinance is available for others to reserve. If it’s available to request online or you’re unsure who holds the reservation, leave it out.</p>
-            <a href="https://articles.familysearch.org/hc/en-us/articles/41491430525083-What-do-the-different-temple-icons-and-statuses-mean" target="_blank" rel="noopener noreferrer">FamilySearch guide to ordinance statuses</a>
-          </div>
-        </details>
-      </div>
-    </div>
-  </div>
+  </section>
   <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><div id="name-fields">
   <div class="name-field-header">
     <label for="deceased" id="sharing-names-label">Fictional Family Names</label>
