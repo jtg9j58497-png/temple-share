@@ -940,7 +940,7 @@ function openPhoneAlert() {
   alertUrl.searchParams.delete('item');
   history.replaceState(history.state, '', alertUrl);
   if (destination === 'messages') alertChat = alertItem;
-  go(destination, destination === 'activity' ? alertItem : null);
+  go(destination);
   if (destination === 'trade') $('trade-review').click();
 }
 const email=()=>$('email').value.trim(), pass=()=>$('password').value;
