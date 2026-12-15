@@ -4,12 +4,41 @@ function setupTemplePhoneAlerts(db, currentUser) {
   const save = document.getElementById('phone-alert-save');
   const stop = document.getElementById('phone-alert-stop');
   const options = [...controls.querySelectorAll('input')];
-  const supported = window.isSecureContext && 'serviceWorker' in navigator &&
-    'PushManager' in window && 'Notification' in window;
-  const registration = 'serviceWorker' in navigator
-    ? navigator.serviceWorker.register('./phone-alert-worker.js').catch(() => null)
-    : Promise.resolve(null);
-  let state, revision = 0;
+  const serviceWorkers = window.isSecureContext ? navigator.serviceWorker : null;
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const openedFromHomeScreen = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const needsHomeScreen = appleMobile && !openedFromHomeScreen;
+  const registrationUrl = new URL('./phone-alert-worker.js', location.href);
+  let state, revision = 0, retry = false;
+
+  if (serviceWorkers && !needsHomeScreen) {
+    serviceWorkers.register(registrationUrl).catch(() => {});
+  }
+
+  async function withSetupTimeout(promise) {
+    let timer;
+    try {
+      return await Promise.race([promise, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error('Notification setup timed out')), 12000);
+      })]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function prepareSettings() {
+    const registration = await serviceWorkers.register(registrationUrl);
+    const worker = registration.active ? registration : await serviceWorkers.ready;
+    const manager = worker.pushManager;
+    if (!manager) return null;
+    const subscription = await manager.getSubscription();
+    const result = requireData(await db.rpc('get_temple_phone_alert_settings', {
+      p_endpoint: subscription?.endpoint ?? null,
+    }));
+    if (!result.public_key) throw Error('Phone alert key unavailable');
+    return {manager, subscription, result};
+  }
 
   function requireData(result) {
     if (result.error) throw result.error;
@@ -25,38 +54,52 @@ function setupTemplePhoneAlerts(db, currentUser) {
     const version = ++revision;
     const uid = currentUser();
     state = null;
+    retry = false;
     save.disabled = true;
+    save.textContent = 'Enable Phone Alerts';
     stop.hidden = true;
     for (const option of options) option.checked = true;
+    status.textContent = '';
     if (!uid) return;
-    if (!supported) {
-      status.textContent = 'On iPhone or iPad, add Temple Name Share to the Home Screen and open it from its icon to enable alerts. On other devices, open it in a browser that supports web push.';
+    if (needsHomeScreen) {
+      status.textContent = 'To enable alerts on iPhone or iPad, open Temple Name Share from its Home Screen icon with Open as Web App turned on.';
+      return;
+    }
+    if (!serviceWorkers) {
+      status.textContent = 'Phone alerts are unavailable in this browser.';
       return;
     }
     status.textContent = 'Checking phone alerts…';
     try {
-      if (!await registration) throw Error('Registration unavailable');
-      const worker = await navigator.serviceWorker.ready;
-      const subscription = await worker.pushManager.getSubscription();
-      const result = requireData(await db.rpc('get_temple_phone_alert_settings', {
-        p_endpoint: subscription?.endpoint ?? null,
-      }));
+      const setup = await withSetupTimeout(prepareSettings());
       if (version !== revision || uid !== currentUser()) return;
-      if (!result.public_key) throw Error('Phone alerts unavailable');
+      if (!setup) {
+        status.textContent = 'This browser does not support phone alerts. If you’re using an iPhone or iPad, update iOS or iPadOS and open the app from its Home Screen icon.';
+        return;
+      }
+      const {manager, subscription, result} = setup;
       if (result.events) {
         for (const option of options) option.checked = result.events.includes(option.value);
       }
-      state = {worker, subscription, key: keyBytes(result.public_key), uid};
+      state = {manager, subscription, key: keyBytes(result.public_key), uid};
       stop.hidden = !result.events;
       save.textContent = result.events ? 'Save Alert Preferences' : 'Enable Phone Alerts';
       save.disabled = false;
       status.textContent = result.events ? 'Phone alerts are enabled on this device.' : '';
     } catch {
-      if (version === revision) status.textContent = 'Phone alerts could not load. Reopen Settings to try again.';
+      if (version !== revision || uid !== currentUser()) return;
+      retry = true;
+      save.textContent = 'Retry Phone Alert Setup';
+      save.disabled = false;
+      status.textContent = 'Phone alert setup could not connect. Tap Retry Phone Alert Setup to try again.';
     }
   }
 
   save.onclick = async () => {
+    if (retry) {
+      await load();
+      return;
+    }
     const selected = options.filter(option => option.checked).map(option => option.value);
     const current = state;
     if (!current || current.uid !== currentUser()) return;
@@ -67,7 +110,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
     save.disabled = stop.disabled = true;
     try {
       // Call subscribe directly from the button gesture on iPhone and iPad.
-      const subscription = current.subscription || await current.worker.pushManager.subscribe({
+      const subscription = current.subscription || await current.manager.subscribe({
         userVisibleOnly: true, applicationServerKey: current.key,
       });
       if (current.uid !== currentUser()) {
@@ -79,18 +122,19 @@ function setupTemplePhoneAlerts(db, currentUser) {
       }));
       await load();
     } catch {
-      status.textContent = Notification.permission === 'denied'
+      status.textContent = globalThis.Notification?.permission === 'denied'
         ? 'Notifications are blocked on this device. Allow them in your browser or device settings.'
         : 'Phone alerts could not be saved. Try again.';
     } finally {
-      save.disabled = !state;
+      save.disabled = !state && !retry;
       stop.disabled = false;
     }
   };
 
   async function disable() {
-    const worker = await registration;
-    const subscription = await worker?.pushManager?.getSubscription();
+    if (!serviceWorkers) return;
+    const worker = await withSetupTimeout(serviceWorkers.getRegistration(registrationUrl));
+    const subscription = await withSetupTimeout(worker?.pushManager?.getSubscription());
     if (!subscription) return;
     const removed = await subscription.unsubscribe().catch(() => false);
     try {
@@ -109,7 +153,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
     } catch {
       status.textContent = 'Phone alerts could not be turned off. Try again.';
     } finally {
-      save.disabled = !state;
+      save.disabled = !state && !retry;
       stop.disabled = false;
     }
   };
