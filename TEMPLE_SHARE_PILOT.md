@@ -9,6 +9,12 @@ Begin with one ward and three to five invited people, including a ward administr
 3. Disable public registration in hosted Auth. Remove registration from the pilot pages and keep sign-in and password recovery available. Restrict email links to the pilot site’s exact URLs and provide a first-password setup path for invited members. Verify direct signup is denied as well as checking the visible page. [Supabase Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) · [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
 4. Configure a sender that can reach an ordinary pilot participant. Supabase’s default SMTP serves project-team addresses. A successful reset to an existing test inbox is therefore insufficient evidence that pilot participants can receive emails. Verify invitation delivery and a complete reset with an authorized rehearsal inbox before sending participant invitations. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
+## Enable phone alerts
+
+Apply the phone-alerts migration and deploy the `send-temple-phone-alerts` Edge Function. Generate a VAPID key pair and a separate random 32-byte worker token in hexadecimal. In Supabase Vault, store the values as `temple_phone_alert_public_key`, `temple_phone_alert_private_key`, and `temple_phone_alert_worker`. Set `temple_phone_alert_worker_url` to the deployed function URL and schedule `select temple_private.run_phone_alert_worker();` every minute using Supabase Cron. Keep the VAPID private key and the token in Vault. Retain the same VAPID key pair across routine releases so installed devices can keep using their subscriptions.
+
+On an iPhone, add the pilot site to the Home Screen, launch it from its icon, sign in, and enable **Phone Alerts** in Settings. Check notifications with the web app in the background using a fictional share, trade, and chat.
+
 ## Build and configure the pilot pages
 
 Run the builder from a clean checkout. Pass only the pilot project's publishable key and the final HTTPS directory URL. The public prototype files remain separate.

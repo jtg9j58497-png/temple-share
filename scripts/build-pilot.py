@@ -21,7 +21,7 @@ def remove_one(source, pattern):
     return revised
 
 
-def pilot_page(source, base_url, *, shared_backend=False):
+def pilot_auth_page(source, base_url):
     source = remove_one(source, r'<button id="signup"[^>]*>Create account</button>')
     source = remove_one(source, r"^\$\('signup'\)\.onclick=.*\n")
     source = replace_one(source, "const redirect='https://jtg9j58497-png.github.io/temple-share/';",
@@ -30,15 +30,6 @@ def pilot_page(source, base_url, *, shared_backend=False):
                        '<script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=4"></script>')
     source = replace_one(source, 'href="./temple-share-theme.css?v=horizontal-logo"', 'href="../temple-share-theme.css?v=horizontal-logo"')
     source = replace_one(source, 'src="./temple-name-share-logo-horizontal.webp', 'src="../temple-name-share-logo-horizontal.webp')
-    if shared_backend:
-        source, count = re.subn(
-            r"^const \[backendUrl, backendKey\] = \['[^']+', '[^']+'\];$",
-            "const [backendUrl, backendKey] = [pilotConfig.url, pilotConfig.key];",
-            source, flags=re.MULTILINE,
-        )
-        if count != 1:
-            raise ValueError("Expected one prototype backend configuration")
-        return source
     source = remove_one(source, r"^const db=createTempleShareClient\('[^']+','[^']+'\);\n")
     return replace_one(source, f"const redirect={json.dumps(base_url)};",
                        f"const redirect={json.dumps(base_url)};\n"
@@ -65,24 +56,11 @@ def main():
         parser.error("Use an HTTPS directory URL without credentials, a query, or a fragment.")
 
     root = Path(__file__).resolve().parents[1]
-    connected = pilot_page((root / "connected-test.html").read_text(encoding="utf-8"), base_url, shared_backend=True)
-    connected = replace_one(connected, "Temple Name Share — Connected Test", "Temple Name Share — Fictional Pilot")
-    connected = replace_one(
-        connected,
-        'Connected test only. Use fictional names and PDF cards. <a href="./">Original prototype</a>',
-        "Invite-only pilot. Use fictional names and PDF cards only.",
-    )
-    connected = replace_one(connected, "Fictional names and PDF cards only in this prototype.",
-                            "Use fictional family names and PDF cards only for this pilot.")
-    connected = replace_one(connected, "Fictional FamilySearch and PDF card tests only. No real names or cards.",
-                            "Use fictional family names and PDF cards only for this pilot.")
-    connected = replace_one(
-        connected,
-        "<p>Sign in with your Temple Name Share account. Temple Name Share operates independently of FamilySearch.</p>",
-        "<p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p>"
-        "<p>Temple Name Share operates independently of FamilySearch.</p>",
-    )
-    auth = pilot_page((root / "auth-test.html").read_text(encoding="utf-8"), base_url)
+    pilot = root / "pilot"
+    connected = replace_one((pilot / "connected-test.html").read_text(encoding="utf-8"),
+                            'const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";',
+                            f"const redirect={json.dumps(base_url)};")
+    auth = pilot_auth_page((root / "auth-test.html").read_text(encoding="utf-8"), base_url)
     auth = replace_one(auth, "Temple Name Share — Authentication Test", "Temple Name Share — Account Access")
     auth = replace_one(auth, '<p><strong>Authentication test only.</strong> Use fictional profile information '
                        'and an email inbox you control. No ordinance information.</p>',
@@ -100,6 +78,9 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     for name, source in pages.items():
         (args.output / name).write_text(source, encoding="utf-8")
+    for name in ("manifest.webmanifest", "app-icon-192.png", "app-icon-512.png",
+                 "phone-alert-worker.js", "phone-alerts.js"):
+        (args.output / name).write_bytes((pilot / name).read_bytes())
 
 
 if __name__ == "__main__":

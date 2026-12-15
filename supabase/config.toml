@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.expire-temple-pdfs]
 verify_jwt = false
+
+[functions.send-temple-phone-alerts]
+verify_jwt = false
