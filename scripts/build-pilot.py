@@ -78,7 +78,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     for name, source in pages.items():
         (args.output / name).write_text(source, encoding="utf-8")
-    for name in ("manifest.webmanifest", "app-icon-192.png", "app-icon-512.png",
+    for name in ("manifest.webmanifest", "apple-touch-icon.png", "app-icon-192.png", "app-icon-512.png",
                  "phone-alert-worker.js", "phone-alerts.js"):
         (args.output / name).write_bytes((pilot / name).read_bytes())
 
