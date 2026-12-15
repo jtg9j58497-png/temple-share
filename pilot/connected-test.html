@@ -1180,11 +1180,12 @@ function updateSharingAccess(wards, memberships) {
   const verifiedWards = new Set(memberships.filter(m => m.status === 'verified').map(m => m.ward_id));
   const select = $('publishward');
   const previous = select.value;
-  select.replaceChildren(new Option('Select verified ward', ''), ...wards
-    .filter(ward => verifiedWards.has(ward.ward_id))
+  const availableWards = wards.filter(ward => verifiedWards.has(ward.ward_id));
+  select.replaceChildren(new Option('Select verified ward', ''), ...availableWards
     .map(ward => new Option(ward.ward_name + ' — ' + ward.stake_name, ward.ward_id)));
-  if (previous && verifiedWards.has(previous)) select.value = previous;
-  else if (select.options.length === 2) select.selectedIndex = 1;
+  if (availableWards.length === 1) select.value = availableWards[0].ward_id;
+  else if (availableWards.some(ward => ward.ward_id === previous)) select.value = previous;
+  updateShareButtons();
 
   let message = '';
   if (!verifiedWards.size) {
@@ -2065,15 +2066,21 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
   });
   updateDuplicateWarning();
   $('publish').textContent = frozen ? (busy ? 'Sharing…' : 'Retry Sharing') : 'Share Name Cards';
-  $('publish').disabled = busy || rejectedPdf !== null;
   $('addgroup').hidden = frozen || $('method').value !== 'card';
   $('addgroup').textContent = editing !== null
     ? 'Save changes'
     : $('method').value === 'card' ? 'Add another card' : '+ Add Names for a Different Ordinance';
-  for (const id of ['addgroup','deceased','publishward','otype','scope','method','pdf','card-relationship']) {
+  for (const id of ['deceased','publishward','otype','scope','method','pdf','card-relationship']) {
     $(id).disabled = frozen || busy;
   }
+  updateShareButtons();
   syncNumberedNames();
+}
+
+function updateShareButtons() {
+  const hasWard = Boolean($('publishward').value);
+  $('addgroup').disabled = busy || frozen || !hasWard;
+  $('publish').disabled = busy || rejectedPdf !== null || (!frozen && !hasWard);
 }
 
 function appendCardDate(box, label, timestamp) {
@@ -3067,6 +3074,7 @@ $('listrefresh').onclick=()=>run(() => {
   if (page === 'share' || page === 'serve') loadSharingAccess();
   return loadOrdinances(true);
 });
+$('publishward').addEventListener('change', updateShareButtons);
 $('otype').addEventListener('change', updateDuplicateWarning);
 syncNumberedNames();
 applyPage();
