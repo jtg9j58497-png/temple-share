@@ -55,9 +55,10 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: stretch;
-  width: 100%;
-  max-width: 80rem;
-  gap: .4rem;
+  width: 90%;
+  max-width: 72rem;
+  gap: .42rem;
+  margin-inline: auto;
 }
 .ts-navigation nav:has(#chat-alert-button[hidden]) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ts-navigation nav button.navbtn {
@@ -102,7 +103,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   .ts-navigation nav, .ts-navigation nav:has(#chat-alert-button[hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 34rem) {
-  .ts-navigation nav { gap: .25rem; }
+  .ts-navigation nav { width: 100%; gap: .2625rem; }
   .ts-navigation nav button.navbtn { font-size: .94rem; min-height: 4.5rem; }
 }
 @media (forced-colors: active) {
