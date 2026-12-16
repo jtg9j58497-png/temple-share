@@ -62,17 +62,17 @@ header.ts-navigation { justify-content: center; padding: .6rem clamp(.5rem, 1vw,
 .ts-navigation nav:has(#chat-alert-button[hidden]) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ts-navigation nav button.navbtn {
   display: grid;
-  grid-template-rows: 1.65rem 1fr;
+  grid-template-rows: 2.35rem 1fr;
   justify-items: center;
   align-items: center;
-  gap: .25rem;
+  gap: 0;
   position: relative;
   min-width: 0;
-  min-height: 4.8rem;
-  padding: .45rem .25rem;
+  min-height: 5rem;
+  padding: 0 .25rem;
   border: 1px solid #b2c1cd;
   border-radius: .4rem;
-  background: #f0f4f8;
+  background: linear-gradient(105deg, #294a5c, var(--blue)) top / 100% 2.35rem no-repeat padding-box, #edf3fa;
   color: var(--ink);
   font-family: Arial, var(--sans);
   font-size: 1.05rem;
@@ -84,18 +84,16 @@ header.ts-navigation { justify-content: center; padding: .6rem clamp(.5rem, 1vw,
 }
 .ts-navigation nav button.navbtn[aria-current="page"] {
   border: 2.4px solid transparent;
-  padding: calc(.45rem - 1.4px) calc(.25rem - 1.4px);
-  background: linear-gradient(105deg, #d3e0ee, #e6eef6) padding-box, var(--gold-frame) border-box;
+  padding: 0 calc(.25rem - 1px);
+  grid-template-rows: calc(2.35rem - 1px) 1fr;
+  background: linear-gradient(105deg, #294a5c, var(--blue)) top / 100% calc(2.35rem - 1px) no-repeat padding-box, linear-gradient(105deg, #d3e0ee, #e6eef6) padding-box, var(--gold-frame) border-box;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ts-navigation nav button.navbtn:not([aria-current="page"]):hover { background: #e5edf5; border-color: #8099a8; }
+  .ts-navigation nav button.navbtn:not([aria-current="page"]):hover { background-color: #e1eaf4; border-color: #8099a8; }
 }
-/* Align every navigation label's first line, including labels that wrap. */
-.ts-nav-label { grid-row: 2; align-self: start; max-width: 100%; overflow-wrap: break-word; }
-.ts-nav-icon { grid-row: 1; align-self: center; justify-self: center; display: inline-grid; place-items: center; flex: none; color: var(--blue-deep); font-size: 1.48rem; font-weight: 700; line-height: 1; }
-.ts-nav-icon--share { color: #795529; }
-.ts-nav-icon--serve { color: #34586a; }
-.ts-nav-icon--trade { color: #48634b; }
+/* Center the full label in the pale lower section. */
+.ts-nav-label { grid-row: 2; align-self: center; max-width: 100%; padding-block: .3rem; overflow-wrap: break-word; }
+.ts-nav-icon { grid-row: 1; align-self: center; justify-self: center; display: inline-grid; place-items: center; flex: none; color: #fff; font-size: 1.48rem; font-weight: 700; line-height: 1; }
 .ts-nav-icon--chat { position: relative; width: 1.2rem; height: .91rem; border: 1.5px solid currentColor; border-radius: .25rem; }
 .ts-nav-icon--chat::after { content: ""; position: absolute; left: .16rem; bottom: -.27rem; width: .28rem; height: .29rem; border-left: 1.5px solid currentColor; transform: skewY(-35deg); }
 .ts-navigation .trade-request-count { position: absolute; top: .18rem; right: .18rem; margin: 0; padding: .1rem .32rem; font-size: .78rem; line-height: 1.1; }
@@ -105,10 +103,11 @@ header.ts-navigation { justify-content: center; padding: .6rem clamp(.5rem, 1vw,
 }
 @media (max-width: 34rem) {
   .ts-navigation nav { gap: .25rem; }
-  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: 4.6rem; }
+  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: 5rem; }
 }
 @media (forced-colors: active) {
   .ts-navigation nav button.navbtn { border-color: ButtonText; }
+  .ts-nav-icon { color: ButtonText; }
   .ts-navigation nav button.navbtn[aria-current="page"] { border-color: Highlight; }
 }
 .ts-guide > .ts-guide-sections {
