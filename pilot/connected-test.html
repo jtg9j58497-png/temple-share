@@ -219,7 +219,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   text-align: center;
 }
 #workflow-list-header:is(.shared-list-header, .serve-list-header),
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   margin-bottom: .8rem;
   padding: clamp(.8rem, 2vw, 1.25rem) clamp(.9rem, 2.5vw, 1.5rem);
   border: 2px solid transparent;
@@ -228,13 +228,13 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
 }
 #workflow-list-header:is(.shared-list-header, .serve-list-header) h2,
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   margin: 0;
   text-align: center;
   font-size: clamp(1.9rem, 3vw, 2.75rem);
   line-height: 1.15;
 }
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   margin-bottom: .8rem;
 }
 #trade-results-heading > h2.standard-panel-title {
@@ -544,7 +544,7 @@ body{font-family:Arial,sans-serif}
   line-height: 1.25;
 }
 #membership #pending-membership-title,
-#ward-administration > h3 {
+#ward-administration > h4 {
   margin: 1.35rem 0 .55rem;
   padding-top: 1rem;
   border-top: 1px solid #d4dfe3;
@@ -585,6 +585,7 @@ body{font-family:Arial,sans-serif}
   gap: 1.25rem;
   margin: 20px 0;
 }
+#settings-layout > h2.standard-panel-title { grid-column: 1 / -1; margin: 0; }
 #settings-layout > .panel { min-width: 0; margin: 0; }
 #settings-layout > .profile-settings-grid { grid-column: 1 / -1; margin: 0; }
 @media (min-width: 58rem) {
@@ -635,13 +636,14 @@ body{font-family:Arial,sans-serif}
 }
 @media (forced-colors: active) {
   #workflow-list-header:is(.shared-list-header, .serve-list-header),
-  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title,
+  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title,
   #settings-layout .profile-settings-grid > section { border-color: CanvasText; }
 }
-#settings-layout .profile-settings-grid > section > h3 {
+#settings-layout .settings-section-title {
   font: 700 clamp(1.5rem, 2.2vw, 1.85rem)/1.2 var(--serif);
-  margin: 0 0 .55rem;
+  margin: 0 0 1rem;
   color: var(--ink);
+  text-align: center;
 }
 #settings-layout .profile-settings-grid > section > p {
   margin: .45rem 0 .85rem;
@@ -927,7 +929,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
         </section>
       </div>
     </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><div id="settings-layout" hidden>
-<section class="panel" id="profile" hidden><h2 id="settings-title" class="standard-panel-title" tabindex="-1">My Profile</h2><div class="profile-account-form"><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
+<h2 id="settings-title" class="standard-panel-title" tabindex="-1">Settings</h2>
+<section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
 <summary>Change Email Address</summary>
 <form id="change-email-form">
 <p class="hint">For security, enter your current password. Follow the confirmation links sent by the sign-in service before using your new email.</p>
@@ -947,10 +950,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details>
 </div>
 </section>
-<section class="panel" id="membership" hidden><h2 id="membership-title" class="standard-panel-title" tabindex="-1">Ward Membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section>
+<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h4 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h4><div id="pending"></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section>
 <div class="profile-settings-grid">
 <section id="phone-alerts" aria-labelledby="phone-alerts-title">
-<h3 id="phone-alerts-title">Phone Alerts</h3>
+<h3 id="phone-alerts-title" class="settings-section-title">Phone Alerts</h3>
 <p>Choose what to hear about on this device.</p>
 <p><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p>
 <fieldset><legend>Send me an alert when</legend>
@@ -965,7 +968,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <p id="phone-alert-status" role="status"></p>
 </section>
 <section id="passkey-settings" aria-labelledby="passkey-settings-title" hidden>
-<h3 id="passkey-settings-title">Passkeys</h3>
+<h3 id="passkey-settings-title" class="settings-section-title">Passkeys</h3>
 <p>Use your device’s face, fingerprint, or screen lock to sign in.</p>
 <button id="add-passkey" type="button" class="secondary">Add a passkey</button>
 <div id="passkey-list"></div>
