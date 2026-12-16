@@ -196,7 +196,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --gold-frame: linear-gradient(132deg, #8d6030, #dfb56b 14%, #f9e1a1 23%, #b48640 38%, #e7c27e 64%, #976730 85%, #dfb56b);
   --blue: #3e667a;
   --blue-deep: #284b5f;
-  --field-tint: color-mix(in srgb, var(--blue-deep) 14%, white);
+  --field-tint: #edf3fa;
+  --field-border: #b2becb;
+  --heading-tint: #d3e0ee;
+  --heading-tint-end: #eaf1f8;
+  --settings-tint: #e7edf5;
   --serif: Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --navy: var(--ink);
@@ -251,8 +255,8 @@ input:is([type="text"], [type="email"], [type="password"], [type="search"],
   [type="url"], [type="tel"], [type="number"]),
 select,
 textarea {
-  background-color: #e1e6e9;
   background-color: var(--field-tint);
+  border-color: var(--field-border);
 }
 .panel, .cardline { border-color: var(--line); box-shadow: 0 5px 16px #172e3e09; }
 footer { background: var(--paper); }
