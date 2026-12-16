@@ -470,6 +470,13 @@ body{font-family:Arial,sans-serif}
 .ts-home .ts-why-content { margin: .55rem auto 0; padding: clamp(1.1rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; text-align: left; line-height: 1.6; }
 .ts-home .ts-why-content p { margin: 0 0 1rem; }
 .ts-home .ts-why-content p:last-child { margin-bottom: 0; }
+@media (min-width: 40.01rem) {
+  .ts-home .ts-why-content { padding-block: clamp(.8rem, 2.2vw, 1.45rem); }
+  .ts-home .ts-why-content p { margin-bottom: .8rem; }
+  .ts-home .ts-why-content p:last-child { margin-bottom: 0; }
+  .ts-home #quick-help .ts-guide-section { padding-block: clamp(.75rem, 1.85vw, 1.1rem); }
+  .ts-home #quick-help .ts-guide-section p + p { margin-top: .5rem; }
+}
 @media (max-width: 40rem) {
   .ts-home .ts-why, .ts-home #quick-help { margin-inline: -.45rem; }
   .ts-home .ts-why-content { width: 100%; max-width: none; padding: .55rem .75rem; }
