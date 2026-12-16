@@ -420,7 +420,10 @@ body{font-family:Arial,sans-serif}
 .ts-hero .ts-hero-quote a:focus-visible { outline: 2px solid #f5d1a1; outline-offset: 4px; }
 .ts-home .ts-workspace { --why-gap: calc((clamp(2.2rem, 5vw, 4.25rem) + 1.15rem) / 2); padding-bottom: var(--why-gap); }
 .ts-home .ts-why { margin: var(--why-gap) auto 0; max-width: 45rem; border: 0; background: transparent; padding: 0; text-align: center; }
-.ts-home .ts-why > summary { display: inline-block; min-height: 44px; padding: .7rem .5rem; color: var(--blue-deep); font-size: 1.05rem; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; list-style: none; border-radius: .5rem; }
+.ts-home :is(.ts-why, .ts-guide) > summary { --button-fill: var(--blue); display: flex; align-items: center; justify-content: center; gap: 1rem; width: min(100%, 19rem); min-height: 3rem; margin-inline: auto; padding: .62rem 1.05rem; border: 2px solid transparent; border-radius: .5rem; background: linear-gradient(var(--button-fill), var(--button-fill)) padding-box, var(--gold-frame) border-box; color: #fff; font-size: .92rem; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer; list-style: none; }
+.ts-home :is(.ts-why, .ts-guide) > summary:is(:hover,:focus-visible) { --button-fill: #203e51; color: #fff; }
+.ts-home :is(.ts-why, .ts-guide)[open] > summary { border-bottom: 2px solid transparent; }
+@media (forced-colors: active) { .ts-home :is(.ts-why, .ts-guide) > summary { border-color: ButtonText; } }
 .ts-home .ts-why > summary::-webkit-details-marker { display: none; }
 .ts-home #quick-help { padding-top: 17px; }
 #login .login-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
@@ -432,9 +435,9 @@ body{font-family:Arial,sans-serif}
 #login :is(#passkey-signin, .login-install-action) button.secondary:is(:hover,:focus-visible):not(:disabled) { --login-secondary-fill: #d9e1e3; }
 @media (forced-colors: active) { #login :is(#passkey-signin, .login-install-action) button.secondary { border-color: ButtonText; } }
 .ts-home .ts-purpose { padding-block: clamp(1.5rem, 2.6vw, 2.3rem); }
-.ts-home .ts-why > summary::after { content: " ▾"; display: inline-block; margin-left: .3rem; text-decoration: none; }
-.ts-home .ts-why[open] > summary::after { transform: rotate(180deg); }
-.ts-home .ts-why > summary:focus-visible { outline: 2px solid var(--blue-deep); outline-offset: 3px; border-radius: .3rem; }
+.ts-home :is(.ts-why, .ts-guide) > summary::after { content: ""; display: block; flex: 0 0 .65rem; width: .65rem; height: .65rem; margin: 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
+.ts-home :is(.ts-why, .ts-guide)[open] > summary::after { content: ""; transform: translateY(.15rem) rotate(225deg); }
+
 .ts-home .ts-why-content { margin: .55rem auto 0; padding: clamp(1.1rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; text-align: left; line-height: 1.6; }
 .ts-home .ts-why-content p { margin: 0 0 1rem; }
 .ts-home .ts-why-content p:last-child { margin-bottom: 0; }
