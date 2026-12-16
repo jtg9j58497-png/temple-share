@@ -726,10 +726,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
   <div class="trade-management-grid">
     <div class="trade-management-card">
-      <span class="trade-management-title">Cards I’ve Offered</span>
+      <span class="trade-management-title">Family Name Cards I’ve Offered</span>
       <span class="trade-management-description">Finish a draft or withdraw a card you’ve offered for trade.</span>
       <span id="trade-mine-section-summary" class="trade-management-empty" hidden>No offered cards or drafts yet.</span>
-      <button type="button" class="secondary" id="trade-mine-section-toggle" data-section-label="Offered Cards" disabled aria-expanded="false" aria-controls="trade-mine-section">View Offered Cards</button>
+      <button type="button" class="secondary" id="trade-mine-section-toggle" data-section-label="Offered Family Name Cards" disabled aria-expanded="false" aria-controls="trade-mine-section">View Offered Family Name Cards</button>
     </div>
     <div class="trade-management-card">
       <span class="trade-management-title">Trade Requests &amp; Accepted Trades</span>
@@ -739,7 +739,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     </div>
   </div>
   <section id="trade-mine-section" class="trade-management-results" hidden aria-labelledby="trade-mine-title">
-    <h4 id="trade-mine-title" tabindex="-1">Cards I’ve Offered</h4>
+    <h4 id="trade-mine-title" tabindex="-1">Family Name Cards I’ve Offered</h4>
     <p id="trade-mine-section-empty" hidden>You haven’t offered a card yet. Choose <strong>Create a Trade Offer</strong> to get started.</p>
     <div id="trade-mine" class="name-card-grid"></div>
   </section>
@@ -2949,7 +2949,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(account!==accountVersion)return;
         check(await db.rpc('propose_family_trade',{p_my_card_id:draftId,p_other_card_id:offer.id}));if(account!==accountVersion)return;
         await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';$('trade-status').textContent='✓ Trade request successfully sent.';}
-      }catch(error){if(account===accountVersion)feedback.textContent=(error.message||'Could not send request.')+(draftId?' Your saved card may be available under Cards I’ve Offered.':'');}
+      }catch(error){if(account===accountVersion)feedback.textContent=(error.message||'Could not send request.')+(draftId?' Your saved card may be available under Family Name Cards I’ve Offered.':'');}
       finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
     };
     box.append(addNew,form);
