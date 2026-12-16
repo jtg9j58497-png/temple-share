@@ -52,7 +52,7 @@
 /* Fine optical correction for the combined symbol and wordmark. */
 .ts-masthead .ts-logo { transform: translateX(var(--masthead-logo-offset)); }
 .ts-masthead .ts-logo img { width: clamp(12.5rem, 25vw, 18.5rem); }
-/* Keep the header tiles and the visible page content on identical edges. */
+/* Responsive width and gutters for the page content. */
 body {
   --page-max-width: 1080px;
   --page-inline-gutter: clamp(.75rem, 2vw, 20px);
@@ -69,13 +69,13 @@ body:has(#trade-panel:not([hidden]) .name-card-grid:not(:empty)) {
 }
 #main-content { max-width: var(--page-max-width); padding-inline: var(--page-inline-gutter); }
 /* Stacked icon-and-label navigation tiles, with one row on desktop. */
-header.ts-navigation { justify-content: center; padding: .54rem var(--page-inline-gutter); }
+header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw, 1.5rem); }
 .ts-navigation nav {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: stretch;
-  width: 100%;
-  max-width: calc(var(--page-max-width) - 2 * var(--page-inline-gutter));
+  width: 90%;
+  max-width: 72rem;
   gap: .42rem;
   margin-inline: auto;
 }
