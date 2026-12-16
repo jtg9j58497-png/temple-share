@@ -2709,7 +2709,19 @@ function colorOrdinance(element, type) {
   element.style.color = text;
   element.style.fontFamily = 'Arial, sans-serif';
   element.style.fontWeight = '500';
-  element.style.border = '1px solid ' + border;
+  // Keep type labels and options quiet; emphasize the selected ordinance's dropdown border.
+  const selectBorders = {
+    'Baptism and Confirmation': '#E2B600',
+    'Baptism': '#E2B600',
+    'Confirmation': '#F08024',
+    'Initiatory': '#E52D35',
+    'Endowment': '#8A4FD0',
+    'Sealing to Parents': '#247CE0',
+    'Sealing to Spouse': '#179B61'
+  };
+  element.style.border = element.tagName === 'SELECT'
+    ? '2px solid ' + (selectBorders[type] || border)
+    : '1px solid ' + border;
 }
 function syncNumberedNames(requestedCount, retainedTypes) {
   const root = $('numbered-names');
