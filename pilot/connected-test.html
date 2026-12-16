@@ -49,14 +49,30 @@
   padding: clamp(.65rem, 1.8vw, 1.1rem) clamp(1rem, 4vw, 2.5rem);
 }
 .ts-masthead .ts-logo img { width: clamp(12.5rem, 25vw, 18.5rem); }
+/* Keep the header tiles and the visible page content on identical edges. */
+body {
+  --page-max-width: 1080px;
+  --page-inline-gutter: clamp(.75rem, 2vw, 20px);
+}
+body:has(#main-content > .ts-home:not([hidden])),
+body:has(#workflow:not([hidden]) #ordinances:not([hidden])),
+body:has(#workflow:not([hidden]) #serve-filters:not([hidden])),
+body:has(#workflow:not([hidden]) #shareform:not([hidden]) #batchlist:not(:empty)),
+body:has(#trade-panel:not([hidden]) .name-card-grid:not(:empty)) {
+  --page-max-width: 81rem;
+}
+@media (min-width: 58rem) {
+  body:has(#settings-layout:not([hidden])) { --page-max-width: 81rem; }
+}
+#main-content { max-width: var(--page-max-width); padding-inline: var(--page-inline-gutter); }
 /* Stacked icon-and-label navigation tiles, with one row on desktop. */
-header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw, 1.5rem); }
+header.ts-navigation { justify-content: center; padding: .54rem var(--page-inline-gutter); }
 .ts-navigation nav {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: stretch;
-  width: 90%;
-  max-width: 72rem;
+  width: 100%;
+  max-width: calc(var(--page-max-width) - 2 * var(--page-inline-gutter));
   gap: .42rem;
   margin-inline: auto;
 }
