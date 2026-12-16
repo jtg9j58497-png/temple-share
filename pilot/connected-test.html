@@ -166,15 +166,29 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   width: 100%;
 }
 #serve-search-toggle {
-  margin-top: .8rem;
-  padding: .3rem 0;
-  border: 0;
-  background: transparent;
+  --search-fill: #f2f5f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 3rem;
+  margin: 1.5rem auto .5rem;
+  padding: .62rem 1.05rem;
+  border: 2px solid transparent;
+  border-radius: .5rem;
+  background: linear-gradient(var(--search-fill), var(--search-fill)) padding-box, var(--gold-frame) border-box;
   color: var(--blue-deep);
-  font-size: .9rem;
-  text-decoration: underline;
-  text-underline-offset: .16em;
+  font-size: .92rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
 }
+#serve-search-toggle:is(:hover,:focus-visible):not(:disabled) { --search-fill: #e5edf0; }
+#serve-search-toggle::after { content: ""; flex: 0 0 .65rem; width: .65rem; height: .65rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
+#serve-search-toggle[aria-expanded="true"]::after { transform: translateY(.15rem) rotate(225deg); }
+@media (forced-colors: active) { #serve-search-toggle { border-color: ButtonText; } }
 #serve-search-fields { margin-top: .75rem; }
 .serve-browse-heading {
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
