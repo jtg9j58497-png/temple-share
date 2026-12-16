@@ -519,6 +519,7 @@ body{font-family:Arial,sans-serif}
 .ts-hero .ts-hero-quote a:focus-visible { outline: 2px solid #f5d1a1; outline-offset: 4px; }
 .ts-home .ts-workspace { --why-gap: calc((clamp(2.2rem, 5vw, 4.25rem) + 1.15rem) / 2); padding-bottom: var(--why-gap); }
 .ts-home .ts-why { margin: var(--why-gap) auto 0; max-width: 45rem; border: 0; background: transparent; padding: 0; text-align: center; }
+.ts-info-emphasis { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
 .ts-home :is(.ts-why, .ts-guide) > summary { --button-fill: #f2f5f6; display: flex; align-items: center; justify-content: center; gap: 1rem; width: min(100%, 19rem); min-height: 3rem; margin-inline: auto; padding: .62rem 1.05rem; border: 2px solid transparent; border-radius: .5rem; background: linear-gradient(var(--button-fill), var(--button-fill)) padding-box, var(--gold-frame) border-box; color: var(--blue-deep); font-size: .92rem; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer; list-style: none; }
 .ts-home :is(.ts-why, .ts-guide) > summary:is(:hover,:focus-visible) { --button-fill: #e5edf0; color: var(--blue-deep); }
 .ts-home :is(.ts-why, .ts-guide)[open] > summary { border-bottom: 2px solid transparent; }
@@ -913,7 +914,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
       </article>
     </div>
     <details class="ts-why" id="why-temple-name-share">
-      <summary>WHY Temple Name Share?</summary>
+      <summary><span><span class="ts-info-emphasis">WHY</span> Temple Name Share?</span></summary>
       <div class="ts-why-content">
         <p>Many of us have more family names than we can complete on our own. Others face challenges that limit temple attendance — health, disability, financial circumstances, distance, limited time, or not having someone to help with ordinances for the opposite gender.</p>
         <p class="ts-why-emphasis"><strong>We need not do this sacred work alone.</strong></p>
@@ -932,7 +933,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     <span class="muted"><em>Inspired by the spirit of Temple credenzas of years past.</em></span>
   </section>
     <details class="ts-guide" id="quick-help">
-      <summary class="primary">HOW Temple Name Share Works</summary>
+      <summary class="primary"><span><span class="ts-info-emphasis">HOW</span> Temple Name Share Works</span></summary>
       <div class="ts-guide-sections">
         <section class="ts-guide-section">
           <h2>Join Your Ward</h2>
