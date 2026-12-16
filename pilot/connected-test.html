@@ -67,7 +67,14 @@ body:has(#trade-panel:not([hidden]) .name-card-grid:not(:empty)) {
 @media (min-width: 58rem) {
   body:has(#settings-layout:not([hidden])) { --page-max-width: 81rem; }
 }
-#main-content { max-width: var(--page-max-width); padding-inline: var(--page-inline-gutter); }
+#main-content {
+  max-width: var(--page-max-width);
+  padding-inline: var(--page-inline-gutter);
+  padding-block-start: clamp(1rem, 2vw, 1.75rem);
+}
+/* Give each page a consistent, compact gap beneath navigation. */
+#main-content > :nth-child(1 of :not([hidden])) { margin-block-start: 0; }
+#main-content > .ts-home > .ts-hero:first-child { margin-block-start: 0; }
 /* Stacked icon-and-label navigation tiles, with one row on desktop. */
 header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw, 1.5rem); }
 .ts-navigation nav {
