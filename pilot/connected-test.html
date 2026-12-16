@@ -34,7 +34,7 @@
 .ts-masthead {
   --masthead-sun-radius: clamp(6.9rem, 13.8vw, 10.21rem);
   background:
-    radial-gradient(circle at center, #fff var(--masthead-sun-radius), transparent calc(var(--masthead-sun-radius) + .5px)),
+    radial-gradient(circle at center, #fff calc(var(--masthead-sun-radius) * .94), rgba(255, 255, 255, .65) calc(var(--masthead-sun-radius) * 1.06), transparent calc(var(--masthead-sun-radius) * 1.27)),
     repeating-conic-gradient(from -3deg at center, #fff 0deg 6deg, transparent 6deg 12deg),
     radial-gradient(ellipse at center, #f8f0e3, transparent 72%),
     var(--paper);
