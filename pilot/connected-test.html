@@ -218,8 +218,8 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 #workflow-list-header.serve-list-header {
   text-align: center;
 }
-#workflow-list-header.shared-list-header,
-:is(.panel, #trade-results-heading) > h2.standard-panel-title {
+#workflow-list-header:is(.shared-list-header, .serve-list-header),
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title {
   margin-bottom: .8rem;
   padding: clamp(.8rem, 2vw, 1.25rem) clamp(.9rem, 2.5vw, 1.5rem);
   border: 2px solid transparent;
@@ -227,14 +227,14 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
   background: linear-gradient(105deg, var(--heading-tint, #d3e0ee), var(--heading-tint-end, #eaf1f8)) padding-box, var(--gold-frame) border-box;
   box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
 }
-#workflow-list-header.shared-list-header h2,
-:is(.panel, #trade-results-heading) > h2.standard-panel-title {
+#workflow-list-header:is(.shared-list-header, .serve-list-header) h2,
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title {
   margin: 0;
   text-align: center;
   font-size: clamp(1.9rem, 3vw, 2.75rem);
   line-height: 1.15;
 }
-:is(.panel, #trade-results-heading) > h2.standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title {
   margin-bottom: .8rem;
 }
 #trade-results-heading > h2.standard-panel-title {
@@ -633,8 +633,8 @@ body{font-family:Arial,sans-serif}
   padding: clamp(.9rem, 2vw, 1.25rem);
 }
 @media (forced-colors: active) {
-  #workflow-list-header.shared-list-header,
-  :is(.panel, #trade-results-heading) > h2.standard-panel-title,
+  #workflow-list-header:is(.shared-list-header, .serve-list-header),
+  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform) > h2.standard-panel-title,
   #settings-layout .profile-settings-grid > section { border-color: CanvasText; }
 }
 #settings-layout .profile-settings-grid > section > h3 {
@@ -973,7 +973,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </div>
 </div><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel" id="site-status"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <div class="trade-page-heading">
-  <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
+  <h2 id="trade-title" class="standard-panel-title" tabindex="-1">Family Name Trade</h2>
   <p>Need someone of the opposite gender to perform a Temple ordinance?<br><span class="trade-page-invitation">Exchange family name cards with another member.</span></p>
   <details class="trade-instructions share-help"><summary>How a Trade Works</summary>
 <ol class="trade-steps">
@@ -1044,7 +1044,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </section>
 </section>
 </section><section class="panel" id="workflow" hidden><div id="shareform">
-  <h2 id="share-title" tabindex="-1">Share Family Names</h2>
+  <h2 id="share-title" class="standard-panel-title" tabindex="-1">Share Family Names</h2>
   <section class="share-instructions" aria-labelledby="share-instructions-title">
     <h3 id="share-instructions-title">Instructions</h3>
     <p>Use fictional family names and PDF cards only for this pilot. Eligible volunteers can see your profile name on cards you share. Add your name in Settings so they can find you.</p>
