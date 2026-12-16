@@ -470,6 +470,13 @@ body{font-family:Arial,sans-serif}
 .ts-home .ts-why-content { margin: .55rem auto 0; padding: clamp(1.1rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; text-align: left; line-height: 1.6; }
 .ts-home .ts-why-content p { margin: 0 0 1rem; }
 .ts-home .ts-why-content p:last-child { margin-bottom: 0; }
+@media (max-width: 40rem) {
+  .ts-home .ts-why, .ts-home #quick-help { margin-inline: -.45rem; }
+  .ts-home .ts-why-content { width: 100%; max-width: none; padding: .9rem .75rem; }
+  .ts-home #quick-help > .ts-guide-sections { width: 100%; max-width: none; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .ts-home #quick-help .ts-guide-section { padding: .9rem .75rem; }
+  .ts-home .ts-why-quote { padding-inline: .15rem; }
+}
 .ts-home .ts-why-content .ts-why-emphasis { font: 700 clamp(1.2rem, 2.3vw, 1.6rem)/1.35 Georgia,serif; color: var(--blue-deep); text-align: center; margin: 1.2rem 0; }
 .ts-home .ts-why-quote { margin: 1.5rem auto; padding: 1.1rem .6rem; border-block: 1px solid var(--line); text-align: center; color: var(--blue-deep); }
 .ts-home .ts-why-quote blockquote { margin: 0; padding: 0; border: 0; font: italic 400 clamp(1.05rem, 2vw, 1.25rem)/1.5 Georgia,serif; }
