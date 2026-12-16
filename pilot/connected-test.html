@@ -543,6 +543,9 @@ body{font-family:Arial,sans-serif}
 #profile .profile-email { margin: 0 0 1rem; }
 #profile .profile-email > dt { font-weight: 600; margin-bottom: .3rem; }
 #profile .profile-email > dd { margin: 0; overflow-wrap: anywhere; }
+#profile #change-email { margin: .4rem 0 1rem; border-color: #c3d3da; }
+#profile #change-email > summary { font: 500 1rem/1.4 Arial, sans-serif; color: var(--blue-deep); }
+#profile #change-email-status:empty { margin-block: 0; }
 /* Profile preferences use consistent, responsive settings cards. */
 .profile-settings-grid {
   display: grid;
@@ -847,7 +850,16 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
           <p>To ask a question, open the card’s <strong>Private chat</strong>. To say thanks, choose <strong>Circle of Gratitude</strong> in the chat. If you can’t finish the work, click <strong>Return PDF card</strong> or <strong>Request Return</strong>.</p>
         </section>
       </div>
-    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><section class="panel" id="profile" hidden><h2 id="settings-title" class="standard-panel-title" tabindex="-1">My Profile</h2><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><label>Full name<input id="name"></label><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:700"></p>
+    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><section class="panel" id="profile" hidden><h2 id="settings-title" class="standard-panel-title" tabindex="-1">My Profile</h2><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
+<summary>Change Email Address</summary>
+<form id="change-email-form">
+<p class="hint">For security, enter your current password. Follow the confirmation links sent by the sign-in service before using your new email.</p>
+<label>New email address<input id="changed-email" type="email" autocomplete="email" required></label>
+<label>Current password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
+<button id="save-email" type="submit">Send Confirmation Email</button>
+</form>
+<p id="change-email-status" role="status"></p>
+</details><label>Full name<input id="name"></label><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:700"></p>
 <details id="change-password"><summary>Change password</summary>
 <form id="change-password-form">
 <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
@@ -1077,6 +1089,7 @@ const db=createTempleShareClient(backendUrl,backendKey, {
 });
 let user=null,recovering=false,page='home'; let ordinanceLoad=0;
 let accountVersion = 0;
+let emailChangeVersion = 0;
 let passkeyListVersion = 0;
 let membershipLoad = 0;
 let sharingAccessLoad = 0;
@@ -1119,6 +1132,7 @@ async function show(session) {
     clearTradeAccount();
     clearAlerts();
     resetPasswordChange();
+    resetEmailChange();
     $('profile-save-status').textContent = '';
     $('takeback-status').textContent = '';
     $('passkey-list').replaceChildren();
@@ -1352,6 +1366,62 @@ $('save').onclick = async () => {
     button.disabled = false;
   }
 };
+function resetEmailChange() {
+  $('change-email-form').reset();
+  $('change-email').open = false;
+  $('change-email-status').textContent = '';
+  $('save-email').disabled = false;
+  emailChangeVersion++;
+}
+
+$('change-email-form').onsubmit = async event => {
+  event.preventDefault();
+  const button = $('save-email');
+  const status = $('change-email-status');
+  if (!user || recovering || page !== 'settings' || button.disabled) return;
+  const account = user;
+  const email = $('changed-email').value.trim();
+  const password = $('email-change-password').value;
+  if (!email || !password || email.toLowerCase() === account.email?.toLowerCase()) {
+    status.textContent = 'Enter a different email address and your current password.';
+    return;
+  }
+
+  const version = accountVersion;
+  const request = ++emailChangeVersion;
+  const isCurrent = () => version === accountVersion && request === emailChangeVersion && !recovering && user?.id === account.id && page === 'settings';
+  const report = message => { if (isCurrent()) status.textContent = message; };
+  $('change-email-form').reset();
+  button.disabled = true;
+  report('Requesting email confirmation…');
+  let emailAuth;
+  let verifiedPassword = false;
+  try {
+    // Use a separate in-memory session to verify the password without replacing
+    // the signed-in account's existing session or changing member permissions.
+    emailAuth = supabase.createClient(backendUrl, backendKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
+        storageKey: 'temple-share-email-change' },
+    }).auth;
+    const signedIn = check(await emailAuth.signInWithPassword({ email: account.email, password }));
+    if (!isCurrent() || signedIn.user?.id !== account.id) return;
+    verifiedPassword = true;
+    check(await emailAuth.updateUser({ email }, { emailRedirectTo: redirect }));
+    report('Check your current and new email inboxes. Follow any confirmation links you receive. Use your new email to sign in only after the change is confirmed.');
+  } catch (error) {
+    if (error?.status === 429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code)) {
+      report('Too many requests. Please wait before trying again.');
+    } else {
+      report(verifiedPassword
+        ? 'Could not request the email change. Make sure the new address is correct and available, or contact the pilot organizer.'
+        : 'Could not verify your current password. Please try again.');
+    }
+  } finally {
+    try { await emailAuth?.signOut({ scope: 'local' }); } catch { /* Temporary session is not persisted. */ }
+    if (isCurrent()) button.disabled = false;
+  }
+};
+
 function resetPasswordChange() {
   $('change-password-form').reset();
   $('change-password').open = false;
@@ -3316,7 +3386,10 @@ function go(p, focusCardId = null) {
     $('chat-alert-list').replaceChildren();
     $('chat-alert-status').textContent = '';
   }
-  if (page === 'settings' && p !== 'settings') $('change-password-form').reset();
+  if (page === 'settings' && p !== 'settings') {
+    $('change-password-form').reset();
+    resetEmailChange();
+  }
   if (p === 'serve') resetServeChoices();
   setTradeBrowse(false);
   page = p;
