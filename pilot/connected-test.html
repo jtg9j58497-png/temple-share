@@ -798,7 +798,7 @@ body{font-family:Arial,sans-serif}
    and compact the landing page without shrinking ordinary body text. */
 @media (min-width: 56rem) and (max-width: 71.99rem) {
   .ts-masthead .ts-logo img { width: clamp(12rem, 20vw, 14.5rem); }
-  .ts-navigation nav { width: 96%; gap: .33rem; }
+  /* Keep the same centered 90% navigation width and tile spacing as larger desktops. */
   .ts-navigation nav button.navbtn { font-size: .92rem; min-height: 3.85rem; }
   .ts-navigation .ts-nav-label { padding-block: .18rem; }
   #main-content > .ts-home > .ts-hero { min-height: 22.5rem; }
