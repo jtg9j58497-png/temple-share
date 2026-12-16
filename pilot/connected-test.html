@@ -490,6 +490,87 @@ body{font-family:Arial,sans-serif}
 @media (forced-colors: active) { .ts-home :is(.ts-why, .ts-guide) > summary { border-color: ButtonText; } }
 .ts-home .ts-why > summary::-webkit-details-marker { display: none; }
 .ts-home #quick-help { padding-top: 17px; }
+/* Profile preferences use consistent, responsive settings cards. */
+.profile-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: 1rem;
+  align-items: stretch;
+  margin-top: 1.5rem;
+}
+#profile .profile-settings-grid > section {
+  min-width: 0;
+  border: 1px solid #c3d3da;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: .8rem;
+  background: linear-gradient(120deg, #f0f5f6, #fff 80%);
+  padding: clamp(.9rem, 2vw, 1.25rem);
+}
+#profile .profile-settings-grid > section > h3 {
+  font: 700 clamp(1.5rem, 2.2vw, 1.85rem)/1.2 var(--serif);
+  margin: 0 0 .55rem;
+  color: var(--ink);
+}
+#profile .profile-settings-grid > section > p {
+  margin: .45rem 0 .85rem;
+}
+#profile .profile-settings-grid > section > p:empty { margin: 0; }
+#profile .profile-settings-grid button { max-width: 100%; white-space: normal; }
+#phone-alerts fieldset {
+  min-width: 0;
+  margin: 1rem 0 .9rem;
+  padding: .35rem .75rem .55rem;
+  border: 1px solid #bfced4;
+  border-radius: .65rem;
+  background: var(--paper);
+}
+#phone-alerts legend {
+  padding: 0 .35rem;
+  font-weight: 600;
+  color: var(--blue-deep);
+}
+#phone-alerts fieldset label {
+  display: grid;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  align-items: center;
+  gap: .7rem;
+  min-height: 2.75rem;
+  padding: .45rem .1rem;
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.35;
+  cursor: pointer;
+}
+#phone-alerts fieldset label + label { border-top: 1px solid #e1e7e9; }
+#phone-alerts fieldset input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--blue);
+}
+#phone-alerts .alert-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+#passkey-list:not(:empty) { margin-top: 1rem; }
+#passkey-list > .passkey-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .7rem 0;
+  border-top: 1px solid #d4dfe3;
+}
+#passkey-list > .passkey-row > span { overflow-wrap: anywhere; }
+#passkey-list > .passkey-row > button { min-height: 2.75rem; font-size: .92rem; padding: .45rem .7rem; }
+#passkey-list > .passkey-row > .inlineconfirm { grid-column: 1 / -1; }
+@media (max-width: 28rem) {
+  #passkey-list > .passkey-row { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+}
 #login .login-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 #login #passkey-signin, #login .login-install-action { margin: 12px 0 0; }
 #login #passkey-signin-status { margin: .5rem 0 0; }
@@ -721,8 +802,9 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </form>
 <p id="change-password-status" role="status"></p>
 </details>
-<section id="phone-alerts">
-<h3>Phone Alerts</h3>
+<div class="profile-settings-grid">
+<section id="phone-alerts" aria-labelledby="phone-alerts-title">
+<h3 id="phone-alerts-title">Phone Alerts</h3>
 <p>Choose what to hear about on this device.</p>
 <p><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p>
 <fieldset><legend>Send me an alert for</legend>
@@ -730,17 +812,20 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <label><input type="checkbox" value="trade" checked> A trade request arrives or is accepted</label>
 <label><input type="checkbox" value="chat" checked> A new private message</label>
 </fieldset>
+<div class="alert-action-row">
 <button type="button" id="phone-alert-save" disabled>Enable Phone Alerts</button>
 <button type="button" id="phone-alert-stop" class="secondary" hidden>Turn Off on This Device</button>
+</div>
 <p id="phone-alert-status" role="status"></p>
 </section>
-<section id="passkey-settings" hidden>
-<h3>Passkeys</h3>
+<section id="passkey-settings" aria-labelledby="passkey-settings-title" hidden>
+<h3 id="passkey-settings-title">Passkeys</h3>
 <p>Use your device’s face, fingerprint, or screen lock to sign in.</p>
 <button id="add-passkey" type="button" class="secondary">Add a passkey</button>
 <div id="passkey-list"></div>
 <p id="passkey-settings-status" class="hint" role="status"></p>
-</section></section><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel" id="site-status"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" class="standard-panel-title" tabindex="-1">Ward Membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked" class="name-card-grid"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</section>
+</div></section><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel" id="site-status"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" class="standard-panel-title" tabindex="-1">Ward Membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked" class="name-card-grid"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <div class="trade-page-heading">
   <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
   <p>Need someone of the opposite gender to perform a Temple ordinance?<br><span class="trade-page-invitation">Exchange family name cards with another member.</span></p>
@@ -1134,7 +1219,7 @@ async function loadPasskeys() {
     if (!isCurrent()) return;
     root.replaceChildren(...data.map(key => {
       const row = document.createElement('div');
-      row.className = 'actions';
+      row.className = 'passkey-row';
       const label = document.createElement('span');
       label.textContent = key.friendly_name || 'Passkey';
       row.append(label);
