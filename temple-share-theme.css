@@ -217,7 +217,7 @@ nav .navbtn:hover, nav .navbtn[aria-current="page"] { background: #e5edf0; color
 button:not(.secondary,.navbtn), .btn:not(.secondary) {
   --button-fill: var(--gradient-blue-light);
   border: 2px solid transparent;
-  background: linear-gradient(105deg, color-mix(in srgb, var(--button-fill) 43%, #172e3e), var(--button-fill)) padding-box, var(--gold-frame) border-box;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--button-fill) 30%, #172e3e), var(--button-fill)) padding-box, var(--gold-frame) border-box;
   color: #fff;
 }
 /* Match the typography of the Prepare PDF Name Card action. */
@@ -235,7 +235,7 @@ button:not(.secondary,.navbtn):is(:hover,:focus-visible):not(:disabled), .btn:no
 button.secondary, .btn.secondary { background: var(--paper); color: var(--blue-deep); border-color: #7b929c; }
 button.secondary:is(:hover,:focus-visible):not(:disabled), .btn.secondary:is(:hover,:focus-visible) { background: #e5edf0; }
 .tabs button:not(.active,.secondary,.navbtn) { background: var(--paper); color: var(--blue-deep); border-color: #7b929c; }
-.tabs button[aria-selected="true"], .tabs button.active { border: 2px solid transparent; background: linear-gradient(105deg, #1e394a, #34596d) padding-box, var(--gold-frame) border-box; color: #fff; }
+.tabs button[aria-selected="true"], .tabs button.active { border: 2px solid transparent; background: linear-gradient(105deg, #1b3343, #34596d) padding-box, var(--gold-frame) border-box; color: #fff; }
 :focus-visible { outline: 3px solid #1b606c; outline-offset: 3px; }
 /* Keep labels semibold and entered or selected values easy to read. */
 label { font-weight: 600; }
@@ -282,7 +282,7 @@ main:has(> .ts-home:not([hidden])) { max-width: 81rem; }
 .ts-home .ts-guide > summary {
   --button-fill: var(--gradient-blue-light);
   border: 2px solid transparent;
-  background: linear-gradient(105deg, color-mix(in srgb, var(--button-fill) 43%, #172e3e), var(--button-fill)) padding-box, var(--gold-frame) border-box;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--button-fill) 30%, #172e3e), var(--button-fill)) padding-box, var(--gold-frame) border-box;
   color: #fff;
 }
 .ts-home .ts-guide > summary:is(:hover,:focus-visible) { --button-fill: #203e51; color: #fff; }
