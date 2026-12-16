@@ -493,7 +493,7 @@ body{font-family:Arial,sans-serif}
 /* Align administration actions before the associated name or assignment. */
 #membership .membership-admin-row {
   display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(13rem, 45%)) minmax(0, 1fr);
   align-items: center;
   gap: .85rem;
   min-height: 3rem;
@@ -577,6 +577,24 @@ body{font-family:Arial,sans-serif}
   transform: translateY(.12rem) rotate(225deg);
 }
 #membership > .hint { margin-top: 1rem; }
+/* Settings are paired on desktop and stacked on compact screens. */
+#settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin: 20px 0;
+}
+#settings-layout > .panel { min-width: 0; margin: 0; }
+#settings-layout > .profile-settings-grid { grid-column: 1 / -1; margin: 0; }
+@media (min-width: 58rem) {
+  main:has(#settings-layout:not([hidden])) { max-width: 81rem; }
+  #settings-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #settings-layout #profile .profile-location-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 57.99rem) {
+  #settings-layout > .profile-settings-grid { grid-template-columns: minmax(0, 1fr); }
+}
 #profile .profile-account-form {
   width: min(100%, 52rem);
   margin-inline: auto;
@@ -606,7 +624,7 @@ body{font-family:Arial,sans-serif}
   align-items: stretch;
   margin-top: 1.5rem;
 }
-#profile .profile-settings-grid > section {
+#settings-layout .profile-settings-grid > section {
   min-width: 0;
   border: 2px solid transparent;
   border-radius: .8rem;
@@ -617,18 +635,18 @@ body{font-family:Arial,sans-serif}
 @media (forced-colors: active) {
   #workflow-list-header.shared-list-header,
   :is(.panel, #trade-results-heading) > h2.standard-panel-title,
-  #profile .profile-settings-grid > section { border-color: CanvasText; }
+  #settings-layout .profile-settings-grid > section { border-color: CanvasText; }
 }
-#profile .profile-settings-grid > section > h3 {
+#settings-layout .profile-settings-grid > section > h3 {
   font: 700 clamp(1.5rem, 2.2vw, 1.85rem)/1.2 var(--serif);
   margin: 0 0 .55rem;
   color: var(--ink);
 }
-#profile .profile-settings-grid > section > p {
+#settings-layout .profile-settings-grid > section > p {
   margin: .45rem 0 .85rem;
 }
-#profile .profile-settings-grid > section > p:empty { margin: 0; }
-#profile .profile-settings-grid button { max-width: 100%; white-space: normal; }
+#settings-layout .profile-settings-grid > section > p:empty { margin: 0; }
+#settings-layout .profile-settings-grid button { max-width: 100%; white-space: normal; }
 #phone-alerts fieldset {
   min-width: 0;
   margin: 1rem 0 .9rem;
@@ -907,7 +925,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
           <p>To ask a question, open the card’s <strong>Private chat</strong>. To say thanks, choose <strong>Circle of Gratitude</strong> in the chat. If you can’t finish the work, click <strong>Return PDF card</strong> or <strong>Request Return</strong>.</p>
         </section>
       </div>
-    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><section class="panel" id="profile" hidden><h2 id="settings-title" class="standard-panel-title" tabindex="-1">My Profile</h2><div class="profile-account-form"><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
+    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><div id="settings-layout" hidden>
+<section class="panel" id="profile" hidden><h2 id="settings-title" class="standard-panel-title" tabindex="-1">My Profile</h2><div class="profile-account-form"><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
 <summary>Change Email Address</summary>
 <form id="change-email-form">
 <p class="hint">For security, enter your current password. Follow the confirmation links sent by the sign-in service before using your new email.</p>
@@ -926,6 +945,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <p id="change-password-status" role="status"></p>
 </details>
 </div>
+</section>
+<section class="panel" id="membership" hidden><h2 id="membership-title" class="standard-panel-title" tabindex="-1">Ward Membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section>
 <div class="profile-settings-grid">
 <section id="phone-alerts" aria-labelledby="phone-alerts-title">
 <h3 id="phone-alerts-title">Phone Alerts</h3>
@@ -949,7 +970,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <div id="passkey-list"></div>
 <p id="passkey-settings-status" class="hint" role="status"></p>
 </section>
-</div></section><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel" id="site-status"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><section class="panel" id="membership" hidden><h2 id="membership-title" class="standard-panel-title" tabindex="-1">Ward Membership</h2><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h3 id="pending-membership-title" tabindex="-1">Pending requests visible to you</h3><div id="pending"></div><div id="ward-administration" hidden><h3>Ward Administration</h3><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
+</div>
+</div><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:700;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section class="panel" id="site-status"><h2>Status</h2><p id="status" role="status" aria-live="polite">Connecting…</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <div class="trade-page-heading">
   <h2 id="trade-title" tabindex="-1">Family Name Trade</h2>
   <p>Need someone of the opposite gender to perform a Temple ordinance?<br><span class="trade-page-invitation">Exchange family name cards with another member.</span></p>
@@ -3455,7 +3477,7 @@ $('trade-review').onclick = async () => {
   showTradeManagement('trade-exchange-section');
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('workflow-list-header').hidden = page === 'share'; if (page === 'serve') renderServeResults(); else { for (const id of ['listrefresh', 'ordinances']) $(id).hidden = page === 'share'; $('ordinance-pilot-note').hidden = false; }$('workflow-list-header').classList.toggle('shared-list-header',['activity','service'].includes(page));$('workflow-list-header').classList.toggle('serve-list-header',page==='serve');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('chat-alert-button').hidden=!active;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('settings-layout').hidden=!active||page!=='settings';$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('workflow-list-header').hidden = page === 'share'; if (page === 'serve') renderServeResults(); else { for (const id of ['listrefresh', 'ordinances']) $(id).hidden = page === 'share'; $('ordinance-pilot-note').hidden = false; }$('workflow-list-header').classList.toggle('shared-list-header',['activity','service'].includes(page));$('workflow-list-header').classList.toggle('serve-list-header',page==='serve');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
