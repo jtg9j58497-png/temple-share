@@ -378,7 +378,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   opacity: 1;
 }
 
-#shareform select:not([multiple]):not([size]) {
+select:not([multiple]):not([size]) {
   appearance: none;
   -webkit-appearance: none;
   min-height: 2.75rem;
@@ -395,7 +395,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   text-align-last: center;
 }
 @media (forced-colors: active) {
-  #shareform select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
+  select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
 }
 
 #share-title {
@@ -490,6 +490,56 @@ body{font-family:Arial,sans-serif}
 @media (forced-colors: active) { .ts-home :is(.ts-why, .ts-guide) > summary { border-color: ButtonText; } }
 .ts-home .ts-why > summary::-webkit-details-marker { display: none; }
 .ts-home #quick-help { padding-top: 17px; }
+/* Make Ward Membership as orderly as the other settings sections. */
+#membership #members > p { margin: .45rem 0; }
+#membership #membership-load-status:empty { margin: 0; }
+#membership #ward-choice-label { margin: 1.15rem 0 .45rem; }
+#membership #wardchoice { display: block; width: 100%; margin-top: .35rem; }
+#membership > .actions {
+  margin-top: .85rem;
+  align-items: center;
+  gap: .65rem;
+}
+#membership > .actions > button {
+  min-height: 2.75rem;
+  padding: .5rem .9rem;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+#membership #pending-membership-title,
+#ward-administration > h3 {
+  margin: 1.35rem 0 .55rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d4dfe3;
+  font: 700 clamp(1.35rem, 2vw, 1.65rem)/1.25 var(--serif);
+  color: var(--ink);
+}
+#pending > p { margin: .4rem 0; }
+#ward-administration > details {
+  margin: .6rem 0;
+  border: 1px solid #c3d3da;
+  border-radius: .65rem;
+}
+#ward-administration > details > summary {
+  gap: .75rem;
+  min-height: 2.85rem;
+  padding: .6rem .9rem;
+  font: 500 1rem/1.45 Arial, sans-serif;
+  color: var(--blue-deep);
+}
+#ward-administration > details > summary::after {
+  content: "";
+  flex: 0 0 .55rem;
+  width: .55rem;
+  height: .55rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+#ward-administration > details[open] > summary::after {
+  transform: translateY(.12rem) rotate(225deg);
+}
+#membership > .hint { margin-top: 1rem; }
 /* Profile preferences use consistent, responsive settings cards. */
 .profile-settings-grid {
   display: grid;
@@ -537,8 +587,8 @@ body{font-family:Arial,sans-serif}
   min-height: 2.75rem;
   padding: .45rem .1rem;
   margin: 0;
-  font-weight: 400;
-  line-height: 1.35;
+  font: 400 1rem/1.45 Arial, sans-serif;
+  letter-spacing: normal;
   cursor: pointer;
 }
 #phone-alerts fieldset label + label { border-top: 1px solid #e1e7e9; }
