@@ -2721,8 +2721,14 @@ function colorOrdinance(element, type) {
     'Sealing to Parents': '#247CE0',
     'Sealing to Spouse': '#179B61'
   };
+  const dropdownColor = selectBorders[type] || border;
+  if (['SELECT', 'OPTION'].includes(element.tagName)) {
+    // Mix 8% of the accent color with 92% white for a subtle tint.
+    const tint = dropdownColor.slice(1).match(/.{2}/g).map(channel => Math.round(255 * .92 + parseInt(channel, 16) * .08));
+    element.style.backgroundColor = 'rgb(' + tint.join(', ') + ')';
+  }
   element.style.border = element.tagName === 'SELECT'
-    ? '3px solid ' + (selectBorders[type] || border)
+    ? '3px solid ' + dropdownColor
     : '1px solid ' + border;
 }
 function syncNumberedNames(requestedCount, retainedTypes) {
