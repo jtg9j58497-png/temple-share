@@ -531,9 +531,9 @@ body{font-family:Arial,sans-serif}
 }
 #phone-alerts fieldset label {
   display: grid;
-  grid-template-columns: 1.15rem minmax(0, 1fr);
+  grid-template-columns: 1.65rem minmax(0, 1fr);
   align-items: center;
-  gap: .7rem;
+  gap: .8rem;
   min-height: 2.75rem;
   padding: .45rem .1rem;
   margin: 0;
@@ -543,8 +543,9 @@ body{font-family:Arial,sans-serif}
 }
 #phone-alerts fieldset label + label { border-top: 1px solid #e1e7e9; }
 #phone-alerts fieldset input[type="checkbox"] {
-  width: 1.15rem;
-  height: 1.15rem;
+  display: block;
+  width: 1.65rem;
+  height: 1.65rem;
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -808,9 +809,9 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <p>Choose what to hear about on this device.</p>
 <p><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p>
 <fieldset><legend>Send me an alert for</legend>
-<label><input type="checkbox" value="share" checked> A shared card is accepted</label>
-<label><input type="checkbox" value="trade" checked> A trade request arrives or is accepted</label>
-<label><input type="checkbox" value="chat" checked> A new private message</label>
+<label><input type="checkbox" value="share" checked><span>A shared card is accepted</span></label>
+<label><input type="checkbox" value="trade" checked><span>A trade request arrives or is accepted</span></label>
+<label><input type="checkbox" value="chat" checked><span>A new private message</span></label>
 </fieldset>
 <div class="alert-action-row">
 <button type="button" id="phone-alert-save" disabled>Enable Phone Alerts</button>
