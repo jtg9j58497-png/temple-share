@@ -222,10 +222,10 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 :is(.panel, #trade-results-heading) > h2.standard-panel-title {
   margin-bottom: .8rem;
   padding: clamp(.8rem, 2vw, 1.25rem) clamp(.9rem, 2.5vw, 1.5rem);
-  border: 1px solid #c3d3da;
-  border-inline-start: 4px solid var(--gold);
+  border: 2px solid transparent;
   border-radius: .8rem;
-  background: linear-gradient(105deg, #e5eef1, #f9fbfc);
+  background: linear-gradient(105deg, #e5eef1, #f9fbfc) padding-box, var(--gold-frame) border-box;
+  box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
 }
 #workflow-list-header.shared-list-header h2,
 :is(.panel, #trade-results-heading) > h2.standard-panel-title {
@@ -556,11 +556,16 @@ body{font-family:Arial,sans-serif}
 }
 #profile .profile-settings-grid > section {
   min-width: 0;
-  border: 1px solid #c3d3da;
-  border-inline-start: 3px solid var(--gold);
+  border: 2px solid transparent;
   border-radius: .8rem;
-  background: linear-gradient(120deg, #f0f5f6, #fff 80%);
+  background: linear-gradient(120deg, #f0f5f6, #fff 80%) padding-box, var(--gold-frame) border-box;
+  box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
   padding: clamp(.9rem, 2vw, 1.25rem);
+}
+@media (forced-colors: active) {
+  #workflow-list-header.shared-list-header,
+  :is(.panel, #trade-results-heading) > h2.standard-panel-title,
+  #profile .profile-settings-grid > section { border-color: CanvasText; }
 }
 #profile .profile-settings-grid > section > h3 {
   font: 700 clamp(1.5rem, 2.2vw, 1.85rem)/1.2 var(--serif);
@@ -873,7 +878,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <h3 id="phone-alerts-title">Phone Alerts</h3>
 <p>Choose what to hear about on this device.</p>
 <p><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p>
-<fieldset><legend>Send me an alert for</legend>
+<fieldset><legend>Send me an alert when</legend>
 <label><input type="checkbox" value="share" checked><span>A shared card is accepted</span></label>
 <label><input type="checkbox" value="trade" checked><span>A trade request arrives or is accepted</span></label>
 <label><input type="checkbox" value="chat" checked><span>A new private message</span></label>
