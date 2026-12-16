@@ -235,6 +235,16 @@ button.secondary:is(:hover,:focus-visible):not(:disabled), .btn.secondary:is(:ho
 label { font-weight: 600; }
 input, select, textarea { font-weight: 400; }
 
+/* Compact single-line fields while retaining a comfortable touch target. */
+input:not([type]),
+input:is([type="text"], [type="email"], [type="password"], [type="search"],
+  [type="url"], [type="tel"], [type="number"], [type="file"]),
+select:not([multiple]):not([size]) {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding-block: .5rem;
+}
+
 input:not([type]),
 input:is([type="text"], [type="email"], [type="password"], [type="search"],
   [type="url"], [type="tel"], [type="number"]),
