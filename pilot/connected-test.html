@@ -2706,7 +2706,7 @@ function colorOrdinance(element, type) {
   };
   const [background, border, text = border] = palette[type] || ['#f2f3f4', '#243746', '#171717'];
   element.style.backgroundColor = background;
-  element.style.color = text;
+  element.style.color = ['SELECT', 'OPTION'].includes(element.tagName) ? 'var(--ink, #172e3e)' : text;
   element.style.fontFamily = 'Arial, sans-serif';
   element.style.fontWeight = '500';
   // Keep type labels and options quiet; emphasize the selected ordinance's dropdown border.
@@ -2720,7 +2720,7 @@ function colorOrdinance(element, type) {
     'Sealing to Spouse': '#179B61'
   };
   element.style.border = element.tagName === 'SELECT'
-    ? '2px solid ' + (selectBorders[type] || border)
+    ? '3px solid ' + (selectBorders[type] || border)
     : '1px solid ' + border;
 }
 function syncNumberedNames(requestedCount, retainedTypes) {
