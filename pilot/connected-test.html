@@ -791,21 +791,22 @@ body{font-family:Arial,sans-serif}
 /* Medium desktop windows at normal zoom: preserve the full navigation row
    and compact the landing page without shrinking ordinary body text. */
 @media (min-width: 56rem) and (max-width: 71.99rem) {
-  .ts-masthead .ts-logo img { width: clamp(12.5rem, 21vw, 15rem); }
+  .ts-masthead .ts-logo img { width: clamp(12rem, 20vw, 14.5rem); }
   .ts-navigation nav { width: 96%; gap: .33rem; }
-  .ts-navigation nav button.navbtn { font-size: .96rem; min-height: 4.1rem; }
-  #main-content > .ts-home > .ts-hero { min-height: 24.75rem; }
-  .ts-home .ts-hero-content { padding: 1.65rem 2rem; }
-  .ts-home .ts-hero h1 { font-size: clamp(2.9rem, 5.2vw, 3.5rem); margin-bottom: 1rem; }
-  .ts-home .ts-hero .ts-hero-eyebrow { margin-bottom: .65rem; }
-  .ts-home .ts-hero .ts-hero-intro { font-size: 1.05rem; line-height: 1.45; }
-  .ts-home .ts-hero .ts-hero-quote { margin-top: .9rem; }
+  .ts-navigation nav button.navbtn { font-size: .92rem; min-height: 3.85rem; }
+  .ts-navigation .ts-nav-label { padding-block: .18rem; }
+  #main-content > .ts-home > .ts-hero { min-height: 22.5rem; }
+  .ts-home .ts-hero-content { padding: 1.25rem 1.9rem; }
+  .ts-home .ts-hero h1 { font-size: clamp(2.75rem, 4.7vw, 3.25rem); margin-bottom: .8rem; }
+  .ts-home .ts-hero .ts-hero-eyebrow { margin-bottom: .5rem; }
+  .ts-home .ts-hero .ts-hero-intro { font-size: 1.05rem; line-height: 1.4; }
+  .ts-home .ts-hero .ts-hero-quote { margin-top: .7rem; }
   .ts-home .ts-hero .ts-hero-quote p { font-size: .95rem; line-height: 1.45; }
-  .ts-home .ts-workspace { padding-block-start: 1.25rem; --why-gap: 1.5rem; }
+  .ts-home .ts-workspace { padding-block-start: 1rem; --why-gap: 1.2rem; }
   .ts-home .ts-cards { gap: 1rem; }
-  .ts-home .ts-card { padding: 1.1rem .85rem; gap: .7rem; }
-  .ts-home .ts-card-icon { width: 2.4rem; height: 2.4rem; font-size: 1.4rem; }
-  .ts-home .ts-card h2 { font-size: 1.35rem; margin-bottom: .4rem; }
+  .ts-home .ts-card { padding: .9rem .85rem; gap: .55rem; }
+  .ts-home .ts-card-icon { width: 2.2rem; height: 2.2rem; font-size: 1.35rem; }
+  .ts-home .ts-card h2 { font-size: 1.3rem; margin-bottom: .35rem; }
   .ts-home .ts-card p { font-size: 1rem; line-height: 1.45; }
   .ts-home .ts-card .action { min-height: 2.75rem; }
 }
