@@ -428,7 +428,8 @@ body{font-family:Arial,sans-serif}
 #login #passkey-signin-status { margin: .5rem 0 0; }
 #login #passkey-signin-status:empty { display: none; }
 #login :is(.login-action-row, #passkey-signin, .login-install-action) button { max-width: 100%; white-space: normal; }
-#login :is(#passkey-signin, .login-install-action) button.secondary { color: #223f51; border-color: #697c85; }
+#login :is(#passkey-signin, .login-install-action) button.secondary { background: #e6e9e8; color: #223f51; border-color: #697c85; }
+#login :is(#passkey-signin, .login-install-action) button.secondary:is(:hover,:focus-visible):not(:disabled) { background: #d9e1e3; }
 .ts-home .ts-why > summary::after { content: " ▾"; display: inline-block; margin-left: .3rem; text-decoration: none; }
 .ts-home .ts-why[open] > summary::after { transform: rotate(180deg); }
 .ts-home .ts-why > summary:focus-visible { outline: 2px solid var(--blue-deep); outline-offset: 3px; border-radius: .3rem; }
