@@ -245,11 +245,17 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: clamp(.9rem, 2vw, 1.4rem);
-  align-items: start;
+  align-items: stretch;
+}
+/* Match closed card heights on multi-column layouts; let interactive content grow naturally. */
+@media (min-width: 40rem) {
+  .name-card-grid:not(:has(.name-card details[open], .name-card .inlineconfirm, .name-card .pdfsave, .name-card > form:not([hidden]))) {
+    grid-auto-rows: 1fr;
+  }
 }
 .cardline.name-card {
   min-width: 0;
-  padding: clamp(.9rem, 1.5vw, 1.25rem);
+  padding: clamp(.85rem, 1.35vw, 1.1rem);
   border: 3px solid transparent;
   border-radius: 1.15rem;
   background: radial-gradient(ellipse at top right, #e5eef1, #fff 90%) padding-box,
@@ -264,7 +270,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   letter-spacing: -.025em;
 }
 .name-card > p {
-  margin: .4rem 0;
+  margin: .3rem 0;
 }
 .name-card > .name-card-date {
   color: var(--muted);
@@ -282,6 +288,26 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   min-width: 0;
 }
 .name-card > button { margin-inline-start: 0; }
+.name-card > .claim-chat {
+  margin: .55rem 0 .45rem;
+  border-radius: .5rem;
+}
+.name-card > .claim-chat > summary {
+  min-height: 2.75rem;
+  padding: .4rem .65rem;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+.name-card > .claim-chat > summary::after { font-size: 1rem; }
+.name-card > button.prepare-pdf-card {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .4rem .55rem;
+  margin: .25rem 0 !important;
+  font-size: .92rem;
+  line-height: 1.25;
+  white-space: normal;
+}
 .name-card button.name-card-action {
   width: 100%;
   min-height: 3rem;
@@ -2060,6 +2086,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold 
     ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
   const button = document.createElement('button');
   button.textContent = 'Prepare PDF Name Card';
+  button.classList.add('prepare-pdf-card');
   button.onclick = () => run(async () => {
     if (!isCurrentCard() || button.disabled) return;
     const pdfVersion = pdfAccessVersion;
