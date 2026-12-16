@@ -748,7 +748,11 @@ body{font-family:Arial,sans-serif}
 #login :is(#passkey-signin, .login-install-action) button.secondary { --login-secondary-fill: #e6e9e8; color: #223f51; border: 2px solid transparent; background: linear-gradient(var(--login-secondary-fill), var(--login-secondary-fill)) padding-box, var(--gold-frame) border-box; }
 #login :is(#passkey-signin, .login-install-action) button.secondary:is(:hover,:focus-visible):not(:disabled) { --login-secondary-fill: #d9e1e3; }
 @media (forced-colors: active) { #login :is(#passkey-signin, .login-install-action) button.secondary { border-color: ButtonText; } }
-.ts-home .ts-purpose { padding-block: clamp(1.5rem, 2.6vw, 2.3rem); }
+.ts-home .ts-purpose {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 2.6vw, 2.3rem);
+}
 .ts-home :is(.ts-why, .ts-guide) > summary::after { content: ""; display: block; flex: 0 0 .65rem; width: .65rem; height: .65rem; margin: 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
 .ts-home :is(.ts-why, .ts-guide)[open] > summary::after { content: ""; transform: translateY(.15rem) rotate(225deg); }
 
