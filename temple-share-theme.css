@@ -159,16 +159,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .ts-card:nth-child(2) { --card-wash: #e5eef1; --icon-ink: #34586a; }
 .ts-card:nth-child(3) { --card-wash: #e8eee5; --icon-ink: #48634b; }
 .ts-card-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .8rem; background: var(--card-wash); color: var(--icon-ink); font: 600 1.55rem/1 var(--sans); }
-.ts-card h2 { font: 700 clamp(1.4rem,2.2vw,1.85rem)/1.18 var(--sans); letter-spacing: -.04em; margin: 0 0 .6rem; }
+.ts-card h2 { font: 600 clamp(1.4rem,2.2vw,1.85rem)/1.18 var(--sans); letter-spacing: -.015em; margin: 0 0 .6rem; }
 .ts-card p { max-width: 34ch; margin: 0 auto; color: var(--muted); }
 .ts-card .action, .ts-guide summary { --button-fill: var(--blue); min-height: 3rem; border-radius: .5rem; }
-.ts-card .action { width: 100%; margin-top: auto; padding: .62rem 1.05rem; font-size: .92rem; font-weight: 650; }
+.ts-card .action { width: 100%; margin-top: auto; padding: .62rem 1.05rem; font-size: .92rem; font-weight: 500; }
 .ts-card .action:is(:hover, :focus-visible),
 .ts-guide summary:is(:hover, :focus-visible) {
   --button-fill: #203e51;
   color: #fff;
-  font-weight: 750;
 }
+.ts-card .action:is(:hover, :focus-visible) { font-weight: 500; }
+.ts-guide summary:is(:hover, :focus-visible) { font-weight: 750; }
 .ts-guide summary { display: flex; align-items: center; justify-content: center; gap: 1rem; width: fit-content; max-width: 100%; margin-inline: auto; padding: .62rem 1.05rem; cursor: pointer; list-style: none; font-size: .92rem; font-weight: 650; }
 .ts-guide summary::-webkit-details-marker { display: none; }
 .ts-guide summary::after {
