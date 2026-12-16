@@ -214,6 +214,14 @@ button:not(.secondary,.navbtn), .btn:not(.secondary) {
   background: linear-gradient(105deg, color-mix(in srgb, var(--button-fill) 64%, #172e3e), var(--button-fill)) padding-box, var(--gold-frame) border-box;
   color: #fff;
 }
+/* Match the typography of the Prepare PDF Name Card action. */
+button:not(.secondary,.navbtn,.mini), .btn:not(.secondary,.mini) {
+  font-family: Arial, sans-serif;
+  font-size: .92rem;
+  font-weight: 500;
+  line-height: 1.25;
+  min-height: 2.75rem;
+}
 button:not(.secondary,.navbtn):is(:hover,:focus-visible):not(:disabled), .btn:not(.secondary):is(:hover,:focus-visible) {
   --button-fill: #203e51;
   color: #fff;
