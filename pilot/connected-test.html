@@ -32,24 +32,21 @@
 .name-card > button.request-return { margin-inline-start: 0 !important; }
 
 .ts-masthead {
-  background: radial-gradient(ellipse at center, #f8f0e3, transparent 72%), var(--paper);
+  --masthead-sun-radius: clamp(6.9rem, 13.8vw, 10.21rem);
+  background:
+    radial-gradient(circle at center, #fff var(--masthead-sun-radius), transparent calc(var(--masthead-sun-radius) + .5px)),
+    repeating-conic-gradient(from -3deg at center, #fff 0deg 6deg, transparent 6deg 12deg),
+    radial-gradient(ellipse at center, #f8f0e3, transparent 72%),
+    var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .ts-masthead-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(.75rem, 3vw, 2rem);
+  place-items: center;
   max-width: 65rem;
   margin-inline: auto;
   padding: clamp(.65rem, 1.8vw, 1.1rem) clamp(1rem, 4vw, 2.5rem);
 }
-.ts-masthead-inner::before, .ts-masthead-inner::after {
-  content: "";
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold));
-}
-.ts-masthead-inner::after { transform: scaleX(-1); }
 .ts-masthead .ts-logo img { width: clamp(12.5rem, 25vw, 18.5rem); }
 header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,1.5rem); }
 .ts-navigation nav { justify-content: center; width: 100%; max-width: 80rem; gap: .25rem .22rem; }
