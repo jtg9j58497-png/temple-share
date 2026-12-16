@@ -824,6 +824,33 @@ body{font-family:Arial,sans-serif}
   .ts-home .ts-card p { font-size: 1rem; line-height: 1.45; }
   .ts-home .ts-card .action { min-height: 2.75rem; }
 }
+/* Compact desktop home only when vertical space is limited.
+   Preserve all existing typography, masthead and sticky navigation dimensions.
+   Content is allowed to grow naturally rather than being cropped. */
+@media (min-width: 56rem) and (max-height: 53.125rem) {
+  #main-content:has(> .ts-home:not([hidden])) {
+    padding-block-start: clamp(.65rem, 1.5vh, 1rem);
+  }
+  #main-content > .ts-home > .ts-hero {
+    min-height: clamp(20rem, 43vh, 26rem);
+  }
+  .ts-home .ts-hero-content {
+    padding-block: clamp(.75rem, 1.7vh, 1.25rem);
+  }
+  .ts-home .ts-hero h1 { margin-bottom: .65rem; }
+  .ts-home .ts-hero .ts-hero-eyebrow { margin-bottom: .4rem; }
+  .ts-home .ts-hero-quote { margin-top: .55rem; }
+  .ts-home .ts-hero-quote a { margin-top: .25rem; }
+  .ts-home .ts-workspace {
+    padding-block-start: clamp(.65rem, 1.5vh, .95rem);
+    --why-gap: clamp(.75rem, 1.5vh, 1.1rem);
+  }
+  .ts-home .ts-cards > .ts-card {
+    padding-block: clamp(.65rem, 1.4vh, 1.1rem);
+    gap: .5rem;
+  }
+  .ts-home .ts-cards > .ts-card h2 { margin-bottom: .3rem; }
+}
 .sectiontitle,.cardline h3,.panel h2,.panel h3{font-family:Georgia,serif}
 .cardline h3{font-weight:600}
 button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
