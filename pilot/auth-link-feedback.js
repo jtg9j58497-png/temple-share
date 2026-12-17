@@ -107,11 +107,18 @@ function installPasswordVisibility() {
     field.dataset.visibilityControl = 'true';
     label.after(toggle);
     toggle.addEventListener('click', () => setVisible(!visible));
-    // Re-mask when leaving the field and its control, submitting, or resetting.
-    for (const control of [field, toggle]) {
-      control.addEventListener('focusout', event => {
-        if (event.relatedTarget !== field && event.relatedTarget !== toggle) setVisible(false);
-      });
+    // Safari can blur the input with a null relatedTarget when its button
+    // is tapped. Mask only when focus or a pointer actually moves outside
+    // this field/control pair; do not reset the state before the toggle click.
+    const maskOutside = event => {
+      if (event.target !== field && !toggle.contains(event.target)) setVisible(false);
+    };
+    document.addEventListener('focusin', maskOutside);
+    document.addEventListener('pointerdown', maskOutside, true);
+    // Older browsers without Pointer Events still report mouse/touch presses.
+    if (typeof window.PointerEvent !== 'function') {
+      document.addEventListener('mousedown', maskOutside, true);
+      document.addEventListener('touchstart', maskOutside, { capture: true, passive: true });
     }
     field.addEventListener('input', () => {
       if (!field.value) setVisible(false);
