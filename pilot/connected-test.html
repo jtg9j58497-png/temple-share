@@ -651,6 +651,35 @@ body{font-family:Arial,sans-serif}
 }
 /* Make Ward Membership as orderly as the other settings sections. */
 #membership #members > p { margin: .45rem 0; }
+#membership .member-status-card {
+  padding: .95rem 1rem;
+  border: 1px solid #c3d3da;
+  border-radius: .65rem;
+  background: #f7fafb;
+  margin: .55rem 0 .9rem;
+  overflow-wrap: anywhere;
+}
+#membership .member-status-card h4 {
+  font: 700 1.12rem/1.35 var(--serif);
+  color: var(--ink);
+  margin: 0 0 .22rem;
+}
+#membership .member-status-stake { margin: 0 0 .65rem; color: #4b626e; }
+#membership .member-status-label {
+  display: inline-block;
+  padding: .3rem .65rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  font-size: .88rem;
+  color: #314b58;
+  background: #e6edf0;
+}
+#membership .member-status-label[data-state="pending"] { background: #f7e8c7; color: #65471b; }
+#membership .member-status-label[data-state="verified"] { background: #e0eee4; color: #235c37; }
+#membership .member-status-label[data-state="revoked"],
+#membership .member-status-label[data-state="rejected"] { background: #f8e3e1; color: #8a3030; }
+#membership .member-status-note { margin: .65rem 0 0; font-size: .92rem; color: #4b626e; }
+
 #membership #membership-load-status:empty { margin: 0; }
 #membership #ward-choice-label { margin: 1.15rem 0 .45rem; }
 #membership #wardchoice { display: block; width: 100%; margin-top: .35rem; }
@@ -1945,6 +1974,39 @@ function membershipAdminRow(text = '') {
   row.append(actions, details);
   return { row, actions, details };
 }
+function createMembershipStatusCard(membership, ward) {
+  const card = document.createElement('div');
+  card.className = 'member-status-card';
+  const title = document.createElement('h4');
+  title.textContent = ward?.ward_name || 'Ward membership';
+  card.append(title);
+  if (ward?.stake_name) {
+    const stake = document.createElement('p');
+    stake.className = 'member-status-stake';
+    stake.textContent = ward.stake_name;
+    card.append(stake);
+  }
+  const statuses = {
+    pending: ['Awaiting approval', 'Your Ward administrator will review your membership request.'],
+    verified: ['Verified member', ''],
+    revoked: ['Membership revoked', 'Contact your Ward administrator for assistance.'],
+    rejected: ['Request declined', 'Contact your Ward administrator for assistance.']
+  };
+  const state = Object.prototype.hasOwnProperty.call(statuses, membership.status) ? membership.status : 'unknown';
+  const [label, note] = statuses[state] || ['Membership status unavailable', 'Refresh or contact your Ward administrator.'];
+  const badge = document.createElement('span');
+  badge.className = 'member-status-label';
+  badge.dataset.state = state;
+  badge.textContent = label;
+  card.append(badge);
+  if (note) {
+    const details = document.createElement('p');
+    details.className = 'member-status-note';
+    details.textContent = note;
+    card.append(details);
+  }
+  return card;
+}
 async function loadMembership(clearLists = false) {
  const uid = user?.id;
  if (!uid) return;
@@ -1979,7 +2041,8 @@ async function loadMembership(clearLists = false) {
  const names=new Map(wards.map(w=>[w.ward_id,w.ward_name+' — '+w.stake_name]));
  const wardsWithMembership = new Set(memberships.map(m => m.ward_id));
  const requestableWards = wards.filter(w => !wardsWithMembership.has(w.ward_id));
- const canRequest = requestableWards.length > 0;
+ const awaitingFirstApproval = memberships.some(m => m.status === 'pending') && !memberships.some(m => m.status === 'verified');
+ const canRequest = requestableWards.length > 0 && !awaitingFirstApproval;
  firstWardRequest = memberships.length === 0;
  $('profile-ward-help').hidden = !firstWardRequest || !canRequest;
  const previousWardChoice = $('wardchoice').value;
@@ -1996,9 +2059,10 @@ async function loadMembership(clearLists = false) {
  requestHelp.textContent = wards.length
    ? 'There are no other wards for you to request.'
    : 'No wards are available to request.';
- requestHelp.hidden = canRequest;
+ requestHelp.hidden = canRequest || awaitingFirstApproval;
  if (accessRequest === sharingAccessLoad) updateSharingAccess(wards, memberships);
- $('members').replaceChildren(...memberships.map(m=>{const x=document.createElement('p');x.textContent=(names.get(m.ward_id)||m.ward_id)+' — '+m.status;return x}));
+ const wardDetails = new Map(wards.map(w => [w.ward_id, w]));
+ $('members').replaceChildren(...memberships.map(m => createMembershipStatusCard(m, wardDetails.get(m.ward_id))));
  $('pending').replaceChildren(...pending.map(m => {
    const { row, actions } = membershipAdminRow(m.full_name + ' — ' + m.ward_name + ' — pending');
    for (const d of ['approve', 'reject']) {
