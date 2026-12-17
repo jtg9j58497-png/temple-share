@@ -7,6 +7,16 @@ Online Temple Credenza
 
 - [ ] **Pilot account request test:** Organizer confirmed control of dedicated address `templenameshare@gmail.com`; the live link has been restored with a prefilled request (name, intended sign-in email address, Ward and Stake). Confirm delivery from phone and desktop, manually invite an approved requester, and verify membership approval before sharing, accepting or trading. Do not enable open registration during the invite-only pilot.
 
+## Registration pilot test — December 17, 2026
+
+- [x] Desktop account request email received at the dedicated Temple Name Share inbox.
+- [x] Organizer sent an invitation through the existing Supabase project; new member received the email, verified their email address, created a password, signed out, and signed back in successfully.
+- [x] New member requested Ward membership; an authorized Fremont Hills Ward administrator approved it through Settings; the database recorded verified membership and the member saw the Verified member status.
+- [x] Newly approved member opened Share and the single verified Ward was preselected. No live family name card was submitted in this registration test.
+- [x] Verified member confirmed additional-Ward request controls start collapsed and administrator-only requests are hidden from ordinary members.
+- [ ] Repeat the new account request, invitation, and membership process on a phone; verify the new automatic Ward/Stake profile population on a fresh first-time request. Check the latest duplicate-profile-field removal visually on desktop and phone.
+- [ ] Implement secure administrator-managed account invitations directly in Temple Name Share before broad launch, if the approved launch workflow calls for invite-only access.
+
 ## Future enhancements
 
 - [ ] **Automatic Ward/Stake membership verification (December 17, 2026):** If the FamilySearch API application is approved and the granted permissions include access to authoritative current Ward/Stake membership information (or a separate authorized Church membership integration becomes available), investigate automatically matching and verifying a member's identity and Ward/Stake affiliation with their consent. API approval alone does not establish access to membership records. Preserve manual Ward administrator review as a fallback for unavailable data, ambiguous matches, or discrepancies; do not grant verified membership from self-reported information alone. Keep existing server-side membership and sharing permissions intact.
