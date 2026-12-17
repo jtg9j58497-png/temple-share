@@ -3688,4 +3688,38 @@ $('publishward').addEventListener('change', updateShareButtons);
 $('otype').addEventListener('change', updateDuplicateWarning);
 syncNumberedNames();
 applyPage();
+</script><script>
+/* Temporary, opt-in layout measurements. No account or personal data is read or sent. */
+if (new URLSearchParams(location.search).get('layout-check') === '1') {
+  const diagnostic = document.createElement('pre');
+  diagnostic.id = 'layout-check-readout';
+  diagnostic.setAttribute('aria-label', 'Layout measurements');
+  diagnostic.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:99999;padding:12px;margin:0;background:#172e3e;color:#fff;border:1px solid #d4af68;border-radius:8px;font:13px/1.5 monospace;box-shadow:0 2px 10px #0004;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 24px)';
+  document.body.appendChild(diagnostic);
+  const measureLayout = () => {
+    const rect = selector => {
+      const element = document.querySelector(selector);
+      if (!element) return 'unavailable';
+      const box = element.getBoundingClientRect();
+      return Math.round(box.width) + ' × ' + Math.round(box.height);
+    };
+    const heroTitle = document.querySelector('.ts-home .ts-hero h1');
+    diagnostic.textContent = [
+      'Layout check | CSS pixels',
+      'Viewport: ' + innerWidth + ' × ' + innerHeight,
+      'Screen: ' + screen.width + ' × ' + screen.height,
+      'Pixel ratio: ' + devicePixelRatio,
+      'Root font: ' + getComputedStyle(document.documentElement).fontSize,
+      'Body font: ' + getComputedStyle(document.body).fontSize,
+      'Banner: ' + rect('.ts-home .ts-hero'),
+      'Title font: ' + (heroTitle ? getComputedStyle(heroTitle).fontSize : 'unavailable'),
+      'Logo: ' + rect('.ts-masthead .ts-logo img'),
+      'Menu: ' + rect('.ts-navigation nav'),
+      'Card: ' + rect('.ts-home .ts-cards > .ts-card')
+    ].join('\n');
+  };
+  measureLayout();
+  addEventListener('resize', measureLayout);
+  addEventListener('load', measureLayout);
+}
 </script></body></html>
