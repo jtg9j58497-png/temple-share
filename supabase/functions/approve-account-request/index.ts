@@ -47,9 +47,12 @@ Deno.serve(async (request) => {
       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(ward) || payload?.confirmed !== true)
       return reply(400, {error: "Confirm the email and choose a Ward."});
     if (email === user.email?.toLowerCase()) return reply(400, {error: "This is your own account."});
-    const {data: allowed, error: permissionError} = await caller.rpc("can_manage_membership", {p_ward_id: ward});
-    if (permissionError) return reply(503, {error: "Could not check administrator permission."});
-    if (allowed !== true) return reply(403, {error: "You cannot invite accounts for this Ward."});
+    const [{data: allowed, error: permissionError}, {data: wards, error: wardError}] = await Promise.all([
+      caller.rpc("can_manage_membership", {p_ward_id: ward}),
+      caller.rpc("list_wards"),
+    ]);
+    if (permissionError || wardError) return reply(503, {error: "Could not check administrator permission."});
+    if (allowed !== true || !wards?.some((row: {ward_id: string}) => row.ward_id === ward.toLowerCase())) return reply(403, {error: "You cannot invite accounts for this Ward."});
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(url, serviceKey, options);
     // A keyed digest avoids retaining the recipient's plain email in the quota/audit table.
@@ -64,6 +67,12 @@ Deno.serve(async (request) => {
       if (reserveError?.message === "not_authorized") return reply(403, {error: "You cannot invite accounts for this Ward."});
       if (reserveError?.message === "invitation_limit") return reply(429, {error: "Invitation limit reached or this address was recently invited. Wait before trying again."});
       return reply(503, {error: "Could not authorize the invitation. Try again later."});
+    }
+    // Re-check the role immediately before sending; do not expand service-role table grants.
+    const {data: stillAllowed, error: recheckError} = await caller.rpc("can_manage_membership", {p_ward_id: ward});
+    if (recheckError || stillAllowed !== true) {
+      await admin.from("account_invitation_attempts").update({outcome: "failed"}).eq("id", attempt);
+      return reply(recheckError ? 503 : 403, {error: "Could not confirm your current administrator permission."});
     }
     const {error: inviteError} = await admin.auth.admin.inviteUserByEmail(email, {redirectTo});
     const {error: auditError} = await admin.from("account_invitation_attempts")
