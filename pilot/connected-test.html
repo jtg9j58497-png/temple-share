@@ -678,6 +678,23 @@ body{font-family:Arial,sans-serif}
 #membership .member-status-label[data-state="verified"] { background: #e0eee4; color: #235c37; }
 #membership .member-status-label[data-state="revoked"],
 #membership .member-status-label[data-state="rejected"] { background: #f8e3e1; color: #8a3030; }
+#profile #administrator-designation {
+  margin: 0 0 1.15rem;
+  padding: .85rem 1rem;
+  border: 1px solid #c3d3da;
+  border-radius: .65rem;
+  background: #f4f7f8;
+}
+#profile .administrator-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+#profile .administrator-badge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  color: #244758; background: #dce9f0;
+  border-radius: 1rem; padding: .3rem .65rem; font-weight: 700; font-size: .88rem;
+}
+#profile .administrator-badge.verified { color: #235c37; background: #e0eee4; }
+#profile #administrator-scope { margin: .6rem 0 0; color: #4b626e; font-size: .92rem; }
+#profile #administrator-scope p { margin: .25rem 0; }
+#profile #administrator-scope:empty { display: none; }
 #membership .member-status-note { margin: .65rem 0 0; font-size: .92rem; color: #4b626e; }
 
 #membership #membership-load-status:empty { margin: 0; }
@@ -1213,7 +1230,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
       </div>
     </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><div class="login-account-request"><p>New to Temple Name Share? <a href="mailto:templenameshare@gmail.com?subject=Temple%20Name%20Share%20%E2%80%94%20Account%20Request&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20an%20account%20for%20the%20Temple%20Name%20Share%20pilot.%0D%0A%0D%0AFull%20name%3A%0D%0AEmail%20address%20to%20use%20for%20sign-in%3A%0D%0AWard%3A%0D%0AStake%3A%0D%0A%0D%0AThank%20you.">Request an Account</a></p><p class="hint">The pilot organizer will review your request. You can also email <span class="login-request-address">templenameshare@gmail.com</span>.</p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><div id="settings-layout" hidden>
 <h2 id="settings-title" class="standard-panel-title" tabindex="-1">Settings</h2>
-<section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
+<section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><div id="administrator-designation" hidden aria-live="polite"><div class="administrator-badges"><span id="administrator-verified" class="administrator-badge verified" hidden>Verified Member</span><span id="administrator-role" class="administrator-badge"></span></div><div id="administrator-scope"></div></div><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
 <summary>Change Email Address</summary>
 <form id="change-email-form">
 <p class="hint">For security, enter your current password. Follow the confirmation links sent by the sign-in service before using your new email.</p>
@@ -1926,7 +1943,53 @@ db.auth.onAuthStateChange((event, session) => {
   }), 0);
 });
 
+let administratorFingerprint = null;
+function renderAdministratorDesignation(designation) {
+  const role = designation?.role;
+  const isAdmin = role === 'ward_admin' || role === 'global_admin';
+  $('administrator-designation').hidden = !isAdmin;
+  $('administrator-role').textContent = isAdmin ? (role === 'global_admin' ? 'Global Administrator' : 'Ward Administrator') : '';
+  $('administrator-verified').hidden = !isAdmin || designation?.verified_member !== true;
+  const scope = $('administrator-scope');
+  scope.replaceChildren();
+  if (role === 'ward_admin') {
+    for (const ward of designation.wards || []) {
+      const line = document.createElement('p');
+      const heading = document.createElement('strong');
+      heading.textContent = ward.ward_name;
+      line.append(heading, document.createElement('br'), document.createTextNode(ward.stake_name));
+      scope.append(line);
+    }
+  }
+  administratorFingerprint = designation ? JSON.stringify(designation) : null;
+}
+let administratorPollBusy = false;
+async function refreshAdministratorDesignation() {
+  if (!user || recovering || document.hidden || page !== 'settings' || administratorPollBusy) return;
+  const version = accountVersion, request = membershipLoad;
+  administratorPollBusy = true;
+  try {
+    const result = await db.rpc('my_administrator_designation');
+    if (version !== accountVersion || request !== membershipLoad || page !== 'settings') return;
+    if (result.error || !result.data) throw Error('Administrator role could not be verified.');
+    if (JSON.stringify(result.data) !== administratorFingerprint) {
+      $('ward-administration').hidden = true;
+      $('pending-admin-review').hidden = true;
+      renderAdministratorDesignation(result.data);
+      await loadMembership();
+    }
+  } catch {
+    if (version === accountVersion && request === membershipLoad && page === 'settings') {
+      renderAdministratorDesignation(null);
+      $('ward-administration').hidden = true;
+      $('pending-admin-review').hidden = true;
+    }
+  } finally { administratorPollBusy = false; }
+}
+document.addEventListener('visibilitychange', refreshAdministratorDesignation);
+setInterval(refreshAdministratorDesignation, 30000);
 function clearMembershipLists() {
+  renderAdministratorDesignation(null);
   firstWardRequest = false;
   $('account-invitations').open = false;
   $('invite-account-email').value = '';
@@ -2067,17 +2130,21 @@ async function loadMembership(clearLists = false) {
    clearMembershipLists();
    status.textContent = 'Loading membership…';
  }
- let wards, memberships, pending;
+ let wards, memberships, pending, designation;
  try {
    const results = await Promise.all([
      db.rpc('list_wards'),
      readOwnMemberships(uid),
-     db.rpc('list_pending_memberships')
+     db.rpc('list_pending_memberships'),
+     db.rpc('my_administrator_designation')
    ]);
    if (!isCurrent()) return;
-   [wards, memberships, pending] = results.map(check);
+   [wards, memberships, pending] = results.slice(0,3).map(check);
+   designation = results[3].error ? null : results[3].data;
+   renderAdministratorDesignation(designation);
  } catch (error) {
    if (!isCurrent()) return;
+   renderAdministratorDesignation(null);
    status.textContent = 'Could not load membership.';
    throw error;
  }
@@ -2140,7 +2207,7 @@ async function loadMembership(clearLists = false) {
      db.rpc('can_manage_membership', {p_ward_id: ward.ward_id})));
    if (!isCurrent()) return;
    const allowedWards = wards.filter((ward, i) => check(permissions[i]) === true);
-   if (!allowedWards.length) return;
+   if (!allowedWards.length || !['ward_admin','global_admin'].includes(designation?.role)) return;
    const invitationWard = $('invite-account-ward');
    const previousInvitationWard = invitationWard.value;
    invitationWard.replaceChildren(new Option('Select a Ward', ''), ...allowedWards.map(w => new Option(names.get(w.ward_id), w.ward_id)));
