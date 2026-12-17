@@ -816,13 +816,13 @@ body{font-family:Arial,sans-serif}
     min-height: clamp(3.3rem, calc(5.4 * var(--ts-viewport-unit)), 4rem);
     font-size: clamp(.875rem, calc(1.4 * var(--ts-viewport-unit)), 1.05rem);
   }
-  .ts-navigation .ts-nav-label { padding-block: .14rem; }
+  .ts-navigation .ts-nav-label { padding-block: clamp(.08rem, calc(.45 * var(--ts-viewport-unit) - .19rem), .14rem); }
     #main-content > .ts-home > .ts-hero {
       min-height: clamp(24rem, calc(44.3 * var(--ts-home-unit)), 35rem);
     }
     .ts-home .ts-hero-content {
       width: min(100%, calc(61 * var(--ts-home-unit)));
-      padding: clamp(1.75rem, calc(4.2 * var(--ts-home-unit)), 3.25rem);
+      padding: clamp(1.5rem, calc(8.3 * var(--ts-home-unit) - 2.95rem), 3.25rem) clamp(1.75rem, calc(4.2 * var(--ts-home-unit)), 3.25rem);
     }
     .ts-home .ts-hero h1 {
       font-size: clamp(2.75rem, calc(4.77 * var(--ts-home-unit)), 4rem);
@@ -849,8 +849,8 @@ body{font-family:Arial,sans-serif}
     .ts-home .ts-cards { gap: clamp(.85rem, calc(2.05 * var(--ts-home-unit)), 1.6rem); }
     .ts-home .ts-cards > .ts-card {
       min-height: calc(25 * var(--ts-home-unit));
-      padding: clamp(1rem, calc(2.65 * var(--ts-home-unit)), 2.3rem) clamp(.7rem, calc(2.25 * var(--ts-home-unit)), 1.9rem);
-      gap: clamp(.75rem, calc(1.6 * var(--ts-home-unit)), 1.25rem);
+      padding: clamp(1rem, calc(5.1 * var(--ts-home-unit) - 1.78rem), 2.3rem) clamp(.7rem, calc(4.8 * var(--ts-home-unit) - 1.8rem), 1.9rem);
+      gap: clamp(.75rem, calc(2.8 * var(--ts-home-unit) - .85rem), 1.25rem);
     }
     .ts-home .ts-cards > .ts-card .ts-card-icon {
       width: clamp(2.3rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
