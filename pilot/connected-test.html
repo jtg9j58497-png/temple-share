@@ -89,7 +89,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 .ts-navigation nav:has(#chat-alert-button[hidden]) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ts-navigation nav button.navbtn {
   display: grid;
-  grid-template-rows: 2.115rem 1fr;
+  grid-template-rows: var(--nav-icon-band, 2.115rem) 1fr;
   justify-items: center;
   align-items: center;
   gap: 0;
@@ -99,7 +99,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   padding: 0 .25rem;
   border: 1px solid #b2c1cd;
   border-radius: .4rem;
-  background: linear-gradient(105deg, #1f3948, var(--gradient-blue-light, #426b80)) top / 100% 2.115rem no-repeat padding-box, #edf3fa;
+  background: linear-gradient(105deg, #1f3948, var(--gradient-blue-light, #426b80)) top / 100% var(--nav-icon-band, 2.115rem) no-repeat padding-box, #edf3fa;
   color: var(--ink);
   font-family: Arial, var(--sans);
   font-size: 1.05rem;
@@ -112,8 +112,8 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 .ts-navigation nav button.navbtn[aria-current="page"] {
   border: 4.8px solid transparent;
   padding: 0 max(0px, calc(.25rem - 3.8px));
-  grid-template-rows: calc(2.115rem - 3.8px) 1fr;
-  background: linear-gradient(105deg, #1f3948, var(--gradient-blue-light, #426b80)) top / 100% calc(2.115rem - 3.8px) no-repeat padding-box, linear-gradient(105deg, #d3e0ee, #e6eef6) padding-box, var(--gold-frame) border-box;
+  grid-template-rows: calc(var(--nav-icon-band, 2.115rem) - 3.8px) 1fr;
+  background: linear-gradient(105deg, #1f3948, var(--gradient-blue-light, #426b80)) top / 100% calc(var(--nav-icon-band, 2.115rem) - 3.8px) no-repeat padding-box, linear-gradient(105deg, #d3e0ee, #e6eef6) padding-box, var(--gold-frame) border-box;
 }
 @media (hover: hover) and (pointer: fine) {
   .ts-navigation nav button.navbtn:not([aria-current="page"]):hover { background-color: #e1eaf4; border-color: #8099a8; }
@@ -137,8 +137,10 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   .ts-navigation nav, .ts-navigation nav:has(#chat-alert-button[hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 34rem) {
-  .ts-navigation nav { width: 100%; gap: .2625rem; }
-  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: 4.5rem; }
+  header.ts-navigation { padding-block: .42rem; }
+  .ts-navigation nav { width: 100%; gap: .2625rem; --nav-icon-band: 1.8rem; }
+  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: 3.9rem; }
+  .ts-navigation .ts-nav-label { padding-block: .18rem; }
 }
 @media (forced-colors: active) {
   .ts-navigation nav button.navbtn { border-color: ButtonText; }
