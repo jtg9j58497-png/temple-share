@@ -79,6 +79,8 @@ Deno.serve(async (request) => {
       .update({outcome: inviteError ? "failed" : "sent"}).eq("id", attempt);
     if (auditError) console.error("Invitation audit update failed", auditError.code);
     if (inviteError) {
+      if (inviteError.code === "over_email_send_rate_limit" || inviteError.status === 429)
+        return reply(429, {error: "The email service has reached its sending limit. No invitation was sent. Please wait before trying again."});
       if (["email_exists", "user_already_exists"].includes(inviteError.code ?? ""))
         return reply(409, {error: "An account already exists for this email. Ask the member to sign in or reset their password."});
       return reply(502, {error: "The invitation was not confirmed by the email service. It may already have been sent. Check the address and inbox before trying again."});
