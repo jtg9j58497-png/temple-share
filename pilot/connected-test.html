@@ -816,6 +816,49 @@ body{font-family:Arial,sans-serif}
   .ts-navigation nav button.navbtn { font-size: .92rem; min-height: 3.45rem; }
   .ts-navigation .ts-nav-label { padding-block: .14rem; }
 }
+/* Proportional desktop homepage: preserve the spacious reference design at
+   intermediate widths with fluid type, image proportions and card spacing.
+   No dependence on browser identity, device pixel ratio or window height. */
+@media (min-width: 56rem) and (max-width: 71.99rem) {
+  #main-content > .ts-home > .ts-hero {
+    min-height: clamp(24rem, 42.5vw, 31rem);
+  }
+  .ts-home .ts-hero-content {
+    padding: clamp(1.75rem, 3.25vw, 2.6rem);
+  }
+  .ts-home .ts-hero h1 {
+    font-size: clamp(2.75rem, calc(14.3vw - 5.88rem), 4.45rem);
+    margin-bottom: clamp(1.05rem, 1.9vw, 1.4rem);
+  }
+  .ts-home .ts-hero .ts-hero-eyebrow { margin-bottom: .65rem; }
+  .ts-home .ts-hero .ts-hero-intro {
+    max-width: clamp(21rem, 35vw, 26rem);
+    font-size: clamp(1rem, calc(1.86vw - .125rem), 1.2rem);
+  }
+  .ts-home .ts-hero-quote {
+    max-width: clamp(21rem, 35vw, 26rem);
+    margin-top: clamp(.95rem, 1.7vw, 1.25rem);
+  }
+  .ts-home .ts-hero-quote p { font-size: clamp(.875rem, 1.45vw, 1rem); }
+  .ts-home .ts-hero-quote a { font-size: .875rem; }
+  .ts-home .ts-workspace {
+    padding-block-start: clamp(1rem, 2.3vw, 1.75rem);
+    --why-gap: clamp(1.1rem, 2.5vw, 1.85rem);
+  }
+  .ts-home .ts-cards { gap: clamp(.85rem, 1.65vw, 1.5rem); }
+  .ts-home .ts-cards > .ts-card {
+    padding: clamp(1rem, 2.1vw, 1.5rem) clamp(.85rem, 1.6vw, 1.25rem);
+    gap: .85rem;
+  }
+  .ts-home .ts-cards > .ts-card .ts-card-icon { width: 2.45rem; height: 2.45rem; }
+  .ts-home .ts-cards > .ts-card h2 {
+    font-size: clamp(1.2rem, calc(3.36vw - .84rem), 1.6rem);
+    margin-bottom: .45rem;
+  }
+  .ts-home .ts-cards > .ts-card p {
+    font-size: clamp(.9375rem, calc(.55vw + .6rem), 1rem);
+  }
+}
 .sectiontitle,.cardline h3,.panel h2,.panel h3{font-family:Georgia,serif}
 .cardline h3{font-weight:600}
 button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
