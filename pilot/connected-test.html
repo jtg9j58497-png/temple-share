@@ -813,8 +813,10 @@ body{font-family:Arial,sans-serif}
 }
 /* Keep one row at intermediate desktop widths, retaining existing label sizing. */
 @media (min-width: 56rem) and (max-width: 71.99rem) {
-  .ts-navigation nav button.navbtn { font-size: .92rem; min-height: 3.45rem; }
-  .ts-navigation .ts-nav-label { padding-block: .14rem; }
+  header.ts-navigation { padding-block: .4rem; }
+  .ts-navigation nav { --nav-icon-band: 1.65rem; }
+  .ts-navigation nav button.navbtn { font-size: clamp(.875rem, 1.46vw, .92rem); min-height: 3.3rem; }
+  .ts-navigation .ts-nav-label { padding-block: .1rem; }
 }
 /* Proportional desktop homepage: preserve the spacious reference design at
    intermediate widths with fluid type, image proportions and card spacing.
@@ -843,12 +845,12 @@ body{font-family:Arial,sans-serif}
   .ts-home .ts-hero-quote a { font-size: .875rem; }
   .ts-home .ts-workspace {
     padding-block-start: clamp(1rem, 2.3vw, 1.75rem);
-    --why-gap: clamp(1.1rem, 2.5vw, 1.85rem);
+    --why-gap: clamp(1.1rem, 2.3vw, 1.85rem);
   }
   .ts-home .ts-cards { gap: clamp(.85rem, 1.65vw, 1.5rem); }
   .ts-home .ts-cards > .ts-card {
-    padding: clamp(1rem, 2.1vw, 1.5rem) clamp(.85rem, 1.6vw, 1.25rem);
-    gap: .85rem;
+    padding: clamp(1rem, 1.85vw, 1.5rem) clamp(.7rem, 1.25vw, 1.25rem);
+    gap: .75rem;
   }
   .ts-home .ts-cards > .ts-card .ts-card-icon { width: 2.45rem; height: 2.45rem; }
   .ts-home .ts-cards > .ts-card h2 {
@@ -856,7 +858,20 @@ body{font-family:Arial,sans-serif}
     margin-bottom: .45rem;
   }
   .ts-home .ts-cards > .ts-card p {
-    font-size: clamp(.9375rem, calc(.55vw + .6rem), 1rem);
+    font-size: clamp(.875rem, calc(1.1vw + .2rem), 1rem);
+    max-width: 39ch;
+    line-height: 1.5;
+  }
+  .ts-home .ts-cards > .ts-card .action {
+    min-height: 2.55rem;
+    padding: .5rem .7rem;
+    font-size: .875rem;
+  }
+  .ts-home .ts-why > summary {
+    width: min(100%, 16rem);
+    min-height: 2.55rem;
+    padding: .45rem .7rem;
+    font-size: .875rem;
   }
 }
 .sectiontitle,.cardline h3,.panel h2,.panel h3{font-family:Georgia,serif}
