@@ -6,7 +6,7 @@ const html = fs.readFileSync(process.argv[2], 'utf8');
 const confirmations = html.slice(html.indexOf('function cancelConfirmations') >= 0
   ? html.indexOf('function cancelConfirmations') : html.indexOf('function ask('), html.indexOf('let alertsLoad ='));
 const go = html.slice(html.indexOf('function go('), html.indexOf("$('open-membership-settings').onclick"));
-const show = html.slice(html.indexOf('async function show('), html.indexOf('const email=()'));
+const show = html.slice(html.indexOf('async function show('), html.includes('const phoneAlerts = setupTemplePhoneAlerts') ? html.indexOf('const phoneAlerts = setupTemplePhoneAlerts') : html.indexOf('const email=()'));
 
 let focused;
 class Element extends EventTarget {
@@ -55,7 +55,7 @@ const context = vm.createContext({ document, Event, $, busy:false, tradeBusy:fal
   recovering:false, user:{id:'fictional'}, accountVersion:1, ordinanceLoad:0, tradeLoad:0,
   say(){}, clearPdfLinks(){}, clearTradeLists(){}, applyPage(){}, focusPageHeading(){},
   clearBatchForAccountChange(){}, clearTradeAccount(){}, clearMembershipLists(){},
-  clearAlerts(){}, resetPasswordChange(){}, alertListLoad:0,
+  clearAlerts(){}, resetPasswordChange(){}, resetEmailChange(){}, resetServeChoices(){}, setTradeBrowse(){}, alertChat:null, alertListLoad:0,
   window:{scrollTo(){}},
 });
 vm.runInContext(confirmations + go + show, context);
@@ -114,3 +114,4 @@ function fixture() {
   assert.equal(await context.ask({isConnected:false}, 'Removed action?'), false);
   console.log('Navigation, sign-out, scoped refresh, normal confirmation, and keyboard cancellation passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
