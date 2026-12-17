@@ -804,80 +804,78 @@ body{font-family:Arial,sans-serif}
 .ts-home .ts-why-quote figcaption { margin-top: .5rem; font-size: .9rem; }
 .ts-home .ts-why-quote a { color: inherit; text-decoration: none; }
 .ts-home .ts-why-quote a:is(:hover,:focus-visible) { text-decoration: underline; }
-/* One desktop layout for every browser and viewport. The home content is
-   the measurement container: values are based on its actual usable width,
-   not on browser identity, pixel density, or separate desktop presets.
-   Reference: 1147px content width, 508px hero, 54.7px headline. */
+/* One proportional desktop layout. Measured CSS-pixel widths are set by
+   the layout observer below, avoiding differences in viewport/container
+   unit resolution when a browser applies page scaling. No browser sniffing. */
+:root { --ts-viewport-unit: 1vw; }
+#main-content > .ts-home { --ts-home-unit: 1vw; }
 @media (min-width: 56rem) {
-  header.ts-navigation { padding-block: clamp(.4rem, .65vw, .48rem); }
-  .ts-navigation nav { --nav-icon-band: clamp(1.65rem, 2.43vw, 1.8rem); }
+  header.ts-navigation { padding-block: clamp(.4rem, calc(.65 * var(--ts-viewport-unit)), .48rem); }
+  .ts-navigation nav { --nav-icon-band: clamp(1.65rem, calc(2.43 * var(--ts-viewport-unit)), 1.8rem); }
   .ts-navigation nav button.navbtn {
-    min-height: clamp(3.3rem, 5.4vw, 4rem);
-    font-size: clamp(.875rem, 1.4vw, 1.05rem);
+    min-height: clamp(3.3rem, calc(5.4 * var(--ts-viewport-unit)), 4rem);
+    font-size: clamp(.875rem, calc(1.4 * var(--ts-viewport-unit)), 1.05rem);
   }
   .ts-navigation .ts-nav-label { padding-block: .14rem; }
-  @supports (width: 1cqw) {
-    #main-content > .ts-home { container-type: inline-size; }
     #main-content > .ts-home > .ts-hero {
-      min-height: clamp(24rem, 44.3cqw, 35rem);
+      min-height: clamp(24rem, calc(44.3 * var(--ts-home-unit)), 35rem);
     }
     .ts-home .ts-hero-content {
-      width: min(100%, 61cqw);
-      padding: clamp(1.75rem, 4.2cqw, 3.25rem);
+      width: min(100%, calc(61 * var(--ts-home-unit)));
+      padding: clamp(1.75rem, calc(4.2 * var(--ts-home-unit)), 3.25rem);
     }
     .ts-home .ts-hero h1 {
-      font-size: clamp(2.75rem, 4.77cqw, 4rem);
-      margin-bottom: clamp(1.05rem, 2.3cqw, 1.65rem);
+      font-size: clamp(2.75rem, calc(4.77 * var(--ts-home-unit)), 4rem);
+      margin-bottom: clamp(1.05rem, calc(2.3 * var(--ts-home-unit)), 1.65rem);
     }
     .ts-home .ts-hero .ts-hero-eyebrow {
-      font-size: clamp(.8rem, 1.15cqw, .95rem);
-      margin-bottom: clamp(.65rem, 1.1cqw, .85rem);
+      font-size: clamp(.8rem, calc(1.15 * var(--ts-home-unit)), .95rem);
+      margin-bottom: clamp(.65rem, calc(1.1 * var(--ts-home-unit)), .85rem);
     }
     .ts-home .ts-hero .ts-hero-intro {
-      max-width: 36cqw;
-      font-size: clamp(1rem, 1.67cqw, 1.32rem);
+      max-width: calc(36 * var(--ts-home-unit));
+      font-size: clamp(1rem, calc(1.67 * var(--ts-home-unit)), 1.32rem);
     }
     .ts-home .ts-hero-quote {
-      max-width: 36cqw;
-      margin-top: clamp(.95rem, 2cqw, 1.4rem);
+      max-width: calc(36 * var(--ts-home-unit));
+      margin-top: clamp(.95rem, calc(2 * var(--ts-home-unit)), 1.4rem);
     }
-    .ts-home .ts-hero-quote p { font-size: clamp(.875rem, 1.4cqw, 1.1rem); }
-    .ts-home .ts-hero-quote a { font-size: clamp(.875rem, 1.25cqw, .95rem); }
+    .ts-home .ts-hero-quote p { font-size: clamp(.875rem, calc(1.4 * var(--ts-home-unit)), 1.1rem); }
+    .ts-home .ts-hero-quote a { font-size: clamp(.875rem, calc(1.25 * var(--ts-home-unit)), .95rem); }
     .ts-home .ts-workspace {
-      padding-block-start: clamp(1rem, 2.8cqw, 2.3rem);
-      --why-gap: clamp(1.1rem, 3.2cqw, 2.5rem);
+      padding-block-start: clamp(1rem, calc(2.8 * var(--ts-home-unit)), 2.3rem);
+      --why-gap: clamp(1.1rem, calc(3.2 * var(--ts-home-unit)), 2.5rem);
     }
-    .ts-home .ts-cards { gap: clamp(.85rem, 2.05cqw, 1.6rem); }
+    .ts-home .ts-cards { gap: clamp(.85rem, calc(2.05 * var(--ts-home-unit)), 1.6rem); }
     .ts-home .ts-cards > .ts-card {
-      min-height: 25cqw;
-      padding: clamp(1rem, 2.65cqw, 2.3rem) clamp(.7rem, 2.25cqw, 1.9rem);
-      gap: clamp(.75rem, 1.6cqw, 1.25rem);
+      min-height: calc(25 * var(--ts-home-unit));
+      padding: clamp(1rem, calc(2.65 * var(--ts-home-unit)), 2.3rem) clamp(.7rem, calc(2.25 * var(--ts-home-unit)), 1.9rem);
+      gap: clamp(.75rem, calc(1.6 * var(--ts-home-unit)), 1.25rem);
     }
     .ts-home .ts-cards > .ts-card .ts-card-icon {
-      width: clamp(2.3rem, 4.18cqw, 3.25rem);
-      height: clamp(2.3rem, 4.18cqw, 3.25rem);
+      width: clamp(2.3rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
+      height: clamp(2.3rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
     }
     .ts-home .ts-cards > .ts-card h2 {
-      font-size: clamp(1.2rem, 2.15cqw, 1.8rem);
-      margin-bottom: clamp(.45rem, .8cqw, .6rem);
+      font-size: clamp(1.2rem, calc(2.15 * var(--ts-home-unit)), 1.8rem);
+      margin-bottom: clamp(.45rem, calc(.8 * var(--ts-home-unit)), .6rem);
     }
     .ts-home .ts-cards > .ts-card p {
-      font-size: clamp(.875rem, 1.4cqw, 1.1rem);
+      font-size: clamp(.875rem, calc(1.4 * var(--ts-home-unit)), 1.1rem);
       max-width: 39ch;
       line-height: 1.5;
     }
     .ts-home .ts-cards > .ts-card .action {
-      min-height: clamp(2.55rem, 4.18cqw, 3.25rem);
+      min-height: clamp(2.55rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
       padding: .5rem .7rem;
-      font-size: clamp(.875rem, 1.28cqw, 1rem);
+      font-size: clamp(.875rem, calc(1.28 * var(--ts-home-unit)), 1rem);
     }
     .ts-home .ts-why > summary {
-      width: min(100%, clamp(15rem, 26.5cqw, 20rem));
-      min-height: clamp(2.55rem, 4.18cqw, 3.25rem);
+      width: min(100%, clamp(15rem, calc(26.5 * var(--ts-home-unit)), 20rem));
+      min-height: clamp(2.55rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
       padding: .45rem .7rem;
-      font-size: clamp(.875rem, 1.28cqw, 1rem);
+      font-size: clamp(.875rem, calc(1.28 * var(--ts-home-unit)), 1rem);
     }
-  }
 }
 .sectiontitle,.cardline h3,.panel h2,.panel h3{font-family:Georgia,serif}
 .cardline h3{font-weight:600}
@@ -3760,6 +3758,34 @@ $('otype').addEventListener('change', updateDuplicateWarning);
 syncNumberedNames();
 applyPage();
 </script><script>
+/* Resolve proportional desktop sizes from actual CSS-pixel geometry.
+   Keep browser zoom/accessibility settings intact; no browser identification. */
+(() => {
+  const root = document.documentElement;
+  const home = document.querySelector('#main-content > .ts-home');
+  let previousViewport = 0;
+  let previousHome = 0;
+  const updateLayoutUnits = () => {
+    const viewport = root.clientWidth;
+    if (viewport > 0 && viewport !== previousViewport) {
+      previousViewport = viewport;
+      root.style.setProperty('--ts-viewport-unit', (viewport / 100) + 'px');
+    }
+    const width = home?.getBoundingClientRect().width || 0;
+    if (width > 0 && Math.abs(width - previousHome) > .01) {
+      previousHome = width;
+      home.style.setProperty('--ts-home-unit', (width / 100) + 'px');
+    }
+  };
+  updateLayoutUnits();
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(updateLayoutUnits);
+    observer.observe(root);
+    if (home) observer.observe(home);
+  }
+  addEventListener('resize', updateLayoutUnits, { passive: true });
+  addEventListener('load', updateLayoutUnits, { once: true });
+})();
 /* Temporary, opt-in layout measurements. No account or personal data is read or sent. */
 if (new URLSearchParams(location.search).get('layout-check') === '1') {
   const diagnostic = document.createElement('pre');
@@ -3784,7 +3810,7 @@ if (new URLSearchParams(location.search).get('layout-check') === '1') {
       'Screen: ' + screen.width + ' × ' + screen.height,
       'Pixel ratio: ' + devicePixelRatio,
       'Layout mode: ' + (matchMedia('(min-width: 56rem)').matches ? 'desktop' : 'narrow'),
-      'Content sizing: ' + (CSS.supports('width', '1cqw') ? 'container units supported' : 'fallback'),
+      'Measured unit: ' + (document.querySelector('.ts-home')?.style.getPropertyValue('--ts-home-unit') || 'fallback'),
       'Content: ' + rect('.ts-home'),
       'Root font: ' + getComputedStyle(document.documentElement).fontSize,
       'Body font: ' + getComputedStyle(document.body).fontSize,
