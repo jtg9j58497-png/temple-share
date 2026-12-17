@@ -92,15 +92,21 @@ function installPasswordVisibility() {
     toggle.setAttribute('aria-controls', field.id);
     toggle.style.cssText = 'display:block;background:transparent;border:0;color:#263b52;text-decoration:underline;font:inherit;font-size:.9rem;padding:6px 0;margin:0 0 10px;cursor:pointer;text-align:left;min-height:32px';
     const fieldName = label.textContent.trim();
-    function setVisible(visible) {
+    let visible = false;
+    function setVisible(show) {
+      visible = Boolean(show);
       field.type = visible ? 'text' : 'password';
+      // WebKit can retain a visual mask after the input type changes.
+      // Change only the presentation; never extract, clone or rewrite a credential.
+      if (visible) field.style.setProperty('-webkit-text-security', 'none');
+      else field.style.removeProperty('-webkit-text-security');
       toggle.textContent = visible ? 'Hide password' : 'Show password';
       toggle.setAttribute('aria-label', toggle.textContent + ' — ' + fieldName);
     }
     setVisible(false);
     field.dataset.visibilityControl = 'true';
     label.after(toggle);
-    toggle.addEventListener('click', () => setVisible(field.type === 'password'));
+    toggle.addEventListener('click', () => setVisible(!visible));
     // Re-mask when leaving the field and its control, submitting, or resetting.
     for (const control of [field, toggle]) {
       control.addEventListener('focusout', event => {
