@@ -682,6 +682,19 @@ body{font-family:Arial,sans-serif}
 
 #membership #membership-load-status:empty { margin: 0; }
 #membership #ward-choice-label { margin: 1.15rem 0 .45rem; }
+#membership #ward-request-options { border: 0; padding: 0; margin: .9rem 0 0; background: transparent; }
+#membership #extra-ward-summary {
+  padding: .65rem .85rem;
+  border: 1px solid #c3d3da;
+  border-radius: .55rem;
+  background: #f2f5f6;
+  color: var(--blue-deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+#membership #ward-request-options:not(:has(> summary:not([hidden]))) { margin: 0; }
+#membership #ward-request-options > .actions { margin-top: .55rem; }
+#membership #ward-request-options > .actions > button { min-height: 2.75rem; padding: .5rem .9rem; font-size: .92rem; line-height: 1.25; }
 #membership #wardchoice { display: block; width: 100%; margin-top: .35rem; }
 #membership > .actions {
   margin-top: .85rem;
@@ -1220,7 +1233,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details>
 </div>
 </section>
-<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button><button id="refresh" class="secondary">Refresh</button></div><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div><p class="hint">Only authorized pending requests are displayed. Membership changes are restricted by server permissions.</p></section>
+<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership in another Ward</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div></section>
 <div class="profile-settings-grid">
 <section id="phone-alerts" aria-labelledby="phone-alerts-title">
 <h3 id="phone-alerts-title" class="settings-section-title">Phone Alerts</h3>
@@ -1907,6 +1920,10 @@ function clearMembershipLists() {
   firstWardRequest = false;
   $('profile-ward-help').hidden = true;
   $('ward-administration').hidden = true;
+  $('pending-admin-review').hidden = true;
+  $('ward-request-options').hidden = true;
+  $('ward-request-options').open = false;
+  $('extra-ward-summary').hidden = true;
   cancelConfirmations($('membership'));
   for (const id of ['pending', 'members', 'verified', 'revoked', 'reinstatement', 'wardchoice']) {
     $(id).replaceChildren();
@@ -1974,6 +1991,15 @@ function membershipAdminRow(text = '') {
   row.append(actions, details);
   return { row, actions, details };
 }
+function updateWardRequestOptions(canRequest, hasVerifiedWard) {
+  const details = $('ward-request-options');
+  const summary = $('extra-ward-summary');
+  const wasAdditionalRequest = !summary.hidden;
+  const wasOpen = details.open;
+  details.hidden = !canRequest;
+  summary.hidden = !hasVerifiedWard;
+  details.open = canRequest && (!hasVerifiedWard || (wasAdditionalRequest && wasOpen));
+}
 function createMembershipStatusCard(membership, ward) {
   const card = document.createElement('div');
   card.className = 'member-status-card';
@@ -2017,6 +2043,7 @@ async function loadMembership(clearLists = false) {
  const status = $('membership-load-status');
  const administration = $('ward-administration');
  administration.hidden = true;
+ $('pending-admin-review').hidden = true;
  for (const id of ['verified', 'revoked', 'reinstatement']) $(id).replaceChildren();
  if (clearLists) {
    clearMembershipLists();
@@ -2041,7 +2068,8 @@ async function loadMembership(clearLists = false) {
  const names=new Map(wards.map(w=>[w.ward_id,w.ward_name+' — '+w.stake_name]));
  const wardsWithMembership = new Set(memberships.map(m => m.ward_id));
  const requestableWards = wards.filter(w => !wardsWithMembership.has(w.ward_id));
- const awaitingFirstApproval = memberships.some(m => m.status === 'pending') && !memberships.some(m => m.status === 'verified');
+ const hasVerifiedWard = memberships.some(m => m.status === 'verified');
+ const awaitingFirstApproval = memberships.some(m => m.status === 'pending') && !hasVerifiedWard;
  const canRequest = requestableWards.length > 0 && !awaitingFirstApproval;
  firstWardRequest = memberships.length === 0;
  $('profile-ward-help').hidden = !firstWardRequest || !canRequest;
@@ -2053,6 +2081,7 @@ async function loadMembership(clearLists = false) {
    return option;
  }));
  if (requestableWards.some(w => w.ward_id === previousWardChoice)) $('wardchoice').value = previousWardChoice;
+ updateWardRequestOptions(canRequest, hasVerifiedWard);
  $('ward-choice-label').hidden = !canRequest;
  $('request').hidden = !canRequest;
  const requestHelp = $('ward-request-help');
@@ -2091,6 +2120,7 @@ async function loadMembership(clearLists = false) {
    const permissions = await Promise.all(wards.map(ward =>
      db.rpc('can_manage_membership', {p_ward_id: ward.ward_id})));
    if (!isCurrent() || !permissions.map(check).includes(true)) return;
+   $('pending-admin-review').hidden = false;
    const results = await Promise.all([
      db.rpc('list_verified_memberships'),
      db.rpc('list_revoked_assignments'),
