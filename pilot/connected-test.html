@@ -1233,7 +1233,15 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details>
 </div>
 </section>
-<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership in another Ward</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div></section>
+<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership in another Ward</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details id="account-invitations"><summary>Approve new account request</summary>
+<div style="padding: .25rem .9rem .9rem">
+<p>Review the request received at <a href="mailto:templenameshare@gmail.com">templenameshare@gmail.com</a>. Enter the member’s email and select their Ward to send an account invitation.</p>
+<label>Email address to use for sign-in<input id="invite-account-email" type="email" autocomplete="off" maxlength="254" required></label>
+<label>Ward<select id="invite-account-ward" required></select></label>
+<div class="actions"><button id="invite-account-send" type="button">Approve and send invitation</button></div>
+<p class="hint">The member will create their own password. Ward membership must still be approved separately.</p>
+<p id="invite-account-status" role="status" aria-live="polite"></p>
+</div></details><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details><summary>Revoked assignments</summary><div id="revoked"></div></details></div></section>
 <div class="profile-settings-grid">
 <section id="phone-alerts" aria-labelledby="phone-alerts-title">
 <h3 id="phone-alerts-title" class="settings-section-title">Phone Alerts</h3>
@@ -1920,6 +1928,13 @@ db.auth.onAuthStateChange((event, session) => {
 
 function clearMembershipLists() {
   firstWardRequest = false;
+  $('account-invitations').open = false;
+  $('invite-account-email').value = '';
+  $('invite-account-email').disabled = false;
+  $('invite-account-ward').replaceChildren();
+  $('invite-account-ward').disabled = false;
+  $('invite-account-send').disabled = false;
+  $('invite-account-status').textContent = '';
   $('profile-ward-help').hidden = true;
   $('profile-location-fields').hidden = true;
   $('ward-administration').hidden = true;
@@ -2123,7 +2138,14 @@ async function loadMembership(clearLists = false) {
  try {
    const permissions = await Promise.all(wards.map(ward =>
      db.rpc('can_manage_membership', {p_ward_id: ward.ward_id})));
-   if (!isCurrent() || !permissions.map(check).includes(true)) return;
+   if (!isCurrent()) return;
+   const allowedWards = wards.filter((ward, i) => check(permissions[i]) === true);
+   if (!allowedWards.length) return;
+   const invitationWard = $('invite-account-ward');
+   const previousInvitationWard = invitationWard.value;
+   invitationWard.replaceChildren(new Option('Select a Ward', ''), ...allowedWards.map(w => new Option(names.get(w.ward_id), w.ward_id)));
+   if (allowedWards.length === 1) invitationWard.value = allowedWards[0].ward_id;
+   else if (allowedWards.some(w => w.ward_id === previousInvitationWard)) invitationWard.value = previousInvitationWard;
    $('pending-admin-review').hidden = false;
    const results = await Promise.all([
      db.rpc('list_verified_memberships'),
@@ -2172,6 +2194,46 @@ async function loadMembership(clearLists = false) {
  if (!revoked.length) $('revoked').textContent = 'No affected assignments visible.';
  administration.hidden = false;
 }
+// A new account invitation is distinct from Ward membership verification.
+$('invite-account-send').onclick = async () => {
+  const button = $('invite-account-send');
+  const emailField = $('invite-account-email');
+  const wardField = $('invite-account-ward');
+  const status = $('invite-account-status');
+  if (!user || $('ward-administration').hidden || button.disabled) return;
+  emailField.value = emailField.value.trim();
+  if (!emailField.reportValidity() || !wardField.reportValidity()) return;
+  const email = emailField.value;
+  const ward = wardField.value;
+  const wardName = wardField.selectedOptions[0].textContent;
+  const version = accountVersion;
+  status.textContent = '';
+  if (!await ask(button, 'Approve the account request and send an invitation to ' + email + ' for ' + wardName + '?')) return;
+  if (version !== accountVersion || $('ward-administration').hidden || email !== emailField.value || ward !== wardField.value) return;
+  button.disabled = emailField.disabled = wardField.disabled = true;
+  status.style.color = '';
+  status.textContent = 'Sending account invitation…';
+  try {
+    const result = await db.functions.invoke('approve-account-request', {
+      body: {email, ward_id: ward, confirmed: true}
+    });
+    if (version !== accountVersion) return;
+    if (result.error) {
+      const payload = await result.error.context?.json().catch(() => null);
+      throw Error(payload?.error || 'Could not confirm the invitation. Check the recipient’s inbox before retrying.');
+    }
+    if (result.data?.sent !== true) throw Error('Could not confirm the invitation. Check the recipient’s inbox before retrying.');
+    emailField.value = '';
+    status.style.color = '#216b39';
+    status.textContent = 'Invitation sent to ' + email + '. Ward membership approval is still required.';
+  } catch (error) {
+    if (version !== accountVersion) return;
+    status.style.color = '#a61919';
+    status.textContent = error.message || 'Could not confirm the invitation.';
+  } finally {
+    if (version === accountVersion) button.disabled = emailField.disabled = wardField.disabled = false;
+  }
+};
 // Profile location is self-reported; selecting a Ward never grants verified access.
 function fillFirstWardProfile() {
   const option = $('wardchoice').selectedOptions[0];
