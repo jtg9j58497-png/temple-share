@@ -15,7 +15,8 @@ Online Temple Credenza
 - [x] Newly approved member opened Share and the single verified Ward was preselected. No live family name card was submitted in this registration test.
 - [x] Verified member confirmed additional-Ward request controls start collapsed and administrator-only requests are hidden from ordinary members.
 - [ ] Repeat the new account request, invitation, and membership process on a phone; verify the new automatic Ward/Stake profile population on a fresh first-time request. Check the latest duplicate-profile-field removal visually on desktop and phone.
-- [ ] Implement secure administrator-managed account invitations directly in Temple Name Share before broad launch, if the approved launch workflow calls for invite-only access.
+- [x] Implement administrator-managed invitations directly in Settings → Ward Administration → Approve new account request. The organizer reviews the existing request email; only authorized administrators can invite accounts for managed Wards. The member creates their own password; membership verification remains separate. The server validates permissions and logs throttled attempts without retaining plaintext recipient email. Pilot limits: 5 attempts per administrator and 30 total per hour, with a 10-minute cooldown per email.
+- [ ] Live test the in-site invitation with a fresh controlled email address, then verify password setup, sign-in and membership approval. Confirm non-admin UI and unauthorized requests remain blocked. SQL permission checks, rollback-only quota test, and simulated confirmation/cancel flow passed.
 
 ## Future enhancements
 
