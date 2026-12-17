@@ -11,7 +11,7 @@ class Element {
     this.scrollTop = 0;
     this.clientHeight = 100;
     this.isConnected = true;
-    this.listeners = {};
+    this.listeners = {}; this.classList = {add(){}};
   }
   get scrollHeight() { return this.children.length * 64; }
   setAttribute() {}
@@ -43,7 +43,7 @@ const card = new Element();
 context.addClaimChat(card, {id:'fictional-card'}, 'fixture');
 const details = card.children[0];
 const history = details.children.find(child=>child.className==='chat-history');
-const refresh = details.children.find(child=>child.textContent==='Refresh chat');
+const refresh = (details.children.find(child=>child.className==='chat-controls')?.children || details.children).find(child=>/^Refresh chat$/i.test(child.textContent));
 details.open = true;
 
 (async () => {
@@ -120,3 +120,4 @@ details.open = true;
   assert.equal(thankYou.input.value,'Fictional retry', 'A failed send must keep the draft');
   console.log('Chat reading position, inaccessible history and draft handling passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
