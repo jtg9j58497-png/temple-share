@@ -135,14 +135,23 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   header.ts-navigation { position: static; }
   .ts-navigation nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-/* Compact phone navigation: approximately 20% less vertical space,
-   keeping label typography and comfortable touch targets. */
+/* Compact phone menu: keep every destination visible in two rows.
+   Avoid shrinking touch targets below 44 CSS pixels or desktop changes. */
 @media (max-width: 34rem) {
-  header.ts-navigation { padding-block: .26rem; }
-  .ts-navigation nav { width: 100%; gap: .21rem; --nav-icon-band: 1.25rem; }
-  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: max(44px, 3.05rem); }
-  .ts-navigation .ts-nav-label { padding-block: .06rem; }
-  .ts-navigation .ts-nav-icon { transform: scale(.72); transform-origin: center; }
+  header.ts-navigation { padding: .1rem .25rem; }
+  .ts-navigation nav { width: 100%; gap: .125rem; --nav-icon-band: .85rem; }
+  .ts-navigation nav button.navbtn {
+    font-size: .94rem; min-height: 44px; grid-template-rows: var(--nav-icon-band) 1fr;
+    padding: 0 .1rem; line-height: 1.05; border-radius: .3rem;
+  }
+  .ts-navigation nav button.navbtn[aria-current="page"] {
+    border-width: 2px; padding-inline: 0;
+    grid-template-rows: calc(var(--nav-icon-band) - 1px) 1fr;
+    background-size: 100% calc(var(--nav-icon-band) - 1px), 100% 100%, 100% 100%;
+  }
+  .ts-navigation .ts-nav-label { padding-block: 0; }
+  .ts-navigation .ts-nav-icon { transform: scale(.55); transform-origin: center; }
+  .ts-navigation .trade-request-count { top: 0; right: .1rem; font-size: .7rem; padding: .07rem .22rem; }
 }
 @media (forced-colors: active) {
   .ts-navigation nav button.navbtn { border-color: ButtonText; }
