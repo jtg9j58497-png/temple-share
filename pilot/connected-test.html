@@ -1099,8 +1099,8 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
           <summary>Getting Started — Join Your Ward</summary>
           <div class="ts-guide-steps">
             <ol>
-              <li>Sign in and open <strong>Settings</strong>.</li>
-              <li>Select your Ward and click <strong>Request membership</strong>.</li>
+              <li>Sign in, open <strong>Settings</strong>, and enter your full name.</li>
+              <li>Select your Ward and click <strong>Request membership</strong>. Your Ward and Stake are filled in automatically.</li>
               <li>Wait for your Ward administrator to approve your request.</li>
             </ol>
           </div>
@@ -1180,7 +1180,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <button id="save-email" type="submit">Send Confirmation Email</button>
 </form>
 <p id="change-email-status" role="status"></p>
-</details><label>Full name<input id="name"></label><div class="profile-location-fields"><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label></div><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:700"></p>
+</details><label>Full name<input id="name" autocomplete="name"></label><p id="profile-ward-help" class="hint" hidden>Choose a Ward under Ward Membership to fill in your Ward and Stake automatically.</p><div class="profile-location-fields"><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label></div><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:700"></p>
 <details id="change-password"><summary>Change Password</summary>
 <form id="change-password-form">
 <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
@@ -1417,6 +1417,7 @@ let accountVersion = 0;
 let emailChangeVersion = 0;
 let passkeyListVersion = 0;
 let membershipLoad = 0;
+let firstWardRequest = false;
 let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
 async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed');$('localstatus').style.color='#a61919';$('localstatus').style.fontWeight='700';}}
@@ -1468,6 +1469,7 @@ async function show(session) {
     for (const id of ['identity', 'ordinance-announcement']) $(id).textContent = '';
     clearMembershipLists();
     $('request').disabled = false;
+    $('wardchoice').disabled = false;
     $('membership-load-status').textContent = '';
     $('workflow-membership-message').textContent = '';
     $('ordinances').replaceChildren();
@@ -1873,6 +1875,8 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 function clearMembershipLists() {
+  firstWardRequest = false;
+  $('profile-ward-help').hidden = true;
   $('ward-administration').hidden = true;
   cancelConfirmations($('membership'));
   for (const id of ['pending', 'members', 'verified', 'revoked', 'reinstatement', 'wardchoice']) {
@@ -1976,8 +1980,16 @@ async function loadMembership(clearLists = false) {
  const wardsWithMembership = new Set(memberships.map(m => m.ward_id));
  const requestableWards = wards.filter(w => !wardsWithMembership.has(w.ward_id));
  const canRequest = requestableWards.length > 0;
- $('wardchoice').replaceChildren(new Option('Select a ward', ''), ...requestableWards
-   .map(w => new Option(names.get(w.ward_id), w.ward_id)));
+ firstWardRequest = memberships.length === 0;
+ $('profile-ward-help').hidden = !firstWardRequest || !canRequest;
+ const previousWardChoice = $('wardchoice').value;
+ $('wardchoice').replaceChildren(new Option('Select a ward', ''), ...requestableWards.map(w => {
+   const option = new Option(names.get(w.ward_id), w.ward_id);
+   option.dataset.wardName = w.ward_name;
+   option.dataset.stakeName = w.stake_name;
+   return option;
+ }));
+ if (requestableWards.some(w => w.ward_id === previousWardChoice)) $('wardchoice').value = previousWardChoice;
  $('ward-choice-label').hidden = !canRequest;
  $('request').hidden = !canRequest;
  const requestHelp = $('ward-request-help');
@@ -2049,14 +2061,45 @@ async function loadMembership(clearLists = false) {
  if (!revoked.length) $('revoked').textContent = 'No affected assignments visible.';
  administration.hidden = false;
 }
+// Profile location is self-reported; selecting a Ward never grants verified access.
+function fillFirstWardProfile() {
+  const option = $('wardchoice').selectedOptions[0];
+  if (!user || !firstWardRequest || !option?.value) return false;
+  $('ward').value = option.dataset.wardName;
+  $('stake').value = option.dataset.stakeName;
+  return true;
+}
+$('wardchoice').addEventListener('change', fillFirstWardProfile);
 $('request').onclick = () => run(async () => {
   const button = $('request');
   if (!user || button.hidden || button.disabled) return;
   const wardId = $('wardchoice').value;
   if (!wardId) throw Error('Select a ward.');
+  const fillProfile = firstWardRequest;
+  const profileButton = $('save');
+  const uid = user.id;
+  const wardChoice = $('wardchoice');
+  if (fillProfile && !profileButton.disabled && !$('name').value.trim()) {
+    $('name').focus();
+    $('profile-save-status').textContent = 'Enter your full name before requesting Ward membership.';
+    throw Error('Enter your full name in My Profile.');
+  }
+  if (fillProfile && profileButton.disabled) throw Error('Wait for your profile to finish loading or saving, then try again.');
   const version = accountVersion;
   button.disabled = true;
+  if (fillProfile) profileButton.disabled = true;
+  wardChoice.disabled = true;
   try {
+    if (fillProfile) {
+      if (!fillFirstWardProfile()) throw Error('Select a ward.');
+      const profileResult = await db.from('profiles').update({
+        full_name: $('name').value.trim(), ward_name: $('ward').value, stake_name: $('stake').value
+      }).eq('id', uid).select('id').single();
+      if (version !== accountVersion) return;
+      check(profileResult);
+      $('profile-save-status').style.color = '#216b39';
+      $('profile-save-status').textContent = 'Profile saved successfully.';
+    }
     const result = await db.rpc('request_membership', {p_ward_id: wardId});
     if (version !== accountVersion) return;
     check(result);
@@ -2065,7 +2108,11 @@ $('request').onclick = () => run(async () => {
   } catch (error) {
     if (version === accountVersion) throw error;
   } finally {
-    if (version === accountVersion) button.disabled = false;
+    if (version === accountVersion) {
+      button.disabled = false;
+      if (fillProfile) profileButton.disabled = false;
+      wardChoice.disabled = false;
+    }
   }
 });
 $('refresh').onclick = () => run(() => loadMembership(true));
