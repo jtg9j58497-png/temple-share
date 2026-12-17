@@ -27,7 +27,7 @@ function prepare() {
   const nodes = {request: {disabled:false, hidden:false}, wardchoice: {value:'test-ward'}, refresh:{}};
   let refreshes = 0;
   const context = vm.createContext({
-    user:{id:'fictional'}, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
+    user:{id:'fictional'}, firstWardRequest:false, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
     db:{rpc:(name,args)=>{calls.push({name,args}); return context.api();}},
     check:r=>{if (r.error) throw Error(r.error); return r;},
     ask:()=>context.confirm(), say:message=>status.push(message),
@@ -35,9 +35,9 @@ function prepare() {
     loadMembership:async()=>{refreshes++;}, loadOrdinances:async()=>{refreshes++;},
     loadFamilyTrades:async()=>{refreshes++;}, downloadCard:()=>{calls.push({name:'download'}); return context.api();},
     URL:{createObjectURL:()=> 'blob:fictional',revokeObjectURL(){}}, setTimeout(){},
-    document:{createTextNode:text=>text,createElement:()=>({style:{},dataset:{},isConnected:true,alerts:[],children:[],
+    document:{createTextNode:text=>text,createElement:(tag)=>{const node={style:{},dataset:{},classList:{add(){}},isConnected:true,alerts:[],children:[],
       setAttribute(){},querySelector(){},append(...children){this.children.push(...children);},
-      after(message){this.alerts.push(message.textContent);}})},
+      after(message){this.alerts.push(message.textContent);}}; if(tag==='input') context.latestConsent=node; return node;}},
     api:async()=>({}), confirm:async()=>true,
   });
   vm.runInContext(handlers, context);
@@ -47,10 +47,11 @@ function prepare() {
     return button;
   }
   function claimAction(sharingMethod) {
-    const render = vm.runInContext('(r, box, own, assigned) => {' + claim + '}', context);
+    const render = vm.runInContext('(r, box, own, assigned) => {const methodLabel=document.createElement("p");' + claim + '}', context);
     const box = context.document.createElement('div');
+    context.latestConsent = undefined;
     render({id:'fictional-card', status:'available', sharing_method:sharingMethod}, box, false, false);
-    return {button:box.children.at(-1), consent:box.children[0].children[0]};
+    const last=box.children.at(-1); const button=typeof last.onclick==='function'?last:last.children.at(-1); return {button, consent:context.latestConsent};
   }
   function privateAction(kind) {
     const source = kind === 'pdf' ? pdfAction : emailAction;
@@ -137,6 +138,7 @@ function prepare() {
   fixture = prepare();
   for (const [method, consent] of [['familysearch',true], ['familysearch',false], ['card',false]]) {
     renderedClaim = fixture.claimAction(method);
+    if (method === 'familysearch') assert.ok(renderedClaim.consent, 'FamilySearch claim exposes a consent control');
     if (renderedClaim.consent) renderedClaim.consent.checked = consent;
     await renderedClaim.button.onclick();
     assert.equal(fixture.calls.at(-1).name, 'claim_ordinance');
@@ -188,3 +190,4 @@ function prepare() {
   assert.equal(fixture.calls.length,1);
   console.log('Same-account actions, stale confirmations and results, and current errors passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
