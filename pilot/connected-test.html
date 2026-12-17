@@ -613,9 +613,14 @@ details.share-help > summary::after {
 </style><style>
 body{font-family:Arial,sans-serif}
 .ts-hero .ts-hero-intro { font-size: clamp(1.2rem, 1.62vw, 1.38rem); }
-.ts-hero .ts-hero-quote { max-width: 26rem; margin-top: 1.25rem; }
-.ts-hero .ts-hero-quote p { color: #f6d6aa; font-size: 1rem; line-height: 1.5; font-style: italic; }
-.ts-hero .ts-hero-quote a { display: inline-block; margin-top: .4rem; color: #f6d6aa; font-size: .9rem; line-height: 1.45; text-decoration: none; }
+/* A distinct, compact quotation inset inside the temple banner. */
+.ts-hero .ts-hero-quote {
+  box-sizing: border-box; width: 100%; max-width: 26rem; margin-top: .9rem;
+  padding: .65rem .85rem; border: 1px solid #c5a16b; border-radius: .5rem;
+  background: #264555; color: #fff;
+}
+.ts-hero .ts-hero-quote p { margin: 0; color: #fff; font-size: 1rem; line-height: 1.5; font-style: italic; }
+.ts-hero .ts-hero-quote a { display: block; margin-top: .35rem; color: #f6d6aa; font-size: .9rem; line-height: 1.45; text-decoration: none; text-align: right; }
 .ts-hero .ts-hero-quote a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .ts-hero .ts-hero-quote a:focus-visible { outline: 2px solid #f5d1a1; outline-offset: 4px; }
 .ts-home .ts-workspace { --why-gap: calc((clamp(2.2rem, 5vw, 4.25rem) + 1.15rem) / 2); padding-bottom: var(--why-gap); }
@@ -976,7 +981,7 @@ body{font-family:Arial,sans-serif}
     }
     .ts-home .ts-hero-quote {
       max-width: calc(36 * var(--ts-home-unit));
-      margin-top: clamp(.95rem, calc(2 * var(--ts-home-unit)), 1.4rem);
+      margin-top: clamp(.65rem, calc(1.35 * var(--ts-home-unit)), .95rem);
     }
     .ts-home .ts-hero-quote p { font-size: clamp(.875rem, calc(1.4 * var(--ts-home-unit)), 1.1rem); }
     .ts-home .ts-hero-quote a { font-size: clamp(.875rem, calc(1.25 * var(--ts-home-unit)), .95rem); }
