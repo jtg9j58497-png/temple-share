@@ -128,6 +128,13 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 .ts-nav-icon--serve .ts-serve-star { font-size: .95em; }
 .ts-home .ts-cards > .ts-card:nth-child(3) .ts-card-icon { background-color: #dce6db; }
+/* Shorter homepage action cards on phones only; keep typography and colors. */
+@media (max-width: 34rem) {
+  .ts-home .ts-cards { gap: .65rem; }
+  .ts-home .ts-cards > .ts-card { padding-block: .7rem; gap: .45rem; }
+  .ts-home .ts-cards > .ts-card h2 { margin-bottom: .35rem; }
+  .ts-home .ts-cards > .ts-card .action { min-height: 44px; padding-block: .45rem; }
+}
 .ts-nav-icon--chat { position: relative; width: 1.08rem; height: .819rem; border: 1.9px solid currentColor; border-radius: .25rem; }
 .ts-nav-icon--chat::after { content: ""; position: absolute; left: .16rem; bottom: -.27rem; width: .28rem; height: .29rem; border-left: 1.9px solid currentColor; transform: skewY(-35deg); }
 .ts-navigation .trade-request-count { position: absolute; top: .18rem; right: .18rem; margin: 0; padding: .1rem .32rem; font-size: .78rem; line-height: 1.1; }
