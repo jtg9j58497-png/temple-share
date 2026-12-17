@@ -136,11 +136,14 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   header.ts-navigation { position: static; }
   .ts-navigation nav, .ts-navigation nav:has(#chat-alert-button[hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Compact phone navigation: approximately 20% less vertical space,
+   keeping label typography and comfortable touch targets. */
 @media (max-width: 34rem) {
-  header.ts-navigation { padding-block: .42rem; }
-  .ts-navigation nav { width: 100%; gap: .2625rem; --nav-icon-band: 1.8rem; }
-  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: 3.9rem; }
-  .ts-navigation .ts-nav-label { padding-block: .18rem; }
+  header.ts-navigation { padding-block: .26rem; }
+  .ts-navigation nav { width: 100%; gap: .21rem; --nav-icon-band: 1.25rem; }
+  .ts-navigation nav button.navbtn { font-size: .94rem; min-height: max(44px, 3.05rem); }
+  .ts-navigation .ts-nav-label { padding-block: .06rem; }
+  .ts-navigation .ts-nav-icon { transform: scale(.72); transform-origin: center; }
 }
 @media (forced-colors: active) {
   .ts-navigation nav button.navbtn { border-color: ButtonText; }
