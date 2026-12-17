@@ -986,9 +986,10 @@ body{font-family:Arial,sans-serif}
     }
     .ts-home .ts-cards { gap: clamp(.85rem, calc(2.05 * var(--ts-home-unit)), 1.6rem); }
     .ts-home .ts-cards > .ts-card {
-      min-height: calc(25 * var(--ts-home-unit));
-      padding: clamp(1rem, calc(5.1 * var(--ts-home-unit) - 1.78rem), 2.3rem) clamp(.7rem, calc(4.8 * var(--ts-home-unit) - 1.8rem), 1.9rem);
-      gap: clamp(.75rem, calc(2.8 * var(--ts-home-unit) - .85rem), 1.25rem);
+      /* 20% shorter desktop target; content can grow if needed. */
+      min-height: calc(20 * var(--ts-home-unit));
+      padding: clamp(.8rem, calc(4.08 * var(--ts-home-unit) - 1.424rem), 1.84rem) clamp(.7rem, calc(4.8 * var(--ts-home-unit) - 1.8rem), 1.9rem);
+      gap: clamp(.6rem, calc(2.24 * var(--ts-home-unit) - .68rem), 1rem);
     }
     .ts-home .ts-cards > .ts-card .ts-card-icon {
       width: clamp(2.3rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
