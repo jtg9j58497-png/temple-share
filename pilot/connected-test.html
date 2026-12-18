@@ -1256,9 +1256,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><div id="administrator-designation" hidden aria-live="polite"><div class="administrator-badges"><span id="administrator-verified" class="administrator-badge verified" hidden>Verified Member</span><span id="administrator-role" class="administrator-badge"></span></div><div id="administrator-scope"></div></div><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
 <summary>Change Email Address</summary>
 <form id="change-email-form">
-<p class="hint">For security, enter your current password. Follow the confirmation links sent by the sign-in service before using your new email.</p>
-<label>New email address<input id="changed-email" type="email" autocomplete="email" required></label>
-<label>Current password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
+<p class="hint">For security, verify the password for your existing Temple Name Share account. Your password will remain unchanged.</p>
+<label>Verify your current Temple Name Share password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
+<label>Enter your new email address<input id="changed-email" type="email" autocomplete="email" required></label>
+<p class="hint">Follow the confirmation links sent to your current and new email addresses before signing in with your new email.</p>
 <button id="save-email" type="submit">Send Confirmation Email</button>
 </form>
 <p id="change-email-status" role="status"></p>
