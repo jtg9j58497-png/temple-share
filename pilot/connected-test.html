@@ -818,7 +818,16 @@ body{font-family:Arial,sans-serif}
 #profile .profile-email > dd { margin: 0; overflow-wrap: anywhere; }
 #profile #change-email { margin: .4rem 0 1rem; border-color: #c3d3da; }
 #profile #change-email > summary { font: 500 1rem/1.4 Arial, sans-serif; color: var(--blue-deep); }
-#profile #change-email-status:empty { margin-block: 0; }
+#profile #change-email-status:empty { display: none; }
+#profile #change-email-status:not(:empty) {
+  margin: .9rem 0 0; padding: .85rem 1rem;
+  border: 2px solid #648497; border-radius: .6rem;
+  background: #e8f1f7; color: #203d4d; white-space: pre-line;
+  line-height: 1.45; overflow-wrap: anywhere; scroll-margin-block: 6rem 1rem;
+}
+#profile #change-email-status::first-line { font-weight: 700; }
+#profile #change-email-status.email-change-success { background: #e7f2e7; border-color: #46744d; color: #264d30; }
+#profile #change-email-status.email-change-error { background: #fff0e9; border-color: #ad523c; color: #792d20; }
 /* Profile preferences use consistent, responsive settings cards. */
 .profile-settings-grid {
   display: grid;
@@ -1799,21 +1808,26 @@ $('change-email-form').onsubmit = async event => {
   const button = $('save-email');
   const status = $('change-email-status');
   if (!user || recovering || page !== 'settings' || button.disabled) return;
+  const display = (message, state) => {
+    status.className = 'email-change-' + state;
+    status.textContent = message;
+    if (state !== 'pending') status.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+  };
   const account = user;
   const email = $('changed-email').value.trim();
   const password = $('email-change-password').value;
   if (!email || !password || email.toLowerCase() === account.email?.toLowerCase()) {
-    status.textContent = 'Enter a different email address and your current password.';
+    display('Enter a different email address and your current password.', 'error');
     return;
   }
 
   const version = accountVersion;
   const request = ++emailChangeVersion;
   const isCurrent = () => version === accountVersion && request === emailChangeVersion && !recovering && user?.id === account.id && page === 'settings';
-  const report = message => { if (isCurrent()) status.textContent = message; };
+  const report = (message, state = 'error') => { if (isCurrent()) display(message, state); };
   $('change-email-form').reset();
   button.disabled = true;
-  report('Requesting email confirmation…');
+  report('Requesting email confirmation…', 'pending');
   let emailAuth;
   let verifiedPassword = false;
   try {
@@ -1827,7 +1841,7 @@ $('change-email-form').onsubmit = async event => {
     if (!isCurrent() || signedIn.user?.id !== account.id) return;
     verifiedPassword = true;
     check(await emailAuth.updateUser({ email }, { emailRedirectTo: redirect }));
-    report('Check your current and new email inboxes. Follow any confirmation links you receive. Use your new email to sign in only after the change is confirmed.');
+    report('Confirmation emails requested.\nCheck your current and new email inboxes. Follow any confirmation links you receive. Use your new email to sign in only after the change is confirmed.', 'success');
   } catch (error) {
     if (error?.status === 429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code)) {
       report('Too many requests. Please wait before trying again.');
