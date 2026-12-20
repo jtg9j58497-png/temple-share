@@ -1265,11 +1265,14 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><div id="administrator-designation" hidden aria-live="polite"><div class="administrator-badges"><span id="administrator-verified" class="administrator-badge verified" hidden>Verified Member</span><span id="administrator-role" class="administrator-badge"></span></div><div id="administrator-scope"></div></div><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
 <summary>Change Email Address</summary>
 <form id="change-email-form">
-<p class="hint">For security, verify the password for your existing Temple Name Share account. Your password will remain unchanged.</p>
-<label>Verify your current Temple Name Share password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
+<p class="hint" id="email-change-verification-help">For security, verify the password for your existing Temple Name Share account. Your password will remain unchanged.</p>
+<label>Current Temple Name Share password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
 <label>Enter your new email address<input id="changed-email" type="email" autocomplete="email" required></label>
 <p class="hint">Follow the confirmation links sent to your current and new email addresses before signing in with your new email.</p>
-<button id="save-email" type="submit">Send Confirmation Email</button>
+<div class="actions">
+<button id="save-email" type="submit">Verify with Password &amp; Send</button>
+<button id="save-email-passkey" type="submit" class="secondary" formnovalidate hidden>Verify with Passkey &amp; Send</button>
+</div>
 </form>
 <p id="change-email-status" role="status"></p>
 </details><label>Full name<input id="name" autocomplete="name"></label><p id="profile-ward-help" class="hint" hidden>Choose a Ward under Ward Membership to fill in your Ward and Stake automatically.</p><div id="profile-location-fields" class="profile-location-fields" hidden><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label></div><div class="actions"><button id="save">Save profile</button><button id="logout">Sign out</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:700"></p>
@@ -1679,6 +1682,8 @@ async function enablePasskeyControls() {
   if (!response.ok || (await response.json()).passkeys_enabled !== true) return;
   $('passkey-signin').hidden = false;
   $('passkey-settings').hidden = false;
+  $('save-email-passkey').hidden = false;
+  $('email-change-verification-help').textContent = 'Verify your existing Temple Name Share account with your current password or a registered passkey. If using a passkey, leave the password blank. Your password will remain unchanged.';
   if (user && !recovering && page === 'settings') await loadPasskeys();
 }
 
@@ -1800,24 +1805,33 @@ function resetEmailChange() {
   $('change-email').open = false;
   $('change-email-status').textContent = '';
   $('save-email').disabled = false;
+  $('save-email-passkey').disabled = false;
   emailChangeVersion++;
 }
 
 $('change-email-form').onsubmit = async event => {
   event.preventDefault();
   const button = $('save-email');
+  const passkeyButton = $('save-email-passkey');
+  const usePasskey = event.submitter === passkeyButton;
   const status = $('change-email-status');
-  if (!user || recovering || page !== 'settings' || button.disabled) return;
+  if (!user || recovering || page !== 'settings' || button.disabled || passkeyButton.disabled || (usePasskey && passkeyButton.hidden)) return;
   const display = (message, state) => {
     status.className = 'email-change-' + state;
     status.textContent = message;
     if (state !== 'pending') status.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
   };
   const account = user;
-  const email = $('changed-email').value.trim();
+  const emailField = $('changed-email');
+  const email = emailField.value.trim();
   const password = $('email-change-password').value;
-  if (!email || !password || email.toLowerCase() === account.email?.toLowerCase()) {
-    display('Enter a different email address and your current password.', 'error');
+  if (!emailField.reportValidity()) return;
+  if (!email || email.toLowerCase() === account.email?.toLowerCase()) {
+    display('Enter a different email address.', 'error');
+    return;
+  }
+  if (!usePasskey && !password) {
+    display('Enter your current Temple Name Share password, or use a registered passkey if available.', 'error');
     return;
   }
 
@@ -1825,34 +1839,44 @@ $('change-email-form').onsubmit = async event => {
   const request = ++emailChangeVersion;
   const isCurrent = () => version === accountVersion && request === emailChangeVersion && !recovering && user?.id === account.id && page === 'settings';
   const report = (message, state = 'error') => { if (isCurrent()) display(message, state); };
-  $('change-email-form').reset();
-  button.disabled = true;
-  report('Requesting email confirmation…', 'pending');
+  $('email-change-password').value = '';
+  button.disabled = passkeyButton.disabled = true;
+  report(usePasskey ? 'Waiting for your device to verify your passkey…' : 'Verifying your password…', 'pending');
   let emailAuth;
-  let verifiedPassword = false;
+  let verifiedIdentity = false;
   try {
-    // Use a separate in-memory session to verify the password without replacing
-    // the signed-in account's existing session or changing member permissions.
+    // Use a separate in-memory session to verify the same account without
+    // replacing the signed-in session or changing member permissions.
     emailAuth = supabase.createClient(backendUrl, backendKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
-        storageKey: 'temple-share-email-change' },
+        storageKey: 'temple-share-email-change', experimental: { passkey: true } },
     }).auth;
-    const signedIn = check(await emailAuth.signInWithPassword({ email: account.email, password }));
-    if (!isCurrent() || signedIn.user?.id !== account.id) return;
-    verifiedPassword = true;
+    const signedIn = check(usePasskey
+      ? await emailAuth.signInWithPasskey()
+      : await emailAuth.signInWithPassword({ email: account.email, password }));
+    if (!isCurrent()) return;
+    if (signedIn.user?.id !== account.id) {
+      report(usePasskey ? 'That passkey belongs to a different account. Select the passkey for your current Temple Name Share account.' : 'Could not verify your current account. Please try again.');
+      return;
+    }
+    verifiedIdentity = true;
+    report('Requesting email confirmation…', 'pending');
     check(await emailAuth.updateUser({ email }, { emailRedirectTo: redirect }));
+    if (isCurrent()) $('change-email-form').reset();
     report('Confirmation emails requested.\nCheck your current and new email inboxes. Follow any confirmation links you receive. Use your new email to sign in only after the change is confirmed.', 'success');
   } catch (error) {
     if (error?.status === 429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code)) {
       report('Too many requests. Please wait before trying again.');
     } else {
-      report(verifiedPassword
+      report(verifiedIdentity
         ? 'Could not request the email change. Make sure the new address is correct and available, or contact the pilot organizer.'
-        : 'Could not verify your current password. Please try again.');
+        : usePasskey
+          ? 'Passkey verification did not finish. Try again or use your current Temple Name Share password.'
+          : 'Could not verify your current password. Please try again.');
     }
   } finally {
     try { await emailAuth?.signOut({ scope: 'local' }); } catch { /* Temporary session is not persisted. */ }
-    if (isCurrent()) button.disabled = false;
+    if (isCurrent()) button.disabled = passkeyButton.disabled = false;
   }
 };
 
