@@ -1207,7 +1207,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
             <ol>
               <li>On Home, click <strong>Share Family Name Cards</strong>.</li>
               <li>In FamilySearch, verify that the ordinance is incomplete, reserved to you, and cannot be reserved online by someone else.</li>
-              <li>Enter the name, select the ordinance, and choose who to share with.</li>
+              <li>Enter the name, select the ordinance, and choose Entire Stake or Specific Individual (Private). For a private offer, enter the member's Temple Name Share email and verify the recipient.</li>
               <li>Choose <strong>PDF card</strong> and attach your file. To share another name, click <strong>Add another card</strong>.</li>
               <li>Click <strong>Share Name Cards</strong> to share the cards together.</li>
             </ol>
@@ -1220,7 +1220,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
           <div class="ts-guide-steps">
             <ol>
               <li>On Home, click <strong>Accept Shared Name Cards</strong>.</li>
-              <li>Choose a Ward within your Stake or the entire Stake pool. You can also filter the selected pool by family name or ordinance.</li>
+              <li>Choose a Ward within your Stake or the entire Stake pool. You can also filter the selected pool by family name or ordinance. If someone shares privately with you, open Private offers for you.</li>
               <li>Choose a card you can help with, then click <strong>Claim</strong> and <strong>Confirm</strong>.</li>
               <li>For a PDF card, go to <strong>My Accepted Name Cards</strong>, click <strong>Prepare PDF Name Card</strong>, then <strong>Save PDF</strong>.</li>
               <li>Print the card and take it to the Temple.</li>
@@ -1291,7 +1291,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details>
 </div>
 </section>
-<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details id="account-invitations"><summary>Approve new account request</summary>
+<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Membership Administration</h4><details id="account-invitations"><summary>Approve new account request</summary>
 <div style="padding: .25rem .9rem .9rem">
 <p>Review the request received at <a href="mailto:templenameshare@gmail.com">templenameshare@gmail.com</a>. Enter the member’s email and select their Ward to send an account invitation.</p>
 <label>Email address to use for sign-in<input id="invite-account-email" type="email" autocomplete="off" maxlength="254" required></label>
@@ -1426,7 +1426,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
-</div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">*Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="stake">Stake</option><option value="ward">Ward</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+</div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">*Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="stake">Entire Stake</option><option value="private">Specific Individual (Private)</option></select></label><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only the verified individual you select can see and accept this offer. Their consent is still required to share an email address for a FamilySearch invitation.</p></div><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
   <p class="hint" id="share-pdf-printing">FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p>
   <details class="share-help">
     <summary>How do I prepare a PDF name card?</summary>
@@ -1440,6 +1440,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     </div>
   </details>
 </div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="name-card-grid"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><div id="workflow-list-header"><h2 id="listtitle" tabindex="-1">Ordinances</h2></div><div id="serve-filters" hidden>
+  <div id="private-offers-banner" hidden class="actions"><button type="button" id="serve-private-offers">Private offers for you</button></div>
   <div class="ts-serve-choices">
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">⌂</span>
@@ -2047,13 +2048,13 @@ db.auth.onAuthStateChange((event, session) => {
 let administratorFingerprint = null;
 function renderAdministratorDesignation(designation) {
   const role = designation?.role;
-  const isAdmin = role === 'ward_admin' || role === 'global_admin';
+  const isAdmin = ['ward_admin','stake_admin','global_admin'].includes(role);
   $('administrator-designation').hidden = !isAdmin;
-  $('administrator-role').textContent = isAdmin ? (role === 'global_admin' ? 'Global Administrator' : 'Ward Administrator') : '';
+  $('administrator-role').textContent = isAdmin ? (role === 'global_admin' ? 'Global Administrator' : role === 'stake_admin' ? 'Stake Administrator' : 'Ward Administrator') : '';
   $('administrator-verified').hidden = !isAdmin || designation?.verified_member !== true;
   const scope = $('administrator-scope');
   scope.replaceChildren();
-  if (role === 'ward_admin') {
+  if (role === 'ward_admin' || role === 'stake_admin') {
     for (const ward of designation.wards || []) {
       const line = document.createElement('p');
       const heading = document.createElement('strong');
@@ -2312,7 +2313,7 @@ async function loadMembership(clearLists = false) {
      db.rpc('can_manage_membership', {p_ward_id: ward.ward_id})));
    if (!isCurrent()) return;
    const allowedWards = wards.filter((ward, i) => check(permissions[i]) === true);
-   if (!allowedWards.length || !['ward_admin','global_admin'].includes(designation?.role)) return;
+   if (!allowedWards.length || !['ward_admin','stake_admin','global_admin'].includes(designation?.role)) return;
    const invitationWard = $('invite-account-ward');
    const previousInvitationWard = invitationWard.value;
    invitationWard.replaceChildren(new Option('Select a Ward', ''), ...allowedWards.map(w => new Option(names.get(w.ward_id), w.ward_id)));
@@ -2328,7 +2329,7 @@ async function loadMembership(clearLists = false) {
    [verified, revoked, reinstatement] = results.map(check);
  } catch (error) {
    if (!isCurrent()) return;
-   status.textContent = 'Could not load Ward Administration.';
+   status.textContent = 'Could not load Membership Administration.';
    throw error;
  }
  $('reinstatement').replaceChildren(...reinstatement.map(m => {
@@ -2746,6 +2747,8 @@ function updateServeWardOptions(wards, memberships) {
 }
 
 function inServePool(dataset, pool, ward) {
+  if (dataset.directOffer === 'true') return pool === 'private';
+  if (pool === 'private') return false;
   return pool === 'ward' ? !!ward && dataset.wardId === ward &&
     (dataset.sharingScope === 'stake' || (dataset.sharingScope === 'ward' && dataset.ownWard === 'true')) :
     pool === 'stake' && dataset.sharingScope === 'stake';
@@ -2757,6 +2760,7 @@ function resetServeChoices() {
   servePool = '';
   servePoolWard = '';
   $('serve-ward-choice').replaceChildren(new Option('Loading Wards…', ''));
+  $('private-offers-banner').hidden = true;
   $('serve-ordinance').options.length = 1;
   $('serve-ordinance').value = '';
   $('serve-name').value = '';
@@ -2774,6 +2778,7 @@ function setServeChoicesLoading(loading) {
   $('serve-own-ward').disabled = select.disabled || !select.value;
   $('serve-stake-ward').disabled = loading || select.options.length < 2;
   $('serve-search-toggle').disabled = loading || !servePool;
+  $('serve-private-offers').disabled = loading;
 }
 
 function serveCards() {
@@ -2782,6 +2787,9 @@ function serveCards() {
 
 function updateServeChoices() {
   const cards = serveCards();
+  const privateCount = cards.filter(card => card.dataset.directOffer === 'true').length;
+  $('private-offers-banner').hidden = privateCount === 0;
+  $('serve-private-offers').textContent = 'Private offers for you (' + privateCount + ')';
   const ordinance = $('serve-ordinance');
   const selectedOrdinance = ordinance.value;
   const types = new Set(cards.map(card => card.dataset.ordinanceType));
@@ -2863,7 +2871,7 @@ async function pickServeCard(sharingScope) {
   }
 }
 
-const ordinanceFields = 'id,contributor_id,volunteer_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only,created_at';
+const ordinanceFields = 'id,contributor_id,volunteer_id,direct_recipient_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only,created_at';
 const serveOrdinanceFields = ordinanceFields + ',published_at';
 
 async function readServeOrdinances(uid, request) {
@@ -2981,11 +2989,12 @@ box.append(h);
 if (page === 'serve') {
   const detail = r.serveDetail;
   Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
-    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name, sharingScope: r.sharing_scope});
+    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name, sharingScope: r.sharing_scope, directOffer: String(!!r.direct_recipient_id)});
   const source = document.createElement('p');
   source.textContent = detail.sharer_name
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
   box.append(source);
+  if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.style.fontWeight='700';box.append(privateLabel);}
   appendCardDate(box, 'Shared', r.published_at);
 }
 showCardRelationship(box, relationships.get(r.id));
@@ -3004,7 +3013,7 @@ if (assigned && r.sharing_method === 'familysearch' && r.status === 'awaiting_in
   nextStep.textContent = 'The sharer still needs to send your FamilySearch invitation.';
   box.append(nextStep);
 }
-if(own&&r.status==='available'){const scopeLabel=document.createElement('p');scopeLabel.textContent=r.sharing_scope==='stake'?'Shared with Stake':'Shared with Ward';box.append(scopeLabel);}
+if(own&&r.status==='available'){const scopeLabel=document.createElement('p');scopeLabel.textContent=r.direct_recipient_id?'Shared privately with a specific member':r.sharing_scope==='stake'?'Shared with Stake':'Shared with Ward';box.append(scopeLabel);}
 const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
   const canRestore = verifiedWards.has(r.ward_id);
   const note = document.createElement('p');
@@ -3150,7 +3159,55 @@ $('method').onchange = () => {
   }
   renderBatch();
 };
-let groups=[], batchKey=null, frozen=false, busy=false,  editing=null, rejectedPdf=null;
+let groups=[], batchKey=null, frozen=false, busy=false, editing=null, rejectedPdf=null;
+let privateRecipient = null, recipientLookupVersion = 0, recipientLookupBusy = false;
+function resetPrivateRecipient(clearEmail = true) {
+  recipientLookupVersion++;
+  privateRecipient = null;
+  recipientLookupBusy = false;
+  if (clearEmail) $('private-recipient-email').value = '';
+  $('private-recipient-status').textContent = '';
+}
+function syncPrivateRecipient() {
+  const direct = $('scope').value === 'private';
+  $('private-recipient-fields').hidden = !direct;
+  $('private-recipient-email').disabled = frozen || busy;
+  $('verify-private-recipient').disabled = frozen || busy || recipientLookupBusy || !$('publishward').value;
+}
+function privateRecipientReady() {
+  return $('scope').value !== 'private' || (privateRecipient &&
+    privateRecipient.ward === $('publishward').value &&
+    privateRecipient.email === $('private-recipient-email').value.trim().toLowerCase());
+}
+$('verify-private-recipient').onclick = () => run(async () => {
+  const email = $('private-recipient-email').value.trim().toLowerCase();
+  const ward = $('publishward').value;
+  if (!user || !ward || !email || !$('private-recipient-email').reportValidity()) return;
+  resetPrivateRecipient(false);
+  const lookup = recipientLookupVersion, version = accountVersion;
+  recipientLookupBusy = true;
+  $('private-recipient-status').textContent = 'Verifying recipient…';
+  updateShareButtons();
+  try {
+    const rows = check(await db.rpc('find_private_share_recipient', {p_ward_id:ward,p_email:email}));
+    if (version !== accountVersion || lookup !== recipientLookupVersion || ward !== $('publishward').value || email !== $('private-recipient-email').value.trim().toLowerCase() || $('scope').value !== 'private') return;
+    if (rows.length !== 1) {
+      $('private-recipient-status').textContent = 'No matching verified member in this Stake. Confirm the email with the recipient.';
+      return;
+    }
+    privateRecipient = {id:rows[0].recipient_id,name:rows[0].display_name,email,ward};
+    $('private-recipient-status').textContent = '✓ Private recipient verified: ' + privateRecipient.name;
+  } catch(error) {
+    if (version === accountVersion && lookup === recipientLookupVersion) $('private-recipient-status').textContent = 'Could not verify the recipient. Please try again.';
+  } finally {
+    if (version === accountVersion && lookup === recipientLookupVersion) {
+      recipientLookupBusy = false;
+      updateShareButtons();
+    }
+  }
+});
+$('scope').onchange = () => {resetPrivateRecipient(); updateShareButtons();};
+$('private-recipient-email').oninput = () => {resetPrivateRecipient(false); updateShareButtons();};
 function clearBatchForAccountChange() {
   $('deceased').value = '';
   $('pdf').value = '';
@@ -3165,10 +3222,11 @@ function clearBatchForAccountChange() {
   $('publishward').selectedIndex = 0;
   $('otype').selectedIndex = 0;
   $('scope').selectedIndex = 0;
+  resetPrivateRecipient();
   resetBatch();
 }
 
-function resetBatch(){$('numbered-names').replaceChildren();if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;editing=null;rejectedPdf=null;renderBatch();}
+function resetBatch(){$('scope').value='stake';resetPrivateRecipient();$('numbered-names').replaceChildren();if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;editing=null;rejectedPdf=null;renderBatch();}
 function updateDuplicateWarning() {
   const seen = new Map();
   const duplicates = new Set();
@@ -3192,7 +3250,7 @@ function updateDuplicateWarning() {
     : '';
   if (warning.textContent !== text) warning.textContent = text;
 }
-function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=g.scope+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type),p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;$('method').value=g.method;$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});box.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : 'Stake')+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type),p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;$('scope').value=g.scope;resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}$('method').value=g.method;$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});box.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
   const input = document.createElement('input');
@@ -3232,8 +3290,10 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
 
 function updateShareButtons() {
   const hasWard = Boolean($('publishward').value);
-  $('addgroup').disabled = busy || frozen || !hasWard;
-  $('publish').disabled = busy || rejectedPdf !== null || (!frozen && !hasWard);
+  const ready = !!privateRecipientReady();
+  $('addgroup').disabled = busy || frozen || !hasWard || !ready;
+  $('publish').disabled = busy || rejectedPdf !== null || (!frozen && (!hasWard || !ready));
+  syncPrivateRecipient();
 }
 
 function appendCardDate(box, label, timestamp) {
@@ -3376,6 +3436,7 @@ async function addGroup(version) {
   const method = $('method').value;
   const file = $('pdf').files[0] || (editing !== null ? groups[editing]?.file : null);
   const ward = $('publishward').value;
+  if (!privateRecipientReady()) throw Error('Verify the private recipient before sharing.');
   if (!ward || names.some(name => name.length > 200)) {
     throw Error('Select a verified Ward and use names of at most 200 characters.');
   }
@@ -3400,7 +3461,8 @@ async function addGroup(version) {
     relationship: method === 'card' ? $('card-relationship').value.trim() : '',
     ward,
     type: $('otype').value,
-    scope: $('scope').value
+    scope: $('scope').value,
+    recipient: $('scope').value === 'private' ? {...privateRecipient} : null
   };
   if (method === 'familysearch') {
     const entries = sharingEntries().map(entry=>({...group,names:[entry.name],type:entry.type}));
@@ -3474,6 +3536,7 @@ async function shareNameCards(version) {
       ordinance_type: group.type,
       sharing_scope: group.scope,
       sharing_method: group.method,
+      ...(group.recipient ? {recipient_id:group.recipient.id} : {}),
       ...(group.relationship ? { relationship: group.relationship } : {})
     })));
     if (submittedGroups[0].method === 'card') {
@@ -4242,6 +4305,7 @@ $('serve-own-cards-link').onclick = event => {
 };
 $('serve-own-ward').onclick = () => run(() => pickServeCard('ward'));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
+$('serve-private-offers').onclick = () => {servePool='private';servePoolWard='';serveMode='search';randomServeCard='';$('serve-name').value='';$('serve-ordinance').value='';cancelConfirmations($('ordinances'));renderServeResults();setServeChoicesLoading(serveChoicesLoading);};
 $('serve-ward-choice').onchange = () => {
   setServeChoicesLoading(serveChoicesLoading);
 };
@@ -4255,7 +4319,7 @@ $('listrefresh').onclick=()=>run(() => {
   if (page === 'share' || page === 'serve') loadSharingAccess();
   return loadOrdinances(true);
 });
-$('publishward').addEventListener('change', updateShareButtons);
+$('publishward').addEventListener('change', () => {resetPrivateRecipient(false);updateShareButtons();});
 $('otype').addEventListener('change', updateDuplicateWarning);
 syncNumberedNames();
 applyPage();
