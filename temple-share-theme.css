@@ -203,7 +203,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --heading-tint-end: #eaf1f8;
   --settings-tint: #e7edf5;
   --serif: Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --sans: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   --navy: var(--ink);
 }
 * { box-sizing: border-box; }
@@ -222,7 +222,7 @@ button:not(.secondary,.navbtn), .btn:not(.secondary) {
 }
 /* Match the typography of the Prepare PDF Name Card action. */
 button:not(.secondary,.navbtn,.mini), .btn:not(.secondary,.mini) {
-  font-family: Arial, sans-serif;
+  font-family: var(--sans);
   font-size: .92rem;
   font-weight: 500;
   line-height: 1.25;
@@ -237,8 +237,8 @@ button.secondary:is(:hover,:focus-visible):not(:disabled), .btn.secondary:is(:ho
 .tabs button:not(.active,.secondary,.navbtn) { background: var(--paper); color: var(--blue-deep); border-color: #7b929c; }
 .tabs button[aria-selected="true"], .tabs button.active { border: 2px solid transparent; background: linear-gradient(105deg, #1b3343, #34596d) padding-box, var(--gold-frame) border-box; color: #fff; }
 :focus-visible { outline: 3px solid #1b606c; outline-offset: 3px; }
-/* Keep labels semibold and entered or selected values easy to read. */
-label { font-weight: 600; }
+/* Keep labels medium-weight and entered or selected values easy to read. */
+label { font-weight: 500; }
 input, select, textarea { font-weight: 400; }
 
 /* Compact single-line fields while retaining a comfortable touch target. */
