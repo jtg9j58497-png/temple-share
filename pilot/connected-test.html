@@ -503,13 +503,6 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   display: grid;
   gap: 8px;
 }
-#add-name-line {
-  margin-top: 10px;
-  margin-inline-start: calc(2rem + 8px);
-}
-@media (max-width: 640px) {
-  #add-name-line { margin-inline-start: calc(1.75rem + 8px); }
-}
 #numbered-names .fieldrow > :is(input, select, button) {
   min-width: 0;
 }
@@ -1465,7 +1458,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
-</div><button id="add-name-line" type="button" class="secondary mini">+ Add another name</button><p id="name-line-help" class="hint">*Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><fieldset id="scope" class="share-scope-options"><legend>Share with:</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only the verified individual you select can see and accept this offer. Their consent is still required to share an email address for a FamilySearch invitation.</p></div><fieldset id="method" class="share-scope-options"><legend>Sharing method:</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+</div><p id="name-line-help" class="hint">*Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><fieldset id="scope" class="share-scope-options"><legend>Share with:</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only the verified individual you select can see and accept this offer. Their consent is still required to share an email address for a FamilySearch invitation.</p></div><fieldset id="method" class="share-scope-options"><legend>Sharing method:</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
   <p class="hint" id="share-pdf-printing">FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p>
   <details class="share-help">
     <summary>How do I prepare a PDF name card?</summary>
@@ -3412,9 +3405,9 @@ function syncNumberedNames(requestedCount, retainedTypes) {
   const singleCard = getShareMethod() === 'card';
   $('name-fields').classList.toggle('single-card', singleCard);
   const values = $('deceased').value.split(/\r?\n/);
-  const count = singleCard ? 1 : Math.min(100, Math.max(1, requestedCount ?? (root.children.length ? Math.max(root.children.length, values.length) : Math.max(3, values.length + 1))));
-  $('add-name-line').hidden = $('name-line-help').hidden = singleCard;
-  $('add-name-line').disabled = $('deceased').disabled || count >= 100;
+  const lastFilled = values.reduce((last, value, index) => value.trim() ? index : last, -1);
+  const count = singleCard ? 1 : Math.min(100, Math.max(1, lastFilled + 2));
+  $('name-line-help').hidden = singleCard;
   const previous = retainedTypes ?? [...root.querySelectorAll('select')].map(x=>x.value);
   root.replaceChildren();
   for (let i = 0; i < count; i++) {
@@ -3430,7 +3423,9 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     input.value = values[i] || '';
     input.disabled = $('deceased').disabled;
     input.setAttribute('aria-label', 'Family name ' + (i + 1));
+    let remove = null;
     input.oninput = () => {
+      if (remove) remove.hidden = i === root.children.length - 1 && !input.value.trim();
       $('deceased').value = [...root.querySelectorAll('input')].map(x => x.value).join('\n');
       updateDuplicateWarning();
       if (i === root.querySelectorAll('input').length - 1 && input.value.trim() && getShareMethod() !== 'card' && i < 99) {
@@ -3450,10 +3445,11 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     ordinance.onchange = () => { colorOrdinance(ordinance,ordinance.value); if (getShareMethod() === 'card') $('otype').value = ordinance.value; updateDuplicateWarning(); };
     row.append(label, input, ordinance);
     if (!singleCard) {
-      const remove=document.createElement('button');
+      remove=document.createElement('button');
       remove.type='button';remove.className='secondary';remove.textContent='×';
       remove.title='Remove this name line';remove.setAttribute('aria-label','Remove family name line '+(i+1));
       remove.style.color='#a61919';remove.style.padding='8px 12px';remove.disabled=input.disabled;
+      remove.hidden = i === count - 1 && !input.value.trim();
       remove.onclick=()=>{
         if ($('deceased').disabled) return;
         const names=[...root.querySelectorAll('input')].map(x=>x.value);
@@ -3469,13 +3465,6 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     root.append(row);
   }
 }
-$('add-name-line').onclick = () => {
-  const fields = [...$('numbered-names').querySelectorAll('input')];
-  if ($('deceased').disabled || fields.length >= 100 || getShareMethod() === 'card') return;
-  $('deceased').value = fields.map(x => x.value).join('\n');
-  syncNumberedNames(fields.length + 1);
-  $('family-name-' + fields.length)?.focus();
-};
 function sharingEntries() {
   return $('deceased').value.split(/\r?\n/).map((name,i)=>({name:name.trim(),type:$('family-ordinance-'+i)?.value || $('otype').value})).filter(entry=>entry.name);
 }
