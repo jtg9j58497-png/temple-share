@@ -480,10 +480,10 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 
 #name-fields {
   --ordinance-field-width: 14.25rem;
-  --name-field-columns: 2rem minmax(0, 1fr) var(--ordinance-field-width) 2.25rem;
+  --name-field-columns: minmax(0, 1fr) var(--ordinance-field-width) 2.25rem;
 }
 #name-fields.single-card {
-  --name-field-columns: 2rem minmax(0, 1fr) var(--ordinance-field-width);
+  --name-field-columns: minmax(0, 1fr) var(--ordinance-field-width);
 }
 .name-field-header,
 #numbered-names .fieldrow {
@@ -496,7 +496,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   margin: 1rem 0 .35rem;
 }
 .name-field-header label {
-  grid-column: 2;
+  grid-column: 1;
   margin: 0;
 }
 #numbered-names {
@@ -505,6 +505,32 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 #numbered-names .fieldrow > :is(input, select, button) {
   min-width: 0;
+}
+#numbered-names .fieldrow > label {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 0 .75rem;
+  color: #546a77;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+#numbered-names .fieldrow > input {
+  grid-column: 1;
+  grid-row: 1;
+  padding-inline-start: 2.9rem;
+}
+#numbered-names .fieldrow > select {
+  grid-column: 2;
+  grid-row: 1;
+}
+#numbered-names .fieldrow > button {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 #numbered-names input::placeholder,
@@ -540,13 +566,13 @@ select:not([multiple]):not([size]) {
   text-align-last: center;
 }
 @media (max-width: 640px) {
-  #name-fields { --name-field-columns: 1.75rem minmax(0, 1fr) 2.25rem; }
-  #name-fields.single-card { --name-field-columns: 1.75rem minmax(0, 1fr); }
+  #name-fields { --name-field-columns: minmax(0, 1fr) 2.25rem; }
+  #name-fields.single-card { --name-field-columns: minmax(0, 1fr); }
   #name-fields .name-field-header > strong { display: none; }
   #numbered-names .fieldrow > label { grid-column: 1; grid-row: 1; }
-  #numbered-names .fieldrow > input { grid-column: 2; grid-row: 1; }
+  #numbered-names .fieldrow > input { grid-column: 1; grid-row: 1; }
   #shareform #numbered-names .fieldrow > select { grid-column: 1 / -1; grid-row: 2; width: min(100%, var(--ordinance-field-width)); justify-self: end; }
-  #numbered-names .fieldrow > button { grid-column: 3; grid-row: 1; }
+  #numbered-names .fieldrow > button { grid-column: 2; grid-row: 1; }
 }
 @media (forced-colors: active) {
   select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
