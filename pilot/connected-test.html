@@ -290,7 +290,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 .serve-choice-field label {
   margin-top: 0;
 }
-.serve-choice-field select, #serve-name {
+#serve-name {
   width: 100%;
 }
 #serve-search-toggle {
@@ -479,10 +479,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 
 #name-fields {
-  --name-field-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+  --ordinance-field-width: 14.25rem;
+  --name-field-columns: 2rem minmax(0, 1fr) var(--ordinance-field-width) 2.25rem;
 }
 #name-fields.single-card {
-  --name-field-columns: 2rem minmax(0, 1fr) minmax(0, 1fr);
+  --name-field-columns: 2rem minmax(0, 1fr) var(--ordinance-field-width);
 }
 .name-field-header,
 #numbered-names .fieldrow {
@@ -513,6 +514,9 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 
 select:not([multiple]):not([size]) {
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 32rem);
   appearance: none;
   -webkit-appearance: none;
   min-height: 2.75rem;
@@ -522,11 +526,27 @@ select:not([multiple]):not([size]) {
   background-size: 5px 5px;
   background-repeat: no-repeat;
 }
+:is(#publishward,#wardchoice,#invite-account-ward,#trade-ward,#serve-ward-choice) {
+  width: fit-content;
+  max-width: min(100%, 32rem);
+  min-width: min(100%, 14rem);
+}
 #shareform #numbered-names select {
+  width: 100%;
+  max-width: 100%;
   align-self: stretch;
-  padding: .5rem 1.6rem;
+  padding: .5rem 1.6rem .5rem .55rem;
   text-align: center;
   text-align-last: center;
+}
+@media (max-width: 640px) {
+  #name-fields { --name-field-columns: 1.75rem minmax(0, 1fr) 2.25rem; }
+  #name-fields.single-card { --name-field-columns: 1.75rem minmax(0, 1fr); }
+  #name-fields .name-field-header > strong { display: none; }
+  #numbered-names .fieldrow > label { grid-column: 1; grid-row: 1; }
+  #numbered-names .fieldrow > input { grid-column: 2; grid-row: 1; }
+  #shareform #numbered-names .fieldrow > select { grid-column: 1 / -1; grid-row: 2; width: min(100%, var(--ordinance-field-width)); justify-self: end; }
+  #numbered-names .fieldrow > button { grid-column: 3; grid-row: 1; }
 }
 @media (forced-colors: active) {
   select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
@@ -1131,7 +1151,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 #trade-rows .trade-entry>label:nth-of-type(4){grid-area:4/2/5/3}
 #trade-rows .trade-entry>label:nth-of-type(5){grid-area:4/1/5/2}
 #trade-rows .trade-entry>.trade-remove{grid-area:1/2/2/3;justify-self:end;align-self:start;padding:3px 10px;color:#a61919;margin:0}
-#trade-rows .trade-entry input,#trade-rows .trade-entry select{width:100%;box-sizing:border-box;margin-top:4px;font-weight:400}
+#trade-rows .trade-entry input,#trade-rows .trade-entry select{box-sizing:border-box;margin-top:4px;font-weight:400}#trade-rows .trade-entry input{width:100%}#trade-rows .trade-entry select{width:fit-content;max-width:100%}
 #trade-entry-error { display: block; margin-top: .35rem; color: #a61919; }
 @media(max-width:560px){#trade-rows .trade-entry{display:flex;flex-direction:column;position:relative}#trade-rows .trade-entry>label,#trade-rows .trade-number{width:100%;box-sizing:border-box}#trade-rows .trade-entry>.trade-remove{position:absolute;right:14px;top:14px}}
 </style><style>#trade-rows .trade-entry>.trade-number:empty{min-height:24px;border-bottom:0;padding:0}</style><style>.trade-choices>.ts-card{min-width:0}.trade-choices>.ts-card:first-child{--card-wash:#f4ebe0;--icon-ink:#795529}.trade-choices>.ts-card:nth-child(2){--card-wash:#e5eef1;--icon-ink:#34586a}.trade-choices>.ts-card>button{margin-top:auto;width:100%}</style><style>#trade-ward,#publishward{background-color:var(--field-tint,#edf3fa);color:#183340;border-color:var(--field-border,#b2becb)}</style><style>#trade-create-section>summary{display:none}#trade-panel #trade-create-section{border:0;padding:0;margin:16px 0}#trade-create-section:not([open])>form{display:none}</style><style>.trade-steps{padding-left:1.5rem;margin:14px 0}.trade-steps li{margin:8px 0}.trade-before-sharing{background:#e5edf0}.trade-before-sharing p{margin:5px 0 0}</style><style>#trade-panel.trade-browse-only>*:not(#trade-find-section):not(#trade-status){display:none!important}#trade-panel.trade-browse-only>#trade-find-section{border:0;padding:0;margin:0}#trade-results-heading{margin-bottom:18px}</style>
