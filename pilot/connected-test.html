@@ -1272,7 +1272,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <form id="change-email-form">
 <p class="hint" id="email-change-verification-help">For security, verify the password for your existing Temple Name Share account. Your password will remain unchanged.</p>
 <label>Current Temple Name Share password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
-<label>Enter your new email address<input id="changed-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+<label>Enter your new email address<input id="changed-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" readonly required></label>
 <p class="hint">Follow the confirmation links sent to your current and new email addresses before signing in with your new email.</p>
 <div class="actions">
 <button id="save-email" type="submit">Verify with Password &amp; Send</button>
@@ -1822,16 +1822,32 @@ function clearAutofilledNewEmail(opening = false) {
   if (sameAddress || (opening === true && browserAutofilled)) field.value = '';
 }
 
+function activateNewEmailField() {
+  const field = $('changed-email');
+  if (!user || !$('change-email').open || $('save-email').disabled) return;
+  clearAutofilledNewEmail();
+  field.readOnly = false;
+}
 $('change-email').addEventListener('toggle', () => {
-  if ($('change-email').open) clearAutofilledNewEmail(true);
+  const field = $('changed-email');
+  if ($('change-email').open) {
+    clearAutofilledNewEmail(true);
+  } else {
+    field.readOnly = true;
+  }
 });
-$('changed-email').addEventListener('focus', clearAutofilledNewEmail);
+// Start read-only to prevent Chrome from treating this as a saved login
+// username; activate normally for keyboard, touch and mouse entry.
+$('changed-email').addEventListener('pointerdown', activateNewEmailField);
+$('changed-email').addEventListener('focus', activateNewEmailField);
+$('changed-email').addEventListener('click', activateNewEmailField);
 $('changed-email').addEventListener('animationstart', event => {
   if (event.animationName === 'email-change-autofill-detected') clearAutofilledNewEmail();
 });
 
 function resetEmailChange() {
   $('change-email-form').reset();
+  $('changed-email').readOnly = true;
   $('change-email').open = false;
   $('change-email-status').textContent = '';
   $('save-email').disabled = false;
@@ -1892,7 +1908,10 @@ $('change-email-form').onsubmit = async event => {
     verifiedIdentity = true;
     report('Requesting email confirmation…', 'pending');
     check(await emailAuth.updateUser({ email }, { emailRedirectTo: redirect }));
-    if (isCurrent()) $('change-email-form').reset();
+    if (isCurrent()) {
+      $('change-email-form').reset();
+      $('changed-email').readOnly = true;
+    }
     report('Confirmation emails requested.\nCheck your current and new email inboxes. Follow any confirmation links you receive. Use your new email to sign in only after the change is confirmed.', 'success');
   } catch (error) {
     if (error?.status === 429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(error?.code)) {
