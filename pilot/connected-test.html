@@ -1220,7 +1220,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
           <div class="ts-guide-steps">
             <ol>
               <li>On Home, click <strong>Accept Shared Name Cards</strong>.</li>
-              <li>Choose a random Ward or Stake card, serve a specific member, or search by family name.</li>
+              <li>Choose a Ward within your Stake or the entire Stake pool. You can also filter the selected pool by family name or ordinance.</li>
               <li>Choose a card you can help with, then click <strong>Claim</strong> and <strong>Confirm</strong>.</li>
               <li>For a PDF card, go to <strong>My Accepted Name Cards</strong>, click <strong>Prepare PDF Name Card</strong>, then <strong>Save PDF</strong>.</li>
               <li>Print the card and take it to the Temple.</li>
@@ -1291,7 +1291,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 </details>
 </div>
 </section>
-<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership in another Ward</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details id="account-invitations"><summary>Approve new account request</summary>
+<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Ward Administration</h4><details id="account-invitations"><summary>Approve new account request</summary>
 <div style="padding: .25rem .9rem .9rem">
 <p>Review the request received at <a href="mailto:templenameshare@gmail.com">templenameshare@gmail.com</a>. Enter the member’s email and select their Ward to send an account invitation.</p>
 <label>Email address to use for sign-in<input id="invite-account-email" type="email" autocomplete="off" maxlength="254" required></label>
@@ -1426,7 +1426,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
-</div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">*Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+</div><button id="add-name-line" type="button" class="secondary mini" style="margin-top:10px">+ Add another name</button><p id="name-line-help" class="hint">*Our planned sharing policy: To give everyone an equal opportunity to receive help, members may have up to 12 outstanding name cards shared with their Ward or Stake. This limit WILL NOT apply to cards shared directly with a specific member. (Not yet enforced during pilot testing.)</p><label>Share with:<select id="scope"><option value="stake">Stake</option><option value="ward">Ward</option></select></label><label>Sharing method<select id="method"><option value="familysearch">FamilySearch invitation</option><option value="card">PDF card</option></select></label><p id="invitation-help" class="hint">After someone claims the name, send the invitation yourself from FamilySearch using <strong>Share with Individual</strong>. <a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
   <p class="hint" id="share-pdf-printing">FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p>
   <details class="share-help">
     <summary>How do I prepare a PDF name card?</summary>
@@ -1444,10 +1444,10 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">⌂</span>
       <div>
-        <h3>Serve in My Ward</h3>
-        <p>Review and accept a randomly selected card shared with your Ward.</p>
+        <h3>Serve in a Ward</h3>
+        <p>Choose any Ward in your Stake and review an available card from that Ward.</p>
       </div>
-      <button class="action primary" type="button" id="serve-own-ward" disabled>Accept a card from my Ward</button>
+      <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Review a Ward card</button>
     </section>
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">⇄</span>
@@ -1455,21 +1455,11 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
         <h3>Serve Across My Stake</h3>
         <p>Review and accept a randomly selected card shared with your Stake.</p>
       </div>
-      <button class="action primary" type="button" id="serve-stake-ward" disabled>Accept a Stake card</button>
+      <button class="action primary" type="button" id="serve-stake-ward" disabled>Review a Stake card</button>
     </section>
-    <section class="ts-card">
-      <span class="ts-card-icon" aria-hidden="true">♡</span>
-      <div>
-        <h3>Serve a Specific Member</h3>
-        <p>Choose a sharer to see all the cards they have available for you.</p>
-      </div>
-      <div class="serve-choice-field">
-        <label for="serve-sharer">Choose a sharer</label>
-        <select id="serve-sharer" disabled><option value="">Select a sharer</option></select>
-      </div>
-    </section>
+
   </div>
-  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields">Search by Family Name or Ordinance</button>
+  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled>Filter selected pool by Family Name or Ordinance</button>
   <div id="serve-search-fields" hidden>
     <div class="serve-list-filters">
       <div>
@@ -2166,7 +2156,13 @@ async function loadSharingAccess() {
   try {
     const result = await Promise.all([db.rpc('list_wards'), readOwnMemberships(uid)]);
     if (version !== accountVersion || request !== sharingAccessLoad) return;
-    updateSharingAccess(...result.map(check));
+    const [wards, memberships] = result.map(check);
+    updateSharingAccess(wards, memberships);
+    if (page === 'serve') {
+      const stakeWards = check(await db.rpc('list_my_stake_wards'));
+      if (version !== accountVersion || request !== sharingAccessLoad || page !== 'serve') return;
+      updateServeWardOptions(stakeWards, memberships);
+    }
   } catch {
     // Membership and error details remain available in Settings.
   }
@@ -2186,11 +2182,9 @@ function membershipAdminRow(text = '') {
 function updateWardRequestOptions(canRequest, hasVerifiedWard) {
   const details = $('ward-request-options');
   const summary = $('extra-ward-summary');
-  const wasAdditionalRequest = !summary.hidden;
-  const wasOpen = details.open;
-  details.hidden = !canRequest;
-  summary.hidden = !hasVerifiedWard;
-  details.open = canRequest && (!hasVerifiedWard || (wasAdditionalRequest && wasOpen));
+  details.hidden = hasVerifiedWard || !canRequest;
+  summary.hidden = true;
+  details.open = !hasVerifiedWard && canRequest;
 }
 function createMembershipStatusCard(membership, ward) {
   const card = document.createElement('div');
@@ -2267,7 +2261,7 @@ async function loadMembership(clearLists = false) {
  const hasVerifiedWard = memberships.some(m => m.status === 'verified');
  $('profile-location-fields').hidden = hasVerifiedWard;
  const awaitingFirstApproval = memberships.some(m => m.status === 'pending') && !hasVerifiedWard;
- const canRequest = requestableWards.length > 0 && !awaitingFirstApproval;
+ const canRequest = !hasVerifiedWard && requestableWards.length > 0 && !awaitingFirstApproval;
  firstWardRequest = memberships.length === 0;
  $('profile-ward-help').hidden = !firstWardRequest || !canRequest;
  const previousWardChoice = $('wardchoice').value;
@@ -2285,7 +2279,7 @@ async function loadMembership(clearLists = false) {
  requestHelp.textContent = wards.length
    ? 'There are no other wards for you to request.'
    : 'No wards are available to request.';
- requestHelp.hidden = canRequest || awaitingFirstApproval;
+ requestHelp.hidden = hasVerifiedWard || canRequest || awaitingFirstApproval;
  if (accessRequest === sharingAccessLoad) updateSharingAccess(wards, memberships);
  const wardDetails = new Map(wards.map(w => [w.ward_id, w]));
  $('members').replaceChildren(...memberships.map(m => createMembershipStatusCard(m, wardDetails.get(m.ward_id))));
@@ -2736,13 +2730,33 @@ function addRevokedPdfReturns(root, cards) {
 let serveMode = '';
 let randomServeCard = '';
 let randomServeEmptyMessage = '';
+let servePool = '';
+let servePoolWard = '';
+let serveChoicesLoading = true;
+
+function updateServeWardOptions(wards, memberships) {
+  const select = $('serve-ward-choice');
+  const previous = select.value;
+  const verified = new Set(memberships.filter(m => m.status === 'verified').map(m => m.ward_id));
+  select.replaceChildren(new Option('Select a Ward', ''), ...wards.map(w =>
+    new Option(w.ward_name + ' — ' + w.stake_name, w.ward_id)));
+  const preferred = wards.find(w => w.ward_id === previous) || wards.find(w => verified.has(w.ward_id));
+  if (preferred) select.value = preferred.ward_id;
+  setServeChoicesLoading(serveChoicesLoading);
+}
+
+function inServePool(dataset, pool, ward) {
+  return pool === 'ward' ? !!ward && dataset.wardId === ward &&
+    (dataset.sharingScope === 'stake' || (dataset.sharingScope === 'ward' && dataset.ownWard === 'true')) :
+    pool === 'stake' && dataset.sharingScope === 'stake';
+}
 
 function resetServeChoices() {
   serveMode = '';
   randomServeCard = '';
-  const sharer = $('serve-sharer');
-  sharer.options.length = 1;
-  sharer.value = '';
+  servePool = '';
+  servePoolWard = '';
+  $('serve-ward-choice').replaceChildren(new Option('Loading Wards…', ''));
   $('serve-ordinance').options.length = 1;
   $('serve-ordinance').value = '';
   $('serve-name').value = '';
@@ -2753,9 +2767,13 @@ function resetServeChoices() {
 }
 
 function setServeChoicesLoading(loading) {
-  for (const id of ['serve-own-ward', 'serve-stake-ward', 'serve-sharer', 'serve-name', 'serve-ordinance']) {
-    $(id).disabled = loading;
-  }
+  serveChoicesLoading = loading;
+  for (const id of ['serve-name', 'serve-ordinance']) $(id).disabled = loading;
+  const select = $('serve-ward-choice');
+  select.disabled = loading || select.options.length < 2;
+  $('serve-own-ward').disabled = select.disabled || !select.value;
+  $('serve-stake-ward').disabled = loading || select.options.length < 2;
+  $('serve-search-toggle').disabled = loading || !servePool;
 }
 
 function serveCards() {
@@ -2763,21 +2781,7 @@ function serveCards() {
 }
 
 function updateServeChoices() {
-  const sharers = new Map();
   const cards = serveCards();
-  for (const {dataset} of cards) {
-    if (dataset.sharerName) {
-      if (!sharers.has(dataset.sharerId)) sharers.set(dataset.sharerId, {name: dataset.sharerName, wards: new Set()});
-      sharers.get(dataset.sharerId).wards.add(dataset.wardName);
-    }
-  }
-  const labels = [...sharers].map(([id, {name, wards}]) => [id, name + ' — ' + [...wards].sort().join(', ')]);
-  const select = $('serve-sharer');
-  const previous = select.value;
-  select.options.length = 1;
-  labels.sort((a, b) => a[1].localeCompare(b[1]));
-  for (const [value, label] of labels) select.add(new Option(label, value));
-  if (labels.some(([value]) => value === previous)) select.value = previous;
   const ordinance = $('serve-ordinance');
   const selectedOrdinance = ordinance.value;
   const types = new Set(cards.map(card => card.dataset.ordinanceType));
@@ -2786,15 +2790,13 @@ function updateServeChoices() {
   for (const type of [...types].sort()) ordinance.add(new Option(type, type));
   ordinance.value = selectedOrdinance;
   setServeChoicesLoading(false);
-  $('serve-sharer').disabled = sharers.size === 0;
 }
 
 function renderServeResults() {
-  const sharer = $('serve-sharer').value;
   const name = $('serve-name').value.trim().toLocaleLowerCase();
   const ordinance = $('serve-ordinance').value;
   const searching = serveMode === 'search';
-  const showResults = serveMode === 'random' || (serveMode === 'sharer' && !!sharer) || (searching && !!(name || ordinance));
+  const showResults = serveMode === 'random' || (searching && !!servePool);
   $('serve-search-toggle').setAttribute('aria-expanded', String(searching));
   $('serve-search-fields').hidden = !searching;
   $('serve-all').hidden = !searching || !showResults;
@@ -2810,10 +2812,10 @@ function renderServeResults() {
   const cards = serveCards();
   for (const card of cards) {
     const data = card.dataset;
-    const show = (serveMode === 'random' && data.serveId === randomServeCard) ||
-      (serveMode === 'sharer' && data.sharerId === sharer) ||
+    const show = inServePool(data, servePool, servePoolWard) &&
+      ((serveMode === 'random' && data.serveId === randomServeCard) ||
       (searching && (!ordinance || data.ordinanceType === ordinance) &&
-        (!name || card.querySelector('h3').textContent.toLocaleLowerCase().includes(name)));
+        (!name || card.querySelector('h3').textContent.toLocaleLowerCase().includes(name))));
     card.hidden = !show;
     if (show) matches++;
   }
@@ -2828,23 +2830,24 @@ function renderServeResults() {
 
 async function pickServeCard(sharingScope) {
   const wardOnly = sharingScope === 'ward';
+  const selectedWard = wardOnly ? $('serve-ward-choice').value : '';
+  if (wardOnly && !selectedWard) return;
+  servePool = sharingScope;
+  servePoolWard = selectedWard;
   const uid = user.id;
   const request = ordinanceLoad + 1;
 
   serveMode = '';
-  $('serve-sharer').value = '';
   $('serve-name').value = '';
   $('serve-ordinance').value = '';
   renderServeResults();
   await loadOrdinances(true);
   if (user?.id !== uid || request !== ordinanceLoad || page !== 'serve' || serveMode !== '') return;
 
-  const pool = serveCards().filter(({dataset}) =>
-    dataset.sharingScope === sharingScope &&
-    (!wardOnly || dataset.ownWard === 'true'));
+  const pool = serveCards().filter(({dataset}) => inServePool(dataset, sharingScope, selectedWard));
   const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   randomServeCard = card?.dataset.serveId || '';
-  const scopeLabel = wardOnly ? 'Ward' : 'Stake';
+  const scopeLabel = wardOnly ? 'selected Ward' : 'Stake';
   randomServeEmptyMessage = `No ${scopeLabel} cards are available for you to accept right now.`;
   serveMode = 'random';
   renderServeResults();
@@ -2978,7 +2981,7 @@ box.append(h);
 if (page === 'serve') {
   const detail = r.serveDetail;
   Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
-    ownWard: String(detail.is_my_ward), wardName: detail.ward_name, sharingScope: r.sharing_scope});
+    ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name, sharingScope: r.sharing_scope});
   const source = document.createElement('p');
   source.textContent = detail.sharer_name
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
@@ -4217,10 +4220,10 @@ $('open-membership-settings').onclick = () => {
   heading.scrollIntoView({ block: 'center' });
 };
 $('serve-search-toggle').onclick = () => {
+  if (!servePool) return;
   serveMode = serveMode === 'search' ? '' : 'search';
   randomServeCard = '';
   $('serve-name').value = '';
-  $('serve-sharer').value = '';
   $('serve-ordinance').value = '';
   cancelConfirmations($('ordinances'));
   renderServeResults();
@@ -4239,12 +4242,8 @@ $('serve-own-cards-link').onclick = event => {
 };
 $('serve-own-ward').onclick = () => run(() => pickServeCard('ward'));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
-$('serve-sharer').onchange = () => {
-  serveMode = 'sharer';
-  randomServeCard = '';
-  $('serve-name').value = '';
-  cancelConfirmations($('ordinances'));
-  renderServeResults();
+$('serve-ward-choice').onchange = () => {
+  setServeChoicesLoading(serveChoicesLoading);
 };
 function updateServeSearch() {
   cancelConfirmations($('ordinances'));
