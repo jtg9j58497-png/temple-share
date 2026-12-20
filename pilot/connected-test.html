@@ -818,6 +818,11 @@ body{font-family:Arial,sans-serif}
 #profile .profile-email > dd { margin: 0; overflow-wrap: anywhere; }
 #profile #change-email { margin: .4rem 0 1rem; border-color: #c3d3da; }
 #profile #change-email > summary { font: 500 1rem/1.4 Arial, sans-serif; color: var(--blue-deep); }
+/* Chrome can autofill despite autocomplete="off"; detect its autofill state
+   only on this new-address field, never on the login or current password. */
+@keyframes email-change-autofill-detected { from { opacity: 1; } to { opacity: 1; } }
+#changed-email:autofill { animation-name: email-change-autofill-detected; animation-duration: .01s; }
+#changed-email:-webkit-autofill { animation-name: email-change-autofill-detected; animation-duration: .01s; }
 #profile #change-email-status:empty { display: none; }
 #profile #change-email-status:not(:empty) {
   margin: .9rem 0 0; padding: .85rem 1rem;
@@ -1267,7 +1272,7 @@ button:not(.navbtn),.btn{font-family:Arial,sans-serif;font-weight:500}
 <form id="change-email-form">
 <p class="hint" id="email-change-verification-help">For security, verify the password for your existing Temple Name Share account. Your password will remain unchanged.</p>
 <label>Current Temple Name Share password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
-<label>Enter your new email address<input id="changed-email" type="email" autocomplete="email" required></label>
+<label>Enter your new email address<input id="changed-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
 <p class="hint">Follow the confirmation links sent to your current and new email addresses before signing in with your new email.</p>
 <div class="actions">
 <button id="save-email" type="submit">Verify with Password &amp; Send</button>
@@ -1803,6 +1808,28 @@ $('save').onclick = async () => {
     button.disabled = false;
   }
 };
+function clearAutofilledNewEmail(opening = false) {
+  const field = $('changed-email');
+  if (!user || !$('change-email').open || !field.value || $('save-email').disabled) return;
+  // An address a patron intentionally types is retained, unless it is their
+  // existing address on opening/focusing this new-address field.
+  const sameAddress = field.value.trim().toLowerCase() === user.email?.toLowerCase();
+  let browserAutofilled = false;
+  try { browserAutofilled = field.matches(':autofill'); } catch { /* Older browser. */ }
+  if (!browserAutofilled) {
+    try { browserAutofilled = field.matches(':-webkit-autofill'); } catch { /* Unsupported selector. */ }
+  }
+  if (sameAddress || (opening === true && browserAutofilled)) field.value = '';
+}
+
+$('change-email').addEventListener('toggle', () => {
+  if ($('change-email').open) clearAutofilledNewEmail(true);
+});
+$('changed-email').addEventListener('focus', clearAutofilledNewEmail);
+$('changed-email').addEventListener('animationstart', event => {
+  if (event.animationName === 'email-change-autofill-detected') clearAutofilledNewEmail();
+});
+
 function resetEmailChange() {
   $('change-email-form').reset();
   $('change-email').open = false;
