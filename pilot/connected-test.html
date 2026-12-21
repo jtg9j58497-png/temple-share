@@ -634,13 +634,12 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .compact-name-card > .private-card-context { font-weight: 500; }
 .compact-name-card > .accepted-by-volunteer { display:flex; justify-content:center; align-items:center; gap:.4rem; color:#216b39; }
 .accepted-by-volunteer > .accepted-check { display:inline-grid; place-items:center; flex:0 0 1.2em; width:1.2em; height:1.2em; border-radius:50%; background:#216b39; color:#fff; font-size:.9em; line-height:1; }
-/* Three gentle gold halo pulses, then one second of rest. */
+/* Three soft gold halos: 650ms gradual rise, 600ms fade, then a one-second rest. */
 @keyframes acceptedCardGlow {
-  0%,19.1489%,38.2979%,57.4468%,100% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%); }
-  5.5319%,24.6809%,43.8298% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 .6rem .12rem rgb(201 151 56 / 48%); }
-  15.3191%,34.4681%,53.617% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 .85rem .22rem rgb(201 151 56 / 12%); }
+  0%,26.3158%,52.6316%,78.9474%,100% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 .75rem .1rem rgb(201 151 56 / 0%); }
+  13.6842%,40%,66.3158% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 .75rem .1rem rgb(201 151 56 / 32%); }
 }
-.cardline.name-card.accepted-card-glow { animation:acceptedCardGlow 2.35s ease-in-out infinite; }
+.cardline.name-card.accepted-card-glow { animation:acceptedCardGlow 4.75s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .cardline.name-card.accepted-card-glow { animation:none; }
 }
