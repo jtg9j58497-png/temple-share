@@ -3769,10 +3769,6 @@ if (page === 'serve') {
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
-const methodLabel=document.createElement('p');
-methodLabel.className='card-context';
-methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch invitation':'PDF card';
-if (r.status === 'available') box.append(methodLabel);
 const statusLabel=document.createElement('p');
 const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for Invitation','#875500'],invitation_sent:['Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Taken Back','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
