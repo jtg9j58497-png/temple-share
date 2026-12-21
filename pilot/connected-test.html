@@ -320,9 +320,54 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #workflow { --serve-section-gap: 1.4rem; }
 .ts-serve-choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1rem;
-  margin-block: 0 1rem;
+  max-width: 59rem;
+  margin: 0 auto 1rem;
+}
+.ts-serve-choices > .ts-card {
+  padding: clamp(.95rem, 1.6vw, 1.4rem);
+  gap: .7rem;
+}
+.serve-choice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  max-width: 100%;
+}
+.serve-choice-heading .ts-card-icon {
+  flex: 0 0 2.3rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: .6rem;
+  font-size: 1.35rem;
+}
+.ts-serve-choices > .ts-card .serve-choice-heading h3 {
+  font: 500 clamp(1.45rem, 2.2vw, 1.85rem)/1.2 var(--sans);
+  margin: 0;
+}
+.ts-serve-choices > .ts-card > p {
+  font-size: clamp(1.08rem, 1.35vw, 1.2rem);
+  line-height: 1.42;
+  max-width: 35ch;
+  margin: 0 auto;
+}
+.ts-serve-choices > .ts-card > .action {
+  font-size: 1.05rem;
+  min-height: 2.85rem;
+  padding: .55rem .75rem;
+  margin-top: auto;
+}
+.ts-serve-choices #serve-ward-choice {
+  width: 100%;
+  max-width: 100%;
+  font-size: 1.05rem;
+}
+.serve-choice-field { margin-top: .1rem; }
+@media (max-width: 34rem) {
+  .ts-serve-choices { gap: .75rem; }
+  .ts-serve-choices > .ts-card { padding: .9rem; gap: .65rem; }
 }
 @media (max-width: 34rem) { #workflow { --serve-section-gap: 1rem; } }
 .trade-page-heading {
@@ -1756,19 +1801,19 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   </div>
   <div class="ts-serve-choices">
     <section class="ts-card">
-      <span class="ts-card-icon" aria-hidden="true">⌂</span>
-      <div>
+      <div class="serve-choice-heading">
+        <span class="ts-card-icon" aria-hidden="true">⌂</span>
         <h3>Serve in a Ward</h3>
-        <p>Choose any Ward in your Stake and find an available card from that Ward.</p>
       </div>
+      <p>Find an available card from any Ward in your Stake.</p>
       <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Find a Ward Card</button>
     </section>
     <section class="ts-card">
-      <span class="ts-card-icon" aria-hidden="true">⇄</span>
-      <div>
+      <div class="serve-choice-heading">
+        <span class="ts-card-icon" aria-hidden="true">⇄</span>
         <h3>Serve in My Stake</h3>
-        <p>Find a randomly selected card shared with your Stake and accept it if you wish.</p>
       </div>
+      <p>Find a randomly selected card shared with your Stake.</p>
       <button class="action primary" type="button" id="serve-stake-ward" disabled>Find a Stake Card</button>
     </section>
 
@@ -3210,8 +3255,10 @@ function updateServeWardOptions(wards, memberships) {
   const select = $('serve-ward-choice');
   const previous = select.value;
   const verified = new Set(memberships.filter(m => m.status === 'verified').map(m => m.ward_id));
+  // The Stake is already clear in this section. Keep its name only when it disambiguates multiple Stakes.
+  const multipleStakes = new Set(wards.map(w => w.stake_name)).size > 1;
   select.replaceChildren(new Option('Select a Ward', ''), ...wards.map(w =>
-    new Option(w.ward_name + ' — ' + w.stake_name, w.ward_id)));
+    new Option(multipleStakes ? w.ward_name + ' — ' + w.stake_name : w.ward_name, w.ward_id)));
   const preferred = wards.find(w => w.ward_id === previous) || wards.find(w => verified.has(w.ward_id));
   if (preferred) select.value = preferred.ward_id;
   setServeChoicesLoading(serveChoicesLoading);
