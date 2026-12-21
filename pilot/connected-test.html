@@ -339,11 +339,13 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   max-width: 59rem;
   margin: 0 auto 1rem;
 }
+:root { --rounded-card-shadow: 1.6px 2.4px 3.2px rgb(27 27 27 / 28.8%), 4.8px 8px 12.8px rgb(40 40 40 / 13.44%); }
 /* Thicker frames on the large Home, Serve, and Trade feature cards. */
 .ts-home .ts-cards > .ts-card,
 .ts-serve-choices > .ts-card,
 .trade-choices > .ts-card {
   border-width: 4.5px;
+  box-shadow: var(--rounded-card-shadow);
 }
 .ts-serve-choices > .ts-card {
   padding: clamp(.95rem, 1.6vw, 1.4rem);
@@ -609,7 +611,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   border-radius: 1.15rem;
   background: linear-gradient(105deg, #e5eef1, #fff 90%) padding-box,
     var(--gold-frame) border-box;
-  box-shadow: 3px 5px 10px rgb(23 46 62 / 12%);
+  box-shadow: var(--rounded-card-shadow);
   overflow-wrap: anywhere;
 }
 .cardline.name-card > :is(h3, h4) {
@@ -721,8 +723,8 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .accepted-by-volunteer > .accepted-check { display:inline-grid; place-items:center; flex:0 0 1.2em; width:1.2em; height:1.2em; border-radius:50%; background:#216b39; color:#fff; font-size:.9em; line-height:1; }
 /* Three soft gold halos: 650ms gradual rise, 600ms fade, then a one-second rest. */
 @keyframes acceptedCardGlow {
-  0%,26.3158%,52.6316%,78.9474%,100% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 1.125rem .15rem rgb(201 151 56 / 0%); }
-  13.6842%,40%,66.3158% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 1.125rem .15rem rgb(201 151 56 / 32%); }
+  0%,26.3158%,52.6316%,78.9474%,100% { box-shadow:var(--rounded-card-shadow),0 0 1.125rem .15rem rgb(201 151 56 / 0%); }
+  13.6842%,40%,66.3158% { box-shadow:var(--rounded-card-shadow),0 0 1.125rem .15rem rgb(201 151 56 / 32%); }
 }
 .cardline.name-card.accepted-card-glow { animation:acceptedCardGlow 4.75s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
@@ -1357,7 +1359,7 @@ body{font-family:var(--sans)}
   border: 3px solid transparent;
   border-radius: .8rem;
   background: linear-gradient(120deg, var(--settings-tint, #e7edf5), #fff 80%) padding-box, var(--gold-frame) border-box;
-  box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
+  box-shadow: var(--rounded-card-shadow);
   padding: clamp(.9rem, 2vw, 1.25rem);
 }
 @media (forced-colors: active) {
@@ -1635,7 +1637,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   margin-top: 1rem;
 }
 </style><style>@keyframes tradeShareBurst{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}#trade-status .share-success-burst,#batchhint .share-success-burst{animation:tradeShareBurst 650ms ease-out both}@media(prefers-reduced-motion:reduce){#trade-status .share-success-burst,#batchhint .share-success-burst{animation:none}}</style><style>.trade-entry{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:8px;align-items:end;border-bottom:1px solid #ddd;padding:8px 0}.trade-entry label{margin:0;font-size:.85rem}.trade-entry label:has(input[type=file]){grid-column:2/4}.trade-entry label:has(input[type=text]){grid-column:4/6}.trade-remove{grid-column:5;grid-row:1;color:#a61919!important;padding:8px}.trade-number{align-self:center}@media(max-width:700px){.trade-entry{grid-template-columns:auto 1fr auto}.trade-entry label{grid-column:2!important}.trade-remove{grid-column:3}}</style><style>
-#trade-rows .trade-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start;background:radial-gradient(ellipse at 100% 0%, #cbdce4, #e5edf0 68%) padding-box, var(--gold-frame) border-box;border:3px solid transparent;border-radius:1.15rem;box-shadow:0 5px 16px #172e3e09;padding:14px;margin:16px 0}
+#trade-rows .trade-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:start;background:radial-gradient(ellipse at 100% 0%, #cbdce4, #e5edf0 68%) padding-box, var(--gold-frame) border-box;border:3px solid transparent;border-radius:1.15rem;box-shadow:var(--rounded-card-shadow);padding:14px;margin:16px 0}
 #trade-rows .trade-entry>.trade-number{grid-area:1/1/2/3;font-weight:500;padding:6px 48px 10px 0;border-bottom:1px solid #d7dfe2}
 #trade-rows .trade-entry>label{grid-area:auto;min-width:0;margin:0;display:block;font:500 var(--form-heading-size)/1.3 var(--sans)}
 #trade-rows .trade-entry>label:nth-of-type(1){grid-area:2/1/3/3}
