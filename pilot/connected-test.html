@@ -1111,7 +1111,7 @@ details.share-help > summary::after {
   font-size: 1rem;
 }
 
-</style><link rel="stylesheet" href="../temple-share-theme.css?v=directional-control-shadow"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=automatic-preferences"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=action-feedback"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
+</style><link rel="stylesheet" href="../temple-share-theme.css?v=account-switch-clarity"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=automatic-preferences"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=action-feedback"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
 #batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:600;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
 #trade-status:has(.share-success-burst) {
   flex-wrap: wrap;
@@ -1345,9 +1345,14 @@ body{font-family:var(--sans)}
 @media (max-width: 40rem) {
   #profile .profile-location-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
-#account-security .profile-email { margin: 0 0 1rem; }
-#account-security .profile-email > dt { font-weight: 500; margin-bottom: .3rem; }
-#account-security .profile-email > dd { margin: 0; overflow-wrap: anywhere; }
+#settings-layout .settings-account-bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding: .85rem 1rem; margin: 0 0 1rem; border:1px solid #b7c6cd; border-radius:.7rem; background:var(--paper); }
+#settings-layout .profile-email { margin:0; min-width:0; }
+#settings-layout .profile-email > dt { font-weight:500; margin-bottom:.2rem; }
+#settings-layout .profile-email > dd { margin:0; overflow-wrap:anywhere; }
+#settings-layout .settings-switch-account { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
+#settings-layout .settings-switch-account .hint { margin:0; }
+#settings-layout #change-email-form > .hint { margin:.5rem 0; }
+button.password-visibility-toggle { box-shadow:none; }
 #account-security #change-email { margin: .4rem 0 1rem; border-color: #c3d3da; }
 #account-security #change-email > summary { font: 500 1rem/1.4 var(--sans); color: var(--blue-deep); }
 /* Chrome can autofill despite autocomplete="off"; detect its autofill state
@@ -1828,6 +1833,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
       </div>
     </details></div><p class="notice">Invite-only pilot. Use fictional names, test PDFs and simulated FamilySearch invitations only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form" method="post"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><div class="login-account-request"><p>New to Temple Name Share? <a href="mailto:templenameshare@gmail.com?subject=Temple%20Name%20Share%20%E2%80%94%20Account%20Request&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20an%20account%20for%20the%20Temple%20Name%20Share%20pilot.%0D%0A%0D%0AFull%20name%3A%0D%0AEmail%20address%20to%20use%20for%20sign-in%3A%0D%0AWard%3A%0D%0AStake%3A%0D%0A%0D%0AThank%20you.">Request an Account</a></p><p class="hint">The pilot organizer will review your request. You can also email <span class="login-request-address">templenameshare@gmail.com</span>.</p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><div id="settings-layout" hidden>
 <h2 id="settings-title" class="standard-panel-title" tabindex="-1">Settings</h2>
+<div class="settings-account-bar"><dl class="profile-email"><dt>Signed in as</dt><dd id="identity"></dd></dl><div class="settings-switch-account"><button id="logout" type="button" class="secondary">Sign Out</button><p class="hint">To use another account, sign out and sign in again.</p></div></div>
 <section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><div id="administrator-designation" hidden aria-live="polite"><div class="administrator-badges"><span id="administrator-verified" class="administrator-badge verified" hidden>Verified Member</span><span id="administrator-role" class="administrator-badge"></span></div><div id="administrator-scope"></div></div><label>Full name<input id="name" autocomplete="name" aria-describedby="profile-name-visibility"></label><p id="profile-name-visibility" class="hint">Eligible volunteers can see your name on cards you share.</p><p id="profile-ward-help" class="hint" hidden>Choose a Ward under Ward Membership to fill in your Ward and Stake automatically.</p><div id="profile-location-fields" class="profile-location-fields" hidden><label>Self-reported Ward<input id="ward"></label><label>Self-reported Stake<input id="stake"></label></div><div class="actions"><button id="save">Save Profile</button></div><p id="profile-save-status" role="status" aria-live="polite" style="font-weight:600"></p>
 
 </div>
@@ -1869,16 +1875,17 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 </section>
 <section id="account-security" aria-labelledby="account-security-title">
 <h3 id="account-security-title" class="settings-section-title">Account Security</h3>
-<dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
+<details id="change-email">
 <summary>Change Email Address</summary>
 <form id="change-email-form">
-<p class="hint" id="email-change-verification-help">Verify your current password to change your email.</p>
-<label>Current Temple Name Share password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
-<label>Enter your new email address<input id="changed-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" readonly required></label>
-<p class="hint">Confirm the links sent to both email addresses before signing in with your new email.</p>
+<p>Change the email address for this account. To use a different account, select <strong>Sign Out</strong> above.</p>
+<label>New email address<input id="changed-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" readonly required></label>
+<p class="hint" id="email-change-verification-help">Enter your current password.</p>
+<label>Current password<input id="email-change-password" type="password" autocomplete="current-password" required></label>
+<p class="hint">We’ll send confirmation links to both email addresses. Confirm both before signing in with your new email.</p>
 <div class="actions">
-<button id="save-email" type="submit">Verify with Password &amp; Send</button>
-<button id="save-email-passkey" type="submit" class="secondary" formnovalidate hidden>Verify with Passkey &amp; Send</button>
+<button id="save-email" type="submit">Send with Password</button>
+<button id="save-email-passkey" type="submit" class="secondary" formnovalidate hidden>Send with Passkey</button>
 </div>
 </form>
 <p id="change-email-status" role="status"></p>
@@ -1898,7 +1905,6 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 <div id="passkey-list"></div>
 <p id="passkey-settings-status" class="hint" role="status"></p>
 </div>
-<div class="actions"><button id="logout" class="secondary">Sign Out</button></div>
 </section>
 </div>
 </div><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:600;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section id="site-status" class="notice"><p id="status" role="status" aria-live="polite">Connecting…</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
@@ -2318,7 +2324,7 @@ async function enablePasskeyControls() {
   $('passkey-signin').hidden = false;
   $('passkey-settings').hidden = false;
   $('save-email-passkey').hidden = false;
-  $('email-change-verification-help').textContent = 'Verify your existing Temple Name Share account with your current password or a registered passkey. If using a passkey, leave the password blank. Your password will remain unchanged.';
+  $('email-change-verification-help').textContent = 'Enter your current password, or leave it blank to use a passkey.';
   if (user && !recovering && page === 'settings') await loadPasskeys();
 }
 
