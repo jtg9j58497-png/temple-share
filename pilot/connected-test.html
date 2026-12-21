@@ -490,8 +490,20 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
       position: relative;
       isolation: isolate;
       border-radius: 0;
-      background: var(--gold-frame) border-box;
+      background: transparent;
       box-shadow: none;
+      filter: drop-shadow(3px 5px 4px rgb(23 46 62 / 15%));
+    }
+    /* Mask the two decorative layers, not the title itself, so the
+       shadow can extend naturally beyond the concave edge. */
+    #workflow-list-header:is(.shared-list-header, .serve-list-header)::before,
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title::before {
+      content: "";
+      position: absolute;
+      inset: calc(0px - var(--plaque-edge));
+      z-index: -2;
+      pointer-events: none;
+      background: var(--gold-frame);
       mask-image:
         radial-gradient(circle at 0 0, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px)),
         radial-gradient(circle at 100% 0, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px)),
@@ -499,8 +511,8 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
         radial-gradient(circle at 100% 100%, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px));
       mask-composite: intersect;
     }
-    #workflow-list-header:is(.shared-list-header, .serve-list-header)::before,
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title::before {
+    #workflow-list-header:is(.shared-list-header, .serve-list-header)::after,
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title::after {
       content: "";
       position: absolute;
       inset: 0;
