@@ -3073,7 +3073,7 @@ function standardizeNameCard(box, actionTitle = 'Card Actions') {
 }
 
 function addTakeBack(box,r) {
-  const button = action(box,'Take Back Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'No one has accepted this name card yet. Would you like to remove it from the shared list so you can perform the ordinance yourself?');
+  const button = action(box,'Take Back Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'Take back this card? It will no longer be available to volunteers.');
   button.classList.add('name-card-action', 'secondary', 'card-main-action');
   return button;
 }
