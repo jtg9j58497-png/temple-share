@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Temple Name Share — Fictional Pilot</title><style>
+#share-success{margin:1rem 0 0;padding:.8rem 1rem;border:2px solid #39834f;border-radius:.65rem;background:#e8f5ec;color:#176238;font-weight:600;line-height:1.4}
 #phone-install-guide{box-sizing:border-box;width:min(34rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);padding:0;border:1px solid #afc3ce;border-radius:.8rem;color:#16334a;background:#fff;overflow:hidden}
 #phone-install-guide::backdrop{background:rgb(13 32 48 / 55%)}
 #phone-install-guide .install-layout{display:flex;flex-direction:column;max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem)}
@@ -1960,7 +1961,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
       <a href="https://articles.familysearch.org/hc/en-us/articles/41338655821467-How-do-I-print-family-name-cards-from-home" target="_blank" rel="noopener noreferrer">FamilySearch printing instructions for web and mobile</a>
     </div>
   </details>
-</div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="name-card-grid"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><div id="workflow-list-header"><h2 id="listtitle" tabindex="-1">Ordinances</h2></div><div id="serve-filters" hidden>
+</div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="name-card-grid"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="share-success" role="status" hidden></p><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><div id="workflow-list-header"><h2 id="listtitle" tabindex="-1">Ordinances</h2></div><div id="serve-filters" hidden>
   <div id="private-offers-banner" hidden>
     <button type="button" id="serve-private-offers">
       <svg class="private-offer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
@@ -4132,7 +4133,37 @@ function clearBatchForAccountChange() {
   resetBatch();
 }
 
-function resetBatch(){setShareScope('stake');resetPrivateRecipient();$('numbered-names').replaceChildren();if($('batchhint'))$('batchhint').textContent='';groups=[];batchKey=null;frozen=false;busy=false;editing=null;rejectedPdf=null;renderBatch();}
+function clearShareSuccess() {
+  $('share-success').hidden = true;
+  $('share-success').textContent = '';
+}
+function resetBatch() {
+  clearShareSuccess();
+  // Preserve the selected verified Ward, but reset all submission fields.
+  $('deceased').value = '';
+  $('pdf').value = '';
+  $('card-relationship').value = '';
+  $('otype').selectedIndex = 0;
+  setShareMethod('familysearch');
+  $('filelabel').hidden = true;
+  $('share-pdf-guidance').hidden = true;
+  $('sharing-names-label').textContent = 'Fictional Family Names';
+  $('card-relationship-label').hidden = true;
+  setShareScope('stake');
+  resetPrivateRecipient();
+  $('numbered-names').replaceChildren();
+  TempleFeedback.clear($('batchhint'));
+  $('batchhint').style.color = '';
+  $('localstatus').textContent = '';
+  groups=[];batchKey=null;frozen=false;busy=false;editing=null;rejectedPdf=null;
+  renderBatch();
+}
+function showShareSuccess(count) {
+  const status = $('share-success');
+  status.textContent = '✓ ' + (count === 1 ? 'Name card successfully shared.' : count + ' name cards successfully shared.');
+  status.hidden = false;
+  status.scrollIntoView({block:'nearest',behavior:'instant'});
+}
 function updateDuplicateWarning() {
   const seen = new Map();
   const duplicates = new Set();
@@ -4288,6 +4319,7 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     input.setAttribute('aria-label', 'Family name ' + (i + 1));
     let remove = null;
     input.oninput = () => {
+      if (input.value.trim()) clearShareSuccess();
       if (remove) remove.hidden = i === root.children.length - 1 && !input.value.trim();
       $('deceased').value = [...root.querySelectorAll('input')].map(x => x.value).join('\n');
       updateDuplicateWarning();
@@ -4401,7 +4433,7 @@ $('addgroup').onclick = () => run(async () => {
   if (version === accountVersion) $('family-name-0')?.focus();
 });
 
-$('deceased').oninput = updateDuplicateWarning;
+$('deceased').oninput = () => { if ($('deceased').value.trim()) clearShareSuccess(); updateDuplicateWarning(); };
 $('publish').onclick = () => run(async () => {
   if (busy || rejectedPdf !== null) return;
   const version = accountVersion;
@@ -4474,7 +4506,7 @@ async function shareNameCards(version) {
     }
     if (!isCurrent()) return;
     resetBatch();
-    TempleFeedback.show($('batchhint'), entries.length===1?'Name card successfully shared.':entries.length+' name cards successfully shared.', 'success');
+    showShareSuccess(entries.length);
   } catch (error) {
     if (!isCurrent()) return;
     const guidance = rejectedPdf === null
@@ -5307,6 +5339,7 @@ function go(p, focusCardId = null, openPrivateOffers = false) {
   }
 
   TempleFeedback.clearAll();
+  if (page === 'share' && p !== 'share') clearShareSuccess();
   cancelConfirmations();
   clearPdfLinks();
   ordinanceLoad++;
