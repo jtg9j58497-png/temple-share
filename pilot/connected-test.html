@@ -16,7 +16,7 @@
 #main-content { scroll-margin-top: 5rem; }
 .quick-help > summary { cursor: pointer; font-weight: 500; }
 .quick-help li + li { margin-top: .55rem; }
-.trade-request-count { margin-inline-start: .25rem; padding: .1rem .42rem; border-radius: 1em; background: #bd570d; color: #fff; font-weight: 600; }
+.trade-request-count { margin-inline-start: .25rem; padding: .1rem .42rem; border-radius: 1em; background: #f07815; color: #172d3b; font-weight: 600; }
 .claim-chat { margin-top: 1rem; overflow-wrap: anywhere; }
 .claim-chat > summary { cursor: pointer; font-weight: 500; }
 .claim-chat textarea { width: 100%; min-height: 5rem; }
@@ -153,17 +153,18 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #serve-private-offers .private-offer-chevron { width:1.15rem;height:1.15rem;color:#805f32; }
 #serve-private-offers .private-offer-copy { display:grid;gap:.3rem; min-width:0; }
 #serve-private-offers .private-offer-title { display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;font-size:1.1rem;font-weight:600;line-height:1.2; }
-#serve-private-offers .private-offer-count { display:inline-grid;place-items:center;min-width:1.55rem;min-height:1.55rem;padding:.12rem .35rem;border-radius:1rem;background:#bd570d;color:#fff;font-size:.85rem;line-height:1;font-weight:600; }
+#serve-private-offers .private-offer-count { display:inline-grid;place-items:center;min-width:1.55rem;min-height:1.55rem;padding:.12rem .35rem;border-radius:1rem;background:#f07815;color:#172d3b;font-size:.85rem;line-height:1;font-weight:600; }
 #serve-private-offers .private-offer-description { color:#4d5d66;font-size:.88rem;font-weight:400;line-height:1.35; }
-#private-offer-nav-count { background:#bd570d; color:#fff; border:1px solid #a84708; min-width:1.15em;text-align:center;font-variant-numeric:tabular-nums; }
-/* Three gentle, finite orange rings; the rest of the page stays still. */
+#private-offer-nav-count { background:#f07815; color:#172d3b; border:1px solid #c95b00; min-width:1.15em;text-align:center;font-variant-numeric:tabular-nums; }
+/* Three 1.05-second glow pulses followed by a 2-second rest (5.15s total).
+   Repeat while unacknowledged; never flash the page or badge fill. */
 @keyframes privateOfferPulse {
-  0%, 100% { box-shadow:0 0 0 0 rgba(189,87,13,0); }
-  24% { box-shadow:0 0 0 0 rgba(237,127,45,.60); }
-  80% { box-shadow:0 0 0 .45rem rgba(237,127,45,0); }
+  0%, 20.388%, 40.777%, 61.165%, 100% { box-shadow:0 0 0 0 rgba(240,120,21,0); }
+  4.893%, 25.282%, 45.670% { box-shadow:0 0 0 0 rgba(240,120,21,.68); }
+  16.311%, 36.699%, 57.087% { box-shadow:0 0 0 .45rem rgba(240,120,21,0); }
 }
 #private-offer-nav-count.private-offer-pulse,
-#private-offer-banner-count.private-offer-pulse { animation:privateOfferPulse 1.05s ease-out 3; }
+#private-offer-banner-count.private-offer-pulse { animation:privateOfferPulse 5.15s ease-out infinite; }
 @media(prefers-reduced-motion:reduce) {
   #private-offer-nav-count.private-offer-pulse,
   #private-offer-banner-count.private-offer-pulse { animation:none; }
@@ -3858,24 +3859,48 @@ setInterval(() => refreshAlerts(), 30000);
 let privateOfferLoad = 0;
 // Only eligible identifiers in the current session are remembered, never names.
 let knownPrivateOfferIds = new Set();
-let pulseOnServeEntry = false;
-function stopPrivateOfferPulse() {
-  for (const id of ['private-offer-nav-count','private-offer-banner-count']) $(id).classList.remove('private-offer-pulse');
+let acknowledgedPrivateOfferIds = new Set();
+let privateOfferAckUser = null;
+const privateOfferAckKey = 'temple-private-offer-ack';
+function restorePrivateOfferAck() {
+  if (!user || privateOfferAckUser === user.id) return;
+  privateOfferAckUser = user.id;
+  acknowledgedPrivateOfferIds = new Set();
+  // Only opaque offer IDs, scoped to the signed-in account and current tab.
+  // Storage is optional; an unavailable storage API leaves session memory working.
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(privateOfferAckKey) || 'null');
+    if (stored?.uid === user.id && Array.isArray(stored.ids))
+      acknowledgedPrivateOfferIds = new Set(stored.ids);
+    else sessionStorage.removeItem(privateOfferAckKey);
+  } catch {}
 }
-function pulsePrivateOffers() {
-  stopPrivateOfferPulse();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
-  const targets = [$('private-offer-nav-count')];
-  if (page === 'serve') targets.push($('private-offer-banner-count'));
-  for (const badge of targets) {
-    // Reset the completed animation without replacing the badge or count.
-    void badge.offsetWidth;
-    badge.classList.add('private-offer-pulse');
-  }
+function savePrivateOfferAck() {
+  if (!user) return;
+  try {
+    if (acknowledgedPrivateOfferIds.size)
+      sessionStorage.setItem(privateOfferAckKey, JSON.stringify({uid:user.id,ids:[...acknowledgedPrivateOfferIds]}));
+    else sessionStorage.removeItem(privateOfferAckKey);
+  } catch {}
+}
+function syncPrivateOfferPulse(active) {
+  for (const id of ['private-offer-nav-count','private-offer-banner-count'])
+    $(id).classList.toggle('private-offer-pulse', active);
+}
+function acknowledgePrivateOffers() {
+  restorePrivateOfferAck();
+  acknowledgedPrivateOfferIds = new Set(knownPrivateOfferIds);
+  savePrivateOfferAck();
+  syncPrivateOfferPulse(false);
 }
 function showPrivateOfferCount(count, offerIds = null) {
-  const hasNewOffer = offerIds !== null && offerIds.some(id => !knownPrivateOfferIds.has(id));
-  if (offerIds !== null) knownPrivateOfferIds = new Set(offerIds);
+  restorePrivateOfferAck();
+  if (offerIds !== null) {
+    knownPrivateOfferIds = new Set(offerIds);
+    // A removed offer may be shared again; treat that as a new notification.
+    acknowledgedPrivateOfferIds = new Set([...acknowledgedPrivateOfferIds].filter(id => knownPrivateOfferIds.has(id)));
+    savePrivateOfferAck();
+  }
   const badge = $('private-offer-nav-count');
   const summary = count ? count + (count === 1 ? ' private offer for you' : ' private offers for you') : '';
   badge.hidden = !count;
@@ -3891,16 +3916,17 @@ function showPrivateOfferCount(count, offerIds = null) {
   $('serve-private-offers').setAttribute('aria-label', count ? 'Review ' + summary : 'Private Offers for You');
   const announcement = $('private-offer-announcement');
   if (announcement.textContent !== summary) announcement.textContent = summary;
-  const enteringServe = pulseOnServeEntry && page === 'serve' && offerIds !== null;
-  if (enteringServe) pulseOnServeEntry = false;
-  if (!count) stopPrivateOfferPulse();
-  else if (hasNewOffer || enteringServe) pulsePrivateOffers();
+  syncPrivateOfferPulse(!!count && [...knownPrivateOfferIds].some(id => !acknowledgedPrivateOfferIds.has(id)));
 }
 function clearPrivateOfferCount() {
   privateOfferLoad++;
-  pulseOnServeEntry = false;
   knownPrivateOfferIds.clear();
-  showPrivateOfferCount(0, []);
+  acknowledgedPrivateOfferIds.clear();
+  if (user) { try { sessionStorage.removeItem(privateOfferAckKey); } catch {} }
+  privateOfferAckUser = null;
+  // Initial boot must not erase the current tab's acknowledgment before auth resolves.
+  showPrivateOfferCount(0);
+  privateOfferAckUser = null;
 }
 async function refreshPrivateOfferCount() {
   if (!user || recovering || document.hidden) return;
@@ -4415,7 +4441,6 @@ function go(p, focusCardId = null) {
     $('change-password-form').reset();
     resetEmailChange();
   }
-  pulseOnServeEntry = p === 'serve' && !!user && !recovering;
   if (p === 'serve') resetServeChoices();
   setTradeBrowse(false);
   page = p;
@@ -4494,6 +4519,7 @@ $('serve-own-ward').onclick = () => run(() => pickServeCard('ward'));
 $('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
 $('serve-private-offers').onclick = () => run(async () => {
   if (!user || recovering || page !== 'serve' || serveChoicesLoading) return;
+  acknowledgePrivateOffers();
   const uid = user.id, request = ordinanceLoad + 1;
   servePool='private';servePoolWard='';serveMode='browse';randomServeCard='';
   $('serve-name').value='';$('serve-ordinance').value='';
