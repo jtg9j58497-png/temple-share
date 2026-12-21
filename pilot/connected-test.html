@@ -30,18 +30,25 @@
 .claim-chat .chat-refresh { font-size: .875rem; padding: .4rem .6rem; }
 .name-card > .invitation-next-step { margin: 0; }
 .name-card > .invitation-sender-next-step {
-  margin: .45rem 0;
-  padding: .65rem .75rem;
+  margin: .35rem 0;
+  padding: .4rem .65rem;
   background: #f4eee4;
   border: 1px solid #b58a54;
   border-radius: .55rem;
   overflow-wrap: anywhere;
 }
-.invitation-sender-next-step > h4 {
-  font: 500 1rem/1.3 var(--sans);
-  margin: 0 0 .4rem;
-  color: var(--ink);
+.name-card > .invitation-sender-next-step > summary {
+  display: list-item;
+  list-style: revert;
+  padding: .1rem 0;
+  background: transparent;
+  font: 500 .95rem/1.3 var(--sans);
+  color: var(--blue-deep);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .15em;
 }
+.name-card > .invitation-sender-next-step > summary::after { content: none; }
 .invitation-sender-next-step > p {
   margin: .4rem 0;
 }
@@ -455,17 +462,12 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: clamp(.9rem, 2vw, 1.4rem);
-  align-items: stretch;
-}
-/* Match closed card heights on multi-column layouts; let interactive content grow naturally. */
-@media (min-width: 40rem) {
-  .name-card-grid:not(:has(.name-card details[open], .name-card .inlineconfirm, .name-card .pdfsave, .name-card > form:not([hidden]))) {
-    grid-auto-rows: 1fr;
-  }
+  align-items: start;
+  grid-auto-rows: auto;
 }
 .cardline.name-card {
   min-width: 0;
-  padding: clamp(.85rem, 1.35vw, 1.1rem);
+  padding: clamp(.7rem, 1.15vw, .9rem);
   border: 3px solid transparent;
   border-radius: 1.15rem;
   background: linear-gradient(105deg, #e5eef1, #fff 90%) padding-box,
@@ -480,8 +482,9 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   letter-spacing: -.01em;
 }
 .name-card > p {
-  margin: .3rem 0;
+  margin: .25rem 0;
 }
+.name-card > p:empty { margin: 0; }
 .name-card > .name-card-date {
   color: var(--muted);
   font-size: .85rem;
@@ -1215,13 +1218,16 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .trade-management-card {
   display: flex;
   flex-direction: column;
-  padding: .85rem 1rem;
+  align-items: center;
+  text-align: center;
+  gap: .4rem;
+  padding: .7rem .9rem;
   border: 1px solid #bfd0d6;
   border-radius: .8rem;
   background: #edf4f6;
 }
 #trade-panel .trade-management-card > button {
-  align-self: flex-start;
+  align-self: center;
   margin: auto 0 0;
   font-size: .9rem;
 }
@@ -1239,24 +1245,19 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .trade-management-card > button[aria-expanded="true"]::after {
   transform: rotate(225deg);
 }
-.trade-management-card:has(button[aria-expanded="true"]) .trade-management-empty {
-  display: none;
-}
 .trade-management-title {
   display: block;
   color: var(--ink);
   font-size: 1.05rem;
   font-weight: 500;
 }
-.trade-management-description,
-.trade-management-empty {
+.trade-management-description {
   display: block;
-  margin: .15rem 0 .75rem;
+  margin: 0 0 .2rem;
   color: var(--muted);
   font-size: .9rem;
   font-weight: 400;
 }
-.trade-management-empty { font-size: .85rem; }
 .trade-management-results {
   margin-top: 1rem;
 }
@@ -1411,7 +1412,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
           <summary>Reporting Completion, Returning Cards &amp; Private Chats</summary>
           <div class="ts-guide-steps">
             <p><strong>Finished an ordinance?</strong> Open <strong>My Accepted Name Cards</strong> and click <strong>Report completion</strong>.</p>
-            <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Private chat</strong>, or choose <strong>Circle of Gratitude</strong>.</p>
+            <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Private Chat</strong>, or choose <strong>Circle of Gratitude</strong>.</p>
             <p><strong>Unable to finish?</strong> Click <strong>Return PDF card</strong> or <strong>Request Return</strong>, as appropriate.</p>
           </div>
         </details>
@@ -1493,7 +1494,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <li><strong>Offer a Card</strong> — Upload a PDF name card you wish to trade.</li>
   <li><strong>Request a Trade</strong> — Find an available card and offer one of your own in exchange.</li>
   <li><strong>Accept the Trade</strong> — The member who posted the offer accepts. Both members receive access to each other’s cards.</li>
-  <li><strong>Download and Serve</strong> — Open <strong>Trade Requests &amp; Accepted Trades</strong> to download your card or privately message the other member.</li>
+  <li><strong>Download and Serve</strong> — Open <strong>Requests &amp; Trades</strong> to download your card or privately message the other member.</li>
 </ol>
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
 <p class="hint">During pilot testing, use fictional names and PDF cards only.</p></details>
@@ -1523,29 +1524,27 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <div id="trade-available" class="name-card-grid"></div>
 </section>
 <section class="trade-management" aria-labelledby="trade-manage-title">
-  <h3 id="trade-manage-title" class="trade-section-title">Manage Your Trade Activity</h3>
+  <h3 id="trade-manage-title" class="trade-section-title">My Trade Activity</h3>
   <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
   <div class="trade-management-grid">
     <div class="trade-management-card">
-      <span class="trade-management-title">Family Name Cards Offered</span>
-      <span class="trade-management-description">Finish a draft or withdraw a card you’ve offered for trade.</span>
-      <span id="trade-mine-section-summary" class="trade-management-empty" hidden>No offered cards or drafts yet.</span>
-      <button type="button" class="secondary" id="trade-mine-section-toggle" data-section-label="Offered Name Cards" disabled aria-expanded="false" aria-controls="trade-mine-section">View Offered Name Cards</button>
+      <span class="trade-management-title">My Offered Cards</span>
+      <span class="trade-management-description">Manage cards you've offered for trade.</span>
+      <button type="button" class="secondary" id="trade-mine-section-toggle" data-section-label="Offered Cards" disabled aria-expanded="false" aria-controls="trade-mine-section">View Offered Cards</button>
     </div>
     <div class="trade-management-card">
-      <span class="trade-management-title">Trade Requests &amp; Accepted Trades</span>
-      <span class="trade-management-description">Respond to requests you receive or check requests you’ve sent. After acceptance, open your exchanged card or message your trade partner.</span>
-      <span id="trade-exchange-section-summary" class="trade-management-empty" hidden>No trade requests or accepted trades yet.</span>
+      <span class="trade-management-title">Requests &amp; Trades</span>
+      <span class="trade-management-description">Manage requests and accepted trades.</span>
       <button type="button" class="secondary" id="trade-exchange-section-toggle" data-section-label="Requests &amp; Trades" disabled aria-expanded="false" aria-controls="trade-exchange-section">View Requests &amp; Trades</button>
     </div>
   </div>
   <section id="trade-mine-section" class="trade-management-results" hidden aria-labelledby="trade-mine-title">
-    <h4 id="trade-mine-title" tabindex="-1">Family Name Cards Offered</h4>
+    <h4 id="trade-mine-title" tabindex="-1">My Offered Cards</h4>
     <p id="trade-mine-section-empty" hidden>You haven’t offered a card yet. Choose <strong>Create a Trade Offer</strong> to get started.</p>
     <div id="trade-mine" class="name-card-grid"></div>
   </section>
   <section id="trade-exchange-section" class="trade-management-results" hidden aria-labelledby="trade-exchanges-title">
-    <h4 id="trade-exchanges-title" tabindex="-1">Trade Requests &amp; Accepted Trades</h4>
+    <h4 id="trade-exchanges-title" tabindex="-1">Requests &amp; Trades</h4>
     <p id="trade-exchange-section-empty" hidden>You haven’t sent or received any trade requests yet. Choose <strong>View Available Trades</strong> to browse offers and request a trade.</p>
     <div id="trade-exchanges" class="name-card-grid"></div>
   </section>
@@ -2787,7 +2786,7 @@ function addClaimChat(box, ordinance, uid) {
   const details = document.createElement('details');
   details.className = 'claim-chat';
   const title = document.createElement('summary');
-  title.textContent = 'Private chat';
+  title.textContent = 'Private Chat';
   const gratitude = document.createElement('button');
   gratitude.type = 'button';
   gratitude.textContent = 'Circle of Gratitude';
@@ -2869,7 +2868,7 @@ function addClaimChat(box, ordinance, uid) {
   function render(result) {
     if (!result || (claimId && claimId !== result.claim_id)) {
       chatAvailable = false;
-      title.textContent = 'Private chat';
+      title.textContent = 'Private Chat';
       gratitude.hidden = gratitudeHelp.hidden = chat.form.hidden = chat.send.hidden = thanks.form.hidden = true;
       gratitude.setAttribute('aria-expanded', 'false');
       history.replaceChildren();
@@ -2882,7 +2881,7 @@ function addClaimChat(box, ordinance, uid) {
     claimId = result.claim_id;
     unreadCandidates = result.messages.filter(message => !message.mine).map(message => message.id);
     chatAvailable = result.can_write;
-    title.textContent = result.partner_name ? `Private Chat with ${result.partner_name}` : 'Private chat';
+    title.textContent = result.partner_name ? `Private Chat with ${result.partner_name}` : 'Private Chat';
     chat.form.hidden = chat.send.hidden = !result.can_write;
     gratitude.hidden = gratitudeHelp.hidden = !result.can_thank;
     if (!result.can_thank) {
@@ -3286,9 +3285,9 @@ if (page === 'serve') {
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
-const methodLabel=document.createElement('p');methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch invitation':'PDF card';methodLabel.style.margin='4px 0';box.append(methodLabel);
+const methodLabel=document.createElement('p');methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch Invitation':'PDF Card';methodLabel.style.margin='4px 0';box.append(methodLabel);
 const statusLabel=document.createElement('p');
-const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:['Awaiting invitation','#875500'],invitation_sent:['Invitation sent','#245d91'],ready_to_perform:['Ready to perform','#216b39'],reported_complete:['Completed — reported by volunteer','#216b39'],return_pending:['Return requested','#a61919'],withdrawn:['Withdrawn','#555']};
+const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:['Awaiting Invitation','#875500'],invitation_sent:['Invitation sent','#245d91'],ready_to_perform:['Ready to perform','#216b39'],reported_complete:['Completed — reported by volunteer','#216b39'],return_pending:['Return requested','#a61919'],withdrawn:['Withdrawn','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
 if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution';statusColor='#a61919';}
@@ -3328,26 +3327,28 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
 if (page === 'activity' && own && r.volunteer_id && !r.return_held_at &&
     r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
-  const nextStep = document.createElement('div');
+  const nextStep = document.createElement('details');
   nextStep.className = 'invitation-sender-next-step';
-  const title = document.createElement('h4');
-  title.textContent = 'Next Step: Send FamilySearch Invitation';
+  const title = document.createElement('summary');
+  title.textContent = 'Next Step: Send Invitation';
   const instruction = document.createElement('p');
-  instruction.textContent = 'Use Share with Individual in FamilySearch to send the invitation to the member who accepted your card.';
+  const method = document.createElement('strong');
+  method.textContent = 'Share with Individual';
+  instruction.append('Send the invitation through FamilySearch using ', method, '.');
   const pilot = document.createElement('p');
   pilot.className = 'hint';
-  pilot.textContent = 'During pilot testing, simulate this step.';
+  pilot.textContent = 'Simulate this step during pilot testing.';
   const guide = document.createElement('a');
   guide.href = 'https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email';
   guide.target = '_blank';
   guide.rel = 'noopener noreferrer';
-  guide.textContent = 'How to Send a FamilySearch Invitation';
+  guide.textContent = 'FamilySearch Invitation Instructions';
   nextStep.append(title, instruction, guide, pilot);
   box.append(nextStep);
 }
 if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent'].includes(r.status)) {
   const button = document.createElement('button');
-  button.textContent = 'Show consented email';
+  button.textContent = "Show Recipient's Email";
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
   button.onclick = () => run(async () => {
@@ -3358,7 +3359,7 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
       const result = await db.rpc('get_volunteer_email', {p_ordinance_id: r.id});
       if (!isCurrentCard()) return;
       const address = check(result);
-      output.textContent = address || 'No consented email available. Coordinate separately.';
+      output.textContent = address || 'The recipient hasn’t consented to share their email. Coordinate privately.';
     } catch (error) {
       if (isCurrentCard()) throw error;
     } finally {
@@ -4459,7 +4460,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(account!==accountVersion)return;
         check(await db.rpc('propose_family_trade',{p_my_card_id:draftId,p_other_card_id:offer.id}));if(account!==accountVersion)return;
         await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';TempleFeedback.show($('trade-status'), 'Trade request successfully sent.', 'success');}
-      }catch(error){if(account===accountVersion)TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under Family Name Cards Offered.':''), 'error');}
+      }catch(error){if(account===accountVersion)TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Offered Cards.':''), 'error');}
       finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
     };
     box.append(addNew,form);
@@ -4569,7 +4570,6 @@ function updateTradeManagementAvailability(loaded) {
     const hasCards = section.querySelector('.name-card-grid').childElementCount > 0;
     const empty = loaded && !hasCards;
     button.disabled = !loaded;
-    $(id + '-summary').hidden = !empty;
     $(id + '-empty').hidden = !empty;
     if (!loaded && !section.hidden) showTradeManagement();
   }
