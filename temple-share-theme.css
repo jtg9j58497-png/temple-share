@@ -486,7 +486,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 :root {
   --ts-control-shadow: .8px 1.2px 1.6px rgb(27 27 27 / 20.736%), 2.4px 4px 6.4px rgb(40 40 40 / 9.6768%);
 }
-:where(button:not(:disabled, [aria-disabled="true"], .card-link-action, .card-text-action, .text-button, .link-button, .password-toggle, [data-password-toggle]),
+:where(button:not(:disabled, [aria-disabled="true"], .card-link-action, .card-text-action, .text-button, .link-button, .password-toggle, .password-visibility-toggle, [data-password-toggle]),
   a:is(.btn, .action):not([aria-disabled="true"]), .card-disclosure-primary > summary) {
   box-shadow: var(--ts-control-shadow);
 }
