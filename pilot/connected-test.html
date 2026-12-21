@@ -1221,7 +1221,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 #trade-rows .trade-entry input,#trade-rows .trade-entry select{box-sizing:border-box;margin-top:4px;font-weight:400}#trade-rows .trade-entry input{width:100%}#trade-rows .trade-entry select{width:fit-content;max-width:100%}
 #trade-entry-error { display: block; margin-top: .35rem; color: #a61919; }
 @media(max-width:560px){#trade-rows .trade-entry{display:flex;flex-direction:column;position:relative}#trade-rows .trade-entry>label,#trade-rows .trade-number{width:100%;box-sizing:border-box}#trade-rows .trade-entry>.trade-remove{position:absolute;right:14px;top:14px}}
-</style><style>#trade-rows .trade-entry>.trade-number:empty{min-height:24px;border-bottom:0;padding:0}</style><style>.trade-choices>.ts-card{min-width:0}.trade-choices>.ts-card:first-child{--card-wash:#f4ebe0;--icon-ink:#795529}.trade-choices>.ts-card:nth-child(2){--card-wash:#e5eef1;--icon-ink:#34586a}.trade-choices>.ts-card>button{margin-top:auto;width:100%}</style><style>#trade-ward,#publishward{background-color:var(--field-tint,#edf3fa);color:#183340;border-color:var(--field-border,#b2becb)}</style><style>#trade-create-section>summary{display:none}#trade-panel #trade-create-section{border:0;padding:0;margin:16px 0}#trade-create-section:not([open])>form{display:none}</style><style>.trade-steps{padding-left:1.5rem;margin:14px 0}.trade-steps li{margin:8px 0}.trade-before-sharing{background:#e5edf0}.trade-before-sharing p{margin:5px 0 0}</style><style>#trade-panel.trade-browse-only>*:not(#trade-find-section):not(#trade-status){display:none!important}#trade-panel.trade-browse-only>#trade-find-section{border:0;padding:0;margin:0}#trade-results-heading{margin-bottom:18px}</style>
+</style><style>#trade-rows .trade-entry>.trade-number:empty{min-height:24px;border-bottom:0;padding:0}</style><style>.trade-choices>.ts-card{min-width:0}.trade-choices>.ts-card:first-child{--card-wash:#f4ebe0;--icon-ink:#795529}.trade-choices>.ts-card:nth-child(2){--card-wash:#e5eef1;--icon-ink:#34586a}.trade-choices>.ts-card>button{margin-top:auto;width:100%}</style><style>#trade-ward,#publishward{background-color:var(--field-tint,#edf3fa);color:#183340;border-color:var(--field-border,#b2becb)}</style><style>#trade-create-section>summary{display:none}#trade-panel #trade-create-section{border:0;padding:0;margin:16px 0}#trade-create-section:not([open])>form{display:none}</style><style>.trade-steps{padding-left:1.5rem;margin:14px 0;line-height:1.5}.trade-steps li{margin:.65rem 0;padding-inline-start:.15rem}.trade-before-sharing{background:#e5edf0}.trade-before-sharing p{margin:5px 0 0}</style><style>#trade-panel.trade-browse-only>*:not(#trade-find-section):not(#trade-status){display:none!important}#trade-panel.trade-browse-only>#trade-find-section{border:0;padding:0;margin:0}#trade-results-heading{margin-bottom:18px}</style>
 <style>
 :is(#scope,#method).share-scope-options{border:0;padding:0;margin:1rem 0;min-width:0}
 :is(#scope,#method) legend{font-weight:500;padding:0;margin-bottom:.5rem}
@@ -1429,15 +1429,10 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <p>Need someone of the opposite gender to perform a Temple ordinance?<br><span class="trade-page-invitation">Exchange family name cards with another member.</span></p>
   <details class="trade-instructions share-help"><summary>How a Trade Works</summary>
 <ol class="trade-steps">
-  <li><strong>Post a card.</strong> Upload the PDF for a family name that needs someone of the opposite gender to perform the ordinance.</li>
-  <li><strong>Request a trade.</strong> Choose an available trade, then select one of your eligible offers or upload a new card to offer in exchange.</li>
-  <li><strong>Accept the request.</strong> The member who posted the trade chooses <strong>Accept trade</strong>. Each member then gets access to the card the other person offered.</li>
-  <li><strong>Find your card and chat.</strong> Both members open <strong>Trade Requests &amp; Accepted Trades</strong> and find the accepted trade.
-    <ul>
-      <li>To download the card, choose <strong>Open assigned PDF card</strong>, then <strong>Prepare PDF Name Card</strong> and <strong>Save PDF</strong>.</li>
-      <li>To send a message, open <strong>Private chat</strong> on the trade.</li>
-    </ul>
-  </li>
+  <li><strong>Offer a Card</strong> — Upload a PDF name card you wish to trade.</li>
+  <li><strong>Request a Trade</strong> — Find an available card and offer one of your own in exchange.</li>
+  <li><strong>Accept the Trade</strong> — The member who posted the offer accepts. Both members receive access to each other’s cards.</li>
+  <li><strong>Download and Serve</strong> — Open <strong>Trade Requests &amp; Accepted Trades</strong> to download your card or privately message the other member.</li>
 </ol>
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
 <p class="hint">During pilot testing, use fictional names and PDF cards only.</p></details>
@@ -3238,6 +3233,12 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold 
       button.disabled = false;
     }
   });
+  if (page === 'service' && assigned) {
+    const downloadHint = document.createElement('p');
+    downloadHint.className = 'hint';
+    downloadHint.textContent = 'Prepare the card below, then choose Save PDF to download it.';
+    box.append(downloadHint);
+  }
   box.append(button);
   if (own && r.status === 'draft') {
     const note = document.createElement('p');
