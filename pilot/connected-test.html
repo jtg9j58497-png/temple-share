@@ -908,6 +908,15 @@ body{font-family:var(--sans)}
   transform: translateY(.12rem) rotate(225deg);
 }
 #membership > .hint { margin-top: 1rem; }
+.stake-ward-manager { padding: .25rem .9rem .9rem; }
+.stake-ward-manager select { max-width: 100%; }
+.stake-ward-entry { border-bottom: 1px solid #d4dfe3; padding: .7rem 0; display:grid; gap:.4rem; }
+.stake-ward-entry label { margin:0; }
+.stake-ward-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; }
+.stake-ward-actions input { flex:1 1 12rem; min-width:0; margin:0; }
+.stake-ward-actions button { margin:0; }
+.stake-ward-entry .hint { margin:0; }
+#manage-ward-list { margin-bottom:.85rem; }
 /* Settings are paired on desktop and stacked on compact screens. */
 #settings-layout {
   display: grid;
@@ -1433,7 +1442,15 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 </details>
 </div>
 </section>
-<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Membership Administration</h4><details id="account-invitations"><summary>Approve new account request</summary>
+<section class="panel" id="membership" hidden><h3 id="membership-title" class="settings-section-title" tabindex="-1">Ward Membership</h3><p id="membership-load-status" role="status"></p><div id="members"></div><p id="ward-request-help" class="hint" hidden></p><details id="ward-request-options" hidden><summary id="extra-ward-summary" hidden>Request membership</summary><label id="ward-choice-label" hidden>Request membership<select id="wardchoice"></select></label><div class="actions"><button id="request" hidden>Request membership</button></div></details><div class="actions"><button id="refresh" class="secondary">Refresh</button></div><div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending membership requests</h4><div id="pending"></div></div><div id="ward-administration" hidden><h4>Membership Administration</h4>
+<details id="manage-stake-wards" hidden><summary>Manage Stake Wards</summary>
+<div class="stake-ward-manager">
+<label for="manage-stake-choice">Stake</label><select id="manage-stake-choice"></select>
+<div id="manage-ward-list"></div>
+<label for="new-stake-ward">New Ward Name</label>
+<div class="stake-ward-actions"><input id="new-stake-ward" type="text" maxlength="120" placeholder="Enter Ward name"><button type="button" id="add-stake-ward">Add Ward</button></div>
+<p id="manage-ward-status" role="status" aria-live="polite"></p>
+</div></details><details id="account-invitations"><summary>Approve new account request</summary>
 <div style="padding: .25rem .9rem .9rem">
 <p>Review the request received at <a href="mailto:templenameshare@gmail.com">templenameshare@gmail.com</a>. Enter the member’s email and select their Ward to send an account invitation.</p>
 <label>Email address to use for sign-in<input id="invite-account-email" type="email" autocomplete="off" maxlength="254" required></label>
@@ -2246,6 +2263,14 @@ setInterval(refreshAdministratorDesignation, 30000);
 function clearMembershipLists() {
   renderAdministratorDesignation(null);
   firstWardRequest = false;
+  managedStakeRows = [];
+  $('manage-stake-wards').hidden = true;
+  $('manage-stake-wards').open = false;
+  $('manage-stake-choice').replaceChildren();
+  $('manage-ward-list').replaceChildren();
+  $('new-stake-ward').value = '';
+  $('manage-ward-status').textContent = '';
+  $('add-stake-ward').disabled = false;
   $('account-invitations').open = false;
   $('invite-account-email').value = '';
   $('invite-account-email').disabled = false;
@@ -2383,6 +2408,7 @@ async function loadMembership(clearLists = false) {
  const status = $('membership-load-status');
  const administration = $('ward-administration');
  administration.hidden = true;
+ $('manage-stake-wards').hidden = true;
  $('pending-admin-review').hidden = true;
  for (const id of ['verified', 'revoked', 'reinstatement']) $(id).replaceChildren();
  if (clearLists) {
@@ -2519,7 +2545,101 @@ async function loadMembership(clearLists = false) {
  }));
  if (!revoked.length) $('revoked').textContent = 'No affected assignments visible.';
  administration.hidden = false;
+ if (['stake_admin','global_admin'].includes(designation?.role)) {
+   try {
+     const rows = check(await db.rpc('managed_stake_wards'));
+     if (!isCurrent()) return;
+     renderManagedStakeWards(rows);
+   } catch (error) {
+     if (!isCurrent()) return;
+     $('manage-stake-wards').hidden = false;
+     $('manage-stake-choice').replaceChildren();
+     $('manage-ward-list').replaceChildren();
+     $('add-stake-ward').disabled = true;
+     TempleFeedback.show($('manage-ward-status'), 'Could not load Stake Wards. Refresh and try again.', 'error', {scroll:false});
+   }
+ }
 }
+let managedStakeRows = [];
+function renderManagedStakeWards(rows) {
+  managedStakeRows = rows || [];
+  const select = $('manage-stake-choice');
+  const previous = select.value;
+  const stakes = new Map(managedStakeRows.map(r => [r.stake_id, r.stake_name]));
+  select.replaceChildren(...[...stakes].map(([id,name]) => new Option(name,id)));
+  if (stakes.has(previous)) select.value = previous;
+  $('manage-stake-wards').hidden = !stakes.size;
+  select.disabled = !stakes.size;
+  $('add-stake-ward').disabled = !stakes.size;
+  renderManagedWardList();
+}
+function renderManagedWardList() {
+  const stake = $('manage-stake-choice').value;
+  const root = $('manage-ward-list');
+  root.replaceChildren();
+  for (const ward of managedStakeRows.filter(r => r.stake_id === stake && r.ward_id)) {
+    const row = document.createElement('div');
+    row.className = 'stake-ward-entry';
+    const label = document.createElement('label');
+    label.textContent = ward.archived ? 'Inactive Ward Name' : 'Ward Name';
+    const input = document.createElement('input');
+    input.type = 'text'; input.maxLength = 120; input.required = true; input.value = ward.ward_name;
+    input.id = 'manage-ward-' + ward.ward_id;
+    label.htmlFor = input.id;
+    const controls = document.createElement('div');
+    controls.className = 'stake-ward-actions';
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'secondary'; save.textContent = 'Save Name';
+    save.disabled = true;
+    input.addEventListener('input', () => { save.disabled = input.value.trim() === ward.ward_name; });
+    save.onclick = () => saveManagedWard(save, input, ward.stake_id, ward.ward_id, ward.archived);
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'secondary';
+    toggle.textContent = ward.archived ? 'Reactivate' : 'Deactivate';
+    toggle.disabled = !ward.archived && !ward.can_archive;
+    toggle.onclick = () => {
+      if (input.value.trim() !== ward.ward_name) { TempleFeedback.show($('manage-ward-status'),'Save the Ward name before changing its status.','warning',{scroll:false}); return; }
+      return saveManagedWard(toggle, input, ward.stake_id, ward.ward_id, !ward.archived,
+      ward.archived ? 'Reactivate this Ward?' : 'Deactivate this Ward? It will be removed from member selection lists.');
+    };
+    controls.append(save,toggle);
+    row.append(label,input,controls);
+    if (!ward.archived && !ward.can_archive) {
+      const note = document.createElement('p');
+      note.className = 'hint'; note.textContent = 'This Ward has existing records and cannot be deactivated.';
+      row.append(note);
+    }
+    root.append(row);
+  }
+  if (!root.children.length && stake) root.textContent = 'No Wards added yet.';
+}
+$('manage-stake-choice').onchange = renderManagedWardList;
+async function saveManagedWard(button,input,stake,ward,archived,question) {
+  if (!user || $('manage-stake-wards').hidden || $('ward-administration').hidden || button.disabled || !stake) return;
+  const version = accountVersion, name = input.value.trim();
+  const status = $('manage-ward-status');
+  if (!name || name.length > 120) {
+    TempleFeedback.show(status,'Enter a Ward name (1–120 characters).','warning',{scroll:false});
+    input.focus(); return;
+  }
+  if (question && !await ask(button,question)) return;
+  if (version !== accountVersion || !button.isConnected || $('ward-administration').hidden || input.value.trim() !== name || $('manage-stake-choice').value !== stake) return;
+  button.disabled = true;
+  const add = !ward;
+  try {
+    check(await db.rpc('save_stake_ward',{p_stake_id:stake,p_ward_id:ward,p_name:name,p_archived:archived}));
+    if (version !== accountVersion) return;
+    if (add) input.value = '';
+    await loadMembership();
+    if (version !== accountVersion) return;
+    TempleFeedback.show(status,add ? 'Ward successfully added.' : 'Ward successfully updated.','success',{scroll:false});
+  } catch (error) {
+    if (version === accountVersion) TempleFeedback.show(status,error.message || 'Could not save Ward.','error',{scroll:false});
+  } finally {
+    if (version === accountVersion && button.isConnected) button.disabled = false;
+  }
+}
+$('add-stake-ward').onclick = () => saveManagedWard($('add-stake-ward'),$('new-stake-ward'),$('manage-stake-choice').value,null,false);
 // A new account invitation is distinct from Ward membership verification.
 $('invite-account-send').onclick = async () => {
   const button = $('invite-account-send');
