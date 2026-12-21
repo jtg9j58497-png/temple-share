@@ -494,12 +494,15 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   color: var(--muted);
   font-size: .85rem;
 }
+:root { --ordinance-corner-radius: 8px; }
+.ordinance-label, select.ordinance-select {
+  border-radius: var(--ordinance-corner-radius);
+}
 .name-card > .ordinance-label {
   width: 14rem;
   max-width: 100%;
   text-align: center;
   padding: .35rem .65rem;
-  border-radius: .3rem;
 }
 .name-card :is(input, select, button) {
   max-width: 100%;
@@ -3847,6 +3850,7 @@ function ordinanceLabel(type) {
 }
 
 function colorOrdinance(element, type) {
+  if (element.tagName === 'SELECT') element.classList.add('ordinance-select');
   const palette = {
     'Baptism and Confirmation':['#FFF3B0','#806000','#171717'],
     'Baptism':['#FFF3B0','#806000','#171717'],
