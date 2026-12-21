@@ -461,8 +461,12 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: clamp(.9rem, 2vw, 1.4rem);
-  align-items: start;
+  align-items: stretch;
   grid-auto-rows: auto;
+}
+/* Keep normal rows aligned; never stretch cards alongside expanded controls. */
+.name-card-grid:has(> .name-card .card-disclosure[open], > .name-card .inlineconfirm, > .name-card > .batch-card-replacement) {
+  align-items: start;
 }
 .cardline.name-card {
   min-width: 0;
@@ -475,6 +479,8 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   overflow-wrap: anywhere;
 }
 .cardline.name-card > :is(h3, h4) {
+  text-align: center;
+  overflow-wrap: anywhere;
   margin: 0 0 .55rem;
   color: var(--ink);
   font: 500 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--sans);
@@ -543,8 +549,10 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   min-height: 13rem;
   text-align: center;
 }
-.cardline.name-card.compact-name-card > :is(h3,h4) {
+.cardline.name-card.compact-name-card > :is(h3,h4),
+.cardline.name-card.batch-name-card > :is(h3,h4) {
   text-align: center;
+  width: 100%;
   margin: 0 0 .15rem;
   font-size: 1.2rem;
   font-weight: 500;
@@ -574,6 +582,30 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .compact-name-card > .private-card-context { font-weight: 500; }
 .card-footer { margin-top: auto; display: grid; gap: .25rem; }
 .card-footer > button.name-card-action { margin: 0 !important; min-height: 2.65rem; }
+.cardline.name-card.batch-name-card {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  text-align: center;
+}
+.batch-name-card > .ordinance-label { width: 100%; margin: 0; }
+.batch-card-footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem;
+  margin-top: auto;
+}
+.batch-card-footer > button {
+  width: 100%;
+  min-height: 2.65rem;
+  margin: 0 !important;
+  padding: .4rem .55rem;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+.batch-card-footer > .inlineconfirm { grid-column: 1 / -1; grid-row: 2; }
+.batch-name-card > .batch-card-replacement { text-align: start; }
+
 .card-disclosure {
   border: 0;
   margin: 0;
@@ -3743,8 +3775,9 @@ function updateDuplicateWarning() {
     : '';
   if (warning.textContent !== text) TempleFeedback.show(warning, text, text ? 'warning' : 'info', {scroll:false});
 }
-function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : 'Stake')+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type),p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});box.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card batch-name-card';const footer=document.createElement('div');footer.className='batch-card-footer';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : 'Stake')+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type),p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});footer.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
+  label.className = 'batch-card-replacement';
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
   const input = document.createElement('input');
   input.type = 'file';
@@ -3766,6 +3799,7 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
   label.append(input);
   box.append(label);
 }
+    box.append(footer);
     root.append(box);
   });
   updateDuplicateWarning();
