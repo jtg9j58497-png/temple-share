@@ -1462,12 +1462,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 <div class="profile-settings-grid">
 <section id="phone-alerts" aria-labelledby="phone-alerts-title">
 <h3 id="phone-alerts-title" class="settings-section-title">Phone Alerts</h3>
-<p>Choose what to hear about on this device.</p>
+<p>Choose which notifications you receive on this device.</p>
 <p><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p>
-<fieldset><legend>Send me an alert when</legend>
-<label><input type="checkbox" value="share" checked><span>A shared card is accepted</span></label>
-<label><input type="checkbox" value="trade" checked><span>A trade request arrives or is accepted</span></label>
-<label><input type="checkbox" value="chat" checked><span>A new private message</span></label>
+<fieldset><legend>Notify me when:</legend>
+<label><input type="checkbox" value="share" checked><span>Someone accepts a card I shared</span></label>
+<label><input type="checkbox" value="trade" checked><span>I receive a trade request or my request is accepted</span></label>
+<label><input type="checkbox" value="chat" checked><span>I receive a private message</span></label>
+<label><input type="checkbox" value="private_offer" checked><span>Someone shares a family name privately with me</span></label>
 </fieldset>
 <div class="alert-action-row">
 <button type="button" id="phone-alert-save" disabled>Enable Phone Alerts</button>
@@ -1806,7 +1807,7 @@ let alertDestination = alertUrl.searchParams.get('alert');
 const alertItem = /^[a-f0-9-]{36}$/.test(alertUrl.searchParams.get('item') || '')
   ? alertUrl.searchParams.get('item') : null;
 let alertChat = null;
-if (!['activity', 'trade', 'messages'].includes(alertDestination)) alertDestination = null;
+if (!['activity', 'trade', 'messages', 'private-offers'].includes(alertDestination)) alertDestination = null;
 function openPhoneAlert() {
   if (!user || recovering || !alertDestination) return;
   const destination = alertDestination;
@@ -1815,7 +1816,8 @@ function openPhoneAlert() {
   alertUrl.searchParams.delete('item');
   history.replaceState(history.state, '', alertUrl);
   if (destination === 'messages') alertChat = alertItem;
-  go(destination);
+  if (destination === 'private-offers') go('serve', null, true);
+  else go(destination);
   if (destination === 'trade') $('trade-review').click();
 }
 const email=()=>$('email').value.trim(), pass=()=>$('password').value;
@@ -4604,7 +4606,7 @@ function focusPageHeading() {
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
 }
 
-function go(p, focusCardId = null) {
+function go(p, focusCardId = null, openPrivateOffers = false) {
   if (busy || tradeBusy) {
     say('Wait for the current publication request to finish before navigating.','warning');
     return;
@@ -4626,7 +4628,10 @@ function go(p, focusCardId = null) {
     $('change-password-form').reset();
     resetEmailChange();
   }
-  if (p === 'serve') resetServeChoices();
+  if (p === 'serve') {
+    resetServeChoices();
+    if (openPrivateOffers) { servePool = 'private'; serveMode = 'browse'; }
+  }
   setTradeBrowse(false);
   page = p;
   $('takeback-status').textContent = '';
@@ -4666,7 +4671,17 @@ function go(p, focusCardId = null) {
     } else if (p === 'trade') {
       run(() => loadFamilyTrades(true));
     } else if (p !== 'home') {
-      run(() => loadOrdinances(true, focusCardId));
+      run(async () => {
+        const uid = user.id, request = ordinanceLoad + 1;
+        await loadOrdinances(true, focusCardId);
+        if (openPrivateOffers && user?.id === uid && request === ordinanceLoad && page === 'serve' && servePool === 'private' && $('serve-load-error').hidden) {
+          acknowledgePrivateOffers();
+          const heading = $('serve-results-heading').querySelector('h3');
+          heading.tabIndex = -1;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'center'});
+        }
+      });
     }
   }
   window.scrollTo(0, 0);

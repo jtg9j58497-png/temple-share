@@ -2,7 +2,11 @@ const alerts = {
   share: ['A shared card was accepted.', 'activity'],
   trade: ['You have a Family Name Trade update.', 'trade'],
   chat: ['You have a new private message.', 'messages'],
+  private_offer: ['A family name has been shared privately with you.', 'private-offers'],
 };
+
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', event => {
   let payload;
