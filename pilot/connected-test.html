@@ -644,7 +644,7 @@ details.share-help > summary::after {
   font-size: 1rem;
 }
 
-</style><link rel="stylesheet" href="../temple-share-theme.css?v=refined-weights"><script src="./phone-alerts.js?v=setup-retry"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=7"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
+</style><link rel="stylesheet" href="../temple-share-theme.css?v=action-feedback"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=action-feedback"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=action-feedback"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
 #batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:600;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
 #trade-status:has(.share-success-burst) {
   flex-wrap: wrap;
@@ -1559,7 +1559,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <form method="dialog"><button type="submit" class="secondary">Close</button></form>
 </dialog>
 <footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
-const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s;$('localstatus').style.color='';$('localstatus').style.fontWeight=''};
+const $=id=>document.getElementById(id), say=(s,kind='info')=>{$('status').textContent=s;$('localstatus').textContent=s;$('localstatus').style.color='';$('localstatus').style.fontWeight='';if(kind!=='info'){$('localstatus').textContent='';TempleFeedback.announce(s,kind);}};
 const redirect="https://jtg9j58497-png.github.io/temple-share/pilot/";
 for (const button of document.querySelectorAll('[data-open-phone-install]')) {
   button.addEventListener('click', () => $('phone-install-guide').showModal());
@@ -1577,7 +1577,7 @@ let membershipLoad = 0;
 let firstWardRequest = false;
 let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
-async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed');$('localstatus').style.color='#a61919';$('localstatus').style.fontWeight='700';}}
+async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed','error');$('localstatus').style.color='#a61919';$('localstatus').style.fontWeight='700';}}
 function check(r){if(r.error)throw r.error;return r.data}
 async function isPlausiblePdf(file) {
   return file && file.size <= 5 * 1024 * 1024 && await file.slice(0, 5).text() === '%PDF-';
@@ -1609,6 +1609,7 @@ async function show(session) {
   ordinanceLoad++;
   const nextUser = session?.user || null;
   if (user?.id !== nextUser?.id) {
+    TempleFeedback.clearAll();
     accountVersion++;
     cancelConfirmations();
     clearBatchForAccountChange();
@@ -1716,7 +1717,7 @@ $('signin-form').onsubmit = event => {
       const result = check(await db.auth.signInWithPassword({ email: email(), password: pass() }));
       $('password').value = '';
       await show(result.session);
-      if (user && !recovering) focusPageHeading();
+      if (user && !recovering) { focusPageHeading(); TempleFeedback.announce('Signed in successfully.', 'success'); }
     } finally {
       button.disabled = false;
     }
@@ -1755,9 +1756,10 @@ $('use-passkey').onclick = async () => {
   try {
     check(await db.auth.signInWithPasskey());
     $('password').value = '';
+    if (user && !recovering) TempleFeedback.announce('Signed in successfully.', 'success');
   } catch {
     if (version === accountVersion) {
-      status.textContent = 'Passkey sign-in did not finish. Try again or sign in with your password.';
+      TempleFeedback.show(status, 'Passkey sign-in did not finish. Try again or sign in with your password.', 'error', {scroll:false});
     }
   } finally {
     passwordButton.disabled = button.disabled = false;
@@ -1791,11 +1793,11 @@ async function loadPasskeys() {
         try {
           check(await db.auth.passkey.delete({ passkeyId: key.id }));
           if (version !== accountVersion) return;
-          status.textContent = 'Passkey removed.';
+          TempleFeedback.show(status, 'Passkey removed.', 'success');
           $('add-passkey').focus();
           await loadPasskeys();
         } catch {
-          if (version === accountVersion) status.textContent = 'Could not remove the passkey. Try again.';
+          if (version === accountVersion) TempleFeedback.show(status, 'Could not remove the passkey. Try again.', 'error', {scroll:false});
         } finally {
           remove.disabled = false;
         }
@@ -1804,7 +1806,7 @@ async function loadPasskeys() {
       return row;
     }));
   } catch {
-    if (isCurrent()) status.textContent = 'Could not load your passkeys. Open Settings again to retry.';
+    if (isCurrent()) TempleFeedback.show(status, 'Could not load your passkeys. Open Settings again to retry.', 'error', {scroll:false});
   }
 }
 
@@ -1818,10 +1820,10 @@ $('add-passkey').onclick = async () => {
   try {
     check(await db.auth.registerPasskey());
     if (version !== accountVersion) return;
-    status.textContent = 'Passkey added. You can use it the next time you sign in.';
+    TempleFeedback.show(status, 'Passkey added. You can use it the next time you sign in.', 'success');
     await loadPasskeys();
   } catch {
-    if (version === accountVersion) status.textContent = 'Passkey setup did not finish. Try again.';
+    if (version === accountVersion) TempleFeedback.show(status, 'Passkey setup did not finish. Try again.', 'error', {scroll:false});
   } finally {
     if (version === accountVersion) button.disabled = false;
   }
@@ -1847,12 +1849,12 @@ $('save').onclick = async () => {
     if (version !== accountVersion) return;
     check(result);
     status.style.color = '#216b39';
-    status.textContent = 'Profile saved successfully.';
+    TempleFeedback.show(status, 'Profile saved successfully.', 'success');
     say('Profile saved.');
   } catch (error) {
     if (version !== accountVersion) return;
     status.style.color = '#a61919';
-    status.textContent = 'Profile could not be saved. ' + (error.message || 'Please try again.');
+    TempleFeedback.show(status, 'Profile could not be saved. ' + (error.message || 'Please try again.'), 'error');
   } finally {
     button.disabled = false;
   }
@@ -1913,8 +1915,7 @@ $('change-email-form').onsubmit = async event => {
   if (!user || recovering || page !== 'settings' || button.disabled || passkeyButton.disabled || (usePasskey && passkeyButton.hidden)) return;
   const display = (message, state) => {
     status.className = 'email-change-' + state;
-    status.textContent = message;
-    if (state !== 'pending') status.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+    TempleFeedback.show(status, message, state === 'pending' ? 'info' : state);
   };
   const account = user;
   const emailField = $('changed-email');
@@ -1993,16 +1994,16 @@ $('change-password-form').onsubmit = async event => {
   const password = $('changed-password').value;
   const status = $('change-password-status');
   if (!current || password.length < 12) {
-    status.textContent = 'Enter your current password and a new password of at least 12 characters.';
+    TempleFeedback.show(status, 'Enter your current password and a new password of at least 12 characters.', 'warning');
     return;
   }
 
   const version = accountVersion;
   const isCurrent = () => version === accountVersion && !recovering;
-  const report = message => { if (isCurrent() && page === 'settings') status.textContent = message; };
+  const report = (message, kind='error') => { if (isCurrent() && page === 'settings') TempleFeedback.show(status, message, kind); };
   $('change-password-form').reset();
   button.disabled = true;
-  report('Saving your new password…');
+  report('Saving your new password…','info');
   const account = user;
   let passwordAuth;
   let passwordSaved = false;
@@ -2029,11 +2030,11 @@ $('change-password-form').onsubmit = async event => {
   try { await db.auth.signOut({ scope: 'local' }); } catch { /* Auth already revoked the original session. */ }
   if (user && !isCurrent()) return;
   await show(null);
-  $('password-change-notice').hidden = false;
+  TempleFeedback.show($('password-change-notice'), 'Password changed. Sign in with your new password.', 'success');
   $('email').focus();
 };
 
-$('logout').onclick=()=>run(async()=>{await phoneAlerts.disable().catch(() => {});check(await db.auth.signOut());recovering=false;await show(null)});
+$('logout').onclick=()=>run(async()=>{await phoneAlerts.disable().catch(() => {});check(await db.auth.signOut());recovering=false;await show(null);TempleFeedback.announce('Signed out successfully.', 'success')});
 $('recovery-form').onsubmit = event => {
   event.preventDefault();
   const button = $('update');
@@ -2043,8 +2044,7 @@ $('recovery-form').onsubmit = event => {
   error.hidden = true;
   password.removeAttribute('aria-invalid');
   const showError = message => {
-    error.textContent = message;
-    error.hidden = false;
+    TempleFeedback.show(error, message, 'error');
     password.setAttribute('aria-invalid', 'true');
     password.focus();
     say(message);
@@ -2070,7 +2070,7 @@ $('recovery-form').onsubmit = event => {
       recovering = false;
       await show({ user: result.user || user });
       if (user) focusPageHeading();
-      say('Password updated.');
+      say('Password updated.','success');
     } finally {
       button.disabled = false;
     }
@@ -2309,7 +2309,7 @@ async function loadMembership(clearLists = false) {
  } catch (error) {
    if (!isCurrent()) return;
    renderAdministratorDesignation(null);
-   status.textContent = 'Could not load membership.';
+   TempleFeedback.show(status, 'Could not load membership.', 'error', {scroll:false});
    throw error;
  }
  status.textContent = '';
@@ -2387,7 +2387,7 @@ async function loadMembership(clearLists = false) {
    [verified, revoked, reinstatement] = results.map(check);
  } catch (error) {
    if (!isCurrent()) return;
-   status.textContent = 'Could not load Membership Administration.';
+   TempleFeedback.show(status, 'Could not load Membership Administration.', 'error', {scroll:false});
    throw error;
  }
  $('reinstatement').replaceChildren(...reinstatement.map(m => {
@@ -2456,11 +2456,11 @@ $('invite-account-send').onclick = async () => {
     if (result.data?.sent !== true) throw Error('Could not confirm the invitation. Check the recipient’s inbox before retrying.');
     emailField.value = '';
     status.style.color = '#216b39';
-    status.textContent = 'Invitation sent to ' + email + '. Ward membership approval is still required.';
+    TempleFeedback.show(status, 'Invitation sent to ' + email + '. Ward membership approval is still required.', 'success');
   } catch (error) {
     if (version !== accountVersion) return;
     status.style.color = '#a61919';
-    status.textContent = error.message || 'Could not confirm the invitation.';
+    TempleFeedback.show(status, error.message || 'Could not confirm the invitation.', 'error');
   } finally {
     if (version === accountVersion) button.disabled = emailField.disabled = wardField.disabled = false;
   }
@@ -2502,13 +2502,13 @@ $('request').onclick = () => run(async () => {
       if (version !== accountVersion) return;
       check(profileResult);
       $('profile-save-status').style.color = '#216b39';
-      $('profile-save-status').textContent = 'Profile saved successfully.';
+      TempleFeedback.show($('profile-save-status'), 'Profile saved successfully.', 'success', {scroll:false});
     }
     const result = await db.rpc('request_membership', {p_ward_id: wardId});
     if (version !== accountVersion) return;
     check(result);
     await loadMembership();
-    if (version === accountVersion) say('Membership requested.');
+    if (version === accountVersion) say('Membership requested.','success');
   } catch (error) {
     if (version === accountVersion) throw error;
   } finally {
@@ -2545,18 +2545,18 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
       if (version === accountVersion) {
         if (label === 'Take Back My Name Card') {
           const status = $('takeback-status');
-          status.textContent = '✓ Your name card has been successfully taken back and is no longer available to other members.';
+          TempleFeedback.show(status, 'Your name card has been successfully taken back and is no longer available to other members.', 'success');
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && status.animate) status.animate([{opacity:0.35,transform:'translateY(5px)',backgroundColor:'#c8ebd4'},{opacity:1,transform:'translateY(0)',backgroundColor:'#c8ebd4',offset:0.22},{opacity:1,transform:'translateY(0)',backgroundColor:'transparent'}],{duration:1800,easing:'ease-out'});
           status.scrollIntoView({block:'nearest'});
-        } else say(label + ' — successful.');
+        } else say(label + ' — successful.','success');
       }
     } catch (error) {
       if (version !== accountVersion) return;
       if (button.isConnected) {
         const message = document.createElement('p');
         message.setAttribute('role', 'alert');
-        message.textContent = error.message || 'Request failed';
         button.after(message);
+        TempleFeedback.show(message, error.message || 'Request failed', 'error', {scroll:false});
       }
       throw error;
     } finally {
@@ -2714,7 +2714,7 @@ function addClaimChat(box, ordinance, uid) {
         reportReadMessages();
       } catch {
         if (!active()) return;
-        if (manual) status.textContent = 'Could not load chat. Try Refresh chat.';
+        if (manual) TempleFeedback.show(status, 'Could not load chat. Try Refresh chat.', 'error', {scroll:false});
       } finally {
         loading = null;
       }
@@ -2740,11 +2740,11 @@ function addClaimChat(box, ordinance, uid) {
         if (!active()) return;
         if (loading) await loading;
         await update();
-        if (active()) status.textContent = isGratitude ? 'Thank-you sent.' : 'Message sent.';
+        if (active()) TempleFeedback.show(status, isGratitude ? 'Thank-you sent.' : 'Message sent.', 'success', {compact:!isGratitude});
       } catch {
         if (!active()) return;
         await update();
-        if (active()) status.textContent = 'Could not send. Check whether the conversation is still available and try again.';
+        if (active()) TempleFeedback.show(status, 'Could not send. Check whether the conversation is still available and try again.', 'error', {scroll:false});
       } finally {
         sending = false;
         composition.send.disabled = false;
@@ -3264,13 +3264,13 @@ $('verify-private-recipient').onclick = () => run(async () => {
     const rows = check(await db.rpc('find_private_share_recipient', {p_ward_id:ward,p_email:email}));
     if (version !== accountVersion || lookup !== recipientLookupVersion || ward !== $('publishward').value || email !== $('private-recipient-email').value.trim().toLowerCase() || getShareScope() !== 'private') return;
     if (rows.length !== 1) {
-      $('private-recipient-status').textContent = 'No matching verified member in this Stake. Confirm the email with the recipient.';
+      TempleFeedback.show($('private-recipient-status'), 'No matching verified member in this Stake. Confirm the email with the recipient.', 'warning');
       return;
     }
     privateRecipient = {id:rows[0].recipient_id,name:rows[0].display_name,email,ward};
-    $('private-recipient-status').textContent = '✓ Private recipient verified: ' + privateRecipient.name;
+    TempleFeedback.show($('private-recipient-status'), 'Private recipient verified: ' + privateRecipient.name, 'success', {compact:true});
   } catch(error) {
-    if (version === accountVersion && lookup === recipientLookupVersion) $('private-recipient-status').textContent = 'Could not verify the recipient. Please try again.';
+    if (version === accountVersion && lookup === recipientLookupVersion) TempleFeedback.show($('private-recipient-status'), 'Could not verify the recipient. Please try again.', 'error', {scroll:false});
   } finally {
     if (version === accountVersion && lookup === recipientLookupVersion) {
       recipientLookupBusy = false;
@@ -3320,7 +3320,7 @@ function updateDuplicateWarning() {
   const text = duplicates.size
     ? 'Possible duplicate names: ' + [...duplicates].join('; ') + '. Verify that these are distinct opportunities before sharing.'
     : '';
-  if (warning.textContent !== text) warning.textContent = text;
+  if (warning.textContent !== text) TempleFeedback.show(warning, text, text ? 'warning' : 'info', {scroll:false});
 }
 function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : 'Stake')+' — '+g.method+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type),p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});box.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
@@ -3637,25 +3637,14 @@ async function shareNameCards(version) {
     }
     if (!isCurrent()) return;
     resetBatch();
-    const notice=$('batchhint');
-    notice.style.color='#176b39';
-    notice.style.fontWeight='700';
-    const burst=document.createElement('span');
-    burst.className='share-success-burst';burst.setAttribute('aria-hidden','true');burst.textContent='✓';
-    const message=document.createElement('span');
-    message.textContent=entries.length===1?'Name card successfully shared.':entries.length+' name cards successfully shared.';
-    notice.replaceChildren(burst,message);
-    notice.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && burst.animate) {
-      burst.animate([{transform:'scale(.65)',opacity:.5},{transform:'scale(1.18)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:650,easing:'ease-out'});
-    }
+    TempleFeedback.show($('batchhint'), entries.length===1?'Name card successfully shared.':entries.length+' name cards successfully shared.', 'success');
   } catch (error) {
     if (!isCurrent()) return;
     const guidance = rejectedPdf === null
       ? 'Sharing could not be confirmed. Select Retry Sharing.'
       : 'Select a replacement PDF for the highlighted entry.';
     $('batchhint').style.color = '#a61919';
-    $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
+    TempleFeedback.show($('batchhint'), guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message, 'error');
     throw error;
   }
   await loadOrdinances();
@@ -3792,7 +3781,7 @@ async function refreshAlerts(showList = false) {
     if (status.textContent !== message) status.textContent = message;
   } catch {
     if (currentList() && (showList || status.textContent === 'Loading private chats…')) {
-      status.textContent = 'Could not load private chats. Try refreshing.';
+      TempleFeedback.show(status, 'Could not load private chats. Try refreshing.', 'error', {scroll:false});
     }
   }
 }
@@ -3901,28 +3890,7 @@ function addTradeDraftActions(box, offer) {
 }
 
 function showTradePostConfirmation(text) {
-  const status = $('trade-status');
-  const burst = document.createElement('span');
-  burst.className = 'share-success-burst';
-  burst.setAttribute('aria-hidden', 'true');
-  burst.textContent = '✓';
-  const message = document.createElement('span');
-  message.textContent = text;
-  const dismiss = document.createElement('button');
-  dismiss.type = 'button';
-  dismiss.className = 'secondary';
-  dismiss.textContent = 'Dismiss';
-  dismiss.onclick = () => {
-    status.replaceChildren();
-    const browsing = $('trade-panel').classList.contains('trade-browse-only');
-    $(browsing ? 'trade-results-back' : 'trade-mine-section-toggle').focus({ preventScroll: true });
-  };
-  status.style.color = '';
-  status.replaceChildren(burst, message, dismiss);
-  status.scrollIntoView({
-    block: 'nearest',
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  });
+  TempleFeedback.show($('trade-status'), text, 'success', {dismiss:()=>{const browsing=$('trade-panel').classList.contains('trade-browse-only');$(browsing?'trade-results-back':'trade-mine-section-toggle').focus({preventScroll:true});}});
 }
 
 async function publishTrade(button, pdf, getDraft) {
@@ -3955,7 +3923,7 @@ async function publishTrade(button, pdf, getDraft) {
     if (version !== accountVersion) return;
     const message = error.message || 'Could not post the offer.';
     await loadFamilyTrades();
-    if (version === accountVersion) status.textContent = message;
+    if (version === accountVersion) TempleFeedback.show(status, message, 'error');
   } finally {
     if (version === accountVersion) {
       tradeBusy = false;
@@ -3989,7 +3957,7 @@ function clearTradeEntryError() {
 }
 
 function reportTradeEntryError(field, message) {
-  tradeEntryError.textContent = message;
+  TempleFeedback.show(tradeEntryError, message, 'error');
   field.closest('label').append(tradeEntryError);
   field.setAttribute('aria-invalid', 'true');
   field.setAttribute('aria-errormessage', tradeEntryError.id);
@@ -4073,7 +4041,7 @@ $('trade-form').onsubmit=event=>{
  }
  tradeRows.append(tradeTemplate.cloneNode(true));wireTradeRow(tradeRows.firstElementChild);
  const ward=$('trade-ward').value;$('trade-form').reset();$('trade-ward').value=ward;
- }catch(error){if(version!==accountVersion)return;status.style.color='#a61919';status.textContent=posted+' offers posted. '+error.message+' Remaining entries can be retried.';}
+ }catch(error){if(version!==accountVersion)return;status.style.color='#a61919';TempleFeedback.show(status, posted+' offers posted. '+error.message+' Remaining entries can be retried.', 'error');}
  finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){showTradePostConfirmation(posted + (posted === 1 ? ' trade offer' : ' trade offers') + ' successfully posted.');}}}
  });
 };
@@ -4131,8 +4099,8 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         await uploadCard(draftId,pdf.files[0]);if(account!==accountVersion)return;
         check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(account!==accountVersion)return;
         check(await db.rpc('propose_family_trade',{p_my_card_id:draftId,p_other_card_id:offer.id}));if(account!==accountVersion)return;
-        await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';$('trade-status').textContent='✓ Trade request successfully sent.';}
-      }catch(error){if(account===accountVersion)feedback.textContent=(error.message||'Could not send request.')+(draftId?' Your saved card may be available under Family Name Cards Offered.':'');}
+        await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';TempleFeedback.show($('trade-status'), 'Trade request successfully sent.', 'success');}
+      }catch(error){if(account===accountVersion)TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under Family Name Cards Offered.':''), 'error');}
       finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
     };
     box.append(addNew,form);
@@ -4281,10 +4249,11 @@ function focusPageHeading() {
 
 function go(p, focusCardId = null) {
   if (busy || tradeBusy) {
-    say('Wait for the current publication request to finish before navigating.');
+    say('Wait for the current publication request to finish before navigating.','warning');
     return;
   }
 
+  TempleFeedback.clearAll();
   cancelConfirmations();
   clearPdfLinks();
   ordinanceLoad++;

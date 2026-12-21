@@ -16,7 +16,7 @@
     button:disabled { opacity: .65; cursor: wait; }
     a { color: #28526a; }
     :focus-visible { outline: 2px solid #176bbd; outline-offset: 3px; }
-  </style><link rel="stylesheet" href="../temple-share-theme.css?v=refined-weights">
+  </style><link rel="stylesheet" href="../temple-share-theme.css?v=action-feedback"><script src="../temple-feedback.js?v=1"></script>
   <script src="./pilot-config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous" defer></script>
 </head>
@@ -44,7 +44,7 @@
         return;
       }
       if (typeof pilotConfig === 'undefined' || typeof supabase === 'undefined') {
-        status.textContent = 'Account setup is unavailable. Reopen the original invitation to try again.';
+        TempleFeedback.show(status, 'Account setup is unavailable. Reopen the original invitation to try again.', 'error');
         return;
       }
       const { auth } = supabase.createClient(pilotConfig.url, pilotConfig.key, {
@@ -65,16 +65,16 @@
           const { data, error } = await auth.verifyOtp({ token_hash: tokenHash, type: 'invite' });
           if (error?.code === 'otp_expired') {
             accept.hidden = true;
-            status.textContent = 'This invitation expired or has already been used. Contact your pilot organizer for help.';
+            TempleFeedback.show(status, 'This invitation expired or has already been used. Contact your pilot organizer for help.', 'error');
             return;
           }
           if (error || !data.session) throw new Error('Invitation verification failed');
           accept.hidden = true;
           form.hidden = false;
-          status.textContent = 'Invitation accepted. Set your password below.';
+          TempleFeedback.show(status, 'Invitation accepted. Set your password below.', 'success');
           password.focus();
         } catch {
-          status.textContent = 'Could not verify the invitation. Try again or contact your pilot organizer.';
+          TempleFeedback.show(status, 'Could not verify the invitation. Try again or contact your pilot organizer.', 'error');
         } finally {
           accept.disabled = false;
         }
@@ -89,11 +89,11 @@
           if (error) throw error;
           password.value = '';
           form.hidden = true;
-          status.textContent = 'Password set. Go to Temple Name Share and sign in.';
+          TempleFeedback.show(status, 'Password set. Go to Temple Name Share and sign in.', 'success');
           document.querySelector('main a').focus();
           await auth.signOut({ scope: 'local' });
         } catch {
-          if (!form.hidden) status.textContent = 'Could not set the password. Try a stronger password or contact your pilot organizer.';
+          if (!form.hidden) TempleFeedback.show(status, 'Could not set the password. Try a stronger password or contact your pilot organizer.', 'error');
         } finally {
           save.disabled = false;
         }

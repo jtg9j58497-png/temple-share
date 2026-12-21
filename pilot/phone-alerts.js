@@ -62,11 +62,11 @@ function setupTemplePhoneAlerts(db, currentUser) {
     status.textContent = '';
     if (!uid) return;
     if (needsHomeScreen) {
-      status.textContent = 'To enable alerts on iPhone or iPad, open Temple Name Share from its Home Screen icon with Open as Web App turned on.';
+      TempleFeedback.show(status, 'To enable alerts on iPhone or iPad, open Temple Name Share from its Home Screen icon with Open as Web App turned on.', 'warning', {scroll:false});
       return;
     }
     if (!serviceWorkers) {
-      status.textContent = 'Phone alerts are unavailable in this browser.';
+      TempleFeedback.show(status, 'Phone alerts are unavailable in this browser.', 'warning', {scroll:false});
       return;
     }
     status.textContent = 'Checking phone alerts…';
@@ -74,7 +74,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
       const setup = await withSetupTimeout(prepareSettings());
       if (version !== revision || uid !== currentUser()) return;
       if (!setup) {
-        status.textContent = 'This browser does not support phone alerts. If you’re using an iPhone or iPad, update iOS or iPadOS and open the app from its Home Screen icon.';
+        TempleFeedback.show(status, 'This browser does not support phone alerts. If you’re using an iPhone or iPad, update iOS or iPadOS and open the app from its Home Screen icon.', 'warning', {scroll:false});
         return;
       }
       const {manager, subscription, result} = setup;
@@ -91,7 +91,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
       retry = true;
       save.textContent = 'Retry Phone Alert Setup';
       save.disabled = false;
-      status.textContent = 'Phone alert setup could not connect. Tap Retry Phone Alert Setup to try again.';
+      TempleFeedback.show(status, 'Phone alert setup could not connect. Tap Retry Phone Alert Setup to try again.', 'warning', {scroll:false});
     }
   }
 
@@ -104,7 +104,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
     const current = state;
     if (!current || current.uid !== currentUser()) return;
     if (!selected.length) {
-      status.textContent = 'Choose at least one type of alert or turn phone alerts off.';
+      TempleFeedback.show(status, 'Choose at least one type of alert or turn phone alerts off.', 'warning');
       return;
     }
     save.disabled = stop.disabled = true;
@@ -121,10 +121,14 @@ function setupTemplePhoneAlerts(db, currentUser) {
         p_subscription: subscription.toJSON(), p_events: selected,
       }));
       await load();
+      if (current.uid === currentUser()) {
+        if (state) TempleFeedback.show(status, 'Phone alert preferences saved successfully.', 'success');
+        else TempleFeedback.show(status, 'Preferences were saved, but the current device status could not be verified. Retry setup.', 'warning');
+      }
     } catch {
-      status.textContent = globalThis.Notification?.permission === 'denied'
+      if (current.uid === currentUser()) TempleFeedback.show(status, globalThis.Notification?.permission === 'denied'
         ? 'Notifications are blocked on this device. Allow them in your browser or device settings.'
-        : 'Phone alerts could not be saved. Try again.';
+        : 'Phone alerts could not be saved. Try again.', 'error');
     } finally {
       save.disabled = !state && !retry;
       stop.disabled = false;
@@ -145,13 +149,14 @@ function setupTemplePhoneAlerts(db, currentUser) {
   }
 
   stop.onclick = async () => {
+    const uid = currentUser();
     save.disabled = stop.disabled = true;
     try {
       await disable();
       await load();
-      if (state) status.textContent = 'Phone alerts are off on this device.';
+      if (uid === currentUser() && state) TempleFeedback.show(status, 'Phone alerts are off on this device.', 'success');
     } catch {
-      status.textContent = 'Phone alerts could not be turned off. Try again.';
+      if (uid === currentUser()) TempleFeedback.show(status, 'Phone alerts could not be turned off. Try again.', 'error');
     } finally {
       save.disabled = !state && !retry;
       stop.disabled = false;

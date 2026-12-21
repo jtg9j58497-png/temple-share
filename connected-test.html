@@ -65,7 +65,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 .ts-nav-icon--chat { position: relative; flex-basis: .9rem; width: .9rem; height: .68rem; margin-inline: .12rem; border: 1.5px solid currentColor; border-radius: .2rem; }
 .ts-nav-icon--chat::after { content: ""; position: absolute; left: .12rem; bottom: -.22rem; width: .23rem; height: .24rem; border-left: 1.5px solid currentColor; transform: skewY(-35deg); }
 .ts-navigation .trade-request-count { margin-inline-start: 0; }
-</style><link rel="stylesheet" href="./temple-share-theme.css?v=refined-weights"><script src="./auth-link-feedback.js?v=4"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="./temple-name-share-logo-horizontal.webp" alt="Temple Name Share" width="768" height="304"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
+</style><link rel="stylesheet" href="./temple-share-theme.css?v=action-feedback"><script src="./temple-feedback.js?v=1"></script><script src="./auth-link-feedback.js?v=action-feedback"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script></head><body><a class="skip-link" href="#main-content">Skip to main content</a><div class="ts-masthead"><div class="ts-masthead-inner"><span class="ts-logo"><img src="./temple-name-share-logo-horizontal.webp" alt="Temple Name Share" width="768" height="304"></span></div></div><header class="ts-navigation"><nav aria-label="Primary"><button class="navbtn" onclick="go('home')"><span class="ts-nav-icon ts-nav-icon--home" aria-hidden="true">⌂</span><span class="ts-nav-label">Home</span></button><button class="navbtn" onclick="go('share')"><span class="ts-nav-icon ts-nav-icon--share" aria-hidden="true">♡</span><span class="ts-nav-label">I'd Like to Share</span></button><button class="navbtn" onclick="go('serve')"><span class="ts-nav-icon ts-nav-icon--serve" aria-hidden="true">✦</span><span class="ts-nav-label">I'd Like to Serve</span></button><button class="navbtn" onclick="go('trade')" aria-describedby="trade-request-announcement"><span class="ts-nav-icon ts-nav-icon--trade" aria-hidden="true">⇄</span><span class="ts-nav-label">I'd Like to Trade</span><span class="trade-request-count" id="trade-request-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="trade-request-announcement" role="status"></span><button class="navbtn" onclick="go('activity')"><span class="ts-nav-icon ts-nav-icon--shared" aria-hidden="true">▤</span><span class="ts-nav-label">My Shared Name Cards</span></button><button class="navbtn" onclick="go('service')"><span class="ts-nav-icon ts-nav-icon--accepted" aria-hidden="true">✓</span><span class="ts-nav-label">My Accepted Name Cards</span></button><button class="navbtn" onclick="go('messages')" id="chat-alert-button" hidden><span class="ts-nav-icon ts-nav-icon--chat" aria-hidden="true"></span><span class="ts-nav-label">Private Chats</span><span class="trade-request-count" id="chat-alert-count" aria-hidden="true" hidden></span></button><button class="navbtn" onclick="go('settings')" id="settings-alert-button"><span class="ts-nav-icon ts-nav-icon--settings" aria-hidden="true">⚙︎</span><span class="ts-nav-label">Settings</span><span class="trade-request-count" id="membership-alert-count" aria-hidden="true" hidden></span></button><span class="sr-only" id="site-alert-announcement" role="status"></span></nav></header><main id="main-content" tabindex="-1"><div id="home" class="ts-home"><section class="ts-hero" id="homepage-photo" aria-labelledby="home-title">
     <div class="ts-hero-content">
       <p class="ts-hero-eyebrow">A modern Temple credenza</p>
       <h1 id="home-title" tabindex="-1">Share a Name.<span style="color: #fdf2e2">Bless a Family.</span><span>Turn Hearts.</span></h1>
@@ -161,7 +161,7 @@ header.ts-navigation { justify-content: center; padding: .55rem clamp(.6rem,1vw,
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
 </section><p id="ordinance-announcement" class="sr-only" role="status"></p></main><footer>Share a Name. Bless a Family. Turn Hearts.<br>Independent test prototype • Not affiliated with or endorsed by FamilySearch or The Church of Jesus Christ of Latter-day Saints.</footer><script>
-const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s;$('localstatus').textContent=s};
+const $=id=>document.getElementById(id), say=(s,kind='info')=>{$('status').textContent=s;$('localstatus').textContent=s;if(kind!=='info')TempleFeedback.announce(s,kind);};
 const redirect='https://jtg9j58497-png.github.io/temple-share/';
 let focusAuthLinkFeedback = showAuthLinkFeedback();
 const [backendUrl, backendKey] = ['https://mxlwzrbqsvrujdyonjxb.supabase.co', 'sb_publishable_B2MU0sVGv-DhJ4MQPtN_0w_uUG4RLj_'];
@@ -174,7 +174,7 @@ let passkeyListVersion = 0;
 let membershipLoad = 0;
 let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
-async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed')}}
+async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed','error')}}
 function check(r){if(r.error)throw r.error;return r.data}
 async function isPlausiblePdf(file) {
   return file && file.size <= 5 * 1024 * 1024 && await file.slice(0, 5).text() === '%PDF-';
@@ -276,7 +276,7 @@ async function show(session) {
   }
 }
 const email=()=>$('email').value.trim(), pass=()=>$('password').value;
-$('signup').onclick=()=>run(async()=>{if(pass().length<12)throw Error('Use at least 12 characters.');check(await db.auth.signUp({email:email(),password:pass(),options:{emailRedirectTo:redirect+'auth-test.html'}}));say('Registration requested. Check your email for a confirmation link.');});
+$('signup').onclick=()=>run(async()=>{if(pass().length<12)throw Error('Use at least 12 characters.');check(await db.auth.signUp({email:email(),password:pass(),options:{emailRedirectTo:redirect+'auth-test.html'}}));say('Registration requested. Check your email for a confirmation link.','success');});
 $('signin-form').onsubmit = event => {
   event.preventDefault();
   const button = $('signin');
@@ -406,7 +406,7 @@ $('save').onclick = () => run(async () => {
     }).eq('id', user.id).select('id').single();
     if (version !== accountVersion) return;
     check(result);
-    say('Profile saved.');
+    say('Profile saved.','success');
   } catch (error) {
     if (version === accountVersion) throw error;
   }
@@ -473,7 +473,7 @@ $('recovery-form').onsubmit = event => {
   const password = $('newpass');
   if (!recovering || !user || button.disabled) return;
   if (password.value.length < 12) {
-    say('Use at least 12 characters.');
+    say('Use at least 12 characters.','warning');
     return;
   }
 
@@ -487,7 +487,7 @@ $('recovery-form').onsubmit = event => {
       recovering = false;
       await show({ user: result.user || user });
       if (user) focusPageHeading();
-      say('Password updated.');
+      say('Password updated.','success');
     } finally {
       button.disabled = false;
     }
@@ -666,7 +666,7 @@ $('request').onclick = () => run(async () => {
     if (version !== accountVersion) return;
     check(result);
     await loadMembership();
-    if (version === accountVersion) say('Membership requested.');
+    if (version === accountVersion) say('Membership requested.','success');
   } catch (error) {
     if (version === accountVersion) throw error;
   } finally {
@@ -692,7 +692,7 @@ function action(parent, label, rpc, args, refresh, question) {
       if (version !== accountVersion) return;
       check(result);
       await refresh();
-      if (version === accountVersion) say(label + ' — successful.');
+      if (version === accountVersion) say(label + ' — successful.','success');
     } catch (error) {
       if (version !== accountVersion) return;
       if (button.isConnected) {
@@ -878,7 +878,7 @@ function addClaimChat(box, ordinance, uid) {
         if (!active()) return;
         if (loading) await loading;
         await update();
-        if (active()) status.textContent = isGratitude ? 'Thank-you sent.' : 'Message sent.';
+        if (active()) TempleFeedback.show(status, isGratitude ? 'Thank-you sent.' : 'Message sent.', 'success', {compact:!isGratitude});
       } catch {
         if (!active()) return;
         await update();
@@ -1362,13 +1362,13 @@ async function shareNameCards(version) {
     }
     if (!isCurrent()) return;
     resetBatch();
-    $('batchhint').textContent = entries.length === 1 ? 'Name card shared.' : entries.length + ' name cards shared.';
+    TempleFeedback.show($('batchhint'), entries.length === 1 ? 'Name card successfully shared.' : entries.length + ' name cards successfully shared.', 'success');
   } catch (error) {
     if (!isCurrent()) return;
     const guidance = rejectedPdf === null
       ? 'Sharing could not be confirmed. Select Retry Sharing.'
       : 'Select a replacement PDF for the highlighted entry.';
-    $('batchhint').textContent = guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message;
+    TempleFeedback.show($('batchhint'), guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message, 'error');
     throw error;
   }
   await loadOrdinances();
@@ -1794,7 +1794,7 @@ function focusPageHeading() {
 
 function go(p, focusCardId = null) {
   if (busy || tradeBusy) {
-    say('Wait for the current publication request to finish before navigating.');
+    say('Wait for the current publication request to finish before navigating.','warning');
     return;
   }
 

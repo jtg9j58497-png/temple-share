@@ -15,6 +15,7 @@ function showAuthLinkFeedback() {
     ? 'This email link has expired or already been used. If you were resetting your password, request a new reset email.'
     : 'This email link could not be opened. If you were resetting your password, request a new reset email.';
   feedback.hidden = false;
+  TempleFeedback.show(feedback, feedback.textContent, 'error', {scroll:false});
   return true;
 }
 

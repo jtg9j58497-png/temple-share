@@ -15,6 +15,7 @@ function showAuthLinkFeedback() {
     ? 'This email link has expired or already been used. If you were resetting your password, request a new reset email.'
     : 'This email link could not be opened. If you were resetting your password, request a new reset email.';
   feedback.hidden = false;
+  TempleFeedback.show(feedback, feedback.textContent, 'error', {scroll:false});
   return true;
 }
 
@@ -26,10 +27,10 @@ function bindPasswordReset(auth, redirectTo, reportStatus) {
   feedback.setAttribute('role', 'status');
   feedback.hidden = true;
   button.parentElement.after(feedback);
-  function report(message, error = false) {
+  function report(message, error = false, kind = error ? 'error' : 'info') {
     feedback.textContent = message;
     feedback.hidden = false;
-    feedback.style.cssText = error ? 'color:#a61919;background:#fff1f0;border:1px solid #dba6a6;padding:12px;font-weight:700;border-radius:6px' : 'padding:8px 0';
+    TempleFeedback.show(feedback, message, kind);
     reportStatus(message);
   }
   button.onclick = async () => {
@@ -42,12 +43,12 @@ function bindPasswordReset(auth, redirectTo, reportStatus) {
       const result = await auth.resetPasswordForEmail(email.value.trim(), { redirectTo });
       if (result.error) {
         if (result.error.status === 429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(result.error.code)) {
-          report('Too many reset requests. Please wait before requesting another email.', true);
+          report('Too many reset requests. Please wait before requesting another email.', true, 'warning');
           return;
         }
         throw result.error;
       }
-      report('If an account exists for that address, check your inbox for a password reset link.');
+      report('Password reset requested. If an account exists for that address, check your inbox for a password reset link.', false, 'success');
     } catch (error) {
       const status = Number(error?.status);
       report(status >= 500 ? 'The email service could not send a reset request. Contact the pilot organizer.' : 'Could not request a password reset email. Contact the pilot organizer if this persists.', true);

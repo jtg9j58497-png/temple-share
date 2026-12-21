@@ -317,3 +317,33 @@ main:has(> .ts-home:not([hidden])) { max-width: 81rem; }
 /* Keep everyday emphasis refined while preserving semantic emphasis and serif titles. */
 strong, b, legend { font-weight: 500; }
 [role='alert'] strong, [role='status'] strong { font-weight: 600; }
+
+/* Shared, accessible action feedback. Colors mirror the Share confirmation. */
+[data-temple-feedback]:not([hidden]) {
+  --feedback-ink:#176b39; --feedback-fill:#eaf5ed; --feedback-border:#4d9061;
+  display:flex; align-items:center; justify-content:center; gap:1rem;
+  box-sizing:border-box; width:100%; max-width:100%; margin:1rem 0;
+  padding:1.1rem .9rem; border:2px solid var(--feedback-border) !important;
+  border-radius:.5rem; background:var(--feedback-fill) !important;
+  color:var(--feedback-ink) !important; font-size:1.1rem; font-weight:600 !important;
+  line-height:1.4; white-space:pre-line; overflow-wrap:anywhere;
+  box-shadow:0 3px 10px #182b3710;
+}
+[data-temple-feedback="warning"] { --feedback-ink:#765113 !important; --feedback-fill:#fff5df !important; --feedback-border:#b68b3d !important; }
+[data-temple-feedback="error"] { --feedback-ink:#962020 !important; --feedback-fill:#fff0ee !important; --feedback-border:#bd6262 !important; }
+[data-temple-feedback]:not([hidden])::before {
+  content:"✓"; display:grid; place-items:center; flex:0 0 3.2rem; height:3.2rem;
+  color:white; background:var(--feedback-ink); font-size:1.65rem; font-weight:700;
+  clip-path:polygon(50% 0%,61% 12%,75% 7%,81% 23%,96% 25%,92% 41%,100% 50%,92% 61%,96% 75%,81% 77%,75% 93%,61% 88%,50% 100%,39% 88%,25% 93%,19% 77%,4% 75%,8% 61%,0% 50%,8% 39%,4% 25%,19% 23%,25% 7%,39% 12%);
+}
+[data-temple-feedback="warning"]:not([hidden])::before,
+[data-temple-feedback="error"]:not([hidden])::before {content:"!";clip-path:none;border-radius:50%;}
+[data-temple-feedback][data-feedback-compact]:not([hidden]) {
+  width:fit-content; padding:.35rem .65rem; gap:.45rem; font-size:.9rem; margin:.45rem 0;
+  border-width:1px !important; box-shadow:none;
+}
+[data-temple-feedback][data-feedback-compact]:not([hidden])::before {flex-basis:1.25rem;height:1.25rem;font-size:.8rem;}
+@media(max-width:480px) {
+  [data-temple-feedback]:not([hidden]) {gap:.65rem;padding:.8rem .65rem;font-size:1rem;}
+  [data-temple-feedback]:not([hidden])::before {flex-basis:2.4rem;height:2.4rem;font-size:1.3rem;}
+}
