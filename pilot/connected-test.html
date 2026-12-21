@@ -3632,7 +3632,7 @@ methodLabel.textContent=r.sharing_method==='familysearch'?'Delivery: FamilySearc
 // The invitation action or waiting instructions already explain delivery at this stage.
 if (!(r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && (own || assigned))) box.append(methodLabel);
 const statusLabel=document.createElement('p');
-const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for Sharer','#875500'],invitation_sent:[own?'Waiting for Acceptance':'Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Withdrawn','#555']};
+const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for FamilySearch Invitation','#875500'],invitation_sent:[own?'Waiting for Acceptance':'Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Withdrawn','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
 if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution';statusColor='#a61919';}
