@@ -3,6 +3,7 @@ const alerts = {
   trade: ['You have a Family Name Trade update.', 'trade'],
   chat: ['You have a new private message.', 'messages'],
   private_offer: ['A family name has been shared privately with you.', 'private-offers'],
+  completion: ['A shared ordinance was reported complete.', 'activity'],
 };
 
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));

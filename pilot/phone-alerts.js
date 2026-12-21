@@ -58,7 +58,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
     save.disabled = true;
     save.textContent = 'Enable Phone Alerts';
     stop.hidden = true;
-    for (const option of options) option.checked = true;
+    for (const option of options) option.checked = option.defaultChecked;
     status.textContent = '';
     if (!uid) return;
     if (needsHomeScreen) {
