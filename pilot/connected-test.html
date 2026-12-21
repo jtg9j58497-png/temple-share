@@ -2024,7 +2024,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
-</div><fieldset id="scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><p id="name-line-help" class="hint">Planned limit: 12 outstanding Stake cards (not enforced in the pilot). Private shares are exempt.</p><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only this verified member can see and accept the offer. Email sharing requires their consent.</p></div><fieldset id="method" class="share-scope-options"><legend>Sharing Method</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+</div><fieldset id="method" class="share-scope-options"><legend>Sharing Method</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><fieldset id="scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><p id="name-line-help" class="hint">Planned limit: 12 outstanding Stake cards (not enforced in the pilot). Private shares are exempt.</p><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only this verified member can see and accept the offer. Email sharing requires their consent.</p></div><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
   <p class="hint" id="share-pdf-printing">Save one name card per PDF. Share up to 12 PDFs at once. PDFs are deleted three days after reported completion or withdrawal.</p>
   <details class="share-help">
     <summary>How do I prepare a PDF name card?</summary>
@@ -4184,7 +4184,9 @@ function syncPrivateRecipient() {
   const direct = getShareScope() === 'private';
   $('private-recipient-fields').hidden = !direct;
   $('private-recipient-email').disabled = frozen || busy;
-  $('verify-private-recipient').disabled = frozen || busy || recipientLookupBusy || !$('publishward').value;
+  const verifyButton = $('verify-private-recipient');
+  verifyButton.disabled = frozen || busy || recipientLookupBusy || !$('publishward').value;
+  verifyButton.textContent = recipientLookupBusy ? 'Verifying recipient…' : 'Verify recipient';
 }
 function privateRecipientReady() {
   return getShareScope() === 'stake' || (getShareScope() === 'private' && privateRecipient &&
@@ -4192,10 +4194,19 @@ function privateRecipientReady() {
     privateRecipient.email === $('private-recipient-email').value.trim().toLowerCase());
 }
 $('verify-private-recipient').onclick = () => run(async () => {
-  const email = $('private-recipient-email').value.trim().toLowerCase();
+  const input = $('private-recipient-email');
+  const email = input.value.trim().toLowerCase();
   const ward = $('publishward').value;
-  if (!user || !ward || !email || !$('private-recipient-email').reportValidity()) return;
+  if (!user || !ward || getShareScope() !== 'private') return;
   resetPrivateRecipient(false);
+  if (!email || !input.reportValidity()) {
+    TempleFeedback.show($('private-recipient-status'), !email
+      ? 'Please enter the recipient’s email address.'
+      : 'Please enter a valid email address.', 'warning', {compact:true});
+    updateShareButtons();
+    input.focus();
+    return;
+  }
   const lookup = recipientLookupVersion, version = accountVersion;
   recipientLookupBusy = true;
   $('private-recipient-status').textContent = 'Verifying recipient…';
