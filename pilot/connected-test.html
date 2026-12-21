@@ -636,8 +636,8 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .accepted-by-volunteer > .accepted-check { display:inline-grid; place-items:center; flex:0 0 1.2em; width:1.2em; height:1.2em; border-radius:50%; background:#216b39; color:#fff; font-size:.9em; line-height:1; }
 /* Three soft gold halos: 650ms gradual rise, 600ms fade, then a one-second rest. */
 @keyframes acceptedCardGlow {
-  0%,26.3158%,52.6316%,78.9474%,100% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 .75rem .1rem rgb(201 151 56 / 0%); }
-  13.6842%,40%,66.3158% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 .75rem .1rem rgb(201 151 56 / 32%); }
+  0%,26.3158%,52.6316%,78.9474%,100% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 1.125rem .15rem rgb(201 151 56 / 0%); }
+  13.6842%,40%,66.3158% { box-shadow:3px 5px 10px rgb(23 46 62 / 12%),0 0 1.125rem .15rem rgb(201 151 56 / 32%); }
 }
 .cardline.name-card.accepted-card-glow { animation:acceptedCardGlow 4.75s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
