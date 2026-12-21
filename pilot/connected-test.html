@@ -332,6 +332,19 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 
 #workflow { --serve-section-gap: 1.4rem; }
+/* Keep the initial Serve panel close to its pair of 59rem choice cards.
+   The full-width results layout returns when the results list is shown. */
+#workflow:has(> #workflow-list-header.serve-list-header):has(> #ordinances[hidden]) {
+  max-width: min(100%, 64rem);
+  margin-inline: auto;
+  padding: clamp(.85rem, 2vw, 1.5rem) clamp(.85rem, 2.5vw, 2.5rem);
+}
+#workflow:has(> #workflow-list-header.serve-list-header):has(> #ordinances[hidden]) > #workflow-list-header {
+  margin-top: .6rem;
+}
+#workflow:has(> #workflow-list-header.serve-list-header):has(> #ordinances[hidden]) #serve-search-panel {
+  margin-bottom: .45rem;
+}
 .ts-serve-choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
