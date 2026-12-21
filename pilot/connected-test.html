@@ -451,7 +451,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 .serve-browse-heading h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); }
 .serve-list-filters {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
   gap: .75rem;
   margin-bottom: .65rem;
 }
@@ -464,7 +464,12 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   }
 }
 #serve-no-matches a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
-#serve-no-matches, #serve-load-error { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; border-radius: 6px; padding: 12px 16px; font-weight: 600; margin: 12px 0; }
+#serve-no-matches, #serve-load-error { border-radius: 6px; padding: 12px 16px; font-weight: 600; margin: 12px 0; }
+#serve-no-matches { color: #34566a; background: #f0f5f7; border: 1px solid #b6c7ce; }
+#serve-load-error { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; }
+#serve-search-panel { margin: 1rem 0; }
+#share-verified-ward { margin: .65rem 0; }
+#share-ward-choice[hidden], #share-verified-ward[hidden] { display: none !important; }
 
 #workflow-list-header {
   margin-top: 24px;
@@ -1696,8 +1701,8 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
           <div class="ts-guide-steps">
             <ol>
               <li>On Home, click <strong>Accept Shared Name Cards</strong>.</li>
-              <li>Choose a Ward within your Stake or the entire Stake pool. You can also filter the selected pool by family name or ordinance. If someone shares privately with you, open Private offers for you.</li>
-              <li>Choose a card you can help with, then click <strong>Claim</strong> and <strong>Confirm</strong>.</li>
+              <li>Find a random Ward or Stake card, or search directly by family name or ordinance. For private shares, open Private Offers for You.</li>
+              <li>Choose a card you can help with, then click <strong>Accept Card</strong>. For an invitation, choose whether to share your email.</li>
               <li>For a PDF card, go to <strong>My Accepted Name Cards</strong>, click <strong>Prepare PDF Name Card</strong>, then <strong>Save PDF</strong>.</li>
               <li>Print the card and take it to the Temple.</li>
             </ol>
@@ -1741,7 +1746,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
           </div>
         </details>
       </div>
-    </details></div><p class="notice">Invite-only pilot. Use fictional names and PDF cards only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form" method="post"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><div class="login-account-request"><p>New to Temple Name Share? <a href="mailto:templenameshare@gmail.com?subject=Temple%20Name%20Share%20%E2%80%94%20Account%20Request&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20an%20account%20for%20the%20Temple%20Name%20Share%20pilot.%0D%0A%0D%0AFull%20name%3A%0D%0AEmail%20address%20to%20use%20for%20sign-in%3A%0D%0AWard%3A%0D%0AStake%3A%0D%0A%0D%0AThank%20you.">Request an Account</a></p><p class="hint">The pilot organizer will review your request. You can also email <span class="login-request-address">templenameshare@gmail.com</span>.</p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><div id="settings-layout" hidden>
+    </details></div><p class="notice">Invite-only pilot. Use fictional names, test PDFs and simulated FamilySearch invitations only.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Account Access</h2><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p>Temple Name Share operates independently of FamilySearch.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form" method="post"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><div class="login-account-request"><p>New to Temple Name Share? <a href="mailto:templenameshare@gmail.com?subject=Temple%20Name%20Share%20%E2%80%94%20Account%20Request&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20an%20account%20for%20the%20Temple%20Name%20Share%20pilot.%0D%0A%0D%0AFull%20name%3A%0D%0AEmail%20address%20to%20use%20for%20sign-in%3A%0D%0AWard%3A%0D%0AStake%3A%0D%0A%0D%0AThank%20you.">Request an Account</a></p><p class="hint">The pilot organizer will review your request. You can also email <span class="login-request-address">templenameshare@gmail.com</span>.</p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name Share to Your Phone</button></p></section><div id="settings-layout" hidden>
 <h2 id="settings-title" class="standard-panel-title" tabindex="-1">Settings</h2>
 <section class="panel" id="profile" hidden><h3 id="profile-title" class="settings-section-title">My Profile</h3><div class="profile-account-form"><div id="administrator-designation" hidden aria-live="polite"><div class="administrator-badges"><span id="administrator-verified" class="administrator-badge verified" hidden>Verified Member</span><span id="administrator-role" class="administrator-badge"></span></div><div id="administrator-scope"></div></div><dl class="profile-email"><dt>Email Address</dt><dd id="identity"></dd></dl><details id="change-email">
 <summary>Change Email Address</summary>
@@ -1821,7 +1826,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <li><strong>Download and Serve</strong> — Open <strong>Requests &amp; Trades</strong> to download your card or privately message the other member.</li>
 </ol>
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
-<p class="hint">During pilot testing, use fictional names and PDF cards only.</p></details>
+<p class="hint">During pilot testing, use fictional names and test PDFs only.</p></details>
 </div>
 <section aria-label="Trade options">
 <div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h4>Offer a Trade</h4><p>Post a PDF name card so another member can request a trade with you.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade Offer</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h4>Find a Trade</h4><p>Choose another member’s offer and send a trade request.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div>
@@ -1876,17 +1881,10 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 </section><section class="panel" id="workflow" hidden><div id="shareform">
   <h2 id="share-title" class="standard-panel-title" tabindex="-1">Share Family Names</h2>
   <section class="share-instructions" aria-labelledby="share-instructions-title">
-    <h3 id="share-instructions-title">Instructions</h3>
-    <p>Use fictional family names and PDF cards only during pilot testing.</p>
+    <h3 id="share-instructions-title" class="sr-only">Sharing instructions</h3>
     <section class="notice sharer-responsibility" aria-labelledby="sharer-responsibility-title">
       <h4 id="sharer-responsibility-title">Sharer Responsibility</h4>
-      <p>You are responsible for the family names and cards you share.</p>
-      <p>Before sharing real names, confirm that:</p>
-      <ol>
-        <li>The ordinance is still incomplete.</li>
-        <li>You hold the reservation.</li>
-        <li>No one else can reserve the ordinance online.</li>
-      </ol>
+      <p>Before sharing real names, you are responsible for verifying that each ordinance is incomplete, reserved by you, and cannot be reserved online by someone else.</p>
       <details class="share-help">
         <summary>How to Verify in FamilySearch</summary>
         <div class="share-help-content">
@@ -1901,15 +1899,15 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
       </details>
     </section>
   </section>
-  <label>Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><div id="name-fields">
+  <p id="share-verified-ward" class="hint" hidden></p><label id="share-ward-choice">Ward<select id="publishward"></select></label><label id="legacy-ordinance" hidden>Choose Ordinance<select id="otype"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label><div id="name-fields">
   <div class="name-field-header">
     <label for="deceased" id="sharing-names-label">Fictional Family Names</label>
     <strong>Choose an Ordinance</strong>
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
-</div><fieldset id="scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><p id="name-line-help" class="hint">Planned sharing limit: 12 outstanding cards shared with your Stake. Private shares are exempt. (Not enforced during pilot testing.)</p><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only the verified individual you select can see and accept this offer. Their consent is still required to share an email address for a FamilySearch invitation.</p></div><fieldset id="method" class="share-scope-options"><legend>Sharing Method</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
-  <p class="hint" id="share-pdf-printing">FamilySearch can place up to three ordinance cards on one 8½ × 11-inch sheet. Save each card as its own PDF so volunteers receive only the card they accept. You can share up to 12 cards together. Temple Name Share deletes each PDF three days after reported completion or withdrawal.</p>
+</div><fieldset id="scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><p id="name-line-help" class="hint">Planned limit: 12 outstanding Stake cards (not enforced in the pilot). Private shares are exempt.</p><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only this verified member can see and accept the offer. Email sharing requires their consent.</p></div><fieldset id="method" class="share-scope-options"><legend>Sharing Method</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
+  <p class="hint" id="share-pdf-printing">Save one name card per PDF. Share up to 12 PDFs at once. PDFs are deleted three days after reported completion or withdrawal.</p>
   <details class="share-help">
     <summary>How do I prepare a PDF name card?</summary>
     <div class="share-help-content">
@@ -1935,7 +1933,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
         <span class="ts-card-icon" aria-hidden="true">⌂</span>
         <h3>Serve in a Ward</h3>
       </div>
-      <p>Find an available card from any Ward in your Stake.</p>
+      <p>Find a random card from a Ward in your Stake.</p>
       <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Find a Ward Card</button>
     </section>
     <section class="ts-card">
@@ -1943,7 +1941,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
         <span class="ts-card-icon" aria-hidden="true">⇄</span>
         <h3>Serve in My Stake</h3>
       </div>
-      <p>Find a randomly selected card shared with your Stake.</p>
+      <p>Find a random card shared with your Stake.</p>
       <button class="action primary" type="button" id="serve-stake-ward" disabled>Find a Stake Card</button>
     </section>
 
@@ -1958,8 +1956,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled>Search by Family Name or Ordinance</button>
   <div id="serve-search-fields" hidden>
     <div class="serve-list-filters">
+      <div><label for="serve-search-scope">Search in</label><select id="serve-search-scope" disabled><option value="stake">My Stake</option><option value="ward">Selected Ward</option><option value="private">Private Offers</option></select></div>
       <div>
-        <label for="serve-name">Search by Family Name</label>
+        <label for="serve-name">Family Name</label>
         <input id="serve-name" type="search" placeholder="Enter Family Name" disabled>
       </div>
       <div>
@@ -1970,7 +1969,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
     <button id="serve-all" type="button" class="secondary" hidden>Clear filters</button>
   </div>
 </div>
-<p id="ordinance-pilot-note" class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+<p id="ordinance-pilot-note" class="hint">Completion is reported by volunteers, not verified by FamilySearch.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" class="standard-panel-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -2067,6 +2066,9 @@ async function show(session) {
     $('workflow-membership-message').textContent = '';
     $('ordinances').replaceChildren();
     $('publishward').replaceChildren();
+    $('share-ward-choice').hidden = false;
+    $('share-verified-ward').hidden = true;
+    $('share-verified-ward').textContent = '';
     $('save').disabled = true;
     resetServeChoices();
   }
@@ -2641,6 +2643,9 @@ function updateSharingAccess(wards, memberships) {
     .map(ward => new Option(ward.ward_name + ' — ' + ward.stake_name, ward.ward_id)));
   if (availableWards.length === 1) select.value = availableWards[0].ward_id;
   else if (availableWards.some(ward => ward.ward_id === previous)) select.value = previous;
+  $('share-ward-choice').hidden = availableWards.length === 1;
+  $('share-verified-ward').hidden = availableWards.length !== 1;
+  $('share-verified-ward').textContent = availableWards.length === 1 ? 'Sharing from ' + availableWards[0].ward_name : '';
   updateShareButtons();
 
   let message = '';
@@ -3414,7 +3419,9 @@ function updateServeWardOptions(wards, memberships) {
     new Option(multipleStakes ? w.ward_name + ' — ' + w.stake_name : w.ward_name, w.ward_id)));
   const preferred = wards.find(w => w.ward_id === previous) || wards.find(w => verified.has(w.ward_id));
   if (preferred) select.value = preferred.ward_id;
+  if (serveMode === 'search' && servePool === 'ward') servePoolWard = select.value;
   setServeChoicesLoading(serveChoicesLoading);
+  if (page === 'serve' && serveMode === 'search') renderServeResults();
 }
 
 function inServePool(dataset, pool, ward) {
@@ -3435,6 +3442,7 @@ function resetServeChoices() {
   $('serve-ordinance').options.length = 1;
   $('serve-ordinance').value = '';
   $('serve-name').value = '';
+  $('serve-search-scope').value = 'stake';
   $('serve-all').hidden = true;
   $('serve-no-matches').hidden = true;
   $('serve-load-error').hidden = true;
@@ -3448,7 +3456,11 @@ function setServeChoicesLoading(loading) {
   select.disabled = loading || select.options.length < 2;
   $('serve-own-ward').disabled = select.disabled || !select.value;
   $('serve-stake-ward').disabled = loading || select.options.length < 2;
-  $('serve-search-toggle').disabled = loading || !servePool;
+  const scope = $('serve-search-scope');
+  scope.disabled = loading;
+  scope.options[0].disabled = select.options.length < 2;
+  scope.options[1].disabled = select.disabled || !select.value;
+  $('serve-search-toggle').disabled = loading || (!servePool && select.options.length < 2);
   $('serve-private-offers').disabled = loading;
 }
 
@@ -3480,13 +3492,10 @@ function renderServeResults() {
   const showResults = !!servePool && (serveMode === 'random' || browsing || searching);
   const searchPanel = $('serve-search-panel');
   const searchHeading = $('serve-results-heading');
-  const note = $('ordinance-pilot-note');
-  // Available cards precede the collapsed search; expanded fields precede their results.
-  // Avoid moving the panel on every keystroke, which could interrupt focus.
-  if (searching) {
-    if (searchPanel.nextElementSibling !== searchHeading) searchHeading.before(searchPanel);
-  } else if (searchPanel.nextElementSibling !== note) note.before(searchPanel);
-  searchPanel.hidden = !showResults;
+  // Search is available before selecting a random card. Keep its location stable.
+  if (searchPanel.nextElementSibling !== searchHeading) searchHeading.before(searchPanel);
+  searchPanel.hidden = false;
+  if (servePool) $('serve-search-scope').value = servePool;
   $('serve-search-toggle').setAttribute('aria-expanded', String(searching));
   $('serve-search-fields').hidden = !searching;
   $('serve-all').hidden = !searching || !showResults;
@@ -3510,7 +3519,7 @@ function renderServeResults() {
     if (show) matches++;
   }
   status.hidden = matches > 0;
-  const emptyMessage = serveMode === 'random' ? randomServeEmptyMessage : browsing ? 'No private offers are available for you right now.' : 'No available cards match that choice.';
+  const emptyMessage = serveMode === 'random' ? randomServeEmptyMessage : browsing ? 'No private offers are available for you right now.' : 'No available cards match your search.';
   $('serve-result-message').textContent = matches ? '' : emptyMessage;
   $('serve-own-cards-guidance').hidden = matches > 0 || serveMode !== 'random';
   $('ordinance-announcement').textContent = matches
@@ -5235,9 +5244,13 @@ $('open-membership-settings').onclick = () => {
   heading.scrollIntoView({ block: 'center' });
 };
 $('serve-search-toggle').onclick = () => {
-  if (!servePool) return;
-  if (serveChoicesLoading) return;
-  serveMode = serveMode === 'search' ? (servePool === 'private' ? 'browse' : 'random') : 'search';
+  if (!user || recovering || page !== 'serve' || serveChoicesLoading) return;
+  if (serveMode === 'search') {
+    serveMode = servePool === 'private' ? 'browse' : randomServeCard ? 'random' : '';
+  } else {
+    if (!servePool) { servePool = 'stake'; servePoolWard = ''; }
+    serveMode = 'search';
+  }
   $('serve-name').value = '';
   $('serve-ordinance').value = '';
   cancelConfirmations($('ordinances'));
@@ -5276,6 +5289,22 @@ $('serve-private-offers').onclick = () => run(async () => {
 });
 $('serve-ward-choice').onchange = () => {
   setServeChoicesLoading(serveChoicesLoading);
+  if (serveMode === 'search' && servePool === 'ward') {
+    servePoolWard = $('serve-ward-choice').value;
+    updateServeSearch();
+  }
+};
+$('serve-search-scope').onchange = () => {
+  if (!user || recovering || page !== 'serve' || serveChoicesLoading || serveMode !== 'search') return;
+  const next = $('serve-search-scope').value;
+  if (!['ward','stake','private'].includes(next)) return;
+  if (next === 'ward' && !$('serve-ward-choice').value) { $('serve-search-scope').value = servePool; return; }
+  if (next !== 'private' && $('serve-ward-choice').options.length < 2) { $('serve-search-scope').value = servePool; return; }
+  servePool = next;
+  servePoolWard = next === 'ward' ? $('serve-ward-choice').value : '';
+  randomServeCard = '';
+  if (next === 'private') acknowledgePrivateOffers();
+  updateServeSearch();
 };
 function updateServeSearch() {
   cancelConfirmations($('ordinances'));
