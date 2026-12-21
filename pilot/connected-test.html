@@ -430,26 +430,33 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   width: 100%;
 }
 #serve-search-toggle {
-  --search-fill: #f2f5f6;
+  --search-fill: #e7eef4;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .8rem;
+  gap: .75rem;
   width: fit-content;
   max-width: 100%;
-  min-height: 3rem;
+  min-height: 3.6rem;
   margin: 1.5rem auto .5rem;
-  padding: .62rem 1.05rem;
-  border: 2px solid transparent;
+  padding: .75rem 1.15rem;
+  border: 3px solid transparent;
   border-radius: .5rem;
   background: linear-gradient(var(--search-fill), var(--search-fill)) padding-box, var(--gold-frame) border-box;
   color: var(--blue-deep);
-  font-size: .92rem;
-  font-weight: 500;
+  font-size: 1.06rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
   text-align: center;
   text-decoration: none;
 }
-#serve-search-toggle:is(:hover,:focus-visible):not(:disabled) { --search-fill: #e5edf0; }
+#serve-search-toggle .serve-search-icon { width: 1.25rem; height: 1.25rem; flex: 0 0 1.25rem; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+#serve-search-toggle .serve-search-label { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 22rem) {
+  #serve-search-toggle { gap: .55rem; padding-inline: .7rem; }
+}
+#serve-search-toggle:is(:hover,:focus-visible):not(:disabled) { --search-fill: #dce7ee; }
 #serve-search-toggle::after { content: ""; flex: 0 0 .65rem; width: .65rem; height: .65rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
 #serve-search-toggle[aria-expanded="true"]::after { transform: translateY(.15rem) rotate(225deg); }
 @media (forced-colors: active) { #serve-search-toggle { border-color: ButtonText; } }
@@ -1995,7 +2002,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <p id="serve-load-error" role="status" hidden></p>
 </div><button id="listrefresh" class="secondary">Refresh List</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:600"></p><div id="ordinances" class="name-card-grid"></div>
 <div id="serve-search-panel" hidden>
-  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled>Search by Family Name or Ordinance</button>
+  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled><svg class="serve-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="serve-search-label">Search by Family Name or Ordinance</span></button>
   <div id="serve-search-fields" hidden>
     <div class="serve-list-filters">
       <div><label for="serve-search-scope">Search in</label><select id="serve-search-scope" disabled><option value="stake">My Stake</option><option value="ward">Selected Ward</option><option value="private">Private Offers</option></select></div>
