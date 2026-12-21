@@ -480,3 +480,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   font-display: swap;
 }
 .ts-account h1, .ts-account h2, .sectiontitle { font-family: var(--serif); font-weight: 600; }
+
+/* Subtle shared control elevation: 60% of Home opacity and 40% of reach.
+   Preserve flat text links, disabled controls, fields and custom feedback. */
+:root {
+  --ts-control-shadow: .8px 1.2px 1.6px rgb(27 27 27 / 20.736%), 2.4px 4px 6.4px rgb(40 40 40 / 9.6768%);
+}
+:where(button:not(:disabled, [aria-disabled="true"], .card-link-action, .card-text-action, .text-button, .link-button, .password-toggle, [data-password-toggle]),
+  a:is(.btn, .action):not([aria-disabled="true"]), .card-disclosure-primary > summary) {
+  box-shadow: var(--ts-control-shadow);
+}
+@media (forced-colors: active) {
+  :root { --ts-control-shadow: none; }
+}
