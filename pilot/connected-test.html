@@ -832,6 +832,51 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .simplified-ordinance-card .card-footer .recipient-email-output { overflow-wrap:anywhere; }
 .simplified-ordinance-card .card-footer .recipient-email-output:empty { display:none; }
 .simplified-ordinance-card .card-footer > .prepare-pdf-card { width:100%; margin:0 !important; min-height:2.65rem; }
+.volunteer-ready-pdf-card > .pdf-relationship {
+  font-size: .84rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.volunteer-ready-pdf-card .card-footer > .prepare-pdf-card {
+  padding: .4rem .55rem;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+.volunteer-ready-pdf-card .card-footer > .card-secondary-actions {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .3rem;
+  align-items: stretch;
+}
+.volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action,
+.volunteer-ready-pdf-card .card-secondary-actions > .claim-chat > summary {
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0 !important;
+  padding: .35rem .3rem;
+  border: 1px solid #78939f;
+  background: var(--paper, #fff);
+  color: var(--blue-deep);
+  border-radius: .45rem;
+  box-shadow: none;
+  font: 500 .88rem/1.3 var(--sans);
+  white-space: normal;
+}
+.volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action:is(:hover,:focus-visible) {
+  background: #e5edf0;
+}
+.volunteer-ready-pdf-card .card-secondary-actions > :not(.pdf-completion-action,.claim-chat),
+.volunteer-ready-pdf-card .card-secondary-actions > .claim-chat[open],
+.volunteer-ready-pdf-card .card-secondary-actions:has(> .inlineconfirm, > .claim-chat[open], > [role="alert"]) > .pdf-completion-action,
+.volunteer-ready-pdf-card .card-secondary-actions:has(> .inlineconfirm, > [role="alert"]) > .claim-chat {
+  grid-column: 1 / -1;
+}
+@media (max-width: 22rem) {
+  .volunteer-ready-pdf-card .card-footer > .card-secondary-actions { grid-template-columns: minmax(0,1fr); }
+}
+@media (forced-colors: active) {
+  .volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action,
+  .volunteer-ready-pdf-card .card-secondary-actions > .claim-chat > summary { border-color: ButtonText; }
+}
 
 .cardline.name-card.batch-name-card {
   display: flex;
@@ -1888,7 +1933,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
               <li>On Home, click <strong>Accept Shared Name Cards</strong>.</li>
               <li>Find a random Ward or Stake card, or search directly by family name or ordinance. For private shares, open Private Offers for You.</li>
               <li>Choose a card you can help with, then click <strong>Accept Card</strong>. For an invitation, choose whether to share your email.</li>
-              <li>For a PDF card, go to <strong>My Accepted Name Cards</strong>, click <strong>Prepare PDF Name Card</strong>, then <strong>Save PDF</strong>.</li>
+              <li>For a PDF card, go to <strong>My Accepted Name Cards</strong>, click <strong>Prepare PDF Card</strong>, then <strong>Save PDF</strong>.</li>
               <li>Print the card and take it to the Temple.</li>
             </ol>
             <p>For a FamilySearch invitation, follow the invitation steps below instead.</p>
@@ -3397,7 +3442,7 @@ function standardizeNameCard(box, actionTitle = 'Card Details') {
   return disclosure;
 }
 
-function simplifyOrdinanceCard(box, invitationAction = false) {
+function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = false) {
   box.classList.add('compact-name-card','simplified-ordinance-card');
   const content = [...box.children];
   const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context'));
@@ -3445,6 +3490,12 @@ function simplifyOrdinanceCard(box, invitationAction = false) {
     details.append(summary,body);
     details.addEventListener('toggle', () => { if (!details.open) cancelConfirmations(body); });
     secondary.append(details);
+  }
+  // Ready PDF cards give download priority and group completion with chat.
+  if (compactReadyPdf) {
+    box.classList.add('volunteer-ready-pdf-card');
+    const index = primary.findIndex(el => el.matches('.pdf-completion-action'));
+    if (index !== -1) secondary.prepend(primary.splice(index, 1)[0]);
   }
   // PDF access comes before the completion report, when both are offered.
   primary.sort((a,b) => Number(b.matches('.prepare-pdf-card')) - Number(a.matches('.prepare-pdf-card')));
@@ -3923,11 +3974,12 @@ async function loadCardRelationships(ids) {
   }
 }
 
-function showCardRelationship(box, relationship) {
+function showCardRelationship(box, relationship, compact = false) {
   if (!relationship) return;
   const note = document.createElement('p');
   note.className = 'card-context';
-  note.textContent = 'Relationship to sharer: ' + relationship;
+  note.textContent = compact ? relationship + ' of sharer' : 'Relationship to sharer: ' + relationship;
+  if (compact) note.classList.add('pdf-relationship');
   box.append(note);
 }
 
@@ -4012,7 +4064,8 @@ if (page === 'serve') {
   if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.className='card-context private-card-context';box.append(privateLabel);}
   // The sharing date is not necessary when choosing an available card.
 }
-showCardRelationship(box, relationships.get(r.id));
+const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at && !r.family_trade_only;
+showCardRelationship(box, relationships.get(r.id), compactReadyPdf);
 if (r.id === focusCardId && assigned && (r.status === 'ready_to_perform' || (page === 'service' && r.status === 'invitation_sent')) && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
 const statusLabel=document.createElement('p');
@@ -4127,8 +4180,11 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
-} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform')a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
-  a('Return PDF Card', 'request_ordinance_return', {}, confirmCardReturn).classList.add('card-link-action');
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
+  const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
+  if (compactReadyPdf) completion.classList.add('secondary','pdf-completion-action');
+}if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
+  a(compactReadyPdf ? 'Return Card' : 'Return PDF Card', 'request_ordinance_return', {}, confirmCardReturn).classList.add('card-link-action');
 }
 if (assigned && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent', 'ready_to_perform'].includes(r.status)) {
   const returnButton = a('Request Return', 'request_ordinance_return');
@@ -4141,7 +4197,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
 }if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
     ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
   const button = document.createElement('button');
-  button.textContent = 'Prepare PDF Name Card';
+  button.textContent = compactReadyPdf ? 'Prepare PDF Card' : 'Prepare PDF Name Card';
   button.classList.add('prepare-pdf-card');
   button.onclick = () => run(async () => {
     if (!isCurrentCard() || button.disabled) return;
@@ -4182,7 +4238,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
       button.disabled = false;
     }
   });
-  if (assigned) button.classList.add('secondary');
+  if (assigned && !compactReadyPdf) button.classList.add('secondary');
   box.append(button);
   if (own && r.status === 'draft') {
     const note = document.createElement('p');
@@ -4191,7 +4247,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
   }
 }
 const invitationAction = own && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && !r.return_held_at;
-const disclosure = simplifyOrdinanceCard(box, invitationAction);
+const disclosure = simplifyOrdinanceCard(box, invitationAction, compactReadyPdf);
 if (invitationAction && r.volunteer_id && disclosure) enableAcceptedCardGlow(box, disclosure, uid, r.id + ':' + r.volunteer_id);
 if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.open = true;
 root.append(box)}addRevokedPdfReturns(root, returnableCards);
