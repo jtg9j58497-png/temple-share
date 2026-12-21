@@ -1546,7 +1546,7 @@ body{font-family:var(--sans)}
       padding: .5rem .7rem;
       font-size: clamp(.875rem, calc(1.28 * var(--ts-home-unit)), 1rem);
     }
-    .ts-home .ts-why > summary {
+    .ts-home :is(.ts-why, .ts-guide) > summary {
       width: min(100%, clamp(15rem, calc(26.5 * var(--ts-home-unit)), 20rem));
       min-height: clamp(2.55rem, calc(4.18 * var(--ts-home-unit)), 3.25rem);
       padding: .45rem .7rem;
