@@ -139,12 +139,12 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 .ts-nav-icon--chat::after { content: ""; position: absolute; left: .16rem; bottom: -.27rem; width: .28rem; height: .29rem; border-left: 1.9px solid currentColor; transform: skewY(-35deg); }
 
 /* Private invitations are distinct from the public Ward and Stake pools. */
-#private-offers-banner { width:100%; margin:0 auto 1.15rem; display:flex; justify-content:center; }
+#private-offers-banner { width:100%; margin:0 auto var(--serve-section-gap); display:flex; justify-content:center; }
 #private-offers-banner[hidden] { display:none !important; }
 #serve-private-offers {
-  width:min(100%, 35rem); max-width:100%; box-sizing:border-box;
-  display:grid; grid-template-columns:2.45rem minmax(0,1fr) 1.15rem; align-items:center; gap:.85rem;
-  min-height:4.7rem; padding:.8rem 1.1rem; border:2px solid transparent; border-radius:.65rem;
+  width:fit-content; min-width:0; max-width:100%; box-sizing:border-box;
+  display:grid; grid-template-columns:2.25rem minmax(0,1fr) 1.15rem; align-items:center; gap:.65rem;
+  min-height:4.2rem; padding:.7rem .9rem; border:2px solid transparent; border-radius:.65rem;
   background:linear-gradient(115deg,#fbf7ed,#f4e9d4) padding-box,var(--gold-frame) border-box;
   color:var(--ink,#172e3e); text-align:left; box-shadow:0 3px 12px #9c79331a; white-space:normal;
 }
@@ -170,7 +170,6 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   #private-offer-banner-count.private-offer-pulse { animation:none; }
 }
 @media(max-width:34rem) {
-  #private-offers-banner { margin-bottom:.85rem; }
   #serve-private-offers { grid-template-columns:1.6rem minmax(0,1fr) .85rem;gap:.55rem;padding:.65rem .7rem;min-height:4.2rem; }
   #serve-private-offers .private-offer-icon { width:1.6rem;height:1.6rem; }
   #serve-private-offers .private-offer-chevron { width:.85rem;height:.85rem; }
@@ -290,12 +289,14 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   #quick-help .ts-guide-steps { padding: .85rem .75rem; }
 }
 
+#workflow { --serve-section-gap: 1.4rem; }
 .ts-serve-choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
-  margin-block: 1rem;
+  margin-block: 0 1rem;
 }
+@media (max-width: 34rem) { #workflow { --serve-section-gap: 1rem; } }
 .trade-page-heading {
   margin: 0 auto 1.4rem;
   text-align: center;
@@ -402,6 +403,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   background: linear-gradient(105deg, var(--heading-tint, #d3e0ee), var(--heading-tint-end, #eaf1f8)) padding-box, var(--gold-frame) border-box;
   box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
 }
+#workflow-list-header.serve-list-header { margin-bottom: var(--serve-section-gap); }
 #workflow-list-header:is(.shared-list-header, .serve-list-header) h2,
 :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   margin: 0 auto;
