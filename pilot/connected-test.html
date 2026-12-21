@@ -129,7 +129,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 .ts-navigation nav button.navbtn {
   /* Same upper-left light source as Home: 60% opacity, 40% distance and blur. */
-  box-shadow: .8px 1.2px 1.6px rgb(27 27 27 / 20.736%), 2.4px 4px 6.4px rgb(40 40 40 / 9.6768%);
+  box-shadow: var(--ts-control-shadow, .8px 1.2px 1.6px rgb(27 27 27 / 20.736%), 2.4px 4px 6.4px rgb(40 40 40 / 9.6768%));
   display: grid;
   grid-template-rows: var(--nav-icon-band, 2.115rem) 1fr;
   justify-items: center;
@@ -1111,7 +1111,7 @@ details.share-help > summary::after {
   font-size: 1rem;
 }
 
-</style><link rel="stylesheet" href="../temple-share-theme.css?v=baskerville-semib"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=automatic-preferences"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=action-feedback"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
+</style><link rel="stylesheet" href="../temple-share-theme.css?v=directional-control-shadow"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=automatic-preferences"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=action-feedback"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
 #batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:600;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
 #trade-status:has(.share-success-burst) {
   flex-wrap: wrap;
@@ -1143,7 +1143,7 @@ body{font-family:var(--sans)}
 .ts-home .ts-workspace { --why-gap: calc((clamp(2.2rem, 5vw, 4.25rem) + 1.15rem) / 2); padding-bottom: var(--why-gap); }
 .ts-home .ts-why { margin: var(--why-gap) auto 0; max-width: 45rem; border: 0; background: transparent; padding: 0; text-align: center; }
 .ts-info-emphasis { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 1px; }
-.ts-home :is(.ts-why, .ts-guide) > summary { box-shadow: .8px 1.2px 1.6px rgb(27 27 27 / 20.736%), 2.4px 4px 6.4px rgb(40 40 40 / 9.6768%); --button-fill: #f2f5f6; display: flex; align-items: center; justify-content: center; gap: 1rem; width: min(100%, 19rem); min-height: 3rem; margin-inline: auto; padding: .62rem 1.05rem; border: 3px solid transparent; border-radius: .5rem; background: linear-gradient(var(--button-fill), var(--button-fill)) padding-box, var(--gold-frame) border-box; color: var(--blue-deep); font-size: .92rem; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer; list-style: none; }
+.ts-home :is(.ts-why, .ts-guide) > summary { box-shadow: var(--ts-control-shadow, .8px 1.2px 1.6px rgb(27 27 27 / 20.736%), 2.4px 4px 6.4px rgb(40 40 40 / 9.6768%)); --button-fill: #f2f5f6; display: flex; align-items: center; justify-content: center; gap: 1rem; width: min(100%, 19rem); min-height: 3rem; margin-inline: auto; padding: .62rem 1.05rem; border: 3px solid transparent; border-radius: .5rem; background: linear-gradient(var(--button-fill), var(--button-fill)) padding-box, var(--gold-frame) border-box; color: var(--blue-deep); font-size: .92rem; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer; list-style: none; }
 .ts-home :is(.ts-why, .ts-guide) > summary:is(:hover,:focus-visible) { --button-fill: #e5edf0; color: var(--blue-deep); }
 .ts-home :is(.ts-why, .ts-guide)[open] > summary { border-bottom: 3px solid transparent; }
 @media (forced-colors: active) { .ts-home :is(.ts-why, .ts-guide) > summary { border-color: ButtonText; } }
