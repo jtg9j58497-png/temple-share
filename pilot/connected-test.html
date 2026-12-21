@@ -1887,7 +1887,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
             <ol>
               <li>Choose <strong>FamilySearch invitation</strong> when sharing and wait for someone to claim the name.</li>
               <li>Send the invitation in FamilySearch using <strong>Share with Individual</strong>.</li>
-              <li>Go to <strong>My Shared Name Cards</strong> and click <strong>I’ve Sent the Invitation</strong>.</li>
+              <li>Go to <strong>My Shared Name Cards</strong> and click <strong>I’ve Shared the Name</strong>.</li>
             </ol>
             <p><strong>If you are accepting:</strong></p>
             <ol>
@@ -4050,7 +4050,7 @@ if (page === 'activity' && own && r.volunteer_id && !r.return_held_at &&
   const nextStep = document.createElement('details');
   nextStep.className = 'card-invitation-instructions';
   const summary = document.createElement('summary');
-  summary.textContent = 'How to Send an Invitation';
+  summary.textContent = 'How to Share the Name';
   const copy = document.createElement('div');
   copy.className = 'invitation-instruction-copy';
   const instruction = document.createElement('p');
@@ -4099,7 +4099,7 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
-} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform')a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform')a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
   a('Return PDF Card', 'request_ordinance_return', {}, confirmCardReturn).classList.add('card-link-action');
 }
 if (assigned && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent', 'ready_to_perform'].includes(r.status)) {
