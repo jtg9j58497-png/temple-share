@@ -178,15 +178,15 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #serve-private-offers .private-offer-count { display:inline-grid;place-items:center;min-width:1.55rem;min-height:1.55rem;padding:.12rem .35rem;border-radius:1rem;background:#cf4b00;color:#fff;font-size:.85rem;line-height:1;font-weight:600; }
 #serve-private-offers .private-offer-description { color:#4d5d66;font-size:.88rem;font-weight:400;line-height:1.35; }
 #private-offer-nav-count { background:#cf4b00; color:#fff; border:1px solid #ba4300; min-width:1.15em;text-align:center;font-variant-numeric:tabular-nums; }
-/* Three 1.05-second glow pulses followed by a 2-second rest (5.15s total).
+/* Three 1.05-second glow pulses followed by a 1-second rest (4.15s total).
    Repeat while unacknowledged; never flash the page or badge fill. */
 @keyframes privateOfferPulse {
-  0%, 20.388%, 40.777%, 61.165%, 100% { box-shadow:0 0 0 0 rgba(240,120,21,0); }
-  4.893%, 25.282%, 45.670% { box-shadow:0 0 0 0 rgba(240,120,21,.68); }
-  16.311%, 36.699%, 57.087% { box-shadow:0 0 0 .45rem rgba(240,120,21,0); }
+  0%, 25.301%, 50.602%, 75.904%, 100% { box-shadow:0 0 0 0 rgba(240,120,21,0); }
+  6.072%, 31.373%, 56.675% { box-shadow:0 0 0 0 rgba(240,120,21,.68); }
+  20.241%, 45.542%, 70.843% { box-shadow:0 0 0 .45rem rgba(240,120,21,0); }
 }
 #private-offer-nav-count.private-offer-pulse,
-#private-offer-banner-count.private-offer-pulse { animation:privateOfferPulse 5.15s ease-out infinite; }
+#private-offer-banner-count.private-offer-pulse { animation:privateOfferPulse 4.15s ease-out infinite; }
 @media(prefers-reduced-motion:reduce) {
   #private-offer-nav-count.private-offer-pulse,
   #private-offer-banner-count.private-offer-pulse { animation:none; }
