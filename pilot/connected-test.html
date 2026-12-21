@@ -754,7 +754,25 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 
 .compact-name-card > .accepted-by-volunteer { display:flex; justify-content:center; align-items:center; gap:.4rem; color:#216b39; }
-.accepted-by-volunteer > .accepted-check { display:inline-grid; place-items:center; flex:0 0 1.2em; width:1.2em; height:1.2em; border-radius:50%; background:#216b39; color:#fff; font-size:.9em; line-height:1; }
+:is(.accepted-by-volunteer,.ready-to-perform) > .accepted-check { display:inline-grid; place-items:center; flex:0 0 1.2em; width:1.2em; height:1.2em; border-radius:50%; background:#216b39; color:#fff; font-size:.9em; line-height:1; }
+.compact-name-card > .ready-to-perform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: .15rem auto .1rem;
+  padding: .3rem .7rem;
+  border: 1px solid #40875b;
+  border-radius: .45rem;
+  background: #e1f0e5;
+  line-height: 1.3;
+}
+@media (forced-colors: active) {
+  .compact-name-card > .ready-to-perform { border-color: CanvasText; }
+}
 /* Three soft gold halos: 650ms gradual rise, 600ms fade, then a one-second rest. */
 @keyframes acceptedCardGlow {
   0%,26.3158%,52.6316%,78.9474%,100% { box-shadow:var(--rounded-card-shadow),0 0 1.125rem .15rem rgb(201 151 56 / 0%); }
@@ -3997,8 +4015,8 @@ let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' 
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
 if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'Return on Hold';statusColor='#a61919';}
 statusLabel.textContent=statusText;statusLabel.style.color=statusColor;statusLabel.className='card-status';
-if (own && r.status === 'awaiting_invitation' && r.volunteer_id) {
-  statusLabel.classList.add('accepted-by-volunteer');
+if ((own && r.status === 'awaiting_invitation' && r.volunteer_id) || r.status === 'ready_to_perform') {
+  statusLabel.classList.add(r.status === 'ready_to_perform' ? 'ready-to-perform' : 'accepted-by-volunteer');
   const checkmark = document.createElement('span');
   checkmark.className = 'accepted-check';
   checkmark.setAttribute('aria-hidden','true');
