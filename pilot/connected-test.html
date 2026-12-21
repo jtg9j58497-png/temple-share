@@ -734,6 +734,25 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   margin: 0;
 }
 .compact-name-card > .private-card-context { font-weight: 500; }
+/* Sharing scope is descriptive, not an interactive control. */
+.simplified-ordinance-card > .card-context.card-scope {
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: .05rem 0;
+  padding: .18rem .65rem;
+  border: 1px solid #c0cdd3;
+  border-radius: .35rem;
+  background: #e7eef2;
+  color: #34586a;
+  font-size: .9rem;
+  line-height: 1.3;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .simplified-ordinance-card > .card-context.card-scope { border-color: CanvasText; }
+}
+
 .compact-name-card > .accepted-by-volunteer { display:flex; justify-content:center; align-items:center; gap:.4rem; color:#216b39; }
 .accepted-by-volunteer > .accepted-check { display:inline-grid; place-items:center; flex:0 0 1.2em; width:1.2em; height:1.2em; border-radius:50%; background:#216b39; color:#fff; font-size:.9em; line-height:1; }
 /* Three soft gold halos: 650ms gradual rise, 600ms fade, then a one-second rest. */
