@@ -467,7 +467,10 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #serve-no-matches, #serve-load-error { border-radius: 6px; padding: 12px 16px; font-weight: 600; margin: 12px 0; }
 #serve-no-matches { color: #34566a; background: #f0f5f7; border: 1px solid #b6c7ce; }
 #serve-load-error { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; }
-#serve-search-panel { margin: 1rem 0; }
+#serve-search-panel { width: 100%; max-width: 59rem; margin: 1rem auto; }
+.serve-list-filters > div { min-width: 0; }
+.serve-list-filters :is(input,select) { width: 100%; max-width: 100%; }
+@media (max-width: 54rem) { .serve-list-filters { grid-template-columns: minmax(0, 1fr); } }
 #share-verified-ward { margin: .65rem 0; }
 #share-ward-choice[hidden], #share-verified-ward[hidden] { display: none !important; }
 
@@ -577,7 +580,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   grid-auto-rows: auto;
 }
 /* Keep normal rows aligned; never stretch cards alongside expanded controls. */
-.name-card-grid:has(> .name-card .card-disclosure[open], > .name-card .inlineconfirm, > .name-card > .batch-card-replacement) {
+.name-card-grid:has(> .name-card .card-disclosure[open], > .name-card .claim-chat[open], > .name-card .inlineconfirm, > .name-card > .batch-card-replacement) {
   align-items: start;
 }
 .cardline.name-card {
@@ -708,6 +711,19 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 .card-footer { margin-top: auto; display: grid; gap: .25rem; }
 .card-footer > button.name-card-action { margin: 0 !important; min-height: 2.65rem; }
+.cardline.name-card.simplified-ordinance-card { min-height: 10rem; }
+.simplified-ordinance-card .card-footer { gap: .3rem; }
+.simplified-ordinance-card .card-footer > .card-secondary-actions { display: grid; gap: .1rem; min-width: 0; }
+.simplified-ordinance-card .card-secondary-actions > :is(.claim-chat, .card-disclosure, .card-link-action) { margin: 0 !important; border: 0; background: transparent; }
+.simplified-ordinance-card .card-secondary-actions > .claim-chat > summary,
+.simplified-ordinance-card .card-secondary-actions > button:is(.card-link-action,.card-text-action) { display:flex; align-items:center; justify-content:center; gap:.35rem; width:100%; min-height:2rem; border:0; border-radius:.25rem; padding:.25rem; background:transparent; box-shadow:none; color:var(--blue-deep); font:500 .9rem/1.3 var(--sans); text-decoration:underline; text-underline-offset:.15em; white-space:normal; }
+.simplified-ordinance-card .card-secondary-actions > .claim-chat[open] { text-align:start; border:1px solid var(--line); padding:.35rem; background:#fff; border-radius:.45rem; }
+.simplified-ordinance-card .card-secondary-actions > .claim-chat[open] > summary { border-bottom:1px solid var(--line); }
+.simplified-ordinance-card .card-footer > .hint { margin:.1rem 0; font-size:.85rem; }
+.simplified-ordinance-card .card-footer .recipient-email-output { overflow-wrap:anywhere; }
+.simplified-ordinance-card .card-footer .recipient-email-output:empty { display:none; }
+.simplified-ordinance-card .card-footer > .prepare-pdf-card { width:100%; margin:0 !important; min-height:2.65rem; }
+
 .cardline.name-card.batch-name-card {
   display: flex;
   flex-direction: column;
@@ -1740,9 +1756,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
         <details class="ts-guide-topic">
           <summary>Reporting Completion, Returning Cards &amp; Private Chats</summary>
           <div class="ts-guide-steps">
-            <p><strong>Finished an ordinance?</strong> Open <strong>My Accepted Name Cards</strong> and click <strong>Report completion</strong>.</p>
+            <p><strong>Finished an ordinance?</strong> Open <strong>My Accepted Name Cards</strong> and click <strong>Report Completion</strong>.</p>
             <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Private Chat</strong>, or choose <strong>Circle of Gratitude</strong>.</p>
-            <p><strong>Unable to finish?</strong> Click <strong>Return PDF card</strong> or <strong>Request Return</strong>, as appropriate.</p>
+            <p><strong>Unable to finish?</strong> Click <strong>Return PDF Card</strong> or <strong>Request Return</strong>, as appropriate.</p>
           </div>
         </details>
       </div>
@@ -3134,6 +3150,67 @@ function standardizeNameCard(box, actionTitle = 'Card Details') {
   return disclosure;
 }
 
+function simplifyOrdinanceCard(box, invitationAction = false) {
+  box.classList.add('compact-name-card','simplified-ordinance-card');
+  const content = [...box.children];
+  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context'));
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+  const secondary = document.createElement('div');
+  secondary.className = 'card-secondary-actions';
+  const primary = [];
+  const invitation = [];
+  const other = [];
+  let disclosure = null;
+  for (const el of content) {
+    if (visible.includes(el)) continue;
+    if (el.matches('.claim-chat,.card-link-action')) secondary.append(el);
+    else if (invitationAction && el.matches('.card-invitation-instructions,.card-text-action,.recipient-email-output,.invitation-sent-action')) invitation.push(el);
+    else if (el.matches('.card-text-action,.recipient-email-output')) secondary.append(el);
+    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step')) primary.push(el);
+    else other.push(el);
+  }
+  if (invitationAction && invitation.length) {
+    disclosure = document.createElement('details');
+    disclosure.className = 'card-disclosure card-disclosure-primary';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Send FamilySearch Invitation';
+    const body = document.createElement('div');
+    body.className = 'card-disclosure-body';
+    body.append(...invitation);
+    disclosure.append(summary,body);
+    disclosure.addEventListener('toggle', () => {
+      if (!disclosure.open) {
+        cancelConfirmations(body);
+      }
+    });
+    footer.append(disclosure);
+  }
+  // Keep useful, exceptional notes or controls without hiding the next action.
+  if (other.length) {
+    const details = document.createElement('details');
+    details.className = 'card-disclosure';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Card Details';
+    const body = document.createElement('div');
+    body.className = 'card-disclosure-body';
+    body.append(...other);
+    details.append(summary,body);
+    details.addEventListener('toggle', () => { if (!details.open) cancelConfirmations(body); });
+    secondary.append(details);
+  }
+  // PDF access comes before the completion report, when both are offered.
+  primary.sort((a,b) => Number(b.matches('.prepare-pdf-card')) - Number(a.matches('.prepare-pdf-card')));
+  footer.append(...primary);
+  if (secondary.childElementCount) footer.append(secondary);
+  if (footer.childElementCount) box.append(footer);
+  const heading = visible.find(el => el.matches('h3,h4'));
+  const ordinance = visible.find(el => el.matches('.ordinance-label'));
+  const status = visible.find(el => el.matches('.card-status'));
+  const context = visible.filter(el => el.matches('.card-context'));
+  box.prepend(...[heading,ordinance,status,...context].filter(Boolean));
+  return disclosure;
+}
 function addTakeBack(box,r) {
   const button = action(box,'Take Back Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'Take back this card? It will no longer be available to volunteers.');
   button.classList.add('name-card-action', 'secondary');
@@ -3397,7 +3474,7 @@ function addRevokedPdfReturns(root, cards) {
     box.append(status);
     action(box, 'Return PDF card', 'request_ordinance_return',
       {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn).classList.add('name-card-action');
-    standardizeNameCard(box);
+    simplifyOrdinanceCard(box);
     root.append(box);
   }
 }
@@ -3687,21 +3764,20 @@ if (page === 'serve') {
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
   box.append(source);
   if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.className='card-context private-card-context';box.append(privateLabel);}
-  appendCardDate(box, 'Shared', r.published_at);
+  // The sharing date is not necessary when choosing an available card.
 }
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
 const methodLabel=document.createElement('p');
-methodLabel.className='card-detail';
-methodLabel.textContent=r.sharing_method==='familysearch'?'Delivery: FamilySearch invitation':'Delivery: PDF card';
-// The invitation action or waiting instructions already explain delivery at this stage.
-if (!(r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && (own || assigned))) box.append(methodLabel);
+methodLabel.className='card-context';
+methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch invitation':'PDF card';
+if (r.status === 'available') box.append(methodLabel);
 const statusLabel=document.createElement('p');
-const statusLabels={draft:['Draft','#555'],available:['Available to Volunteers','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for FamilySearch Invitation','#875500'],invitation_sent:[own?'Waiting for Acceptance':'Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Taken Back','#555']};
+const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for Invitation','#875500'],invitation_sent:['Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Taken Back','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
-if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution';statusColor='#a61919';}
+if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'Return on Hold';statusColor='#a61919';}
 statusLabel.textContent=statusText;statusLabel.style.color=statusColor;statusLabel.className='card-status';
 if (own && r.status === 'awaiting_invitation' && r.volunteer_id) {
   statusLabel.classList.add('accepted-by-volunteer');
@@ -3714,20 +3790,14 @@ if (own && r.status === 'awaiting_invitation' && r.volunteer_id) {
   statusLabel.replaceChildren(checkmark, statusCopy);
 }
 box.append(statusLabel);
-if (r.sharing_method === 'familysearch' && ((own && r.status === 'awaiting_invitation') || (assigned && r.status === 'invitation_sent'))) {
+if (r.sharing_method === 'familysearch' && assigned && r.status === 'invitation_sent') {
   const pilotStep = document.createElement('p');
   pilotStep.className = 'hint';
-  pilotStep.textContent = own ? 'Pilot test: simulate sending the invitation.' : 'Pilot test: simulate accepting the invitation.';
+  pilotStep.textContent = 'Pilot test: simulate accepting the invitation.';
   box.append(pilotStep);
 }
-if (assigned && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
-  const nextStep = document.createElement('p');
-  nextStep.className = 'invitation-next-step';
-  nextStep.textContent = 'The sharer still needs to send your FamilySearch invitation.';
-  box.append(nextStep);
-}
 if(own&&r.status==='available'){const scopeLabel=document.createElement('p');scopeLabel.className='card-context card-scope';scopeLabel.textContent=r.direct_recipient_id?'Shared Privately':r.sharing_scope==='stake'?'Shared with Stake':'Shared with Ward';box.append(scopeLabel);}
-const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
+const a=(label,rpc,extra={},q)=>{const button=action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);button.classList.add('name-card-action');if(rpc==='mark_invitation_sent')button.classList.add('invitation-sent-action');return button;};if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
   const canRestore = verifiedWards.has(r.ward_id);
   const note = document.createElement('p');
   note.textContent = canRestore
@@ -3806,12 +3876,12 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
-} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
-  a('Return PDF card', 'request_ordinance_return', {}, confirmCardReturn);
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform')a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
+  a('Return PDF Card', 'request_ordinance_return', {}, confirmCardReturn).classList.add('card-link-action');
 }
 if (assigned && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent', 'ready_to_perform'].includes(r.status)) {
   const returnButton = a('Request Return', 'request_ordinance_return');
-  returnButton.classList.add('secondary', 'request-return');
+  returnButton.classList.add('secondary', 'request-return', 'card-link-action');
 }
 if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
     ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
@@ -3857,12 +3927,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold 
       button.disabled = false;
     }
   });
-  if (page === 'service' && assigned) {
-    const downloadHint = document.createElement('p');
-    downloadHint.className = 'hint';
-    downloadHint.textContent = 'Prepare the card below, then choose Save PDF to download it.';
-    box.append(downloadHint);
-  }
+  if (assigned) button.classList.add('secondary');
   box.append(button);
   if (own && r.status === 'draft') {
     const note = document.createElement('p');
@@ -3871,9 +3936,8 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold 
   }
 }
 const invitationAction = own && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && !r.return_held_at;
-const disclosure = standardizeNameCard(box, invitationAction ? 'Send FamilySearch Invitation' :
-  assigned && r.status === 'invitation_sent' ? 'Accept Invitation' : 'Card Details');
-if (invitationAction && r.volunteer_id) enableAcceptedCardGlow(box, disclosure, uid, r.id + ':' + r.volunteer_id);
+const disclosure = simplifyOrdinanceCard(box, invitationAction);
+if (invitationAction && r.volunteer_id && disclosure) enableAcceptedCardGlow(box, disclosure, uid, r.id + ':' + r.volunteer_id);
 if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.open = true;
 root.append(box)}addRevokedPdfReturns(root, returnableCards);
   const hasOrdinances = root.children.length > 0;
@@ -4370,7 +4434,7 @@ function ask(button, question, extraContent) {
     const confirm = document.createElement('button');
     confirm.textContent = button.textContent === 'Take Back Card' ? 'Yes, Take It Back' :
       button.textContent === 'Accept Card' ? 'Accept Card' :
-      button.textContent === 'Report completion' ? 'Report Complete' : 'Confirm';
+      button.textContent === 'Report Completion' ? 'Report Complete' : 'Confirm';
     const cancel = document.createElement('button');
     cancel.textContent = 'Cancel';
     cancel.className = 'secondary';
