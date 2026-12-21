@@ -749,6 +749,9 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .card-footer > button.name-card-action { margin: 0 !important; min-height: 2.65rem; }
 .cardline.name-card.simplified-ordinance-card { min-height: 10rem; }
 .simplified-ordinance-card .card-footer { gap: .3rem; }
+.card-footer > .card-accept-consent { display:flex; align-items:flex-start; gap:.6rem; text-align:start; padding:.55rem .15rem; margin:0; font-size:.9rem; line-height:1.4; font-weight:500; cursor:pointer; }
+.card-footer > .card-accept-consent > input[type="checkbox"] { flex:0 0 1.25rem; width:1.25rem; height:1.25rem; min-height:0; margin:.12rem 0 0; accent-color:#34586a; }
+.card-footer > .card-accept-consent > span { min-width:0; overflow-wrap:anywhere; }
 .simplified-ordinance-card .card-footer > .card-secondary-actions { display: grid; gap: .1rem; min-width: 0; }
 .simplified-ordinance-card .card-secondary-actions > :is(.claim-chat, .card-disclosure, .card-link-action) { margin: 0 !important; border: 0; background: transparent; }
 .simplified-ordinance-card .card-secondary-actions > .claim-chat > summary,
@@ -3297,7 +3300,7 @@ function simplifyOrdinanceCard(box, invitationAction = false) {
     if (el.matches('.claim-chat,.card-link-action,.trade-card-secondary')) secondary.append(el);
     else if (invitationAction && el.matches('.card-invitation-instructions,.card-text-action,.recipient-email-output,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-text-action,.recipient-email-output')) secondary.append(el);
-    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control')) primary.push(el);
+    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
     else other.push(el);
   }
   if (invitationAction && invitation.length) {
@@ -3936,15 +3939,23 @@ const a=(label,rpc,extra={},q)=>{const button=action(box,label,rpc,{p_ordinance_
 }
 if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
   const isInvitation = r.sharing_method === 'familysearch';
-  const consent = document.createElement('input');
-  consent.type = 'checkbox';
-  consent.className = 'check';
-  const consentLabel = document.createElement('label');
-  consentLabel.append(consent, document.createTextNode(' Allow the sharer to see my email address to send me a FamilySearch invitation.'));
+  let consent = null;
+  if (isInvitation) {
+    consent = document.createElement('input');
+    consent.type = 'checkbox';
+    consent.className = 'check';
+    consent.checked = false;
+    const consentLabel = document.createElement('label');
+    consentLabel.className = 'card-accept-consent';
+    const consentText = document.createElement('span');
+    consentText.textContent = 'Allow the sharer to see my email address to send me a FamilySearch invitation.';
+    consentLabel.append(consent, consentText);
+    box.append(consentLabel);
+  }
   const button = action(box, 'Accept Card', 'claim_ordinance', () => ({
     p_ordinance_id: r.id,
-    p_contact_consent: isInvitation && consent.checked,
-  }), loadOrdinances, isInvitation ? 'Accept this card? You may choose whether to share your email for the invitation.' : null, isInvitation ? consentLabel : null);
+    p_contact_consent: isInvitation && consent?.checked === true,
+  }), loadOrdinances);
   button.classList.add('name-card-action', 'card-main-action');
 }
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
