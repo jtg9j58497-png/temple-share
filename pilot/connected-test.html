@@ -16,7 +16,7 @@
 #main-content { scroll-margin-top: 5rem; }
 .quick-help > summary { cursor: pointer; font-weight: 500; }
 .quick-help li + li { margin-top: .55rem; }
-.trade-request-count { margin-inline-start: .25rem; padding: .1rem .42rem; border-radius: 1em; background: #f4e6ce; color: #362716; font-weight: 600; }
+.trade-request-count { margin-inline-start: .25rem; padding: .1rem .42rem; border-radius: 1em; background: #bd570d; color: #fff; font-weight: 600; }
 .claim-chat { margin-top: 1rem; overflow-wrap: anywhere; }
 .claim-chat > summary { cursor: pointer; font-weight: 500; }
 .claim-chat textarea { width: 100%; min-height: 5rem; }
@@ -153,9 +153,9 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #serve-private-offers .private-offer-chevron { width:1.15rem;height:1.15rem;color:#805f32; }
 #serve-private-offers .private-offer-copy { display:grid;gap:.3rem; min-width:0; }
 #serve-private-offers .private-offer-title { display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;font-size:1.1rem;font-weight:600;line-height:1.2; }
-#serve-private-offers .private-offer-count { display:inline-grid;place-items:center;min-width:1.55rem;min-height:1.55rem;padding:.12rem .35rem;border-radius:1rem;background:#795725;color:#fff;font-size:.85rem;line-height:1;font-weight:600; }
+#serve-private-offers .private-offer-count { display:inline-grid;place-items:center;min-width:1.55rem;min-height:1.55rem;padding:.12rem .35rem;border-radius:1rem;background:#bd570d;color:#fff;font-size:.85rem;line-height:1;font-weight:600; }
 #serve-private-offers .private-offer-description { color:#4d5d66;font-size:.88rem;font-weight:400;line-height:1.35; }
-#private-offer-nav-count { background:#f5d89e; color:#493317; border:1px solid #b58a48; min-width:1.15em;text-align:center;font-variant-numeric:tabular-nums; }
+#private-offer-nav-count { background:#bd570d; color:#fff; border:1px solid #a84708; min-width:1.15em;text-align:center;font-variant-numeric:tabular-nums; }
 @media(max-width:34rem) {
   #private-offers-banner { margin-bottom:.85rem; }
   #serve-private-offers { grid-template-columns:1.6rem minmax(0,1fr) .85rem;gap:.55rem;padding:.65rem .7rem;min-height:4.2rem; }
@@ -1538,17 +1538,17 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
       <span class="ts-card-icon" aria-hidden="true">⌂</span>
       <div>
         <h3>Serve in a Ward</h3>
-        <p>Choose any Ward in your Stake and review an available card from that Ward.</p>
+        <p>Choose any Ward in your Stake and find an available card from that Ward.</p>
       </div>
-      <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Review a Ward card</button>
+      <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Find a Ward Card</button>
     </section>
     <section class="ts-card">
       <span class="ts-card-icon" aria-hidden="true">⇄</span>
       <div>
         <h3>Serve in My Stake</h3>
-        <p>Review and accept a randomly selected card shared with your Stake.</p>
+        <p>Find a randomly selected card shared with your Stake and accept it if you wish.</p>
       </div>
-      <button class="action primary" type="button" id="serve-stake-ward" disabled>Review a Stake card</button>
+      <button class="action primary" type="button" id="serve-stake-ward" disabled>Find a Stake Card</button>
     </section>
 
   </div>
