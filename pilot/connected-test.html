@@ -963,9 +963,10 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   --ordinance-field-width: 17.25rem;
   --name-field-columns: minmax(0, 1fr) var(--ordinance-field-width) 2.25rem;
 }
-#name-fields.single-card {
+#name-fields.single-card, #name-fields.single-name-row {
   --name-field-columns: minmax(0, 1fr) var(--ordinance-field-width);
 }
+#shareform #add-family-name { margin: .45rem 0 0; padding: .4rem .8rem; min-height: 2.75rem; font-size: .92rem; }
 .name-field-header,
 #numbered-names .fieldrow {
   display: grid;
@@ -1052,7 +1053,7 @@ select:not([multiple]):not([size]) {
 }
 @media (max-width: 640px) {
   #name-fields { --name-field-columns: minmax(0, 1fr) 2.25rem; }
-  #name-fields.single-card { --name-field-columns: minmax(0, 1fr); }
+  #name-fields.single-card, #name-fields.single-name-row { --name-field-columns: minmax(0, 1fr); }
   #name-fields .name-field-header > strong { display: none; }
   #numbered-names .fieldrow > label { grid-column: 1; grid-row: 1; }
   #numbered-names .fieldrow > input { grid-column: 1; grid-row: 1; }
@@ -2071,6 +2072,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   </div>
   <textarea id="deceased" hidden></textarea>
   <div id="numbered-names"></div>
+  <button type="button" id="add-family-name" class="secondary">+ Add Another Name</button>
 </div><fieldset id="method" class="share-scope-options"><legend>Sharing Method</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-method" id="method-familysearch" value="familysearch" checked><span>FamilySearch Invitation</span></label><label class="share-scope-option"><input type="radio" name="share-method" id="method-card" value="card"><span>PDF Card</span></label></div></fieldset><fieldset id="scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-stake" value="stake" checked><span>Entire Stake</span></label><label class="share-scope-option"><input type="radio" name="share-scope" id="scope-private" value="private"><span>Specific Individual (Private)</span></label></div></fieldset><p id="name-line-help" class="hint">Planned limit: 12 outstanding Stake cards (not enforced in the pilot). Private shares are exempt.</p><div id="private-recipient-fields" hidden><label for="private-recipient-email">Recipient's Temple Name Share email</label><input id="private-recipient-email" type="email" autocomplete="off" placeholder="Enter their email address"><button id="verify-private-recipient" type="button" class="secondary">Verify recipient</button><p id="private-recipient-status" role="status" class="hint"></p><p class="hint">Only this verified member can see and accept the offer. Email sharing requires their consent.</p></div><label id="filelabel" hidden>Fictional PDF for this family name<input id="pdf" type="file" accept="application/pdf,.pdf" aria-describedby="share-pdf-printing"></label><label id="card-relationship-label" hidden>How is this person related to you? (optional)<input id="card-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather" aria-describedby="card-relationship-help"><span id="card-relationship-help" class="hint">Shown to the person who receives this card.</span></label><div id="share-pdf-guidance" hidden>
   <p class="hint" id="share-pdf-printing">Save one name card per PDF. Share up to 12 PDFs at once. PDFs are deleted three days after reported completion or withdrawal.</p>
   <details class="share-help">
@@ -4202,6 +4204,21 @@ function setShareMethod(value) {
 }
 $('method').onchange = () => {
   const isCard = getShareMethod() === 'card';
+  if (isCard) {
+    const values = $('deceased').value.split(/\r?\n/);
+    const filled = values.map((value,index) => ({value,index})).filter(entry => entry.value.trim());
+    if (filled.length > 1) {
+      setShareMethod('familysearch');
+      say('PDF sharing requires one name per card. Remove extra names before changing the sharing method.', 'warning');
+      return;
+    }
+    if (filled.length === 1) {
+      const entry = filled[0];
+      if (editing === null) $('otype').value = $('family-ordinance-'+entry.index)?.value || $('otype').value;
+      $('deceased').value = entry.value;
+      $('numbered-names').replaceChildren();
+    }
+  }
   $('filelabel').hidden = !isCard;
   $('share-pdf-guidance').hidden = !isCard;
   $('sharing-names-label').textContent = isCard ? 'Fictional Family Name on This Card' : 'Fictional Family Names';
@@ -4464,8 +4481,11 @@ function syncNumberedNames(requestedCount, retainedTypes) {
   const singleCard = getShareMethod() === 'card';
   $('name-fields').classList.toggle('single-card', singleCard);
   const values = $('deceased').value.split(/\r?\n/);
-  const lastFilled = values.reduce((last, value, index) => value.trim() ? index : last, -1);
-  const count = singleCard ? 1 : Math.min(100, Math.max(1, lastFilled + 2));
+  const count = singleCard ? 1 : Math.min(100, Math.max(1, requestedCount ?? values.length));
+  $('name-fields').classList.toggle('single-name-row', count === 1);
+  const add = $('add-family-name');
+  add.hidden = singleCard;
+  add.disabled = $('deceased').disabled || count >= 100;
   $('name-line-help').hidden = singleCard;
   const previous = retainedTypes ?? [...root.querySelectorAll('select')].map(x=>x.value);
   root.replaceChildren();
@@ -4482,18 +4502,10 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     input.value = values[i] || '';
     input.disabled = $('deceased').disabled;
     input.setAttribute('aria-label', 'Family name ' + (i + 1));
-    let remove = null;
     input.oninput = () => {
       if (input.value.trim()) clearShareSuccess();
-      if (remove) remove.hidden = i === root.children.length - 1 && !input.value.trim();
       $('deceased').value = [...root.querySelectorAll('input')].map(x => x.value).join('\n');
       updateDuplicateWarning();
-      if (i === root.querySelectorAll('input').length - 1 && input.value.trim() && getShareMethod() !== 'card' && i < 99) {
-        const position = input.selectionStart;
-        syncNumberedNames(i + 2);
-        const next = $('family-name-' + i);
-        next.focus(); next.setSelectionRange(position, position);
-      }
     };
     const ordinance = $('otype').cloneNode(true);
     ordinance.id = 'family-ordinance-' + i;
@@ -4504,12 +4516,11 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     for(const option of ordinance.options) colorOrdinance(option,option.value);
     ordinance.onchange = () => { colorOrdinance(ordinance,ordinance.value); if (getShareMethod() === 'card') $('otype').value = ordinance.value; updateDuplicateWarning(); };
     row.append(label, input, ordinance);
-    if (!singleCard) {
-      remove=document.createElement('button');
+    if (!singleCard && count > 1) {
+      const remove=document.createElement('button');
       remove.type='button';remove.className='secondary';remove.textContent='×';
       remove.title='Remove this name line';remove.setAttribute('aria-label','Remove family name line '+(i+1));
       remove.style.color='#a61919';remove.style.padding='8px 12px';remove.disabled=input.disabled;
-      remove.hidden = i === count - 1 && !input.value.trim();
       remove.onclick=()=>{
         if ($('deceased').disabled) return;
         const names=[...root.querySelectorAll('input')].map(x=>x.value);
@@ -4524,7 +4535,16 @@ function syncNumberedNames(requestedCount, retainedTypes) {
     }
     root.append(row);
   }
+  // Keep explicitly added blank rows in the draft through ordinary re-renders.
+  $('deceased').value = [...root.querySelectorAll('input')].map(x => x.value).join('\n');
 }
+$('add-family-name').onclick = () => {
+  const root = $('numbered-names');
+  const count = root.children.length;
+  if ($('deceased').disabled || getShareMethod() === 'card' || count >= 100) return;
+  syncNumberedNames(count + 1);
+  $('family-name-' + count)?.focus();
+};
 function sharingEntries() {
   return $('deceased').value.split(/\r?\n/).map((name,i)=>({name:name.trim(),type:$('family-ordinance-'+i)?.value || $('otype').value})).filter(entry=>entry.name);
 }
