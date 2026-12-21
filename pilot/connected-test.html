@@ -536,6 +536,104 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
     min-height: 3.625rem;
   }
 }
+.cardline.name-card.compact-name-card {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-height: 13rem;
+  text-align: center;
+}
+.cardline.name-card.compact-name-card > :is(h3,h4) {
+  text-align: center;
+  margin: 0 0 .15rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.compact-name-card > .ordinance-label {
+  width: 100%;
+  margin: 0;
+  min-height: 2.1rem;
+  display: grid;
+  place-items: center;
+  font-size: .95rem;
+  line-height: 1.25;
+}
+.compact-name-card > .card-status {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: .15rem 0 0;
+  line-height: 1.25;
+}
+.compact-name-card > .card-context {
+  font-size: .94rem;
+  font-weight: 400;
+  line-height: 1.35;
+  margin: 0;
+}
+.compact-name-card > .private-card-context { font-weight: 500; }
+.card-footer { margin-top: auto; display: grid; gap: .25rem; }
+.card-footer > button.name-card-action { margin: 0 !important; min-height: 2.65rem; }
+.card-disclosure {
+  border: 0;
+  margin: 0;
+  border-radius: .45rem;
+  overflow: visible;
+}
+.card-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: .25rem .35rem;
+  min-height: 2rem;
+  background: transparent;
+  font: 500 .88rem/1.3 var(--sans);
+  color: var(--blue-deep);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  border-radius: .45rem;
+}
+.card-disclosure > summary::after { font-size: .95rem; }
+.card-disclosure-primary > summary {
+  background: linear-gradient(100deg, #203e51, #416b83);
+  color: #fff;
+  text-decoration: none;
+  border: 2px solid #b58a54;
+  min-height: 2.65rem;
+  font-size: .92rem;
+}
+.card-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
+.card-disclosure-primary[open] > summary { border-bottom: 2px solid #b58a54; }
+.card-disclosure > .card-disclosure-body {
+  text-align: start;
+  max-width: 100%;
+  margin: .5rem 0 0;
+  padding: .55rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: #fff;
+  display: grid;
+  gap: .4rem;
+  font-size: .9rem;
+}
+.card-disclosure:not([open]) > .card-disclosure-body { display: none; }
+.card-disclosure-body > p,
+.card-disclosure-body .card-invitation-instructions > p { margin: .2rem 0; }
+.card-disclosure-body > p:empty { display: none; }
+.card-disclosure-body > button {
+  width: 100%;
+  min-height: 2.65rem;
+  margin: 0 !important;
+  padding: .4rem .55rem;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+.card-disclosure-body .claim-chat { margin: .2rem 0; }
+.card-disclosure-body .claim-chat > summary { padding: .45rem .6rem; font-size: .92rem; }
+.card-disclosure-body > form { min-width: 0; }
+.card-disclosure-body > label { margin: .25rem 0; }
+.card-invitation-instructions { overflow-wrap: anywhere; }
 .name-card-grid > #ordinance-load-status {
   grid-column: 1 / -1;
 }
@@ -2753,9 +2851,55 @@ $('request').onclick = () => run(async () => {
 });
 $('refresh').onclick = () => run(() => loadMembership(true));
 
+// Retain the original action elements and handlers; only their presentation changes.
+function standardizeNameCard(box, actionTitle = 'Card Actions') {
+  box.classList.add('compact-name-card');
+  const content = [...box.children];
+  const primary = content.find(el => el.classList.contains('card-main-action'));
+  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context'));
+  const metadata = content.filter(el => !visible.includes(el) && el !== primary);
+  const hasActions = metadata.some(el => ['BUTTON','FORM','LABEL','DETAILS'].includes(el.tagName));
+  const scope = primary && metadata.length && !hasActions ? visible.find(el => el.classList.contains('card-scope')) : null;
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+  let disclosure = null;
+  if (metadata.length) {
+    disclosure = document.createElement('details');
+    disclosure.className = 'card-disclosure' + (!primary && hasActions ? ' card-disclosure-primary' : '');
+    const summary = document.createElement('summary');
+    summary.textContent = scope ? scope.textContent : primary ? (hasActions ? 'Details & More Actions' : 'Card Details')
+      : hasActions ? actionTitle : 'Card Details';
+    if (scope) {
+      summary.setAttribute('aria-label', scope.textContent + ' — card details');
+      scope.remove();
+    }
+    const body = document.createElement('div');
+    body.className = 'card-disclosure-body';
+    body.append(...metadata);
+    disclosure.append(summary, body);
+    disclosure.addEventListener('toggle', () => {
+      if (!disclosure.open) {
+        cancelConfirmations(body);
+        for (const chat of body.querySelectorAll('details.claim-chat[open]')) chat.open = false;
+      }
+    });
+    footer.append(disclosure);
+  }
+  if (primary) footer.append(primary);
+  if (footer.childElementCount) box.append(footer);
+  // Keep the uniform header order even if the original renderer appended status late.
+  const heading = visible.find(el => el.matches('h3,h4'));
+  const ordinance = visible.find(el => el.matches('.ordinance-label'));
+  const status = visible.find(el => el.matches('.card-status'));
+  const context = visible.filter(el => el.matches('.card-context') && el !== scope);
+  box.prepend(...[heading, ordinance, status, ...context].filter(Boolean));
+  return disclosure;
+}
+
 function addTakeBack(box,r) {
-  const button = action(box,'Take Back My Name Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'No one has accepted this name card yet. Would you like to remove it from the shared list so you can perform the ordinance yourself?');
-  button.classList.add('name-card-action', 'secondary');
+  const button = action(box,'Take Back Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'No one has accepted this name card yet. Would you like to remove it from the shared list so you can perform the ordinance yourself?');
+  button.classList.add('name-card-action', 'secondary', 'card-main-action');
+  return button;
 }
 function action(parent, label, rpc, args, refresh, question, extraContent) {
   const button = document.createElement('button');
@@ -2775,7 +2919,7 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
       check(result);
       await refresh();
       if (version === accountVersion) {
-        if (label === 'Take Back My Name Card') {
+        if (rpc === 'withdraw_ordinance' && label === 'Take Back Card') {
           const status = $('takeback-status');
           TempleFeedback.show(status, 'Your name card has been successfully taken back and is no longer available to other members.', 'success');
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && status.animate) status.animate([{opacity:0.35,transform:'translateY(5px)',backgroundColor:'#c8ebd4'},{opacity:1,transform:'translateY(0)',backgroundColor:'#c8ebd4',offset:0.22},{opacity:1,transform:'translateY(0)',backgroundColor:'transparent'}],{duration:1800,easing:'ease-out'});
@@ -3011,9 +3155,11 @@ function addRevokedPdfReturns(root, cards) {
     box.append(title);
     const status = document.createElement('p');
     status.textContent = 'On hold — awaiting administrator review';
+    status.className = 'card-status';
     box.append(status);
     action(box, 'Return PDF card', 'request_ordinance_return',
-      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn);
+      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn).classList.add('card-main-action','name-card-action');
+    standardizeNameCard(box);
     root.append(box);
   }
 }
@@ -3292,29 +3438,39 @@ if (page === 'serve') {
   Object.assign(box.dataset, {serveId: r.id, ordinanceType: r.ordinance_type, sharerId: r.contributor_id, sharerName: detail.sharer_name || '',
     ownWard: String(detail.is_my_ward), wardId: r.ward_id, wardName: detail.ward_name, sharingScope: r.sharing_scope, directOffer: String(!!r.direct_recipient_id)});
   const source = document.createElement('p');
+  source.className = 'card-context';
   source.textContent = detail.sharer_name
     ? 'Shared by ' + detail.sharer_name + ' · ' + detail.ward_name : detail.ward_name;
   box.append(source);
-  if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.style.fontWeight='700';box.append(privateLabel);}
+  if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.className='card-context private-card-context';box.append(privateLabel);}
   appendCardDate(box, 'Shared', r.published_at);
 }
 showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
-const methodLabel=document.createElement('p');methodLabel.textContent=r.sharing_method==='familysearch'?'FamilySearch Invitation':'PDF Card';methodLabel.style.margin='4px 0';box.append(methodLabel);
+const methodLabel=document.createElement('p');
+methodLabel.className='card-detail';
+methodLabel.textContent=r.sharing_method==='familysearch'?'Delivery: FamilySearch invitation':'Delivery: PDF card';
+box.append(methodLabel);
 const statusLabel=document.createElement('p');
-const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:['Awaiting Invitation','#875500'],invitation_sent:['Invitation sent','#245d91'],ready_to_perform:['Ready to perform','#216b39'],reported_complete:['Completed — reported by volunteer','#216b39'],return_pending:['Return requested','#a61919'],withdrawn:['Withdrawn','#555']};
+const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:[own?'Invitation Needed':'Waiting for Sharer','#875500'],invitation_sent:[own?'Waiting for Acceptance':'Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Withdrawn','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
 if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution';statusColor='#a61919';}
-statusLabel.textContent=statusText;statusLabel.style.color=statusColor;statusLabel.style.fontWeight='700';statusLabel.style.margin='4px 0 12px';if(page!=='serve')box.append(statusLabel);
+statusLabel.textContent=statusText;statusLabel.style.color=statusColor;statusLabel.className='card-status';box.append(statusLabel);
+if (own && r.status === 'awaiting_invitation' && r.volunteer_id) {
+  const note = document.createElement('p');
+  note.className = 'card-context';
+  note.textContent = 'Accepted by a volunteer';
+  box.append(note);
+}
 if (assigned && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
   const nextStep = document.createElement('p');
   nextStep.className = 'invitation-next-step';
   nextStep.textContent = 'The sharer still needs to send your FamilySearch invitation.';
   box.append(nextStep);
 }
-if(own&&r.status==='available'){const scopeLabel=document.createElement('p');scopeLabel.textContent=r.direct_recipient_id?'Shared privately with a specific member':r.sharing_scope==='stake'?'Shared with Stake':'Shared with Ward';box.append(scopeLabel);}
+if(own&&r.status==='available'){const scopeLabel=document.createElement('p');scopeLabel.className='card-context card-scope';scopeLabel.textContent=r.direct_recipient_id?'Shared Privately':r.sharing_scope==='stake'?'Shared with Stake':'Shared with Ward';box.append(scopeLabel);}
 const a=(label,rpc,extra={},q)=>action(box,label,rpc,{p_ordinance_id:r.id,...extra},loadOrdinances,q);if (own && r.contributor_suspended && r.status === 'available' && !r.volunteer_id) {
   const canRestore = verifiedWards.has(r.ward_id);
   const note = document.createElement('p');
@@ -3333,20 +3489,17 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
   consent.className = 'check';
   const consentLabel = document.createElement('label');
   consentLabel.append(consent, document.createTextNode(' Allow the sharer to see my email address to send me a FamilySearch invitation.'));
-  const footer=document.createElement('div');footer.className='compact-serve-footer';footer.append(methodLabel);box.append(footer);
-  const button = action(footer, 'Accept Card', 'claim_ordinance', () => ({
+  const button = action(box, 'Accept Card', 'claim_ordinance', () => ({
     p_ordinance_id: r.id,
     p_contact_consent: isInvitation && consent.checked,
-  }), loadOrdinances, 'Accept this name card?', isInvitation ? consentLabel : null);
-  button.classList.add('name-card-action');
+  }), loadOrdinances, isInvitation ? 'Accept this name card via FamilySearch invitation?' : 'Accept this PDF name card?', isInvitation ? consentLabel : null);
+  button.classList.add('name-card-action', 'card-main-action');
 }
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
 if (page === 'activity' && own && r.volunteer_id && !r.return_held_at &&
     r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
-  const nextStep = document.createElement('details');
-  nextStep.className = 'invitation-sender-next-step';
-  const title = document.createElement('summary');
-  title.textContent = 'Next Step: Send Invitation';
+  const nextStep = document.createElement('div');
+  nextStep.className = 'card-invitation-instructions';
   const instruction = document.createElement('p');
   const method = document.createElement('strong');
   method.textContent = 'Share with Individual';
@@ -3359,7 +3512,7 @@ if (page === 'activity' && own && r.volunteer_id && !r.return_held_at &&
   guide.target = '_blank';
   guide.rel = 'noopener noreferrer';
   guide.textContent = 'FamilySearch Invitation Instructions';
-  nextStep.append(title, instruction, guide, pilot);
+  nextStep.append(instruction, guide, pilot);
   box.append(nextStep);
 }
 if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent'].includes(r.status)) {
@@ -3451,6 +3604,11 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold 
     box.append(note);
   }
 }
+const invitationAction = own && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && !r.return_held_at;
+const disclosure = standardizeNameCard(box, invitationAction ? 'Send Invitation' :
+  assigned && r.status === 'invitation_sent' ? 'Accept Invitation' :
+  assigned && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at ? 'Open PDF & Card Actions' : 'Card Actions');
+if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.open = true;
 root.append(box)}addRevokedPdfReturns(root, returnableCards);
   const hasOrdinances = root.children.length > 0;
   if (page === 'serve') {
@@ -3939,7 +4097,7 @@ function ask(button, question, extraContent) {
     const prompt = document.createElement('p');
     prompt.textContent = question;
     const confirm = document.createElement('button');
-    confirm.textContent = button.textContent === 'Take Back My Name Card' ? 'Yes, Take It Back' : 'Confirm';
+    confirm.textContent = button.textContent === 'Take Back Card' ? 'Yes, Take It Back' : 'Confirm';
     const cancel = document.createElement('button');
     cancel.textContent = 'Cancel';
     cancel.className = 'secondary';
@@ -4231,6 +4389,7 @@ function tradeCard(title, description, ordinance, offeredAt) {
   heading.textContent = title;
   const text = document.createElement('p');
   text.textContent = description;
+  text.className = 'card-context';
   box.append(heading);
   if (ordinance) box.append(ordinanceLabel(ordinance));
   box.append(text);
@@ -4535,6 +4694,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         const openCard = document.createElement('button');
         openCard.type = 'button';
         openCard.textContent = 'Open assigned PDF card';
+        openCard.classList.add('card-main-action','name-card-action');
         openCard.onclick = () => go('service', exchange.assigned_card_id);
         box.append(openCard);
       }
@@ -4543,6 +4703,13 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     return box;
   }));
 
+  for (const list of [owned, browse, requests]) {
+    for (const box of list.children) {
+      const controls = [...box.children].filter(el => ['BUTTON', 'FORM', 'LABEL', 'DETAILS'].includes(el.tagName));
+      if (controls.length === 1 && controls[0].tagName === 'BUTTON') controls[0].classList.add('card-main-action','name-card-action');
+      standardizeNameCard(box, list === browse ? 'Trade Options' : 'Trade Actions');
+    }
+  }
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
   updateTradeManagementAvailability(true);
 }
