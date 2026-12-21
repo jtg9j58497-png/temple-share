@@ -32,7 +32,11 @@ Deno.serve(async (request) => {
         await webPush.sendNotification(subscription, JSON.stringify({ kind, id: entity_id }), {
           TTL: 300,
           timeout: 10000,
-          topic: "temple-" + kind,
+          // Apple requires a decodable URL-safe Base64 topic; pad to a full 32-character block.
+          // Keep the same per-kind coalescing behavior and leave other providers unchanged.
+          topic: endpoint.hostname === "web.push.apple.com"
+            ? ("temple-" + kind).padEnd(32, "_")
+            : "temple-" + kind,
           vapidDetails: {
             subject: "https://jtg9j58497-png.github.io/temple-share/",
             publicKey: public_key,
