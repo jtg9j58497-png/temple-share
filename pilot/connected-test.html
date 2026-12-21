@@ -3705,6 +3705,12 @@ if (own && r.status === 'awaiting_invitation' && r.volunteer_id) {
   statusLabel.replaceChildren(checkmark, statusCopy);
 }
 box.append(statusLabel);
+if (r.sharing_method === 'familysearch' && ((own && r.status === 'awaiting_invitation') || (assigned && r.status === 'invitation_sent'))) {
+  const pilotStep = document.createElement('p');
+  pilotStep.className = 'hint';
+  pilotStep.textContent = own ? 'Pilot test: simulate sending the invitation.' : 'Pilot test: simulate accepting the invitation.';
+  box.append(pilotStep);
+}
 if (assigned && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
   const nextStep = document.createElement('p');
   nextStep.className = 'invitation-next-step';
@@ -3733,7 +3739,7 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
   const button = action(box, 'Accept Card', 'claim_ordinance', () => ({
     p_ordinance_id: r.id,
     p_contact_consent: isInvitation && consent.checked,
-  }), loadOrdinances, isInvitation ? 'Accept this name card via FamilySearch invitation?' : 'Accept this PDF name card?', isInvitation ? consentLabel : null);
+  }), loadOrdinances, isInvitation ? 'Accept this card? You may choose whether to share your email for the invitation.' : null, isInvitation ? consentLabel : null);
   button.classList.add('name-card-action', 'card-main-action');
 }
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
@@ -3791,11 +3797,11 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
-} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent',{},'Confirm simulated invitation sent?');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation',{},'Confirm simulated invitation accepted?');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Sent the Invitation','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform')a('Report completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
   a('Return PDF card', 'request_ordinance_return', {}, confirmCardReturn);
 }
 if (assigned && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent', 'ready_to_perform'].includes(r.status)) {
-  const returnButton = a('Request Return', 'request_ordinance_return', {}, 'Request return?');
+  const returnButton = a('Request Return', 'request_ordinance_return');
   returnButton.classList.add('secondary', 'request-return');
 }
 if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
@@ -4353,7 +4359,9 @@ function ask(button, question, extraContent) {
     const prompt = document.createElement('p');
     prompt.textContent = question;
     const confirm = document.createElement('button');
-    confirm.textContent = button.textContent === 'Take Back Card' ? 'Yes, Take It Back' : 'Confirm';
+    confirm.textContent = button.textContent === 'Take Back Card' ? 'Yes, Take It Back' :
+      button.textContent === 'Accept Card' ? 'Accept Card' :
+      button.textContent === 'Report completion' ? 'Report Complete' : 'Confirm';
     const cancel = document.createElement('button');
     cancel.textContent = 'Cancel';
     cancel.className = 'secondary';
