@@ -1564,7 +1564,14 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
     </section>
 
   </div>
-  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled>Filter selected pool by Family Name or Ordinance</button>
+  <div id="serve-results-heading" class="serve-browse-heading" hidden>
+    <h3>Cards Available to Accept</h3>
+  </div>
+  <p id="serve-no-matches" role="status" tabindex="-1" hidden><span id="serve-result-message"></span><span id="serve-own-cards-guidance" hidden> To view cards you shared, open <a id="serve-own-cards-link" href="#workflow-list-header">My Shared Name Cards</a>.</span></p>
+  <p id="serve-load-error" role="status" hidden></p>
+</div><button id="listrefresh" class="secondary">Refresh List</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:600"></p><div id="ordinances" class="name-card-grid"></div>
+<div id="serve-search-panel" hidden>
+  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled>Search by Family Name or Ordinance</button>
   <div id="serve-search-fields" hidden>
     <div class="serve-list-filters">
       <div>
@@ -1578,12 +1585,8 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
     </div>
     <button id="serve-all" type="button" class="secondary" hidden>Clear filters</button>
   </div>
-  <div id="serve-results-heading" class="serve-browse-heading" hidden>
-    <h3>Cards Available to Accept</h3>
-  </div>
-  <p id="serve-no-matches" role="status" tabindex="-1" hidden><span id="serve-result-message"></span><span id="serve-own-cards-guidance" hidden> To view cards you shared, open <a id="serve-own-cards-link" href="#workflow-list-header">My Shared Name Cards</a>.</span></p>
-  <p id="serve-load-error" role="status" hidden></p>
-</div><button id="listrefresh" class="secondary">Refresh List</button><p id="takeback-status" role="status" style="color:#176b39;font-weight:600"></p><div id="ordinances" class="name-card-grid"></div><p id="ordinance-pilot-note" class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
+</div>
+<p id="ordinance-pilot-note" class="hint">PDF delivery is under test. Email consent and Circle of Gratitude are under test. Completion is a volunteer report, not FamilySearch verification.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" class="standard-panel-title" tabindex="-1">Private Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary">Refresh private chats</button>
 <p id="chat-alert-status" role="status"></p><div id="chat-alert-list" class="cards"></div>
@@ -2911,8 +2914,18 @@ function updateServeChoices() {
 function renderServeResults() {
   const name = $('serve-name').value.trim().toLocaleLowerCase();
   const ordinance = $('serve-ordinance').value;
-  const searching = serveMode === 'search';
-  const showResults = serveMode === 'random' || (searching && !!servePool);
+  const searching = serveMode === 'search' && !!servePool;
+  const browsing = serveMode === 'browse' && servePool === 'private';
+  const showResults = !!servePool && (serveMode === 'random' || browsing || searching);
+  const searchPanel = $('serve-search-panel');
+  const searchHeading = $('serve-results-heading');
+  const note = $('ordinance-pilot-note');
+  // Available cards precede the collapsed search; expanded fields precede their results.
+  // Avoid moving the panel on every keystroke, which could interrupt focus.
+  if (searching) {
+    if (searchPanel.nextElementSibling !== searchHeading) searchHeading.before(searchPanel);
+  } else if (searchPanel.nextElementSibling !== note) note.before(searchPanel);
+  searchPanel.hidden = !showResults;
   $('serve-search-toggle').setAttribute('aria-expanded', String(searching));
   $('serve-search-fields').hidden = !searching;
   $('serve-all').hidden = !searching || !showResults;
@@ -2929,14 +2942,14 @@ function renderServeResults() {
   for (const card of cards) {
     const data = card.dataset;
     const show = inServePool(data, servePool, servePoolWard) &&
-      ((serveMode === 'random' && data.serveId === randomServeCard) ||
+      (browsing || (serveMode === 'random' && data.serveId === randomServeCard) ||
       (searching && (!ordinance || data.ordinanceType === ordinance) &&
         (!name || card.querySelector('h3').textContent.toLocaleLowerCase().includes(name))));
     card.hidden = !show;
     if (show) matches++;
   }
   status.hidden = matches > 0;
-  const emptyMessage = serveMode === 'random' ? randomServeEmptyMessage : 'No available cards match that choice.';
+  const emptyMessage = serveMode === 'random' ? randomServeEmptyMessage : browsing ? 'No private offers are available for you right now.' : 'No available cards match that choice.';
   $('serve-result-message').textContent = matches ? '' : emptyMessage;
   $('serve-own-cards-guidance').hidden = matches > 0 || serveMode !== 'random';
   $('ordinance-announcement').textContent = matches
@@ -4374,7 +4387,7 @@ $('trade-review').onclick = async () => {
   showTradeManagement('trade-exchange-section');
 };
 
-function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('settings-layout').hidden=!active||page!=='settings';$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('workflow-list-header').hidden = page === 'share'; if (page === 'serve') renderServeResults(); else { for (const id of ['listrefresh', 'ordinances']) $(id).hidden = page === 'share'; $('ordinance-pilot-note').hidden = false; }$('workflow-list-header').classList.toggle('shared-list-header',['activity','service'].includes(page));$('workflow-list-header').classList.toggle('serve-list-header',page==='serve');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
+function applyPage(){const active=!!user&&!recovering;updateMembershipNotice();$('home').hidden=page!=='home'&&!recovering;$('chat-alert-panel').hidden=!active||page!=='messages';document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick')===`go('${recovering ? 'home' : page}')`)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('settings-layout').hidden=!active||page!=='settings';$('profile').hidden=!active||page!=='settings';$('membership').hidden=!active||page!=='settings';$('trade-panel').hidden=!active||page!=='trade';$('workflow').hidden=!active||!['share','serve','activity','service'].includes(page);$('shareform').hidden=page!=='share';$('serve-filters').hidden=!active||page!=='serve';$('workflow-list-header').hidden = page === 'share'; if (page === 'serve') renderServeResults(); else { $('serve-search-panel').hidden = true; for (const id of ['listrefresh', 'ordinances']) $(id).hidden = page === 'share'; $('ordinance-pilot-note').hidden = false; }$('workflow-list-header').classList.toggle('shared-list-header',['activity','service'].includes(page));$('workflow-list-header').classList.toggle('serve-list-header',page==='serve');$('listtitle').textContent=({serve:'Accept Shared Name Cards',activity:'My Shared Name Cards',service:'My Accepted Name Cards'})[page]||'Ordinances';}
 function focusPageHeading() {
   const headings = { home: 'home-title', settings: 'settings-title', share: 'share-title', trade: 'trade-title', messages: 'chat-alert-title' };
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
@@ -4457,13 +4470,14 @@ $('open-membership-settings').onclick = () => {
 };
 $('serve-search-toggle').onclick = () => {
   if (!servePool) return;
-  serveMode = serveMode === 'search' ? '' : 'search';
-  randomServeCard = '';
+  if (serveChoicesLoading) return;
+  serveMode = serveMode === 'search' ? (servePool === 'private' ? 'browse' : 'random') : 'search';
   $('serve-name').value = '';
   $('serve-ordinance').value = '';
   cancelConfirmations($('ordinances'));
   renderServeResults();
   if (serveMode === 'search' && !$('serve-name').disabled) $('serve-name').focus();
+  else $('serve-search-toggle').focus();
 };
 $('serve-all').onclick = () => {
   $('serve-name').value = '';
@@ -4481,7 +4495,7 @@ $('serve-stake-ward').onclick = () => run(() => pickServeCard('stake'));
 $('serve-private-offers').onclick = () => run(async () => {
   if (!user || recovering || page !== 'serve' || serveChoicesLoading) return;
   const uid = user.id, request = ordinanceLoad + 1;
-  servePool='private';servePoolWard='';serveMode='search';randomServeCard='';
+  servePool='private';servePoolWard='';serveMode='browse';randomServeCard='';
   $('serve-name').value='';$('serve-ordinance').value='';
   cancelConfirmations($('ordinances'));renderServeResults();
   // Refresh the private list before showing the results, including offers
