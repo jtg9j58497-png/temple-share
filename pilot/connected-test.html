@@ -185,15 +185,14 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #serve-private-offers .private-offer-count { display:inline-grid;place-items:center;min-width:1.55rem;min-height:1.55rem;padding:.12rem .35rem;border-radius:1rem;background:#cf4b00;color:#fff;font-size:.85rem;line-height:1;font-weight:600; }
 #serve-private-offers .private-offer-description { color:#4d5d66;font-size:.88rem;font-weight:400;line-height:1.35; }
 #private-offer-nav-count { background:#cf4b00; color:#fff; border:1px solid #ba4300; min-width:1.15em;text-align:center;font-variant-numeric:tabular-nums; }
-/* Three distinct gentle orange halo pulses, with a one-second rest after the third.
-   Each pulse has a visible peak and the first two have a brief quiet interval. */
+/* Three consecutive 450ms gentle orange halo pulses, then a one-second rest. */
 @keyframes privateOfferPulse {
-  0%, 21.3198%, 26.6497%, 47.9695%, 53.2995%, 74.6193%, 100% { box-shadow:0 0 0 0 rgba(240,120,21,0); }
-  6.3452%, 32.9949%, 59.6447% { box-shadow:0 0 0 .24rem rgba(240,120,21,.46); }
-  16.4975%, 43.1472%, 69.7970% { box-shadow:0 0 0 .45rem rgba(240,120,21,.08); }
+  0%, 19.1489%, 38.2979%, 57.4468%, 100% { box-shadow:0 0 0 0 rgba(240,120,21,0); }
+  5.5319%, 24.6809%, 43.8298% { box-shadow:0 0 0 .24rem rgba(240,120,21,.46); }
+  15.3191%, 34.4681%, 53.6170% { box-shadow:0 0 0 .45rem rgba(240,120,21,.08); }
 }
 #private-offer-nav-count.private-offer-pulse,
-#private-offer-banner-count.private-offer-pulse { animation:privateOfferPulse 3.94s ease-in-out infinite; }
+#private-offer-banner-count.private-offer-pulse { animation:privateOfferPulse 2.35s ease-in-out infinite; }
 @media(prefers-reduced-motion:reduce) {
   #private-offer-nav-count.private-offer-pulse,
   #private-offer-banner-count.private-offer-pulse { animation:none; }
@@ -664,10 +663,11 @@ select:not([multiple]):not([size]) {
 }
 .share-instructions .sharer-responsibility {
   box-sizing: border-box;
-  width: min(100%, 35rem);
+  width: min(100%, 31rem);
   justify-self: center;
   margin: 0;
-  padding: .7rem 1rem;
+  padding: .8rem 1rem;
+  text-align: center;
   background: #f4eee4;
   border: 1px solid #b58a54;
   border-radius: .7rem;
@@ -682,13 +682,24 @@ select:not([multiple]):not([size]) {
 }
 .share-instructions .sharer-responsibility > ol {
   margin: 0;
-  padding-inline-start: 1.5rem;
+  padding: 0;
+  list-style-position: inside;
 }
 .share-instructions .sharer-responsibility > ol > li + li {
   margin-top: .1rem;
 }
 .share-instructions .sharer-responsibility > details {
   margin: .05rem 0 0;
+}
+.share-instructions .sharer-responsibility > details > summary {
+  margin-inline: auto;
+}
+.share-instructions .sharer-responsibility .share-help-content {
+  text-align: center;
+}
+.share-instructions .sharer-responsibility .share-help-content > ol {
+  padding: 0;
+  list-style-position: inside;
 }
 .share-instructions {
   display: grid;
