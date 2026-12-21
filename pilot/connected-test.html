@@ -1552,8 +1552,12 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 }
 #trade-review {
   display: block;
-  margin: 0 0 .75rem auto;
+  margin: 0 auto .75rem;
 }
+#trade-review[hidden] { display:none !important; }
+.trade-card-control { text-align:start; min-width:0; max-width:100%; }
+.trade-card-control[hidden] { display:none !important; }
+.trade-card-control :is(input,select) { width:100%; max-width:100%; }
 .trade-management-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -1836,10 +1840,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   <p>Need someone of the opposite gender to perform a Temple ordinance?<br><span class="trade-page-invitation">Exchange family name cards with another member.</span></p>
   <details class="trade-instructions share-help"><summary>How a Trade Works</summary>
 <ol class="trade-steps">
-  <li><strong>Offer a Card</strong> — Upload a PDF name card you wish to trade.</li>
-  <li><strong>Request a Trade</strong> — Find an available card and offer one of your own in exchange.</li>
-  <li><strong>Accept the Trade</strong> — The member who posted the offer accepts. Both members receive access to each other’s cards.</li>
-  <li><strong>Download and Serve</strong> — Open <strong>Requests &amp; Trades</strong> to download your card or privately message the other member.</li>
+  <li>Offer a PDF card or request an available trade.</li>
+  <li>When the other member accepts, both of you receive the other’s card.</li>
+  <li>Open <strong>Requests &amp; Trades</strong> to access your card or chat privately.</li>
 </ol>
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
 <p class="hint">During pilot testing, use fictional names and test PDFs only.</p></details>
@@ -1856,8 +1859,8 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 
 <label>PDF name card<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention"></label>
 <label>Relationship (optional)<input id="trade-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather"></label>
-<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><p class="hint" id="trade-pdf-printing">FamilySearch can print up to three cards on one 8½ × 11-inch sheet. For each Temple Name Share entry, select just the card you plan to share when saving the PDF.</p>
-<p class="hint" id="trade-pdf-retention">Temple Name Share keeps PDFs for three days after reported completion or withdrawal, then deletes the hosted files.</p>
+<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><p class="hint" id="trade-pdf-printing">Save one name card per PDF.</p>
+<p class="hint" id="trade-pdf-retention">PDFs are deleted three days after reported completion or withdrawal.</p>
 <button id="trade-post" disabled>Post trade offers</button>
 </form></details>
 <p id="trade-status" role="status"></p>
@@ -1870,16 +1873,14 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 </section>
 <section class="trade-management" aria-labelledby="trade-manage-title">
   <h3 id="trade-manage-title" class="trade-section-title">My Trade Activity</h3>
-  <button type="button" id="trade-review" class="secondary" hidden>Review incoming requests</button>
+  <button type="button" id="trade-review" hidden>Review Trade Requests</button>
   <div class="trade-management-grid">
     <div class="trade-management-card">
       <span class="trade-management-title">My Offered Cards</span>
-      <span class="trade-management-description">Manage cards you've offered for trade.</span>
-      <button type="button" class="secondary" id="trade-mine-section-toggle" data-section-label="Offered Cards" disabled aria-expanded="false" aria-controls="trade-mine-section">View Offered Cards</button>
+        <button type="button" class="secondary" id="trade-mine-section-toggle" data-section-label="Offered Cards" disabled aria-expanded="false" aria-controls="trade-mine-section">View Offered Cards</button>
     </div>
     <div class="trade-management-card">
       <span class="trade-management-title">Requests &amp; Trades</span>
-      <span class="trade-management-description">Manage requests and accepted trades.</span>
       <button type="button" class="secondary" id="trade-exchange-section-toggle" data-section-label="Requests &amp; Trades" disabled aria-expanded="false" aria-controls="trade-exchange-section">View Requests &amp; Trades</button>
     </div>
   </div>
@@ -3164,10 +3165,10 @@ function simplifyOrdinanceCard(box, invitationAction = false) {
   let disclosure = null;
   for (const el of content) {
     if (visible.includes(el)) continue;
-    if (el.matches('.claim-chat,.card-link-action')) secondary.append(el);
+    if (el.matches('.claim-chat,.card-link-action,.trade-card-secondary')) secondary.append(el);
     else if (invitationAction && el.matches('.card-invitation-instructions,.card-text-action,.recipient-email-output,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-text-action,.recipient-email-output')) secondary.append(el);
-    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step')) primary.push(el);
+    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control')) primary.push(el);
     else other.push(el);
   }
   if (invitationAction && invitation.length) {
@@ -3458,7 +3459,7 @@ function addClaimChat(box, ordinance, uid) {
   details.append(title, gratitude, gratitudeHelp, thanks.form, history, chat.form, controls, status);
   box.append(details);
 }
-const confirmCardReturn = 'Confirm the ordinance has not been performed and you will no longer use this card. Return it to the sharer now?';
+const confirmCardReturn = 'Return this card? Confirm the ordinance is incomplete and you will no longer use the card.';
 
 function addRevokedPdfReturns(root, cards) {
   for (const card of cards) {
@@ -3879,7 +3880,11 @@ if (assigned && r.sharing_method === 'familysearch' && ['awaiting_invitation', '
   const returnButton = a('Request Return', 'request_ordinance_return');
   returnButton.classList.add('secondary', 'request-return', 'card-link-action');
 }
-if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold return','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false});a('Approve return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
+if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
+  const note=document.createElement('p');note.className='hint';note.textContent='This card stays unavailable until you safely approve its return.';box.append(note);
+  a('Approve Return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');
+  if(!r.return_held_at)a('Keep on Hold','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false}).classList.add('card-link-action');
+}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
     ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
   const button = document.createElement('button');
   button.textContent = 'Prepare PDF Name Card';
@@ -4751,6 +4756,7 @@ function showTradeRequestCount(count) {
   badge.hidden = count === 0;
   badge.textContent = count ? String(count) : '';
   $('trade-review').hidden = count === 0;
+  $('trade-review').textContent = count ? 'Review '+count+(count===1?' Trade Request':' Trade Requests') : 'Review Trade Requests';
   const announcement = $('trade-request-announcement');
   const summary = count ? count + (count === 1 ? ' incoming trade request' : ' incoming trade requests') : '';
   if (announcement.textContent !== summary) announcement.textContent = summary;
@@ -4808,7 +4814,7 @@ function tradeCard(title, description, ordinance, offeredAt, statusLabel, status
   heading.textContent = title;
   const text = document.createElement('p');
   text.textContent = description;
-  text.className = ordinance ? 'card-context' : 'card-detail';
+  text.className = 'card-context';
   box.append(heading);
   if (ordinance) box.append(ordinanceLabel(ordinance));
   if (statusLabel) {
@@ -4818,22 +4824,26 @@ function tradeCard(title, description, ordinance, offeredAt, statusLabel, status
     status.style.color = statusColor;
     box.append(status);
   }
-  box.append(text);
-  appendCardDate(box, 'Offered', offeredAt);
+  if (description) box.append(text);
   return box;
 }
 
 function tradeAction(box, label, rpc, args, question) {
-  action(box, label, rpc, args, () => loadFamilyTrades(), question);
+  const button=action(box, label, rpc, args, () => loadFamilyTrades(), question);
+  button.classList.add('name-card-action');
+  if (['Decline Request','Cancel Request'].includes(label)) button.classList.add('card-link-action');
+  if (rpc==='withdraw_ordinance') button.classList.add('secondary');
+  return button;
 }
 
 function addTradeDraftActions(box, offer) {
   if (offer.has_pdf) {
-    tradeAction(box, 'Post saved offer', 'open_family_trade_offer',
+    tradeAction(box, 'Post Saved Offer', 'open_family_trade_offer',
       {p_card_id: offer.id}, 'Post this offer for eligible members to browse?');
     return;
   }
   const form = document.createElement('form');
+  form.className='trade-card-control';
   const label = document.createElement('label');
   const file = document.createElement('input');
   file.type = 'file';
@@ -5018,7 +5028,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     const box = tradeCard(offer.name, (offer.gender === 'male' ? 'Male' : 'Female') + ' card', offer.ordinance, offer.offered_at, label, color);
     showCardRelationship(box, relationships.get(offer.id));
     if (offer.status === 'draft') addTradeDraftActions(box, offer);
-    tradeAction(box, 'Withdraw offer', 'withdraw_ordinance', {p_ordinance_id: offer.id},
+    tradeAction(box, 'Withdraw Offer', 'withdraw_ordinance', {p_ordinance_id: offer.id},
       'Withdraw this offer and cancel any pending exchange for it?');
     return box;
   }));
@@ -5034,8 +5044,10 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance,offer.offered_at,'Available for Trade','#216b39');
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
-    addNew.type='button';addNew.textContent=matches.length?'Add a new name card':'Offer a Card in Exchange';
-    const form=document.createElement('form');form.hidden=true;
+    addNew.type='button';addNew.textContent=matches.length?'Offer a different card':'Offer a Card in Exchange';
+    addNew.classList.add('name-card-action');if(matches.length)addNew.classList.add('card-link-action');
+    addNew.setAttribute('aria-expanded','false');
+    const form=document.createElement('form');form.className='trade-card-control';if(matches.length)form.classList.add('trade-card-secondary');form.hidden=true;
     const info=document.createElement('p');info.textContent='Add a '+(offer.gender==='male'?'female':'male')+' name card to offer in exchange.';
     const name=document.createElement('input');name.required=true;name.maxLength=200;
     const ordinance=$('trade-ordinance').cloneNode(true);ordinance.removeAttribute('id');ordinance.value=offer.ordinance;colorOrdinance(ordinance,ordinance.value);ordinance.onchange=()=>colorOrdinance(ordinance,ordinance.value);
@@ -5045,7 +5057,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     const submit=document.createElement('button');submit.textContent='Submit Trade Request';
     const feedback=document.createElement('p');feedback.setAttribute('role','status');
     form.append(info,field('Ward',ward),field('Family name',name),field('Ordinance',ordinance),field('PDF name card',pdf),submit,feedback);
-    addNew.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden)name.focus();};
+    addNew.onclick=()=>{form.hidden=!form.hidden;addNew.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)name.focus();};
     const account=accountVersion;let draftId=null,key=crypto.randomUUID(),signature='';
     form.onsubmit=async event=>{
       event.preventDefault();if(tradeBusy||account!==accountVersion||!form.isConnected)return;
@@ -5065,9 +5077,9 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       }catch(error){if(account===accountVersion)TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Offered Cards.':''), 'error');}
       finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
     };
-    box.append(addNew,form);
-    if (!matches.length) return box;
+    if (!matches.length) {box.append(addNew,form);return box;}
     const label = document.createElement('label');
+    label.className='trade-card-control';
     const select = document.createElement('select');
     label.append('Your card for this trade', select);
     for (const id of matches) {
@@ -5075,7 +5087,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       select.add(new Option(mine.name + ' · ' + mine.ordinance, id));
     }
     const request = document.createElement('button');
-    request.textContent = 'Request trade';
+    request.textContent = 'Request Trade';request.classList.add('name-card-action');
     const version = accountVersion;
     const isReady = () => version === accountVersion && request.isConnected && !request.disabled;
     request.onclick = () => run(async () => {
@@ -5095,7 +5107,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         request.disabled = false;
       }
     });
-    box.append(label, request);
+    box.append(label, request, addNew, form);
     return box;
   }));
 
@@ -5107,22 +5119,21 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       : exchange.both_complete ? 'Both Ordinances Reported Complete' : 'Trade Accepted';
     const color = exchange.status === 'pending' ? '#875500' : exchange.status === 'closed' ? '#555' : '#216b39';
     const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance, null, null, description, color);
-    if (exchange.status === 'pending' && !exchange.sent_by_me) box.dataset.cardActionTitle = 'Respond to Trade Request';
     const respond = (label, decision, question) => tradeAction(box, label, 'respond_family_trade',
       {p_exchange_id: exchange.id, p_decision: decision}, question);
     if (exchange.status === 'pending') {
-      if (exchange.sent_by_me) respond('Cancel request', 'cancel', 'Cancel this trade request?');
+      if (exchange.sent_by_me) respond('Cancel Request', 'cancel', 'Cancel this trade request?');
       else {
-        if (exchange.can_accept) respond('Accept trade', 'accept',
+        if (exchange.can_accept) respond('Accept Trade', 'accept',
           'Accept this exchange? Each of you will receive access to the other member’s card.');
-        respond('Decline request', 'decline', 'Decline this trade request?');
+        respond('Decline Request', 'decline', 'Decline this trade request?');
       }
     }
     if (exchange.status === 'accepted') {
       if (exchange.assigned_card_id) {
         const openCard = document.createElement('button');
         openCard.type = 'button';
-        openCard.textContent = 'Open assigned PDF card';
+        openCard.textContent = 'Open Assigned Card';
         openCard.classList.add('name-card-action');
         openCard.onclick = () => go('service', exchange.assigned_card_id);
         box.append(openCard);
@@ -5133,7 +5144,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
   }));
 
   for (const list of [owned, browse, requests]) {
-    for (const box of list.children) standardizeNameCard(box, box.dataset.cardActionTitle || 'Card Details');
+    for (const box of list.children) simplifyOrdinanceCard(box);
   }
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
   updateTradeManagementAvailability(true);
