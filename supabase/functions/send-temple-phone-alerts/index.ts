@@ -41,7 +41,18 @@ Deno.serve(async (request) => {
         });
         sent++;
       } catch (cause) {
-        const status = (cause as { statusCode?: number }).statusCode;
+        const failure = cause as { statusCode?: number; body?: string; code?: string };
+        const status = failure.statusCode;
+        // Only log whitelisted provider identifiers and error categories. Never log subscriptions,
+        // endpoints, credentials, response bodies, entity IDs, or personal information.
+        const allowedReasons = new Set(["BadWebPushTopic","BadTopic","BadVapidToken","BadJWT","InvalidProviderToken","ExpiredProviderToken","BadDeviceToken","Unregistered","TooManyRequests","BadMessage","BadExpirationDate","InvalidToken","PayloadTooLarge","Forbidden","Unauthorized","BadRequest","ServiceUnavailable","InternalServerError","BadWebPushRequest"]);
+        let reason = "unknown";
+        try {
+          const candidate = JSON.parse(failure.body || "{}").reason;
+          if (allowedReasons.has(candidate)) reason = candidate;
+        } catch { /* Other provider response formats are deliberately not logged. */ }
+        const transport = ["ETIMEDOUT","ECONNRESET","ENOTFOUND","EAI_AGAIN","ECONNREFUSED"].includes(failure.code || "") ? failure.code : "unknown";
+        console.warn(JSON.stringify({ event: "phone_push_failed", provider: endpoint.hostname, kind, attempt: attempts, status: Number.isInteger(status) ? status : null, reason, transport }));
         if (status === 404 || status === 410) outcome = "expired";
         else {
           retry++;
