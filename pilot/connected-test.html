@@ -818,13 +818,18 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   min-height: 2.75rem;
   margin: 0 auto;
   padding: .35rem .9rem;
-  border: 1px solid #78939f;
+  border: 2px solid transparent;
   border-radius: .45rem;
-  background: var(--paper, #fff);
+  background: linear-gradient(100deg, #203e51, #416b83) padding-box, var(--gold-frame) border-box;
+  color: #fff;
   text-decoration: none;
 }
 .simplified-ordinance-card .card-secondary-actions > .claim-chat > summary:is(:hover, :focus-visible) {
-  background: #e5edf0;
+  background: linear-gradient(100deg, #193342, #34566c) padding-box, var(--gold-frame) border-box;
+  color: #fff;
+}
+@media (forced-colors: active) {
+  .simplified-ordinance-card .card-secondary-actions > .claim-chat > summary { border-color: ButtonText; color: ButtonText; }
 }
 .simplified-ordinance-card .card-secondary-actions > .claim-chat[open] { text-align:start; border:1px solid var(--line); padding:.35rem; background:#fff; border-radius:.45rem; }
 .simplified-ordinance-card .card-secondary-actions > .claim-chat[open] > summary { margin-bottom: .3rem; }
@@ -853,16 +858,17 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   min-height: 2.75rem;
   margin: 0 !important;
   padding: .35rem .3rem;
-  border: 1px solid #78939f;
-  background: var(--paper, #fff);
-  color: var(--blue-deep);
+  border: 2px solid transparent;
+  background: linear-gradient(100deg, #203e51, #416b83) padding-box, var(--gold-frame) border-box;
+  color: #fff;
   border-radius: .45rem;
   box-shadow: none;
   font: 500 .88rem/1.3 var(--sans);
   white-space: normal;
 }
-.volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action:is(:hover,:focus-visible) {
-  background: #e5edf0;
+.volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action:is(:hover,:focus-visible):not(:disabled) {
+  background: linear-gradient(100deg, #193342, #34566c) padding-box, var(--gold-frame) border-box;
+  color: #fff;
 }
 .volunteer-ready-pdf-card .card-secondary-actions > :not(.pdf-completion-action,.claim-chat),
 .volunteer-ready-pdf-card .card-secondary-actions > .claim-chat[open],
@@ -3771,7 +3777,7 @@ function addRevokedPdfReturns(root, cards) {
     status.className = 'card-status';
     box.append(status);
     action(box, 'Return PDF card', 'request_ordinance_return',
-      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn).classList.add('name-card-action');
+      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn).classList.add('name-card-action','secondary');
     simplifyOrdinanceCard(box);
     root.append(box);
   }
@@ -4182,7 +4188,7 @@ if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_hel
   addClaimChat(box, r, uid);
 } if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
-  if (compactReadyPdf) completion.classList.add('secondary','pdf-completion-action');
+  if (compactReadyPdf) completion.classList.add('pdf-completion-action');
 }if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
   a(compactReadyPdf ? 'Return Card' : 'Return PDF Card', 'request_ordinance_return', {}, confirmCardReturn).classList.add('card-link-action');
 }
@@ -4238,7 +4244,6 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
       button.disabled = false;
     }
   });
-  if (assigned && !compactReadyPdf) button.classList.add('secondary');
   box.append(button);
   if (own && r.status === 'draft') {
     const note = document.createElement('p');
