@@ -3852,9 +3852,8 @@ async function loadCardRelationships(ids) {
 function showCardRelationship(box, relationship) {
   if (!relationship) return;
   const note = document.createElement('p');
-  const label = document.createElement('strong');
-  label.textContent = 'Relationship to Sharer';
-  note.append(label, ' · ' + relationship);
+  note.className = 'card-context';
+  note.textContent = 'Relationship to sharer: ' + relationship;
   box.append(note);
 }
 
@@ -3958,7 +3957,8 @@ if (own && r.status === 'awaiting_invitation' && r.volunteer_id) {
   statusCopy.textContent = statusText;
   statusLabel.replaceChildren(checkmark, statusCopy);
 }
-box.append(statusLabel);
+// Serve results contain only available cards; the Accept Card action already conveys availability.
+if (page !== 'serve') box.append(statusLabel);
 if (r.sharing_method === 'familysearch' && assigned && r.status === 'invitation_sent') {
   const pilotStep = document.createElement('p');
   pilotStep.className = 'hint';
