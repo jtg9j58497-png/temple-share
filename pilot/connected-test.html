@@ -478,6 +478,44 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   background: linear-gradient(105deg, var(--heading-tint, #d3e0ee), var(--heading-tint-end, #eaf1f8)) padding-box, var(--gold-frame) border-box;
   box-shadow: 3px 4px 9px rgb(23 46 62 / 10%);
 }
+/* Main title plaques: shallow concave corners and a continuous gold frame.
+   Retain the rounded title fallback in older browsers and forced-color mode. */
+@supports (mask-image: radial-gradient(circle, #000, transparent)) and (mask-composite: intersect) {
+  @media (forced-colors: none) {
+    #workflow-list-header:is(.shared-list-header, .serve-list-header),
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
+      --plaque-edge: 4px;
+      --plaque-scallop: clamp(12px, 1.4vw, 18px);
+      --plaque-inner-scallop: calc(var(--plaque-scallop) + var(--plaque-edge));
+      position: relative;
+      isolation: isolate;
+      border-radius: 0;
+      background: var(--gold-frame) border-box;
+      box-shadow: none;
+      mask-image:
+        radial-gradient(circle at 0 0, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px)),
+        radial-gradient(circle at 100% 0, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px)),
+        radial-gradient(circle at 0 100%, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px)),
+        radial-gradient(circle at 100% 100%, transparent calc(var(--plaque-scallop) - .5px), #000 calc(var(--plaque-scallop) + .5px));
+      mask-composite: intersect;
+    }
+    #workflow-list-header:is(.shared-list-header, .serve-list-header)::before,
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(105deg, var(--heading-tint, #d3e0ee), var(--heading-tint-end, #eaf1f8));
+      mask-image:
+        radial-gradient(circle at calc(0px - var(--plaque-edge)) calc(0px - var(--plaque-edge)), transparent calc(var(--plaque-inner-scallop) - .5px), #000 calc(var(--plaque-inner-scallop) + .5px)),
+        radial-gradient(circle at calc(100% + var(--plaque-edge)) calc(0px - var(--plaque-edge)), transparent calc(var(--plaque-inner-scallop) - .5px), #000 calc(var(--plaque-inner-scallop) + .5px)),
+        radial-gradient(circle at calc(0px - var(--plaque-edge)) calc(100% + var(--plaque-edge)), transparent calc(var(--plaque-inner-scallop) - .5px), #000 calc(var(--plaque-inner-scallop) + .5px)),
+        radial-gradient(circle at calc(100% + var(--plaque-edge)) calc(100% + var(--plaque-edge)), transparent calc(var(--plaque-inner-scallop) - .5px), #000 calc(var(--plaque-inner-scallop) + .5px));
+      mask-composite: intersect;
+    }
+  }
+}
 #workflow-list-header.serve-list-header { margin-bottom: var(--serve-section-gap); }
 #workflow-list-header:is(.shared-list-header, .serve-list-header) h2,
 :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
