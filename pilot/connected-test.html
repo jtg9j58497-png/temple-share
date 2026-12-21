@@ -749,15 +749,19 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 .card-disclosure > summary::after { font-size: .95rem; }
 .card-disclosure-primary > summary {
-  background: linear-gradient(100deg, #203e51, #416b83);
+  background: linear-gradient(100deg, #203e51, #416b83) padding-box, var(--gold-frame) border-box;
   color: #fff;
   text-decoration: none;
-  border: 2px solid #b58a54;
+  border: 2px solid transparent;
   min-height: 2.65rem;
   font-size: .92rem;
 }
 .card-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
-.card-disclosure-primary[open] > summary { border-bottom: 2px solid #b58a54; }
+.card-disclosure-primary[open] > summary { border-bottom: 2px solid transparent; }
+@media (forced-colors: active) {
+  .card-disclosure-primary > summary,
+  .card-disclosure-primary[open] > summary { border-color: ButtonText; }
+}
 .card-disclosure > .card-disclosure-body {
   text-align: start;
   max-width: 100%;
@@ -3086,27 +3090,23 @@ function enableAcceptedCardGlow(box, disclosure, uid, cardId) {
   });
 }
 
-function standardizeNameCard(box, actionTitle = 'Card Actions') {
+function standardizeNameCard(box, actionTitle = 'Card Details') {
   box.classList.add('compact-name-card');
   const content = [...box.children];
+  // A direct Accept Card button is the essential action in Serve results.
   const primary = content.find(el => el.classList.contains('card-main-action'));
-  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context'));
+  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context') && !el.classList.contains('card-scope'));
+  // Keep scope and all secondary actions in the details, without recreating
+  // controls or losing their original event listeners and confirmations.
   const metadata = content.filter(el => !visible.includes(el) && el !== primary);
-  const hasActions = metadata.some(el => ['BUTTON','FORM','LABEL','DETAILS'].includes(el.tagName));
-  const scope = primary && metadata.length && !hasActions ? visible.find(el => el.classList.contains('card-scope')) : null;
   const footer = document.createElement('div');
   footer.className = 'card-footer';
   let disclosure = null;
   if (metadata.length) {
     disclosure = document.createElement('details');
-    disclosure.className = 'card-disclosure' + (!primary && hasActions ? ' card-disclosure-primary' : '');
+    disclosure.className = 'card-disclosure card-disclosure-primary';
     const summary = document.createElement('summary');
-    summary.textContent = scope ? scope.textContent : primary ? (hasActions ? 'Details & More Actions' : 'Card Details')
-      : hasActions ? actionTitle : 'Card Details';
-    if (scope) {
-      summary.setAttribute('aria-label', scope.textContent + ' — card details');
-      scope.remove();
-    }
+    summary.textContent = actionTitle;
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...metadata);
@@ -3121,18 +3121,17 @@ function standardizeNameCard(box, actionTitle = 'Card Actions') {
   }
   if (primary) footer.append(primary);
   if (footer.childElementCount) box.append(footer);
-  // Keep the uniform header order even if the original renderer appended status late.
   const heading = visible.find(el => el.matches('h3,h4'));
   const ordinance = visible.find(el => el.matches('.ordinance-label'));
   const status = visible.find(el => el.matches('.card-status'));
-  const context = visible.filter(el => el.matches('.card-context') && el !== scope);
+  const context = visible.filter(el => el.matches('.card-context'));
   box.prepend(...[heading, ordinance, status, ...context].filter(Boolean));
   return disclosure;
 }
 
 function addTakeBack(box,r) {
   const button = action(box,'Take Back Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'Take back this card? It will no longer be available to volunteers.');
-  button.classList.add('name-card-action', 'secondary', 'card-main-action');
+  button.classList.add('name-card-action', 'secondary');
   return button;
 }
 function action(parent, label, rpc, args, refresh, question, extraContent) {
@@ -3392,7 +3391,7 @@ function addRevokedPdfReturns(root, cards) {
     status.className = 'card-status';
     box.append(status);
     action(box, 'Return PDF card', 'request_ordinance_return',
-      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn).classList.add('card-main-action','name-card-action');
+      {p_ordinance_id: card.ordinance_id}, loadOrdinances, confirmCardReturn).classList.add('name-card-action');
     standardizeNameCard(box);
     root.append(box);
   }
@@ -3690,7 +3689,7 @@ methodLabel.textContent=r.sharing_method==='familysearch'?'Delivery: FamilySearc
 // The invitation action or waiting instructions already explain delivery at this stage.
 if (!(r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && (own || assigned))) box.append(methodLabel);
 const statusLabel=document.createElement('p');
-const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for FamilySearch Invitation','#875500'],invitation_sent:[own?'Waiting for Acceptance':'Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Withdrawn','#555']};
+const statusLabels={draft:['Draft','#555'],available:['Available to Volunteers','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for FamilySearch Invitation','#875500'],invitation_sent:[own?'Waiting for Acceptance':'Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Taken Back','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
 if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'On hold — awaiting safe resolution';statusColor='#a61919';}
@@ -3858,8 +3857,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){a('Hold 
 }
 const invitationAction = own && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && !r.return_held_at;
 const disclosure = standardizeNameCard(box, invitationAction ? 'Send FamilySearch Invitation' :
-  assigned && r.status === 'invitation_sent' ? 'Accept Invitation' :
-  assigned && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at ? 'Open PDF & Card Actions' : 'Card Actions');
+  assigned && r.status === 'invitation_sent' ? 'Accept Invitation' : 'Card Details');
 if (invitationAction && r.volunteer_id) enableAcceptedCardGlow(box, disclosure, uid, r.id + ':' + r.volunteer_id);
 if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.open = true;
 root.append(box)}addRevokedPdfReturns(root, returnableCards);
@@ -4726,16 +4724,23 @@ function clearTradeAccount() {
   clearTradeLists();
 }
 
-function tradeCard(title, description, ordinance, offeredAt) {
+function tradeCard(title, description, ordinance, offeredAt, statusLabel, statusColor = '#555') {
   const box = document.createElement('div');
   box.className = 'cardline name-card';
   const heading = document.createElement('h4');
   heading.textContent = title;
   const text = document.createElement('p');
   text.textContent = description;
-  text.className = 'card-context';
+  text.className = ordinance ? 'card-context' : 'card-detail';
   box.append(heading);
   if (ordinance) box.append(ordinanceLabel(ordinance));
+  if (statusLabel) {
+    const status = document.createElement('p');
+    status.className = 'card-status';
+    status.textContent = statusLabel;
+    status.style.color = statusColor;
+    box.append(status);
+  }
   box.append(text);
   appendCardDate(box, 'Offered', offeredAt);
   return box;
@@ -4929,10 +4934,11 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
   const owned = $('trade-mine'), browse = $('trade-available'), requests = $('trade-exchanges');
   for (const list of [owned, browse, requests]) cancelConfirmations(list);
   const offers = new Map(data.my_offers.map(offer => [offer.id, offer]));
-  const labels = {draft: 'Draft', open: 'Open for trade', pending: 'Trade request pending'};
+  const labels = {draft: ['Draft','#555'], open: ['Available for Trade','#216b39'], pending: ['Trade Request Pending','#875500']};
 
   owned.replaceChildren(...data.my_offers.map(offer => {
-    const box = tradeCard(offer.name, offer.gender + ' card · ' + labels[offer.status],offer.ordinance,offer.offered_at);
+    const [label, color] = labels[offer.status] || [offer.status, '#555'];
+    const box = tradeCard(offer.name, (offer.gender === 'male' ? 'Male' : 'Female') + ' card', offer.ordinance, offer.offered_at, label, color);
     showCardRelationship(box, relationships.get(offer.id));
     if (offer.status === 'draft') addTradeDraftActions(box, offer);
     tradeAction(box, 'Withdraw offer', 'withdraw_ordinance', {p_ordinance_id: offer.id},
@@ -4942,13 +4948,13 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
 
   browse.replaceChildren(...[...data.available,...data.my_offers.filter(offer=>offer.status==='open').map(offer=>({...offer,isOwn:true}))].sort((a,b)=>['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(a.ordinance)-['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(b.ordinance)||a.gender.localeCompare(b.gender)).map(offer => {
     if(offer.isOwn){
-      const box=tradeCard(offer.name,'Your trade offer · '+(offer.gender==='male'?'Male':'Female')+' card · Available',offer.ordinance,offer.offered_at);
+      const box=tradeCard(offer.name,'Your trade offer · '+(offer.gender==='male'?'Male':'Female')+' card',offer.ordinance,offer.offered_at,'Available for Trade','#216b39');
       showCardRelationship(box,relationships.get(offer.id));
       tradeAction(box,'Withdraw Offer','withdraw_ordinance',{p_ordinance_id:offer.id},'Withdraw this trade offer?');
       return box;
     }
     const box = tradeCard('Available trade', (offer.gender === 'male' ? 'Male' : 'Female') + ' card · ' +
-      (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance,offer.offered_at);
+      (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance,offer.offered_at,'Available for Trade','#216b39');
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
     addNew.type='button';addNew.textContent=matches.length?'Add a new name card':'Offer a Card in Exchange';
@@ -5019,10 +5025,12 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
   const exchanges = [...data.exchanges].sort((a, b) => Number(b.can_accept === true) - Number(a.can_accept === true));
   requests.replaceChildren(...exchanges.map(exchange => {
     const description = exchange.status === 'pending'
-      ? (exchange.sent_by_me ? 'Waiting for the other member to accept' : 'Trade request received')
-      : exchange.status === 'closed' ? 'Exchange closed'
-      : exchange.both_complete ? 'Both ordinances reported complete' : 'Accepted';
-    const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance + ' · ' + description);
+      ? (exchange.sent_by_me ? 'Waiting for Trade Acceptance' : 'Trade Request Received')
+      : exchange.status === 'closed' ? 'Exchange Closed'
+      : exchange.both_complete ? 'Both Ordinances Reported Complete' : 'Trade Accepted';
+    const color = exchange.status === 'pending' ? '#875500' : exchange.status === 'closed' ? '#555' : '#216b39';
+    const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance, null, null, description, color);
+    if (exchange.status === 'pending' && !exchange.sent_by_me) box.dataset.cardActionTitle = 'Respond to Trade Request';
     const respond = (label, decision, question) => tradeAction(box, label, 'respond_family_trade',
       {p_exchange_id: exchange.id, p_decision: decision}, question);
     if (exchange.status === 'pending') {
@@ -5038,7 +5046,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         const openCard = document.createElement('button');
         openCard.type = 'button';
         openCard.textContent = 'Open assigned PDF card';
-        openCard.classList.add('card-main-action','name-card-action');
+        openCard.classList.add('name-card-action');
         openCard.onclick = () => go('service', exchange.assigned_card_id);
         box.append(openCard);
       }
@@ -5048,11 +5056,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
   }));
 
   for (const list of [owned, browse, requests]) {
-    for (const box of list.children) {
-      const controls = [...box.children].filter(el => ['BUTTON', 'FORM', 'LABEL', 'DETAILS'].includes(el.tagName));
-      if (controls.length === 1 && controls[0].tagName === 'BUTTON') controls[0].classList.add('card-main-action','name-card-action');
-      standardizeNameCard(box, list === browse ? 'Trade Options' : 'Trade Actions');
-    }
+    for (const box of list.children) standardizeNameCard(box, box.dataset.cardActionTitle || 'Card Details');
   }
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
   updateTradeManagementAvailability(true);
