@@ -747,8 +747,21 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 }
 .card-footer { margin-top: auto; display: grid; gap: .25rem; }
 .card-footer > button.name-card-action { margin: 0 !important; min-height: 2.65rem; }
-.cardline.name-card.simplified-ordinance-card { min-height: 10rem; }
+.cardline.name-card.simplified-ordinance-card {
+  --rounded-card-shadow: 1px 2px 3px rgb(27 27 27 / 16%), 3px 5px 9px rgb(40 40 40 / 8%);
+  min-height: 10rem;
+  padding: .7rem .8rem;
+  gap: .3rem;
+}
+.simplified-ordinance-card > .ordinance-label {
+  min-height: 1.8rem;
+  padding: .2rem .5rem;
+}
 .simplified-ordinance-card .card-footer { gap: .3rem; }
+.simplified-ordinance-card .card-footer > button.name-card-action,
+.simplified-ordinance-card .card-disclosure-primary > summary {
+  box-shadow: 0 1px 3px rgb(27 27 27 / 15%);
+}
 .card-footer > .card-accept-consent { display:flex; align-items:flex-start; gap:.6rem; text-align:start; padding:.55rem .15rem; margin:0; font-size:.9rem; line-height:1.4; font-weight:500; cursor:pointer; }
 .card-footer > .card-accept-consent > input[type="checkbox"] { flex:0 0 1.25rem; width:1.25rem; height:1.25rem; min-height:0; margin:.12rem 0 0; accent-color:#34586a; }
 .card-footer > .card-accept-consent > span { min-width:0; overflow-wrap:anywhere; }
@@ -756,8 +769,22 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .simplified-ordinance-card .card-secondary-actions > :is(.claim-chat, .card-disclosure, .card-link-action) { margin: 0 !important; border: 0; background: transparent; }
 .simplified-ordinance-card .card-secondary-actions > .claim-chat > summary,
 .simplified-ordinance-card .card-secondary-actions > button:is(.card-link-action,.card-text-action) { display:flex; align-items:center; justify-content:center; gap:.35rem; width:100%; min-height:2rem; border:0; border-radius:.25rem; padding:.25rem; background:transparent; box-shadow:none; color:var(--blue-deep); font:500 .9rem/1.3 var(--sans); text-decoration:underline; text-underline-offset:.15em; white-space:normal; }
+.simplified-ordinance-card .card-secondary-actions > .claim-chat > summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: 0 auto;
+  padding: .35rem .9rem;
+  border: 1px solid #78939f;
+  border-radius: .45rem;
+  background: var(--paper, #fff);
+  text-decoration: none;
+}
+.simplified-ordinance-card .card-secondary-actions > .claim-chat > summary:is(:hover, :focus-visible) {
+  background: #e5edf0;
+}
 .simplified-ordinance-card .card-secondary-actions > .claim-chat[open] { text-align:start; border:1px solid var(--line); padding:.35rem; background:#fff; border-radius:.45rem; }
-.simplified-ordinance-card .card-secondary-actions > .claim-chat[open] > summary { border-bottom:1px solid var(--line); }
+.simplified-ordinance-card .card-secondary-actions > .claim-chat[open] > summary { margin-bottom: .3rem; }
 .simplified-ordinance-card .card-footer > .hint { margin:.1rem 0; font-size:.85rem; }
 .simplified-ordinance-card .card-footer .recipient-email-output { overflow-wrap:anywhere; }
 .simplified-ordinance-card .card-footer .recipient-email-output:empty { display:none; }
@@ -3347,7 +3374,7 @@ function simplifyOrdinanceCard(box, invitationAction = false) {
     disclosure = document.createElement('details');
     disclosure.className = 'card-disclosure card-disclosure-primary';
     const summary = document.createElement('summary');
-    summary.textContent = 'Send FamilySearch Invitation';
+    summary.textContent = 'Send Invitation';
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...invitation);
@@ -3385,7 +3412,7 @@ function simplifyOrdinanceCard(box, invitationAction = false) {
   return disclosure;
 }
 function addTakeBack(box,r) {
-  const button = action(box,'Take Back Card','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'Take back this card? It will no longer be available to volunteers.');
+  const button = action(box,'Take Back','withdraw_ordinance',{p_ordinance_id:r.id},loadOrdinances,'Take back this card? It will no longer be available to volunteers.');
   button.classList.add('name-card-action', 'secondary');
   return button;
 }
@@ -3407,7 +3434,7 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
       check(result);
       await refresh();
       if (version === accountVersion) {
-        if (rpc === 'withdraw_ordinance' && label === 'Take Back Card') {
+        if (rpc === 'withdraw_ordinance' && label === 'Take Back') {
           const status = $('takeback-status');
           TempleFeedback.show(status, 'Your name card has been successfully taken back and is no longer available to other members.', 'success');
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && status.animate) status.animate([{opacity:0.35,transform:'translateY(5px)',backgroundColor:'#c8ebd4'},{opacity:1,transform:'translateY(0)',backgroundColor:'#c8ebd4',offset:0.22},{opacity:1,transform:'translateY(0)',backgroundColor:'transparent'}],{duration:1800,easing:'ease-out'});
@@ -3942,7 +3969,7 @@ showCardRelationship(box, relationships.get(r.id));
 if (r.id === focusCardId && assigned && r.status === 'ready_to_perform' && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
 const statusLabel=document.createElement('p');
-const statusLabels={draft:['Draft','#555'],available:['Available','#216b39'],awaiting_invitation:own?['Accepted by a Volunteer','#216b39']:['Waiting for Invitation','#875500'],invitation_sent:['Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Taken Back','#555']};
+const statusLabels={draft:['Draft','#555'],available:own?['Awaiting Volunteer','#34586a']:['Available','#216b39'],awaiting_invitation:own?['Volunteer Accepted','#216b39']:['Waiting for Invitation','#875500'],invitation_sent:['Invitation Sent','#245d91'],ready_to_perform:['Ready to Perform','#216b39'],reported_complete:['Reported Complete','#216b39'],return_pending:['Return Requested','#a61919'],withdrawn:['Taken Back','#555']};
 let [statusText,statusColor]=statusLabels[r.status]||[r.status.replaceAll('_',' '),'#555'];
 if(r.contributor_suspended&&r.status==='available'){statusText='Sharing suspended';statusColor='#a61919';}
 if(r.status==='return_pending'&&r.return_held_at){statusText=r.sharing_method==='card'?'On hold — awaiting administrator review':'Return on Hold';statusColor='#a61919';}
@@ -4405,9 +4432,11 @@ function colorOrdinance(element, type) {
     const tint = dropdownColor.slice(1).match(/.{2}/g).map(channel => Math.round(255 * .92 + parseInt(channel, 16) * .08));
     element.style.backgroundColor = 'rgb(' + tint.join(', ') + ')';
   }
-  element.style.border = element.tagName === 'SELECT' || element.classList.contains('ordinance-label')
+  element.style.border = element.tagName === 'SELECT'
     ? '3px solid ' + dropdownColor
-    : '1px solid ' + border;
+    : element.classList.contains('ordinance-label')
+      ? '2px solid ' + dropdownColor
+      : '1px solid ' + border;
 }
 function syncNumberedNames(requestedCount, retainedTypes) {
   const root = $('numbered-names');
@@ -4655,7 +4684,7 @@ function ask(button, question, extraContent) {
     const prompt = document.createElement('p');
     prompt.textContent = question;
     const confirm = document.createElement('button');
-    confirm.textContent = button.textContent === 'Take Back Card' ? 'Yes, Take It Back' :
+    confirm.textContent = button.textContent === 'Take Back' ? 'Yes, Take It Back' :
       button.textContent === 'Accept Card' ? 'Accept Card' :
       button.textContent === 'Report Completion' ? 'Report Complete' : 'Confirm';
     const cancel = document.createElement('button');
