@@ -1473,16 +1473,16 @@ body{font-family:var(--sans)}
 .ts-home :is(.ts-why, .ts-guide)[open] > summary::after { content: ""; transform: translateY(.15rem) rotate(225deg); }
 
 .ts-home .ts-why-content { margin: .55rem auto 0; padding: clamp(1.1rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; text-align: left; line-height: 1.6; }
-/* Expanded home information panels: match gold-framed cards. */
+/* Expanded home information panels: clean surfaces with depth. */
 .ts-home .ts-why-content, .ts-home #quick-help > .ts-guide-sections {
-  border: 3px solid transparent;
+  border: 0;
   border-radius: .75rem;
-  background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--gold-frame) border-box;
+  background: var(--paper);
   box-shadow: var(--rounded-card-shadow);
 }
 .ts-home #quick-help > .ts-guide-sections { padding: clamp(.55rem, 2vw, 1rem); }
 @media (forced-colors: active) {
-  .ts-home .ts-why-content, .ts-home #quick-help > .ts-guide-sections { border-color: CanvasText; }
+  .ts-home .ts-why-content, .ts-home #quick-help > .ts-guide-sections { border: 1px solid CanvasText; }
 }
 
 .ts-home .ts-why-content p { margin: 0 0 1rem; }
