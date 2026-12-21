@@ -652,15 +652,21 @@ select:not([multiple]):not([size]) {
 .share-instructions p {
   margin: 0;
 }
+.share-instructions > p {
+  text-align: center;
+}
 .share-instructions .sharer-responsibility {
+  box-sizing: border-box;
+  width: min(100%, 35rem);
+  justify-self: center;
   margin: 0;
-  padding: clamp(.9rem, 2vw, 1.25rem);
+  padding: .7rem 1rem;
   background: #f4eee4;
   border: 1px solid #b58a54;
   border-radius: .7rem;
   display: grid;
-  gap: .65rem;
-  line-height: 1.5;
+  gap: .35rem;
+  line-height: 1.35;
 }
 .share-instructions .sharer-responsibility > h4 {
   margin: 0;
@@ -672,14 +678,14 @@ select:not([multiple]):not([size]) {
   padding-inline-start: 1.5rem;
 }
 .share-instructions .sharer-responsibility > ol > li + li {
-  margin-top: .25rem;
+  margin-top: .1rem;
 }
 .share-instructions .sharer-responsibility > details {
-  margin: .15rem 0 0;
+  margin: .05rem 0 0;
 }
 .share-instructions {
   display: grid;
-  gap: .75rem;
+  gap: .6rem;
   margin-bottom: 1.25rem;
   font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
 }
