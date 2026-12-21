@@ -729,6 +729,59 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .card-disclosure-body > form { min-width: 0; }
 .card-disclosure-body > label { margin: .25rem 0; }
 .card-invitation-instructions { overflow-wrap: anywhere; }
+/* Secondary invitation actions look like compact links while retaining native controls. */
+.cardline.name-card .card-disclosure-body > :is(.card-invitation-instructions, .claim-chat) {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.cardline.name-card .card-disclosure-body > :is(.card-invitation-instructions, .claim-chat) > summary,
+.cardline.name-card .card-disclosure-body > button.card-text-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .4rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2rem;
+  margin: 0 !important;
+  padding: .2rem .1rem;
+  border: 0;
+  border-radius: .2rem;
+  background: transparent;
+  box-shadow: none;
+  color: var(--blue-deep);
+  font: 500 .95rem/1.35 var(--sans);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  white-space: normal;
+}
+.cardline.name-card .card-disclosure-body > button.card-text-action:is(:hover,:focus-visible):not(:disabled) {
+  background: transparent;
+  color: var(--blue-deep);
+}
+.card-disclosure-body > :is(.card-invitation-instructions, .claim-chat) > summary::after {
+  font-size: .85rem;
+  text-decoration: none;
+}
+.card-disclosure-body > .card-invitation-instructions > .invitation-instruction-copy {
+  margin: .25rem 0 .4rem;
+  padding: .4rem .5rem;
+  max-width: 100%;
+  border-inline-start: 2px solid #b58a54;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+.invitation-instruction-copy > p { margin: .2rem 0; }
+.card-disclosure-body > .recipient-email-output { overflow-wrap: anywhere; margin: .1rem 0 .35rem; }
+.card-disclosure-body > .recipient-email-output:empty { display: none; }
+.cardline.name-card .card-disclosure-body > .claim-chat[open] {
+  border: 1px solid var(--line);
+  padding: .35rem;
+}
+.cardline.name-card .card-disclosure-body > .claim-chat[open] > summary { padding-inline: .25rem; }
 .name-card-grid > #ordinance-load-status {
   grid-column: 1 / -1;
 }
@@ -3629,28 +3682,38 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
 if (page === 'activity' && own && r.volunteer_id && !r.return_held_at &&
     r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
-  const nextStep = document.createElement('div');
+  const nextStep = document.createElement('details');
   nextStep.className = 'card-invitation-instructions';
+  const summary = document.createElement('summary');
+  summary.textContent = 'How to Send an Invitation';
+  const copy = document.createElement('div');
+  copy.className = 'invitation-instruction-copy';
   const instruction = document.createElement('p');
   const method = document.createElement('strong');
   method.textContent = 'Share with Individual';
-  instruction.append('Send the invitation through FamilySearch using ', method, '.');
+  instruction.append('In FamilySearch, choose ', method, '.');
   const pilot = document.createElement('p');
   pilot.className = 'hint';
-  pilot.textContent = 'Simulate this step during pilot testing.';
+  pilot.textContent = 'Pilot testing: simulate this step. Do not send a real invitation.';
   const guide = document.createElement('a');
   guide.href = 'https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email';
   guide.target = '_blank';
   guide.rel = 'noopener noreferrer';
-  guide.textContent = 'FamilySearch Invitation Instructions';
-  nextStep.append(instruction, guide, pilot);
+  guide.textContent = 'FamilySearch instructions';
+  copy.append(instruction, guide, pilot);
+  nextStep.append(summary, copy);
   box.append(nextStep);
 }
 if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent'].includes(r.status)) {
   const button = document.createElement('button');
-  button.textContent = "Show Recipient's Email";
+  button.type = 'button';
+  button.className = 'card-text-action';
+  button.textContent = "View Recipient's Email";
   const output = document.createElement('p');
+  output.className = 'recipient-email-output';
+  output.id = 'recipient-email-' + r.id;
   output.setAttribute('role', 'status');
+  button.setAttribute('aria-controls', output.id);
   button.onclick = () => run(async () => {
     if (!isCurrentCard() || button.disabled) return;
     output.textContent = '';
