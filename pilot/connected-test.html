@@ -1818,16 +1818,17 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 @media(max-width:560px){#trade-rows .trade-entry{display:flex;flex-direction:column;position:relative}#trade-rows .trade-entry>label,#trade-rows .trade-number{width:100%;box-sizing:border-box}#trade-rows .trade-entry>.trade-remove{position:absolute;right:14px;top:14px}}
 </style><style>#trade-rows .trade-entry>.trade-number:empty{min-height:24px;border-bottom:0;padding:0}</style><style>.trade-choices>.ts-card{min-width:0}.trade-choices>.ts-card:first-child{--card-wash:#f4ebe0;--icon-ink:#795529}.trade-choices>.ts-card:nth-child(2){--card-wash:#e5eef1;--icon-ink:#34586a}.trade-choices>.ts-card>button{margin-top:auto;width:100%}</style><style>#trade-ward,#publishward{background-color:var(--field-tint,#edf3fa);color:#183340;border-color:var(--field-border,#b2becb)}</style><style>#trade-create-section>summary{display:none}#trade-panel #trade-create-section{border:0;padding:0;margin:16px 0}#trade-create-section:not([open])>form{display:none}</style><style>.trade-steps{padding-left:1.5rem;margin:14px 0;line-height:1.5}.trade-steps li{margin:.65rem 0;padding-inline-start:.15rem}.trade-before-sharing{background:#e5edf0}.trade-before-sharing p{margin:5px 0 0}</style><style>#trade-panel.trade-browse-only>*:not(#trade-find-section):not(#trade-status){display:none!important}#trade-panel.trade-browse-only>#trade-find-section{border:0;padding:0;margin:0}#trade-results-heading{margin-bottom:18px}</style>
 <style>
-:is(#scope,#method).share-scope-options{border:0;padding:0;margin:var(--form-group-gap) 0 .65rem;min-width:0}
+:is(#scope,#method,#trade-scope).share-scope-options{border:0;padding:0;margin:var(--form-group-gap) 0 .65rem;min-width:0}
 #shareform #name-line-help{margin:.35rem 0 var(--form-group-gap);line-height:1.45}
-:is(#scope,#method) legend{font:500 var(--form-heading-size)/1.3 var(--sans);text-align:left;padding:0;margin-bottom:var(--form-heading-gap)}
-:is(#scope,#method) .share-scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
-:is(#scope,#method) .share-scope-option{display:flex;align-items:center;gap:.65rem;margin:0;padding:.65rem .8rem;min-height:48px;border:1px solid #aebbc5;border-radius:.55rem;background:#fff;color:var(--ink,#172e3e);cursor:pointer;font-weight:500;line-height:1.3}
-:is(#scope,#method) .share-scope-option:has(input:checked){background:#e8eff5;border-color:#34586a;box-shadow:inset 0 0 0 1px #34586a}
-:is(#scope,#method) .share-scope-option:focus-within{outline:2px solid #34586a;outline-offset:2px}
-:is(#scope,#method) input[type="radio"]{flex:0 0 1.2rem;width:1.2rem;height:1.2rem;padding:0;margin:0;accent-color:#34586a}
-:is(#scope,#method):disabled .share-scope-option{opacity:.65;cursor:default}
-@media(max-width:38rem){:is(#scope,#method) .share-scope-grid{grid-template-columns:1fr;gap:.45rem}}
+:is(#scope,#method,#trade-scope) legend{font:500 var(--form-heading-size)/1.3 var(--sans);text-align:left;padding:0;margin-bottom:var(--form-heading-gap)}
+:is(#scope,#method,#trade-scope) .share-scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+:is(#scope,#method,#trade-scope) .share-scope-option{display:flex;align-items:center;gap:.65rem;margin:0;padding:.65rem .8rem;min-height:48px;border:1px solid #aebbc5;border-radius:.55rem;background:#fff;color:var(--ink,#172e3e);cursor:pointer;font-weight:500;line-height:1.3}
+:is(#scope,#method,#trade-scope) .share-scope-option:has(input:checked){background:#e8eff5;border-color:#34586a;box-shadow:inset 0 0 0 1px #34586a}
+:is(#scope,#method,#trade-scope) .share-scope-option:focus-within{outline:2px solid #34586a;outline-offset:2px}
+:is(#scope,#method,#trade-scope) input[type="radio"]{flex:0 0 1.2rem;width:1.2rem;height:1.2rem;padding:0;margin:0;accent-color:#34586a}
+:is(#scope,#method,#trade-scope):disabled .share-scope-option{opacity:.65;cursor:default}
+#trade-scope .share-scope-option:has(input:disabled){opacity:.65;cursor:default}
+@media(max-width:38rem){:is(#scope,#method,#trade-scope) .share-scope-grid{grid-template-columns:1fr;gap:.45rem}}
 </style>
 <style>
 /* One simple settings stack with expandable, responsive categories. */
@@ -2083,7 +2084,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 
 <label>PDF name card<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention"></label>
 <label>Relationship (optional)<input id="trade-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather"></label>
-<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><label>Share with<select id="trade-scope"><option value="ward">Ward</option><option value="stake">Stake</option></select></label><p class="hint" id="trade-pdf-printing">Save one name card per PDF.</p>
+<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><fieldset id="trade-scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" id="trade-scope-ward" name="trade-scope" value="ward" checked required><span>Ward</span></label><label class="share-scope-option"><input type="radio" id="trade-scope-stake" name="trade-scope" value="stake" required><span>Stake</span></label></div></fieldset><p class="hint" id="trade-pdf-printing">Save one name card per PDF.</p>
 <p class="hint" id="trade-pdf-retention">PDFs are deleted three days after reported completion or withdrawal.</p>
 <button id="trade-post" disabled>Post trade offers</button>
 </form></details>
@@ -5347,7 +5348,7 @@ $('trade-form').onsubmit=event=>{
        p_ward_id: $('trade-ward').value,
        p_deceased_name: familyName,
        p_ordinance_type: ordinance.value,
-       p_sharing_scope: $('trade-scope').value,
+       p_sharing_scope: $('trade-scope-stake').checked ? 'stake' : 'ward',
        p_card_gender: gender.value,
        ...(relationship ? {p_relationship: relationship} : {}),
      },
