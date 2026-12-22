@@ -1735,6 +1735,27 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   text-underline-offset:.15em; box-shadow:none; min-height:2.5rem;
 }
 #trade-available .trade-preview [hidden] { display:none !important; }
+#trade-available .trade-picker {
+  display:block; position:relative; min-width:0; margin-top:.35rem;
+  padding:.55rem 2rem .55rem .7rem; background:var(--field-tint,#edf3fa);
+  border:1px solid var(--field-border,#aebbc5); border-radius:.5rem;
+  color:var(--ink,#172e3e); text-align:start; font-size:1rem; line-height:1.35;
+}
+#trade-available .trade-picker > span {
+  display:block; white-space:normal; overflow-wrap:anywhere; font-weight:500;
+}
+#trade-available .trade-picker > .trade-picker-ordinance {
+  margin-top:.15rem; font-size:.9rem; color:var(--blue-deep); font-weight:400;
+}
+#trade-available .trade-picker::after {
+  content:''; position:absolute; right:.8rem; top:50%; transform:translateY(-50%);
+  border:.33rem solid transparent; border-top:.38rem solid currentColor; border-bottom:0; pointer-events:none;
+}
+#trade-available .trade-picker > select {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
+  font-size: max(16px,1rem);
+}
+#trade-available .trade-picker:focus-within { outline:3px solid #1b606c; outline-offset:2px; }
 #trade-available .trade-preview form button { width:100%; margin:0; }
 #trade-panel details.trade-instructions {
   max-width: 48rem;
@@ -5481,11 +5502,28 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     const label = document.createElement('label');
     label.className='trade-card-control';
     const select = document.createElement('select');
-    label.append('Choose a card to exchange', select);
+    const picker = document.createElement('span');
+    picker.className = 'trade-picker';
+    const selectedName = document.createElement('span');
+    const selectedOrdinance = document.createElement('span');
+    selectedName.className = 'trade-picker-name';
+    selectedOrdinance.className = 'trade-picker-ordinance';
+    selectedName.setAttribute('aria-hidden','true');
+    selectedOrdinance.setAttribute('aria-hidden','true');
+    picker.append(selectedName,selectedOrdinance,select);
+    label.append('Choose a card to exchange', picker);
     for (const id of matches) {
       const mine = offers.get(id);
       select.add(new Option(mine.name + ' · ' + mine.ordinance, id));
     }
+    // Keep the native picker and let the visible selection wrap to fit the card.
+    const showSelection = () => {
+      const mine = offers.get(select.value);
+      selectedName.textContent = mine.name;
+      selectedOrdinance.textContent = mine.ordinance;
+    };
+    select.onchange = () => { cancelConfirmations(body); showSelection(); };
+    showSelection();
     const request = document.createElement('button');
     request.type = 'button';request.textContent = 'Submit Trade Request';request.classList.add('name-card-action');
     const version = accountVersion;
@@ -5494,7 +5532,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       if (!isReady()) return;
       const myCard = select.value;
       if (!await ask(request, 'Request this exchange? Both cards stay private until the other member accepts.')) return;
-      if (!isReady()) return;
+      if (!isReady() || select.value !== myCard) return;
       request.disabled = true;
       try {
         const result = await db.rpc('propose_family_trade', {p_my_card_id: myCard, p_other_card_id: offer.id});
