@@ -1726,6 +1726,16 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .trade-choices section button{margin-top:auto}
 #trade-panel details{padding:12px 16px;border:1px solid var(--gold);border-radius:9px}
 #trade-panel summary{cursor:pointer;font-weight:500}
+#trade-available .trade-preview { min-height:0; gap:.55rem; }
+#trade-available .trade-preview > details { margin-top:auto; padding:0; border:0; }
+#trade-available .trade-preview .card-disclosure-body { grid-template-columns:minmax(0,1fr); }
+#trade-available .trade-preview .trade-card-control { margin:0; }
+#trade-available .trade-preview .card-link-action {
+  background:transparent; border:0; color:var(--blue-deep); text-decoration:underline;
+  text-underline-offset:.15em; box-shadow:none; min-height:2.5rem;
+}
+#trade-available .trade-preview [hidden] { display:none !important; }
+#trade-available .trade-preview form button { width:100%; margin:0; }
 #trade-panel details.trade-instructions {
   max-width: 48rem;
   margin: .55rem auto 0;
@@ -5411,15 +5421,28 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     return box;
   }));
 
-  browse.replaceChildren(...[...data.available,...data.my_offers.filter(offer=>offer.status==='open').map(offer=>({...offer,isOwn:true}))].sort((a,b)=>['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(a.ordinance)-['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(b.ordinance)||a.gender.localeCompare(b.gender)).map(offer => {
-    if(offer.isOwn){
-      const box=tradeCard(offer.name,'Your trade offer · '+(offer.gender==='male'?'Male':'Female')+' card',offer.ordinance,offer.offered_at,'Available for Trade','#216b39');
-      showCardRelationship(box,relationships.get(offer.id));
-      tradeAction(box,'Withdraw Offer','withdraw_ordinance',{p_ordinance_id:offer.id},'Withdraw this trade offer?');
-      return box;
-    }
-    const box = tradeCard('Available trade', (offer.gender === 'male' ? 'Male' : 'Female') + ' card · ' +
-      (offer.scope === 'stake' ? 'Stake' : 'Ward'),offer.ordinance,offer.offered_at,'Available for Trade','#216b39');
+  browse.replaceChildren(...data.available.filter(offer => !offers.has(offer.id)).sort((a,b)=>['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(a.ordinance)-['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'].indexOf(b.ordinance)||a.gender.localeCompare(b.gender)).map(offer => {
+    const box = document.createElement('div');
+    box.className = 'cardline name-card compact-name-card simplified-ordinance-card trade-preview';
+    const heading = ordinanceLabel(offer.ordinance);
+    heading.setAttribute('role','heading');
+    heading.setAttribute('aria-level','4');
+    const context = document.createElement('p');
+    context.className = 'card-context';
+    context.textContent = (offer.gender === 'male' ? 'Male' : 'Female') + ' · ' +
+      (offer.scope === 'stake' ? 'Stake' : 'Ward');
+    const details = document.createElement('details');
+    details.className = 'card-disclosure card-disclosure-primary';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Request Trade';
+    summary.setAttribute('aria-label','Request Trade — ' + offer.ordinance + ', ' + context.textContent);
+    const body = document.createElement('div');
+    body.className = 'card-disclosure-body';
+    details.append(summary,body);
+    details.addEventListener('toggle', () => {
+      if (!details.open) cancelConfirmations(body);
+    });
+    box.append(heading,context,details);
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
     addNew.type='button';addNew.textContent=matches.length?'Offer a different card':'Offer a Card in Exchange';
@@ -5435,7 +5458,6 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     const submit=document.createElement('button');submit.textContent='Submit Trade Request';
     const feedback=document.createElement('p');feedback.setAttribute('role','status');
     form.append(info,field('Ward',ward),field('Family name',name),field('Ordinance',ordinance),field('PDF name card',pdf),submit,feedback);
-    addNew.onclick=()=>{form.hidden=!form.hidden;addNew.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)name.focus();};
     const account=accountVersion;let draftId=null,key=crypto.randomUUID(),signature='';
     form.onsubmit=async event=>{
       event.preventDefault();if(tradeBusy||account!==accountVersion||!form.isConnected)return;
@@ -5455,17 +5477,17 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
       }catch(error){if(account===accountVersion)TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Offered Cards.':''), 'error');}
       finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
     };
-    if (!matches.length) {box.append(addNew,form);return box;}
+    if (!matches.length) {form.hidden=false;body.append(form);return box;}
     const label = document.createElement('label');
     label.className='trade-card-control';
     const select = document.createElement('select');
-    label.append('Your card for this trade', select);
+    label.append('Choose a card to exchange', select);
     for (const id of matches) {
       const mine = offers.get(id);
       select.add(new Option(mine.name + ' · ' + mine.ordinance, id));
     }
     const request = document.createElement('button');
-    request.textContent = 'Request Trade';request.classList.add('name-card-action');
+    request.type = 'button';request.textContent = 'Submit Trade Request';request.classList.add('name-card-action');
     const version = accountVersion;
     const isReady = () => version === accountVersion && request.isConnected && !request.disabled;
     request.onclick = () => run(async () => {
@@ -5485,7 +5507,15 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
         request.disabled = false;
       }
     });
-    box.append(label, request, addNew, form);
+    addNew.onclick = () => {
+      cancelConfirmations(body);
+      form.hidden = !form.hidden;
+      label.hidden = request.hidden = !form.hidden;
+      addNew.textContent = form.hidden ? 'Offer a different card' : 'Use an existing card';
+      addNew.setAttribute('aria-expanded',String(!form.hidden));
+      (form.hidden ? select : name).focus();
+    };
+    body.append(label, request, addNew, form);
     return box;
   }));
 
@@ -5521,7 +5551,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
     return box;
   }));
 
-  for (const list of [owned, browse, requests]) {
+  for (const list of [owned, requests]) {
     for (const box of list.children) simplifyOrdinanceCard(box);
   }
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
