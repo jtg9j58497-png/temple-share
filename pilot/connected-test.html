@@ -6935,6 +6935,11 @@ applyPage();
     lastFit = key;
     home.removeAttribute('data-fit');
     if (!matchMedia('(min-width:48rem)').matches) return;
+    // Keep the established short desktop banner even with the compact quote.
+    if (matchMedia('(min-width:56rem) and (max-height:60rem)').matches) {
+      home.dataset.fit = 'wide';
+      return;
+    }
     for (const mode of ['tight', 'row', 'wide']) {
       if (why.getBoundingClientRect().bottom + window.scrollY + 8 <= innerHeight) break;
       if (mode === 'wide' && !matchMedia('(min-width:56rem)').matches) break;
