@@ -4317,6 +4317,15 @@ function addClaimChat(box, ordinance, uid) {
     if (!thanks.form.hidden) thanks.input.focus();
   };
 
+  function showChatRecipient(name) {
+    const recipient = typeof name === 'string' ? name.trim() : '';
+    partner.textContent = recipient ? "You're chatting with " + recipient : 'Conversation';
+    chat.input.placeholder = recipient ? 'Type a message to ' + recipient + '…' : 'Type a message…';
+    chat.input.setAttribute('aria-label', recipient ? 'Message to ' + recipient : 'Message');
+    thanks.input.placeholder = recipient ? 'Write a thank-you to ' + recipient + '…' : 'Write a thank-you…';
+    thanks.input.setAttribute('aria-label', recipient ? 'Thank-you message to ' + recipient : 'Thank-you message');
+  }
+
   async function reportReadMessages() {
     if (!active() || document.hidden || reportingReads ||
         history.scrollHeight - history.scrollTop - history.clientHeight > 24) return;
@@ -4341,7 +4350,7 @@ function addClaimChat(box, ordinance, uid) {
   function render(result) {
     if (!result || (claimId && claimId !== result.claim_id)) {
       chatAvailable = false;
-      partner.textContent = 'Conversation';
+      showChatRecipient(null);
       ownHeadings.clear();
       gratitude.hidden = gratitudeHelp.hidden = chat.form.hidden = chat.send.hidden = thanks.form.hidden = true;
       gratitude.setAttribute('aria-expanded', 'false');
@@ -4355,7 +4364,7 @@ function addClaimChat(box, ordinance, uid) {
     claimId = result.claim_id;
     unreadCandidates = result.messages.filter(message => !message.mine).map(message => message.id);
     chatAvailable = result.can_write;
-    partner.textContent = result.partner_name || 'Conversation';
+    showChatRecipient(result.partner_name);
     chat.form.hidden = chat.send.hidden = !result.can_write;
     gratitude.hidden = gratitudeHelp.hidden = !result.can_thank;
     if (!result.can_thank) {
