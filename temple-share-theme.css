@@ -500,3 +500,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 h1, h2, h3, h4, h5, h6, th, summary, strong, b, legend {
   font-weight: var(--tns-emphasis);
 }
+
+/* The two 768 x 304 logos have a transparent gutter at x=300.
+   Keep the lettering at its original scale. Give the symbol 240 x 243.2
+   units and center the shorter lockup by moving each half inward 30 units. */
+@media (min-width:48rem) {
+  .ts-logo {
+    display:inline-block; position:relative; vertical-align:middle;
+    width:clamp(9rem,16vw,12rem); overflow:hidden;
+  }
+  .ts-masthead .ts-logo {width:clamp(12.5rem,25vw,18.5rem)}
+  .ts-logo::before {content:""; display:block; padding-top:31.666667%}
+  .ts-logo picture {display:block}
+  .ts-logo img, .ts-masthead .ts-logo img {
+    position:absolute; width:100%; height:auto; left:-3.90625%; top:-24.835526%;
+    -webkit-clip-path:inset(0 0 0 39.0625%); clip-path:inset(0 0 0 39.0625%);
+  }
+  .ts-logo::after {
+    content:""; position:absolute; left:3.90625%; top:0; width:31.25%; height:100%;
+    background:url("./temple-name-share-logo-horizontal.webp") left center / 256% 100% no-repeat;
+  }
+  .ts-masthead .ts-logo::after {background-image:url("./temple-logo.png")}
+  .ts-masthead .ts-masthead-inner {padding-top:.15rem; padding-bottom:.15rem}
+}
