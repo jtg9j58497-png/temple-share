@@ -229,6 +229,8 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 @media (max-width: 55.99rem) {
   header.ts-navigation { position: static; }
   .ts-navigation nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ts-navigation nav button.navbtn { font-size:.832rem; }
+  .ts-navigation .ts-nav-label { padding-block:.4rem .36rem; }
 }
 /* Compact phone menu: keep every destination visible in two rows.
    User-requested second compact trial; retain all labels and desktop layout. */
@@ -236,15 +238,15 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   header.ts-navigation { padding: .075rem var(--page-inline-gutter); }
   .ts-navigation nav { width: 100%; gap: .25rem; --nav-icon-band: .68rem; }
   .ts-navigation nav button.navbtn {
-    font-size: .8rem; min-height: 36px; grid-template-rows: var(--nav-icon-band) 1fr;
-    padding: 0 .1rem; line-height: 1.02; border-radius: .3rem;
+    font-size: .71rem; min-height: 40px; grid-template-rows: var(--nav-icon-band) 1fr;
+    padding: 0 .1rem; line-height: 1.06; border-radius: .3rem;
   }
   .ts-navigation nav button.navbtn[aria-current="page"] {
     border-width: 2px; padding-inline: 0;
     grid-template-rows: calc(var(--nav-icon-band) - 1px) 1fr;
     background-size: 100% calc(var(--nav-icon-band) - 1px), 100% 100%, 100% 100%;
   }
-  .ts-navigation .ts-nav-label { padding-block: 0; }
+  .ts-navigation .ts-nav-label { padding-block: .14rem .12rem; }
   .ts-navigation .ts-nav-icon { transform: scale(.46); transform-origin: center; }
   .ts-navigation .trade-request-count { top: 0; right: .1rem; font-size: .65rem; padding: .04rem .18rem; }
 }
