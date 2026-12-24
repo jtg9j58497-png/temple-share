@@ -1286,7 +1286,7 @@ body{font-family:var(--sans)}
 .ts-hero .ts-hero-intro { font-size: clamp(1.2rem, 1.62vw, 1.38rem); }
 /* A distinct, compact quotation inset inside the temple banner. */
 .ts-hero .ts-hero-quote {
-  box-sizing: border-box; width: 100%; max-width: 26rem; margin-top: .9rem;
+  box-sizing: border-box; width: 100%; max-width: 26rem; margin-bottom: .9rem;
   padding: .65rem .85rem; border: 1px solid #c5a16b; border-radius: .5rem;
   background: linear-gradient(90deg, rgba(38, 69, 85, .675), rgba(38, 69, 85, .405)); color: #fff;
 }
@@ -1727,7 +1727,7 @@ button.password-visibility-toggle { box-shadow:none; }
     }
     .ts-home .ts-hero-quote {
       max-width: calc(36 * var(--ts-home-unit));
-      margin-top: clamp(.65rem, calc(1.35 * var(--ts-home-unit)), .95rem);
+      margin-bottom: clamp(.65rem, calc(1.35 * var(--ts-home-unit)), .95rem);
     }
     .ts-home .ts-hero-quote p { font-size: clamp(.875rem, calc(1.4 * var(--ts-home-unit)), 1.1rem); }
     .ts-home .ts-hero-quote a { font-size: clamp(.875rem, calc(1.25 * var(--ts-home-unit)), .95rem); }
@@ -2210,7 +2210,7 @@ details.claim-chat button.chat-close-top:focus-visible {
     max-width:clamp(20rem,41vw,24rem);
   }
   .ts-home .ts-hero .ts-hero-intro {font-size:1rem; line-height:1.45}
-  .ts-home .ts-hero-quote {padding:.48rem .65rem; margin-top:.75rem}
+  .ts-home .ts-hero-quote {padding:.48rem .65rem; margin-bottom:.75rem}
   .ts-home .ts-hero-quote p {font-size:.875rem; line-height:1.4}
   .ts-home .ts-hero-quote a {font-size:.82rem; line-height:1.35}
   .ts-home .ts-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
@@ -2281,7 +2281,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   .ts-home .ts-hero .ts-hero-intro, .ts-home .ts-hero-quote {
     max-width: min(43vw, 34rem);
   }
-  .ts-home .ts-hero-quote { margin-top: .6rem; padding-block: .4rem; }
+  .ts-home .ts-hero-quote { margin-bottom: .6rem; padding-block: .4rem; }
   .ts-home .ts-hero-quote p { max-width: none; }
   .ts-home .ts-hero-image::before { background-position: center 32%; }
 }
@@ -2297,7 +2297,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   .ts-home[data-fit] .ts-hero .ts-hero-intro,
   .ts-home[data-fit] .ts-hero-quote {max-width:min(44vw,34rem)}
   .ts-home[data-fit] .ts-hero .ts-hero-intro {line-height:1.35}
-  .ts-home[data-fit] .ts-hero-quote {margin-top:.6rem; padding-top:.4rem; padding-bottom:.4rem}
+  .ts-home[data-fit] .ts-hero-quote {margin-bottom:.6rem; padding-top:.4rem; padding-bottom:.4rem}
   .ts-home[data-fit] .ts-hero-quote p {max-width:none;line-height:1.32}
   .ts-home[data-fit] .ts-cards > .ts-card {min-height:0; gap:.6rem}
   .ts-home[data-fit] .ts-cards > .ts-card .ts-card-icon {width:1.65em;height:1.65em}
@@ -2368,11 +2368,11 @@ details.claim-chat button.chat-close-top:focus-visible {
       <h1 id="home-title" tabindex="-1">Share a Name.<span style="color: #fdf2e2">Bless a Family.</span><span>Turn Hearts.</span></h1>
       </div>
       <div class="ts-message">
-      <p class="ts-hero-intro">By sharing and accepting family names, we can help one another unite generations through sacred temple ordinances — one family at a time.</p>
       <div class="ts-hero-quote">
         <p>“We are also encouraged to help Ward and Stake members with their family names.”</p>
         <a href="https://www.churchofjesuschrist.org/study/general-conference/2018/04/family-history-and-temple-work-sealing-and-healing?lang=eng">— Elder Dale G. Renlund, April 2018</a>
       </div>
+      <p class="ts-hero-intro">By sharing and accepting family names, we can help one another unite generations through sacred temple ordinances — one family at a time.</p>
       </div>
     </div>
     <figure class="ts-hero-image" role="img" aria-label="Front entrance of the Bentonville Arkansas Temple at dusk"></figure>
