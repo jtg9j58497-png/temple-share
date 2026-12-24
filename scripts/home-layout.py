@@ -26,6 +26,7 @@ const symbol = getComputedStyle(mark, '::after');
 const action = q('.ts-cards button.action');
 return {
  markWidth:mark.getBoundingClientRect().width, markHeight:mark.getBoundingClientRect().height,
+ mastheadPadding:[parseFloat(getComputedStyle(q(".ts-masthead-inner")).paddingTop),parseFloat(getComputedStyle(q(".ts-masthead-inner")).paddingBottom)],
  lettering:logo.getBoundingClientRect().width, symbol:symbol.width, art:symbol.backgroundImage, horizon:getComputedStyle(mark).backgroundImage,
  rows:new Set(Array.from(document.querySelectorAll('nav button.navbtn'), b => b.offsetTop)).size,
  slots:Array.from(document.querySelectorAll('nav > .sr-only'), s => getComputedStyle(s).position),
@@ -68,10 +69,14 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
                     """)
-                    expected *= .85 if width >= 768 else 1
+                    expected *= .765 if width >= 768 else 1
                     assert abs(m["lettering"] - expected) < 1
                     assert abs(m["markHeight"] - expected * 278 / 840) < 1
                     assert "temple-horizon-original.png" in m["horizon"] and m["art"] == "none"
+                    assert m["horizon"].count("linear-gradient(") == 4, m
+                    assert abs(m["mastheadPadding"][0]-m["mastheadPadding"][1]) < .2, m
+                    if width >= 768:
+                        assert min(m["mastheadPadding"]) >= 5, m
                     if old:
                         why = driver.find_element("css selector", ".ts-why > summary")
                         arrow = "return getComputedStyle(arguments[0], '::after').transform"
