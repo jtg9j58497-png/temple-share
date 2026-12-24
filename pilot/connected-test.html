@@ -2002,11 +2002,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   flex-wrap:wrap; gap:.35rem; color:#234b61;
 }
 .simplified-ordinance-card .card-more[open] > summary { background:#edf4f8; }
-:is(.card-more,.accepted-name-card .claim-chat) .card-chat-badge {
+:is(.card-more,:is(.accepted-name-card,.shared-name-card) .claim-chat) .card-chat-badge {
   display:inline-block; padding:.2em .65em; border-radius:1rem;
   background:#bd4a04; color:white; font:600 .8rem/1.25 var(--sans);
 }
-:is(.card-more,.accepted-name-card .claim-chat) .card-chat-badge[hidden] { display:none; }
+:is(.card-more,:is(.accepted-name-card,.shared-name-card) .claim-chat) .card-chat-badge[hidden] { display:none; }
 .cardline.name-card .card-more .card-disclosure-body > .claim-chat > summary {
   width:100%; min-height:44px; display:flex; justify-content:center; align-items:center;
   border:2px solid transparent; border-radius:.45rem; text-decoration:none;
@@ -2068,18 +2068,18 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   #ordinances .accepted-name-card > h3 {min-height:2.4em; display:grid; place-items:center}
 }
 
-#ordinances .accepted-name-card .card-secondary-actions > details {padding:0; min-width:0}
-#ordinances .accepted-name-card .card-secondary-actions > details > summary {
+#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details {padding:0; min-width:0}
+#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details > summary {
   display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.3rem;
   width:100%; margin:0; padding:.4rem .25rem; min-height:44px;
   background:#edf4f8; color:#234b61; border:1px solid #98acb8;
   border-radius:.5rem; box-shadow:none; font:600 .94rem/1.25 var(--sans);
   text-decoration:none; cursor:pointer; overflow-wrap:anywhere;
 }
-#ordinances .accepted-name-card .card-secondary-actions > details > summary:is(:hover,:focus-visible) {background:#dcebf4}
-#ordinances .accepted-name-card .card-secondary-actions > details[open] > summary {margin-bottom:.5rem}
-#ordinances .accepted-name-card .card-secondary-actions > .claim-chat:has(.card-chat-badge:not([hidden])) {flex-basis:100%}
-#ordinances .accepted-name-card .card-more > .card-disclosure-body {border:none; background:transparent; padding:0}
+#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details > summary:is(:hover,:focus-visible) {background:#dcebf4}
+#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details[open] > summary {margin-bottom:.5rem}
+#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > .claim-chat:has(.card-chat-badge:not([hidden])) {flex-basis:100%}
+#ordinances :is(.accepted-name-card,.shared-name-card) .card-more > .card-disclosure-body {border:none; background:transparent; padding:0}
 
 /* Let the ready banner follow the inside edge of the gold frame. */
 #ordinances .name-card.compact-name-card:has(> .ready-to-perform) {
@@ -3825,7 +3825,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   let disclosure = null;
   for (const el of content) {
     if (visible.includes(el)) continue;
-    if (el.matches('.claim-chat') && box.matches('.accepted-name-card')) {
+    if (el.matches('.claim-chat') && box.matches('.accepted-name-card,.shared-name-card')) {
       addChatBadge(el.querySelector('summary'), el);
       secondary.append(el);
     } else if (el.matches('.claim-chat')) other.push(el);
@@ -3856,7 +3856,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
       el.matches('.card-link-action,.card-extra:not(.prepare-pdf-card)') ? 3 :
       el.matches('.card-context') ? 2 : 1;
     const info = cardDetails(other.sort((a,b) => order(a) - order(b)));
-    if (box.matches('.accepted-name-card')) {
+    if (box.matches('.accepted-name-card,.shared-name-card')) {
       info.querySelector('summary').textContent = 'Card Details';
       const chat = secondary.querySelector('.claim-chat');
       if (chat) {
@@ -4450,6 +4450,21 @@ function showCardRelationship(box, relationship, compact = false) {
   box.append(note);
 }
 
+function indexCardTrades(exchanges, received) {
+  const byCard = new Map();
+  for (const exchange of exchanges) {
+    if (!['accepted','pending'].includes(exchange.status)) continue;
+    const id = received ? exchange.received_card_id : exchange.my_card_id;
+    if (id && !byCard.has(id)) byCard.set(id, exchange);
+  }
+  return byCard;
+}
+
+function describeCardTrade(exchange) {
+  if (exchange.status === 'pending') return 'Trade requested · ' + exchange.my_ordinance + ' for ' + exchange.other_ordinance;
+  return 'You offered ' + exchange.my_ordinance + ' and received ' + exchange.other_ordinance + '.';
+}
+
 function syncCompletedBadge(group) {
   group.querySelector('.completed-unread').hidden = !group.querySelector('.card-chat-badge:not([hidden])');
 }
@@ -4506,7 +4521,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (visible) announcement.textContent = 'Loading ordinances…';
 
   let rows, returnableCards, relationships;
-  const assignedTrades = new Map();
+  let cardTrades = new Map(), tradeInfoUnavailable = false;
   let verifiedWards = new Set();
   try {
     const [ordinances, revokedCards] = await Promise.all([
@@ -4525,14 +4540,16 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
       .filter(row => row.sharing_method === 'card' && (row.contributor_id === uid || row.volunteer_id === uid))
       .map(row => row.id));
     if (user?.id !== uid || request !== ordinanceLoad) return;
-    if (page === 'service' && rows.some(row => row.family_trade_only && row.volunteer_id === uid && row.status === 'ready_to_perform')) {
+    if (['service','activity','share'].includes(page) && rows.some(row =>
+        row.family_trade_only && (row.contributor_id === uid || row.volunteer_id === uid))) {
       try {
         const trades = check(await db.rpc('list_family_name_trades'));
         if (user?.id !== uid || request !== ordinanceLoad) return;
-        for (const exchange of trades.exchanges) {
-          if (exchange.status === 'accepted' && exchange.assigned_card_id) assignedTrades.set(exchange.assigned_card_id, exchange);
-        }
-      } catch { /* Keep assigned cards usable if the separate trade list is unavailable. */ }
+        cardTrades = indexCardTrades(trades.exchanges, page === 'service');
+      } catch {
+        if (user?.id !== uid || request !== ordinanceLoad) return;
+        tradeInfoUnavailable = true;
+      }
     }
     if (['activity', 'share'].includes(page) && rows.some(row =>
       row.contributor_id === uid && row.contributor_suspended &&
@@ -4563,6 +4580,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
 if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended||(r.direct_recipient_id&&r.direct_recipient_id!==uid))||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box = document.createElement('div');
 box.className = 'cardline name-card';
 if (page === 'service') box.classList.add('accepted-name-card');
+else if (page === 'activity' || page === 'share') box.classList.add('shared-name-card');
 const h = document.createElement('h3');
 h.textContent = r.deceased_name;
 box.append(h);
@@ -4704,15 +4722,17 @@ if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_hel
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
 }
-if (compactReadyPdf && r.family_trade_only && assignedTrades.has(r.id)) {
-  addClaimChat(box, assignedTrades.get(r.id), uid);
+if (r.family_trade_only && (own || assigned)) {
+  const exchange = cardTrades.get(r.id);
+  if (exchange || tradeInfoUnavailable) {
+    const detail = document.createElement('p');
+    detail.className = 'card-context';
+    detail.textContent = exchange ? describeCardTrade(exchange) : 'Trade details unavailable. Refresh the card list to try again.';
+    box.append(detail);
+    if (exchange?.status === 'accepted' && !r.return_held_at) addClaimChat(box, exchange, uid);
+  }
 }
-if(r.family_trade_only){const link=document.createElement('button');link.textContent=compactReadyPdf?'View Trade':'Open Family Name Trade';
-link.classList.add('pdf-trade-action');
-link.onclick = () => {
-  if (compactReadyPdf && !busy && !tradeBusy) tradeJump = {assignedId: r.id};
-  go('trade');
-};box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
+if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
   if (compactReadyPdf) completion.classList.add('pdf-completion-action');
 }if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
@@ -6132,9 +6152,7 @@ async function loadFamilyTrades(clearList = false) {
     $('trade-post').disabled = !data.wards.length;
     const relationships = await loadCardRelationships(data.my_offers.map(offer => offer.id));
     if (!current()) return;
-    const fromCard = tradeJump?.assignedId;
-    if (fromCard) tradeJump = data.exchanges.find(item => item.assigned_card_id === fromCard)?.id || 'list';
-    renderTradeOffers(data, uid, relationships, fromCard ? 'Selected trade' : 'New update');
+    renderTradeOffers(data, uid, relationships, 'New update');
     if (countRequest === tradeRequestLoad) {
       showTradeRequestCount(data.exchanges.filter(exchange => exchange.can_accept).length);
     }
