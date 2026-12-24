@@ -25,7 +25,7 @@ class Element {
 }
 
 const message = id => ({id, mine:false, is_gratitude:false, created_at:'2026-11-30T23:00:00Z', message:'Fictional ' + id});
-const conversation = (...messages) => ({claim_id:'fictional-thread', partner_name:'Fictional member', can_write:true,
+const conversation = (...messages) => ({claim_id:'fictional-thread', partner_name:'Fictional member', partner_ward:'Fictional Ward', can_write:true,
   can_thank:false, messages:messages.map(message)});
 let result = conversation(1, 2, 3);
 let send = async () => ({});
@@ -60,7 +60,9 @@ details.open = true;
   const chatForms = details.children.filter(child=>typeof child.onsubmit==='function');
   const thankYouInput = chatForms[0].children[0].children[0];
   const messageInput = chatForms[1].children[0].children[0];
-  assert.equal(recipientHeader.children[0].textContent, "You're chatting with Fictional member");
+  assert.equal(recipientHeader.children[0].children[0].textContent, "You're chatting with Fictional member");
+  assert.equal(recipientHeader.children[0].children[1].textContent, "Fictional Ward");
+  assert.equal(recipientHeader.children[0].children[1].hidden, false);
   assert.equal(messageInput.placeholder, 'Type a message to Fictional member…');
   assert.equal(messageInput.attributes['aria-label'], 'Message to Fictional member');
   assert.equal(thankYouInput.placeholder, 'Write a thank-you to Fictional member…');
@@ -99,7 +101,9 @@ details.open = true;
   result = null;
   await refresh.onclick();
   assert.equal(history.children.length, 0, 'Unavailable chat must clear previously visible messages');
-  assert.equal(recipientHeader.children[0].textContent, 'Conversation');
+  assert.equal(recipientHeader.children[0].children[0].textContent, 'Conversation');
+  assert.equal(recipientHeader.children[0].children[1].textContent, '');
+  assert.equal(recipientHeader.children[0].children[1].hidden, true);
   assert.equal(messageInput.placeholder, 'Type a message…', 'Unavailable chat must not retain the previous recipient');
   assert.equal(messageInput.attributes['aria-label'], 'Message');
 

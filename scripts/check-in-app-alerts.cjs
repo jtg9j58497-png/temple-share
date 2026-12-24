@@ -4,7 +4,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const badges = [];
-const source = html.slice(html.indexOf('const unreadCardChats ='), html.indexOf('function cardDetails(')) + html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tradeLoad ='));
+const source = html.slice(html.indexOf('const unreadCardChats ='), html.indexOf('function cardDetails(')) + html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tradeLoad =')) + html.slice(html.indexOf('async function loadCardPartners('), html.indexOf('function addTradeReviewHint('));
 assert.match(html, /id="membership-alert-count" aria-hidden="true"/);
 assert.match(html, /id="chat-alert-count" aria-hidden="true"/);
 assert.match(html, /id="site-alert-announcement" role="status"/);
@@ -40,7 +40,11 @@ const context = vm.createContext({
   document: {querySelectorAll: s => s === ".card-chat-badge" ? badges : [], createElement: element, addEventListener() {}},
   setInterval() {},
   check: result => result,
-  db: {rpc: name => {
+  db: {rpc: (name, args) => {
+    if (name === 'list_card_partner_labels') {
+      assert.equal(args.p_card_ids[0], 'fixture-card');
+      return Promise.resolve([{card_id:'fixture-card',partner_name:'Fictional partner',partner_ward:'Fictional Ward'}]);
+    }
     assert.equal(name, 'get_temple_share_alerts');
     return new Promise(resolve => pending.push(resolve));
   }},
@@ -55,8 +59,24 @@ function checkBadges(expected) {
   assert.deepEqual(badges.map(badge => !badge.hidden), expected);
   for (const badge of badges) assert.equal(badge.textContent, 'New Message');
 }
-const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
+const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner_ward:'Fictional Ward'};
 (async () => {
+  const labels = await context.loadCardPartners(['fixture-card']);
+  assert.equal((await context.loadCardPartners([])).size, 0);
+  const fixture = element();
+  context.showCardPartner(fixture, 'Shared by', labels.get('fixture-card'));
+  assert.equal(fixture.children[0].children[0].textContent, 'Shared by Fictional partner');
+  assert.equal(fixture.children[0].children[1].textContent, 'Fictional Ward');
+  assert.equal(fixture.children[0].children[1].hidden, false);
+  const relationshipCard = element();
+  context.showCardRelationship(relationshipCard, 'Cousin', true);
+  assert.equal(relationshipCard.children[0].children[0].textContent, 'Relation to the Sharer');
+  assert.equal(relationshipCard.children[0].children[1].textContent, 'Cousin');
+  assert.equal(relationshipCard.children[0].children[1].className, 'card-relationship-value');
+  context.showCardRelationship(relationshipCard, '');
+  assert.equal(relationshipCard.children.length, 1, 'Do not render an empty relationship');
+  context.showCardPartner(fixture, 'Accepted by', null);
+  assert.equal(fixture.children[1].children[1].hidden, true);
   checkBadges([false,false,false]);
   const both = context.refreshAlerts();
   pending.shift()({membership_requests:0,unread_chats:[unread,{id:'another-thread'}]});
@@ -74,6 +94,8 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   assert.match($('site-alert-announcement').textContent, /2 pending membership requests\. 1 chat with new messages/);
   const [card] = $('chat-alert-list').children;
   assert.equal(card.children[0].textContent, 'Chat with Fictional partner');
+  assert.equal(card.children[1].textContent, 'Fictional Ward');
+  assert.equal(card.children[1].hidden, false);
   assert.deepEqual(card.thread, {id:'fictional-thread', userId:'fixture'});
   card.open = true;
 
@@ -91,6 +113,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   await polling;
   checkBadges([false,true,false]);
   assert.equal($('chat-alert-list').children.length, 2, 'A poll must add newly unread conversations');
+  assert.equal($('chat-alert-list').children[1].children[1].hidden, true);
   assert.equal($('chat-alert-list').children[0], card);
   const updated = $('refresh-chat-alerts').onclick();
   pending.shift()({membership_requests: 2, unread_chats: [another]});

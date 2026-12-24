@@ -758,6 +758,11 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   margin: .15rem 0 0;
   line-height: 1.25;
 }
+.card-partner {display:block; text-align:center; overflow-wrap:anywhere}
+.card-partner strong, .chat-recipient strong {display:block; font-weight:500}
+.card-partner-ward, .chat-recipient-ward {display:block; color:var(--muted,#526775); font-size:.85rem; line-height:1.3}
+.card-partner-ward[hidden], .chat-recipient-ward[hidden] {display:none}
+.chat-recipient {min-width:0; overflow-wrap:anywhere}
 .compact-name-card > .card-context {
   font-size: .94rem;
   font-weight: 400;
@@ -867,6 +872,12 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .simplified-ordinance-card .card-footer .recipient-email-output { overflow-wrap:anywhere; }
 .simplified-ordinance-card .card-footer .recipient-email-output:empty { display:none; }
 .simplified-ordinance-card .card-footer > .prepare-pdf-card { width:100%; margin:0 !important; min-height:2.65rem; }
+.card-relationship {display:flex; flex-direction:column; align-items:center; gap:.25rem; text-align:center; overflow-wrap:anywhere}
+.card-relationship-label {font-size:.85rem; color:var(--muted,#526775)}
+.card-relationship-value {display:block; width:fit-content; max-width:100%; padding:.22rem .7rem; border:1px solid #a6bac7; border-radius:.4rem; background:#eaf1f6; color:#254b60; font-size:.95rem; line-height:1.35; cursor:default}
+@media (forced-colors: active) {
+  .card-relationship-value {border-color:CanvasText}
+}
 .volunteer-ready-pdf-card > .pdf-relationship {
   font-size: .84rem;
   color: var(--muted);
@@ -4086,7 +4097,7 @@ function cardDate(label, value) {
 function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = false, browse = false) {
   box.classList.add('compact-name-card','simplified-ordinance-card');
   const content = [...box.children];
-  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.exchange-ordinances') ||
+  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.exchange-ordinances,.card-partner') ||
     (browse && el.matches('.card-context')));
   const footer = document.createElement('div');
   footer.className = 'card-footer';
@@ -4302,6 +4313,12 @@ function addClaimChat(box, ordinance, uid) {
   header.className = 'conversation-header';
   const partner = document.createElement('strong');
   partner.textContent = 'Conversation';
+  const recipient = document.createElement('div');
+  recipient.className = 'chat-recipient';
+  const partnerWard = document.createElement('span');
+  partnerWard.className = 'chat-recipient-ward';
+  partnerWard.hidden = true;
+  recipient.append(partner, partnerWard);
   const closeTop = document.createElement('button');
   closeTop.type = 'button';
   closeTop.className = 'chat-close-top';
@@ -4317,9 +4334,11 @@ function addClaimChat(box, ordinance, uid) {
     if (!thanks.form.hidden) thanks.input.focus();
   };
 
-  function showChatRecipient(name) {
+  function showChatRecipient(name, ward) {
     const recipient = typeof name === 'string' ? name.trim() : '';
     partner.textContent = recipient ? "You're chatting with " + recipient : 'Conversation';
+    partnerWard.textContent = recipient && typeof ward === 'string' ? ward.trim() : '';
+    partnerWard.hidden = !partnerWard.textContent;
     chat.input.placeholder = recipient ? 'Type a message to ' + recipient + '…' : 'Type a message…';
     chat.input.setAttribute('aria-label', recipient ? 'Message to ' + recipient : 'Message');
     thanks.input.placeholder = recipient ? 'Write a thank-you to ' + recipient + '…' : 'Write a thank-you…';
@@ -4364,7 +4383,7 @@ function addClaimChat(box, ordinance, uid) {
     claimId = result.claim_id;
     unreadCandidates = result.messages.filter(message => !message.mine).map(message => message.id);
     chatAvailable = result.can_write;
-    showChatRecipient(result.partner_name);
+    showChatRecipient(result.partner_name, result.partner_ward);
     chat.form.hidden = chat.send.hidden = !result.can_write;
     gratitude.hidden = gratitudeHelp.hidden = !result.can_thank;
     if (!result.can_thank) {
@@ -4530,7 +4549,7 @@ function addClaimChat(box, ordinance, uid) {
       else if (!document.hidden) update();
     }, 5000);
   };
-  header.append(partner, closeTop);
+  header.append(recipient, closeTop);
   details.append(title, header, gratitude, gratitudeHelp, thanks.form, history, chat.form, controls, status);
   box.append(details);
 }
@@ -4754,12 +4773,40 @@ async function loadCardRelationships(ids) {
   }
 }
 
+async function loadCardPartners(ids) {
+  if (!ids.length) return new Map();
+  try {
+    const labels = check(await db.rpc('list_card_partner_labels', {p_card_ids: ids}));
+    return new Map(labels.map(label => [label.card_id, label]));
+  } catch {
+    return new Map();
+  }
+}
+
+function showCardPartner(box, role, label) {
+  const note = document.createElement('p');
+  note.className = 'card-context card-partner';
+  const name = document.createElement('strong');
+  name.textContent = role + ' ' + (label?.partner_name || '— member details unavailable');
+  const ward = document.createElement('span');
+  ward.className = 'card-partner-ward';
+  ward.textContent = label?.partner_ward || '';
+  ward.hidden = !ward.textContent;
+  note.append(name, ward);
+  box.append(note);
+}
+
 function showCardRelationship(box, relationship, compact = false) {
   if (!relationship) return;
   const note = document.createElement('p');
-  note.className = 'card-context';
-  note.textContent = compact ? relationship + ' of sharer' : 'Relationship to sharer: ' + relationship;
-  if (compact) note.classList.add('pdf-relationship');
+  note.className = compact ? 'card-context card-relationship pdf-relationship' : 'card-context card-relationship';
+  const label = document.createElement('span');
+  label.className = 'card-relationship-label';
+  label.textContent = 'Relation to the Sharer';
+  const value = document.createElement('span');
+  value.className = 'card-relationship-value';
+  value.textContent = relationship;
+  note.append(label, value);
   box.append(note);
 }
 
@@ -4994,7 +5041,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (loading) loading.textContent = 'Loading ordinances…';
   if (visible) announcement.textContent = 'Loading ordinances…';
 
-  let rows, returnableCards, relationships;
+  let rows, returnableCards, relationships, partners;
   let cardTrades = new Map(), tradeInfoUnavailable = false;
   let verifiedWards = new Set();
   try {
@@ -5010,9 +5057,14 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
     }
     returnableCards = check(revokedCards);
     if (user?.id !== uid || request !== ordinanceLoad) return;
-    relationships = await loadCardRelationships(rows
-      .filter(row => row.sharing_method === 'card' && (row.contributor_id === uid || row.volunteer_id === uid))
-      .map(row => row.id));
+    [relationships, partners] = await Promise.all([
+      loadCardRelationships(rows
+        .filter(row => row.sharing_method === 'card' && (row.contributor_id === uid || row.volunteer_id === uid))
+        .map(row => row.id)),
+      ['service','activity','share'].includes(page) ? loadCardPartners(rows
+        .filter(row => row.volunteer_id && (row.contributor_id === uid || row.volunteer_id === uid))
+        .map(row => row.id)) : Promise.resolve(new Map())
+    ]);
     if (user?.id !== uid || request !== ordinanceLoad) return;
     if (['service','activity','share'].includes(page) && rows.some(row =>
         row.family_trade_only && (row.contributor_id === uid || row.volunteer_id === uid))) {
@@ -5069,6 +5121,9 @@ if (page === 'serve') {
   box.append(source);
   if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.className='card-context private-card-context';box.append(privateLabel);}
   // The sharing date is not necessary when choosing an available card.
+}
+if (r.volunteer_id && (page === 'service' && assigned && !own || ['activity','share'].includes(page) && own)) {
+  showCardPartner(box, assigned && !own ? 'Shared by' : 'Accepted by', partners.get(r.id));
 }
 const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at;
 showCardRelationship(box, relationships.get(r.id), compactReadyPdf);
@@ -5893,13 +5948,23 @@ async function refreshAlerts(showList = false) {
       }
     }
     for (const entry of data.unread_chats) {
-      if (cards.has(entry.id)) continue;
+      const existing = cards.get(entry.id);
+      if (existing) {
+        existing.children[0].textContent = 'Chat with ' + entry.partner_name;
+        existing.children[1].textContent = entry.partner_ward || '';
+        existing.children[1].hidden = !existing.children[1].textContent;
+        continue;
+      }
       const card = document.createElement('div');
       card.className = 'cardline';
       card.dataset.conversationId = entry.id;
       const heading = document.createElement('h3');
       heading.textContent = 'Chat with ' + entry.partner_name;
-      card.append(heading);
+      const ward = document.createElement('p');
+      ward.className = 'chat-recipient-ward';
+      ward.textContent = entry.partner_ward || '';
+      ward.hidden = !ward.textContent;
+      card.append(heading, ward);
       addClaimChat(card, entry, user.id);
       list.append(card);
     }
