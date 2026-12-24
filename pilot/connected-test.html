@@ -1661,9 +1661,23 @@ button.password-visibility-toggle { box-shadow:none; }
   .ts-home .ts-why-content { width: 100%; max-width: none; padding: .55rem .75rem; }
   .ts-home .ts-why-quote { padding-inline: .15rem; }
 }
-.ts-home .ts-why-content .ts-why-emphasis { font: 700 clamp(1.2rem, 2.3vw, 1.6rem)/1.35 Georgia,serif; color: var(--blue-deep); text-align: center; margin: 1.2rem 0; }
-.ts-home .ts-why-quote { margin: 1.5rem auto; padding: 1.1rem .6rem; border-block: 1px solid var(--line); text-align: center; color: var(--blue-deep); }
-.ts-home .ts-why-quote blockquote { margin: 0; padding: 0; border: 0; font: italic 400 clamp(1.05rem, 2vw, 1.25rem)/1.5 Georgia,serif; }
+.ts-home .ts-why-content > p {
+  max-width:60ch; margin-inline:auto; line-height:1.55; text-wrap:pretty;
+}
+.ts-home .ts-why-content .ts-why-emphasis {
+  margin:0 auto 1rem; text-align:center; text-wrap:balance; color:var(--blue-deep);
+  font:600 clamp(1.35rem,2.3vw,1.7rem)/1.22 var(--serif);
+}
+.ts-home .ts-why-quote {
+  max-width:60ch; margin:1.25rem auto 1rem; padding:1rem clamp(.7rem,2vw,1.4rem);
+  background:linear-gradient(105deg,#e5eef8,#f4f8fc); border-block:1px solid #c5a16b;
+  color:var(--blue-deep); text-align:center;
+}
+.ts-home .ts-why-quote blockquote {
+  margin:0 auto; padding:0; border:0; text-wrap:balance;
+  font:italic 400 clamp(1.05rem,1.65vw,1.18rem)/1.45 var(--serif);
+}
+.ts-home .ts-why-content > p:last-child {text-align:center; color:var(--blue-deep); text-wrap:balance}
 .ts-home .ts-why-quote figcaption { margin-top: .5rem; font-size: .9rem; }
 .ts-home .ts-why-quote a { color: inherit; text-decoration: none; }
 .ts-home .ts-why-quote a:is(:hover,:focus-visible) { text-decoration: underline; }
@@ -2207,9 +2221,10 @@ details.claim-chat button.chat-close-top:focus-visible {
     <details class="ts-why" id="why-temple-name-share">
       <summary><span><span class="ts-info-emphasis">WHY</span> Temple Name Share?</span></summary>
       <div class="ts-why-content">
-        <p>Many of us have more family names than we can complete on our own. Others face challenges that limit temple attendance — health, disability, financial circumstances, distance, limited time, or not having someone to help with ordinances for the opposite gender.</p>
         <p class="ts-why-emphasis"><strong>We need not do this sacred work alone.</strong></p>
-        <p>By sharing and accepting family names within our Ward and Stake family, we serve one another and extend the blessings of the temple to generations of families — on both sides of the veil.</p>
+        <p>Some of us have more family names than we can take to the temple on our own. Others would be glad to take a name for someone else.</p>
+        <p>Distance, cost, health, disability, or limited time can make temple visits difficult. Sometimes we simply need a brother or sister to help with an ordinance.</p>
+        <p>When we share and accept family names within our Ward and Stake, we serve one another and bless families on both sides of the veil.</p>
         <figure class="ts-why-quote">
           <blockquote cite="https://www.churchofjesuschrist.org/study/general-conference/1980/04/eternal-links-that-bind?lang=eng">“Whoever seeks to help those on the other side receives help in return in all the affairs of life.”</blockquote>
           <figcaption><a href="https://www.churchofjesuschrist.org/study/general-conference/1980/04/eternal-links-that-bind?lang=eng">— Elder John A. Widtsoe</a></figcaption>
