@@ -33,11 +33,14 @@ return {
  photo:getComputedStyle(q('.ts-hero-image'),'::before').backgroundImage.includes('entrance.jpg'),
  fill:getComputedStyle(action).backgroundImage !== 'none',
  hero:box('.ts-hero').height, title:getComputedStyle(q('#home-title')).fontSize,
+ why:box('.ts-why > summary').bottom, mode:q('.ts-home').dataset.fit || 'normal',
+ cards:box('.ts-cards').bottom, intro:getComputedStyle(q('.ts-hero-intro')).fontSize,
  end:action.getBoundingClientRect().bottom,
  overflow:document.documentElement.scrollWidth-innerWidth,
  fits:box('.ts-hero-quote').bottom <= box('.ts-hero').bottom
 };
 """
+cutoffs = []
 with tempfile.TemporaryDirectory(dir=pilot) as tmp:
     path = Path(tmp)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
@@ -49,11 +52,12 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
             for old, page in [(False, html), (True, legacy)]:
                 # Preserve relative asset paths, with a fixed viewport independent of OS chrome.
                 (path / "home.html").write_text(page.replace("<head>", '<head><base href="../">', 1))
-                for width, height in [(1363, 1100), (1363, 936), (1280, 720), (920, 760), (390, 844)]:
+                for width, height in [(1363, 1100), (1440, 900), (1536, 864), (1366, 768), (1280, 800), (1363, 936), (1280, 720), (920, 760), (390, 844)]:
                     frame = path / f"{width}-{height}-{old}.html"
                     frame.write_text(f'<iframe width="{width}" height="{height}" src="home.html"></iframe>')
                     driver.get(f"http://127.0.0.1:{server.server_port}/{frame.relative_to(root)}")
                     driver.switch_to.frame(0)
+                    driver.execute_async_script("document.fonts.ready.then(arguments[0].bind(null, true))")
                     m = driver.execute_script(measure)
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
@@ -92,7 +96,12 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                               });
                             """)
                         assert m["png"] and m["photo"]
+                    if width >= 920:
+                        if not m["cards"] < m["why"] <= height:
+                            cutoffs.append((browser, old, width, height, m["why"]))
                     if height == 1100:
                         tall = m
                     if height == 936:
-                        assert m["title"] == tall["title"] and m["hero"] < tall["hero"]
+                        assert m["title"] == tall["title"] and m["intro"] == tall["intro"]
+
+assert not cutoffs, cutoffs
