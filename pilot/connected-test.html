@@ -852,7 +852,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   gap: .3rem;
   align-items: stretch;
 }
-.volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action,
+.volunteer-ready-pdf-card .card-secondary-actions > :is(.pdf-completion-action,.pdf-trade-action),
 .volunteer-ready-pdf-card .card-secondary-actions > .claim-chat > summary {
   width: 100%;
   min-height: 2.75rem;
@@ -866,13 +866,13 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   font: 500 .88rem/1.3 var(--sans);
   white-space: normal;
 }
-.volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action:is(:hover,:focus-visible):not(:disabled) {
+.volunteer-ready-pdf-card .card-secondary-actions > :is(.pdf-completion-action,.pdf-trade-action):is(:hover,:focus-visible):not(:disabled) {
   background: linear-gradient(100deg, #193342, #34566c) padding-box, var(--gold-frame) border-box;
   color: #fff;
 }
-.volunteer-ready-pdf-card .card-secondary-actions > :not(.pdf-completion-action,.claim-chat),
+.volunteer-ready-pdf-card .card-secondary-actions > :not(.pdf-completion-action,.pdf-trade-action,.claim-chat),
 .volunteer-ready-pdf-card .card-secondary-actions > .claim-chat[open],
-.volunteer-ready-pdf-card .card-secondary-actions:has(> .inlineconfirm, > .claim-chat[open], > [role="alert"]) > .pdf-completion-action,
+.volunteer-ready-pdf-card .card-secondary-actions:has(> .inlineconfirm, > .claim-chat[open], > [role="alert"]) > :is(.pdf-completion-action,.pdf-trade-action),
 .volunteer-ready-pdf-card .card-secondary-actions:has(> .inlineconfirm, > [role="alert"]) > .claim-chat {
   grid-column: 1 / -1;
 }
@@ -880,7 +880,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   .volunteer-ready-pdf-card .card-footer > .card-secondary-actions { grid-template-columns: minmax(0,1fr); }
 }
 @media (forced-colors: active) {
-  .volunteer-ready-pdf-card .card-secondary-actions > .pdf-completion-action,
+  .volunteer-ready-pdf-card .card-secondary-actions > :is(.pdf-completion-action,.pdf-trade-action),
   .volunteer-ready-pdf-card .card-secondary-actions > .claim-chat > summary { border-color: ButtonText; }
 }
 
@@ -1884,19 +1884,19 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 #settings-layout #ward-administration { margin-top:1rem; }
 @media(forced-colors:active) { #settings-layout > .settings-group { border-color:CanvasText; } }
 
-#trade-exchanges .trade-highlight {
+:is(#trade-exchanges,#ordinances) .trade-highlight {
   outline: 3px solid #a85a09;
   outline-offset: 2px;
   box-shadow: 0 0 0 7px #ffe5a5, 0 5px 16px #61411f30;
 }
-#trade-exchanges .trade-highlight .trade-update {
+:is(#trade-exchanges,#ordinances) .trade-highlight .trade-update {
   align-self:center; justify-self:center; width:auto; min-height:0;
   padding:.25rem .8rem; margin:0 auto .25rem; border-radius:2rem;
   font:inherit; font-size:.9rem; font-weight:600; line-height:1.4;
   background:#ffedbb; color:#673600; border:1px solid #bb7927; box-shadow:none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #trade-exchanges .trade-highlight.trade-pulse { animation:tradeNotice 1.2s ease-in-out 3; }
+  :is(#trade-exchanges,#ordinances) .trade-highlight.trade-pulse { animation:tradeNotice 1.2s ease-in-out 3; }
   @keyframes tradeNotice {
     50% { box-shadow:0 0 0 7px #ffc85b, 0 0 20px 7px #f2aa3680; }
   }
@@ -2480,21 +2480,29 @@ const alertItem = /^[a-f0-9-]{36}$/.test(alertUrl.searchParams.get('item') || ''
   ? alertUrl.searchParams.get('item') : null;
 let alertChat = null;
 let tradeJump = null;
-const tradeMarks = new Set();
-function markTradeUpdate(box, uid, id) {
-  const key = 'tns:trade-update:' + uid + ':' + id;
-  if (tradeJump === id) {
-    tradeMarks.add(key);
-    try { sessionStorage.setItem(key, '1'); } catch {}
+const tradeMarks = new Map();
+function markTradeUpdate(box, uid, id, label) {
+  markCardUpdate(box, 'tns:trade-update:' + uid + ':' + id, tradeJump === id, label);
+}
+function markCardUpdate(box, key, selected, label) {
+  if (selected) {
+    tradeMarks.set(key, label);
+    try { sessionStorage.setItem(key, label); } catch {}
     box.classList.add('trade-pulse');
-  } else if (!tradeMarks.has(key)) {
-    try { if (sessionStorage.getItem(key) !== '1') return; } catch { return; }
+  } else if (tradeMarks.has(key)) {
+    label = tradeMarks.get(key);
+  } else {
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (!saved) return;
+      if (saved === 'Selected trade') label = saved;
+    } catch { return; }
   }
   const badge = document.createElement('button');
   badge.type = 'button';
   badge.className = 'trade-update';
-  badge.textContent = 'New update';
-  badge.setAttribute('aria-label', 'New update. Dismiss trade highlight');
+  badge.textContent = label;
+  badge.setAttribute('aria-label', label + '. Dismiss highlight');
   box.prepend(badge);
   box.classList.add('trade-highlight');
   box.addEventListener('click', () => {
@@ -3542,7 +3550,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   let disclosure = null;
   for (const el of content) {
     if (visible.includes(el)) continue;
-    if (el.matches('.claim-chat,.card-link-action,.trade-card-secondary')) secondary.append(el);
+    if (el.matches('.claim-chat,.card-link-action,.trade-card-secondary,.pdf-trade-action')) secondary.append(el);
     else if (invitationAction && el.matches('.card-invitation-instructions,.card-text-action,.recipient-email-output,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-text-action,.recipient-email-output')) secondary.append(el);
     else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
@@ -4150,7 +4158,7 @@ if (page === 'serve') {
   if (r.direct_recipient_id) {const privateLabel=document.createElement('p');privateLabel.textContent='Shared privately with you';privateLabel.className='card-context private-card-context';box.append(privateLabel);}
   // The sharing date is not necessary when choosing an available card.
 }
-const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at && !r.family_trade_only;
+const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at;
 showCardRelationship(box, relationships.get(r.id), compactReadyPdf);
 if (r.id === focusCardId && assigned && (r.status === 'ready_to_perform' || (page === 'service' && r.status === 'invitation_sent')) && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
@@ -4266,7 +4274,12 @@ if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invit
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
   addClaimChat(box, r, uid);
-} if(r.family_trade_only){const link=document.createElement('button');link.textContent='Open Family Name Trade';link.classList.add('name-card-action');link.onclick=()=>go('trade');box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
+} if(r.family_trade_only){const link=document.createElement('button');link.textContent=compactReadyPdf?'View Trade':'Open Family Name Trade';
+link.classList.add(compactReadyPdf?'pdf-trade-action':'name-card-action');
+link.onclick = () => {
+  if (compactReadyPdf && !busy && !tradeBusy) tradeJump = {assignedId: r.id};
+  go('trade');
+};box.append(link);} if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I’ve Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I’ve Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
   if (compactReadyPdf) completion.classList.add('pdf-completion-action');
 }if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
@@ -4333,6 +4346,9 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
 }
 const invitationAction = own && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && !r.return_held_at;
 const disclosure = simplifyOrdinanceCard(box, invitationAction, compactReadyPdf);
+if (page === 'service' && assigned && !r.return_held_at && ['ready_to_perform','invitation_sent'].includes(r.status)) {
+  markCardUpdate(box, 'tns:assigned:' + uid + ':' + r.id, r.id === focusCardId, 'Selected card');
+}
 if (invitationAction && r.volunteer_id && disclosure) enableAcceptedCardGlow(box, disclosure, uid, r.id + ':' + r.volunteer_id);
 if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.open = true;
 root.append(box)}addRevokedPdfReturns(root, returnableCards);
@@ -4350,7 +4366,12 @@ root.append(box)}addRevokedPdfReturns(root, returnableCards);
     if (focusedCardHeading) {
       focusedCardHeading.tabIndex = -1;
       focusedCardHeading.focus({ preventScroll: true });
-      focusedCardHeading.scrollIntoView({ block: 'center' });
+      const target = focusedCardHeading.closest('.name-card') || focusedCardHeading;
+      const header = document.querySelector('header');
+      const top = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+      const rect = target.getBoundingClientRect();
+      const space = Math.max(12, (window.innerHeight - top - rect.height) / 2);
+      window.scrollTo(0, window.scrollY + rect.top - top - space);
     } else {
       const note = document.createElement('p');
       note.className = 'notice';
@@ -5476,7 +5497,7 @@ $('trade-form').onsubmit=event=>{
  });
 };
 
-function renderTradeOffers(data, uid, relationships = new Map()) {
+function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'New update') {
   const owned = $('trade-mine'), browse = $('trade-available'), requests = $('trade-exchanges');
   for (const list of [owned, browse, requests]) cancelConfirmations(list);
   const offers = new Map(data.my_offers.map(offer => [offer.id, offer]));
@@ -5643,7 +5664,7 @@ function renderTradeOffers(data, uid, relationships = new Map()) {
   for (const list of [owned, requests]) {
     for (const box of list.children) simplifyOrdinanceCard(box);
   }
-  for (const box of requests.children) markTradeUpdate(box, uid, box.dataset.exchangeId);
+  for (const box of requests.children) markTradeUpdate(box, uid, box.dataset.exchangeId, jumpLabel);
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
   updateTradeManagementAvailability(true);
 }
@@ -5669,7 +5690,9 @@ async function loadFamilyTrades(clearList = false) {
     $('trade-post').disabled = !data.wards.length;
     const relationships = await loadCardRelationships(data.my_offers.map(offer => offer.id));
     if (!current()) return;
-    renderTradeOffers(data, uid, relationships);
+    const fromCard = tradeJump?.assignedId;
+    if (fromCard) tradeJump = data.exchanges.find(item => item.assigned_card_id === fromCard)?.id || 'list';
+    renderTradeOffers(data, uid, relationships, fromCard ? 'Selected trade' : 'New update');
     if (countRequest === tradeRequestLoad) {
       showTradeRequestCount(data.exchanges.filter(exchange => exchange.can_accept).length);
     }
