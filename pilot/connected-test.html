@@ -113,7 +113,7 @@ body:has(#trade-panel:not([hidden]) .name-card-grid:not(:empty)) {
 }
 #main-content {
   max-width: var(--page-max-width);
-  padding-inline: var(--page-inline-gutter);
+  padding-left:var(--page-inline-gutter); padding-right:var(--page-inline-gutter);
   padding-block-start: clamp(1rem, 2vw, 1.75rem);
 }
 /* Give each page a consistent, compact gap beneath navigation. */
@@ -1691,7 +1691,14 @@ button.password-visibility-toggle { box-shadow:none; }
 #main-content > .ts-home { --ts-home-unit: 1vw; }
 @media (min-width: 48rem) {
   /* Desktop navigation: reserve breathing room above and below two-line labels. */
-  header.ts-navigation { padding-block: clamp(.32rem, calc(.52 * var(--ts-viewport-unit)), .384rem); }
+  /* Match the actual main content edges, including Firefox's narrower fallback. */
+  header.ts-navigation {
+    padding-block: clamp(.32rem, calc(.52 * var(--ts-viewport-unit)), .384rem);
+    padding-left:var(--page-inline-gutter); padding-right:var(--page-inline-gutter);
+  }
+  .ts-navigation nav {
+    width:100%; max-width:calc(var(--page-max-width) - 2 * var(--page-inline-gutter));
+  }
   .ts-navigation nav { --nav-icon-band: clamp(1.32rem, calc(1.944 * var(--ts-viewport-unit)), 1.44rem); }
   .ts-navigation nav button.navbtn {
     min-height: clamp(2.64rem, calc(4.32 * var(--ts-viewport-unit)), 3.2rem);

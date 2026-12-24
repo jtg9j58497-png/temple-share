@@ -33,6 +33,7 @@ return {
  photo:getComputedStyle(q('.ts-hero-image'),'::before').backgroundImage.includes('entrance.jpg'),
  fill:getComputedStyle(action).backgroundImage !== 'none',
  hero:box('.ts-hero').height, title:getComputedStyle(q('#home-title')).fontSize,
+ edges:['nav button:first-of-type','nav button:last-of-type','.ts-hero','.ts-cards > :first-child','.ts-cards > :last-child'].map((sel,i) => [box(sel).left,box(sel).right]),
  why:box('.ts-why > summary').bottom, mode:q('.ts-home').dataset.fit || 'normal',
  cards:box('.ts-cards').bottom, intro:getComputedStyle(q('.ts-hero-intro')).fontSize,
  end:action.getBoundingClientRect().bottom,
@@ -96,6 +97,10 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                               });
                             """)
                         assert m["png"] and m["photo"]
+                    if width >= 768:
+                        first, last, hero, share, trade = m["edges"]
+                        assert max(abs(first[0]-hero[0]), abs(last[1]-hero[1]),
+                                   abs(share[0]-hero[0]), abs(trade[1]-hero[1])) < 1, m
                     if width >= 920:
                         if not m["cards"] < m["why"] <= height:
                             cutoffs.append((browser, old, width, height, m["why"]))
