@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parents[1]
 pilot = root / "pilot"
 html = (pilot / "connected-test.html").read_text()
 layout = html[html.index("/* Resolve proportional desktop sizes"):html.index("/* Temporary, opt-in layout")]
+pilot_html = html
 html = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
 html = html.replace("</body>", "<script>" + layout + "</script></body>")
 # Simulate browsers that discard entire selector lists containing :has().
@@ -48,15 +49,84 @@ return {
  fits:box('.ts-hero-quote').bottom <= box('.ts-hero').bottom
 };
 """
+# Exercise the actual chat controls and badge CSS with a simulated RPC response.
+# Do not contact Supabase or sign into any account from CI.
+def chat_badge_fixture(source):
+    styles = "\n".join(re.findall(r"<style\b[^>]*>.*?</style>", source, re.S))
+    segments = [
+        ("const unreadCardChats =", "function cardDetails("),
+        ("function addClaimChat(", "const confirmCardReturn"),
+        ("let alertsLoad =", "// Count only offers addressed"),
+    ]
+    functions = "\n".join(source[source.index(a):source.index(b)] for a, b in segments)
+    return """<!doctype html><html><head><meta charset="utf-8">""" + styles + """
+      </head><body><nav class="ts-navigation"><button id="chat-alert-button">My Private Chats<span id="chat-alert-count" class="trade-request-count" hidden></span></button>
+      <button id="settings-alert-button">Settings<span id="membership-alert-count" class="trade-request-count" hidden></span></button></nav>
+      <span id="site-alert-announcement" role="status"></span>
+      <button id="refresh-chat-alerts" hidden>Retry</button><p id="chat-alert-status"></p>
+      <div id="ordinances"><div id="qa-card" class="name-card simplified-ordinance-card"></div></div>
+      <div id="chat-alert-list" class="cards"></div>
+      <script>
+      const $ = id => document.getElementById(id);
+      let page='messages', user={id:'qa-member'}, accountVersion=1, recovering=false, alertChat=null;
+      const check=x=>x;
+      const entry={id:'qa-thread',partner_name:'Fictional partner',partner_ward:'Fictional Ward'};
+      const messages=[{id:'qa-message',mine:false,message:'Fictional message',created_at:'2026-11-30T23:00:00Z',is_gratitude:false}];
+      let unread=true;
+      const db={rpc:async(name,args)=>{
+        if(name==='get_temple_share_alerts') return {membership_requests:0,unread_chats:unread?[entry]:[]};
+        if(name==='get_claim_chat') return {claim_id:'qa-claim',partner_name:entry.partner_name,partner_ward:entry.partner_ward,can_write:true,can_thank:false,messages};
+        if(name==='mark_temple_share_chat_read') {if(args.p_message_ids.includes('qa-message')) unread=false; return {};}
+        throw Error('Unexpected fixture RPC: '+name);
+      }};
+      function syncCompletedBadge(){}
+      """ + functions + """
+      </script></body></html>"""
+
+
+def check_chat_badge_fixture(driver, fixture_url):
+    driver.get(fixture_url)
+    result = driver.execute_async_script("""
+      const done=arguments[0];
+      (async()=>{
+        const verify=(condition,label)=>{if(!condition)throw Error(label)};
+        const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
+        addClaimChat($('qa-card'),entry,user.id);
+        const original=$('qa-card').querySelector('.card-chat-badge');
+        verify(original.hidden,'No badge before unread data');
+        await refreshAlerts(true);
+        const row=$('chat-alert-list').firstElementChild;
+        const badge=row.querySelector('.card-chat-badge'), main=$('chat-alert-count');
+        verify(visible(original)&&visible(badge)&&visible(main),'Both card badges and navigation count must be visible');
+        verify(badge.textContent==='New Message'&&main.textContent==='1','Unread text and count');
+        verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Private Chats list badge must be orange');
+        verify(row.querySelectorAll('.card-chat-badge').length===1,'One badge per chat');
+        await refreshAlerts(true);
+        verify(row===$('chat-alert-list').firstElementChild&&visible(badge),'Refreshing does not replace or mark unread chat as read');
+        row.querySelector('summary').click();
+        for(let n=0;n<60&&(!main.hidden||unread);n++)await new Promise(r=>setTimeout(r,50));
+        verify(main.hidden&&original.hidden&&badge.hidden&&!unread,'Reading clears each badge');
+        verify(row.isConnected,'Open chat stays visible after reading');
+        clearAlerts();
+        verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');
+        done({passed:true});
+      })().catch(error=>done({passed:false,error:String(error)}));
+    """)
+    assert result["passed"], result
+    print("PASS chat badge CSS, card/list synchronization, read clearance and account cleanup", flush=True)
+
 cutoffs = []
 with tempfile.TemporaryDirectory(dir=pilot) as tmp:
     path = Path(tmp)
+    chat_fixture = path / "chat-badge-fixture.html"
+    chat_fixture.write_text(chat_badge_fixture(pilot_html), encoding="utf-8")
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
     Thread(target=server.serve_forever, daemon=True).start()
     for browser in ("Chrome", "Firefox"):
         options = getattr(webdriver, browser + "Options")()
         options.add_argument("-headless" if browser == "Firefox" else "--headless=new")
         with getattr(webdriver, browser)(options=options) as driver:
+            check_chat_badge_fixture(driver, f"http://127.0.0.1:{server.server_port}/{chat_fixture.relative_to(root)}")
             for old, page in [(False, html), (True, legacy)]:
                 # Preserve relative asset paths, with a fixed viewport independent of OS chrome.
                 # Separate fixture URLs; caching must not reuse the modern page for legacy QA.
