@@ -16,6 +16,7 @@ html = html.replace("</body>", "<script>" + layout + "</script></body>")
 # Simulate browsers that discard entire selector lists containing :has().
 legacy = html.replace(":has(", ":unsupported-selector(").replace('type="image/webp"', 'type="image/unsupported"')
 legacy = legacy.replace("image-set(", "unsupported-image-set(").replace("not (background:color-mix", "not (background:unsupported-mix")
+legacy = legacy.replace(":is(.ts-why, .ts-guide)", ":unsupported-selector(.ts-why, .ts-guide)")
 measure = """
 const q = s => document.querySelector(s);
 const box = s => q(s).getBoundingClientRect();
@@ -55,6 +56,26 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert m["slots"] == ["absolute"] * 4 and m["logo"] and m["fits"]
                     assert m["overflow"] <= 1 and m["fill"]
                     if old:
+                        why = driver.find_element("css selector", ".ts-why > summary")
+                        arrow = "return getComputedStyle(arguments[0], '::after').transform"
+                        closed = driver.execute_script(arrow, why)
+                        assert closed != "none" and why.size["width"] <= 305
+                        driver.execute_script("arguments[0].click()", why)
+                        assert driver.execute_script(arrow, why) != closed
+                        assert driver.find_element("css selector", ".ts-why-content").is_displayed()
+                        driver.execute_script("arguments[0].click()", why)
+                        assert not driver.find_element("css selector", ".ts-why-content").is_displayed()
+                        if width >= 768:
+                            assert driver.execute_script("""
+                              return [...document.querySelectorAll('nav button.navbtn')].every(b => {
+                                const icon = b.querySelector('.ts-nav-icon').getBoundingClientRect();
+                                const btn = b.getBoundingClientRect();
+                                const label = b.querySelector('.ts-nav-label');
+                                return Math.abs(icon.left+icon.width/2-btn.left-btn.width/2)<2 &&
+                                  parseFloat(getComputedStyle(label).paddingTop)>=3 &&
+                                  label.getBoundingClientRect().top >= icon.top+icon.height/2;
+                              });
+                            """)
                         assert m["png"] and m["photo"]
                     if height == 1100:
                         tall = m
