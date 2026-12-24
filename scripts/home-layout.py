@@ -117,6 +117,32 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     if width >= 920:
                         if not m["cards"] < m["why"] <= height:
                             cutoffs.append((browser, old, width, height, m["why"]))
+                    if width in (1363, 390) and height in (1100, 844):
+                        widths = driver.execute_script("""
+                          const probe = document.createElement('div');
+                          probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px';
+                          document.body.append(probe);
+                          const types = ['Baptism and Confirmation','Initiatory','Endowment','Sealing to Parents','Sealing to Spouse'];
+                          const result = [];
+                          for (const classes of ['cardline name-card compact-name-card simplified-ordinance-card', 'cardline name-card batch-name-card']) {
+                            const card = document.createElement('article');
+                            card.className = classes;
+                            probe.append(card);
+                            for (const type of types) {
+                              const label = document.createElement('p');
+                              label.className = 'ordinance-label';
+                              label.style.cssText = 'border:2px solid purple;font-family:var(--sans);font-weight:500';
+                              label.textContent = type;
+                              card.append(label);
+                              const b = label.getBoundingClientRect(), c = card.getBoundingClientRect();
+                              result.push({width:b.width,center:Math.abs((b.left+b.right-c.left-c.right)/2),overflow:label.scrollWidth-label.clientWidth});
+                            }
+                          }
+                          probe.remove();
+                          return result;
+                        """)
+                        expected = driver.execute_script("return 14 * parseFloat(getComputedStyle(document.documentElement).fontSize)")
+                        assert all(abs(o["width"]-expected)<1 and o["center"]<1 and o["overflow"]<=1 for o in widths), widths
                     if height == 1100:
                         tall = m
                     if height == 936:
