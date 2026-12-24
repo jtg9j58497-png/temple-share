@@ -2097,6 +2097,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .banner-action {--band-fill:#ad4408}
 .banner-completed {--band-ink:#071d30; --band-fill:linear-gradient(#ffe8a25c,#ffe8a25c),var(--gold-frame)}
 .status-banner > svg {width:1.4em; height:1.4em; flex:none}
+.banner-waiting > svg {width:1.55em; height:1.55em}
 #trade-exchanges .trade-highlight:has(> .status-banner) {position:relative; margin-top:1rem}
 #trade-exchanges .trade-highlight:has(> .status-banner) > .trade-update {
   position:absolute; top:0; left:50%; transform:translate(-50%,-55%); z-index:1;
@@ -4459,6 +4460,11 @@ function addTradeReviewHint(box) {
   box.append(hint);
 }
 
+function showVolunteerDownload(r, own, assigned, view) {
+  return view === 'service' && assigned && !own && r.sharing_method === 'card' &&
+    !r.return_held_at && ['ready_to_perform','return_pending'].includes(r.status);
+}
+
 function ordinanceBanner(r, own, exchange) {
   if (r.return_held_at) return 'On hold — awaiting review';
   switch (r.status) {
@@ -4517,7 +4523,9 @@ function cardStatus(kind) {
       icon.append(path);
     };
     if (kind === 'waiting') {
-      const palm = 'M16 19V4.5C16 2.3 13 2 12.4 4.5L9 16 4 21M16 19Q16 22 13 24L9 27M11 18L12.7 12M2 23L4 21 10 27 8 29Z';
+      icon.setAttribute('fill','currentColor');
+      icon.setAttribute('stroke','none');
+      const palm = 'M15.3 3.3C15.3 1 12.8 1 12.3 3.1L8.9 13Q8.2 15 6.6 16.7L4.7 18.6L11 25L13.9 22.2Q15.3 20.7 15.3 18.2V11.4C15.3 9.5 13.4 9.5 13 11.1L11.2 16.6Q11 17.2 10.5 17Q10 16.9 10.2 16.1L12 10.5Q12.8 8.3 15.3 9Z M3.7 19.6L10.1 26L5.3 30.8H.4V23Z';
       draw(palm); draw(palm,true);
     } else if (kind === 'action') {
       draw('M29 16a13 13 0 1 1-26 0 13 13 0 1 1 26 0Z');
@@ -4813,8 +4821,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
   const note=document.createElement('p');note.className='hint';note.textContent='This card stays unavailable until you safely approve its return.';box.append(note);
   a('Approve Return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');
   if(!r.return_held_at)a('Keep on Hold','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false}).classList.add('card-link-action');
-}if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
-    ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
+}if (showVolunteerDownload(r, own, assigned, page)) {
   const button = document.createElement('button');
   button.textContent = 'Download Name Card';
   button.classList.add('prepare-pdf-card');
@@ -4840,12 +4847,12 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
     }
   });
   box.append(button);
-  if (own && r.status === 'draft') {
-    const note = document.createElement('p');
-    note.className = 'hint';
-    note.textContent = 'Unpublished draft. Batch drafts must be published through the batch workflow.';
-    box.append(note);
-  }
+}
+if (own && r.sharing_method === 'card' && r.status === 'draft') {
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = 'Unpublished draft. Batch drafts must be published through the batch workflow.';
+  box.append(note);
 }
 const invitationAction = own && r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation' && !r.return_held_at;
 const disclosure = simplifyOrdinanceCard(box, invitationAction, compactReadyPdf, page === 'serve');
