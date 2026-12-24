@@ -2018,11 +2018,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   flex-wrap:wrap; gap:.35rem; color:#234b61;
 }
 .simplified-ordinance-card .card-more[open] > summary { background:#edf4f8; }
-.simplified-ordinance-card .claim-chat .card-chat-badge {
+.claim-chat .card-chat-badge {
   display:inline-block; padding:.2em .65em; border-radius:1rem;
   background:#bd4a04; color:white; font:500 .8rem/1.25 var(--sans);
 }
-.simplified-ordinance-card .claim-chat .card-chat-badge[hidden] { display:none; }
+.claim-chat .card-chat-badge[hidden] { display:none; }
 .cardline.name-card .card-more .card-disclosure-body > .claim-chat > summary {
   width:100%; min-height:44px; display:flex; justify-content:center; align-items:center;
   border:2px solid transparent; border-radius:.45rem; text-decoration:none;
@@ -2149,6 +2149,7 @@ details.claim-chat .conversation-header button.chat-close-top {
 }
 details.claim-chat .conversation-header button.chat-close-top:is(:hover,:focus-visible) {background:#d6e8f3}
 #chat-alert-list details.claim-chat > summary {
+  flex-wrap:wrap; gap:.35rem;
   display:flex; align-items:center; background:#edf4f8; color:#234b61;
   border:1px solid #98acb8; border-radius:.5rem; padding:.5rem .6rem;
 }
@@ -4110,7 +4111,6 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   for (const el of content) {
     if (visible.includes(el)) continue;
     if (el.matches('.claim-chat')) {
-      addChatBadge(el.querySelector('summary'), el);
       secondary.append(el);
     } else if (invitationAction && el.matches('.card-invitation-instructions,.handoff-tools,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-context,.card-text-action,.recipient-email-output,.card-link-action,.trade-card-secondary,.pdf-trade-action,.card-extra,.pdf-completion-action')) other.push(el);
@@ -4216,6 +4216,7 @@ function addClaimChat(box, ordinance, uid) {
   const chatLabel = document.createElement('span');
   chatLabel.textContent = 'Private Chat';
   title.append(chatLabel);
+  addChatBadge(title, details);
   const gratitude = document.createElement('button');
   gratitude.type = 'button';
   gratitude.textContent = 'Circle of Gratitude';

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(process.argv[2], 'utf8');
-const source = html.slice(html.indexOf('function addClaimChat('), html.indexOf('const confirmCardReturn'));
+const source = html.slice(html.indexOf('const unreadCardChats ='), html.indexOf('function cardDetails(')) + html.slice(html.indexOf('function addClaimChat('), html.indexOf('const confirmCardReturn'));
 
 class Element {
   constructor() {
@@ -42,14 +42,22 @@ const context = vm.createContext({
     return result;
   }},
   check:response=>{if(response?.error) throw Error(response.error); return response;},
-  document:{createElement:()=>new Element(), createTextNode:text=>text}, setInterval(fn, ms){ assert.equal(ms,5000); poll=fn; return 1; }, clearInterval(){poll=null;}, refreshAlerts(){},
+  syncCompletedBadge(){},
+  document:{querySelectorAll:sel=>sel==='.card-chat-badge'?[badge]:[],createElement:()=>new Element(), createTextNode:text=>text}, setInterval(fn, ms){ assert.equal(ms,5000); poll=fn; return 1; }, clearInterval(){poll=null;}, refreshAlerts(){},
 });
 vm.runInContext(source, context);
 const card = new Element();
+card.dataset.conversationId = 'fictional-card';
 context.addClaimChat(card, {id:'fictional-card'}, 'fixture');
 const details = card.children[0];
 const history = details.children.find(child=>child.className==='chat-history');
 const refresh = (details.children.find(child=>child.className==='chat-controls')?.children || details.children).find(child=>/^Retry$/i.test(child.textContent));
+const badge = details.children[0].children.find(child=>child.className==='card-chat-badge');
+assert.equal(badge.textContent, 'New Message');
+assert.equal(badge.hidden, true);
+context.syncCardChatAlerts([{id:'fictional-card'}]);
+assert.equal(badge.hidden, false, 'An unread chat shows a badge in the closed inbox card');
+assert.deepEqual(readCalls, [], 'Listing a chat must not mark messages read');
 details.open = true;
 
 (async () => {
@@ -68,6 +76,10 @@ details.open = true;
   assert.equal(thankYouInput.placeholder, 'Write a thank-you to Fictional member…');
   assert.equal(history.scrollTop, history.scrollHeight, 'An opened conversation starts at the latest message');
   assert.deepEqual(readCalls, [[1, 2, 3]]);
+  context.syncCardChatAlerts([]);
+  assert.equal(badge.hidden, true, 'A confirmed read clears the badge');
+  context.syncCardChatAlerts([{id:'other'}]);
+  assert.equal(badge.hidden, true, 'A different conversation stays independent');
   const firstMessage = history.children[0];
   history.scrollTop = 8;
   result = conversation(1, 2, 3, 4);
