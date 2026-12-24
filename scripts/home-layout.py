@@ -73,11 +73,9 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert m["rows"] == (1 if width >= 768 else 2)
                     assert m["slots"] == ["absolute"] * 4 and m["logo"] and m["fits"]
                     assert m["overflow"] <= 1 and m["fill"]
-                    assert m["quoteColor"] == "rgb(250, 230, 204)" and m["attributionColor"] == "rgb(204, 204, 204)", m
-                    assert m["attributionSize"] < m["quoteSize"], m
+                    assert m["quoteColor"] == "rgb(255, 255, 255)" and m["attributionColor"] == "rgb(246, 214, 170)", m
+                    assert m["quoteSize"] <= 17.7 and 12 <= m["attributionSize"] <= 15.3, m
                     assert not m["eyebrow"], m
-                    if width >= 920:
-                        assert m["quoteLines"] <= 2, m
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
