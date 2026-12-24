@@ -4,6 +4,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const badges = [];
+const inboxControls = [];
 const source = html.slice(html.indexOf('const unreadCardChats ='), html.indexOf('function cardDetails(')) + html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tradeLoad =')) + html.slice(html.indexOf('async function loadCardPartners('), html.indexOf('function addTradeReviewHint('));
 assert.match(html, /id="membership-alert-count" aria-hidden="true"/);
 assert.match(html, /id="chat-alert-count" aria-hidden="true"/);
@@ -45,7 +46,7 @@ const pending = [];
 const context = vm.createContext({
   $, accountVersion: 1, user: {id:'fixture'}, recovering: false, page: 'messages',
   alertChat:null, syncCompletedBadge(){},
-  document: {querySelectorAll: s => s === ".card-chat-badge" ? badges : [], createElement: element, addEventListener() {}},
+  document: {querySelectorAll: s => s === ".card-chat-badge" ? badges : s === '.chat-inbox-control' ? inboxControls : [], createElement: element, addEventListener() {}},
   setInterval() {},
   check: result => result,
   db: {rpc: (name, args) => {
@@ -74,6 +75,10 @@ function checkBadges(expected) {
   for (const badge of badges) assert.equal(badge.textContent, 'New Message');
 }
 const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner_ward:'Fictional Ward'};
+const control = {dataset:{inboxChat:unread.id},children:[{textContent:''}],classList:{toggle(name,active){assert.equal(name,'chat-unread');control.unread=active;}}};
+inboxControls.push(control);
+context.syncInboxChatControl(control);
+assert.equal(control.children[0].textContent,'Private Chat');
 (async () => {
   const labels = await context.loadCardPartners(['fixture-card']);
   assert.equal((await context.loadCardPartners([])).size, 0);
@@ -98,6 +103,8 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner
   await both;
   checkBadges([true,true,true]);
   assert.equal($('chat-alert-count').textContent, '2');
+  assert.equal(control.children[0].textContent,'Read New Message');
+  assert.equal(control.unread,true);
   const notified = $('chat-alert-list').children[0];
   assert.equal(notified.thread.id, unread.id, 'The notification target is listed first');
   assert.equal(notified.details.open, false, 'A notification must not open the conversation');
@@ -125,6 +132,8 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner
   await reading;
   checkBadges([false,false,false]);
   assert.equal($('chat-alert-count').hidden, true);
+  assert.equal(control.children[0].textContent,'Private Chat');
+  assert.equal(control.unread,false);
   assert.equal($('chat-alert-button').getAttribute('aria-label'), null);
   assert.equal($('chat-alert-list').children[0], card, 'A read alert must leave the open conversation in place');
 

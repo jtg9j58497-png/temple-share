@@ -2159,6 +2159,16 @@ details.claim-chat .conversation-header button.chat-close-top:is(:hover,:focus-v
   display:flex; align-items:center; background:#edf4f8; color:#234b61;
   border:1px solid #98acb8; border-radius:.5rem; padding:.5rem .6rem;
 }
+#chat-alert-list details.claim-chat > summary.chat-unread {
+  background:#254b60; color:#fff; border-color:#254b60;
+  min-height:44px; justify-content:center; font-size:1rem;
+}
+#chat-alert-list details.claim-chat > summary.chat-unread:is(:hover,:focus-visible) {
+  background:#1c3d50; color:#fff;
+}
+@media (forced-colors:active) {
+  #chat-alert-list details.claim-chat > summary.chat-unread {border:2px solid ButtonText; color:ButtonText; background:ButtonFace}
+}
 details.claim-chat > summary {box-sizing:border-box; scroll-margin-top:6rem}
 
 /* Keep card actions outside the conversation and restore them on close. */
@@ -4065,10 +4075,16 @@ const unreadCardChats = new Set();
 function syncCardChatBadge(badge) {
   badge.hidden = !unreadCardChats.has(badge.dataset.cardChat);
 }
+function syncInboxChatControl(summary) {
+  const unread = unreadCardChats.has(summary.dataset.inboxChat);
+  summary.children[0].textContent = unread ? 'Read New Message' : 'Private Chat';
+  summary.classList.toggle('chat-unread', unread);
+}
 function syncCardChatAlerts(entries) {
   unreadCardChats.clear();
   for (const entry of entries) unreadCardChats.add(entry.id);
   document.querySelectorAll('.card-chat-badge').forEach(syncCardChatBadge);
+  document.querySelectorAll('.chat-inbox-control').forEach(syncInboxChatControl);
   document.querySelectorAll('.completed-cards').forEach(syncCompletedBadge);
 }
 function addChatBadge(summary, chat) {
@@ -4239,6 +4255,11 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
   chatLabel.textContent = 'Private Chat';
   title.append(chatLabel);
   addChatBadge(badgeContainer || title, details);
+  if (badgeContainer) {
+    title.className = 'chat-inbox-control';
+    title.dataset.inboxChat = ordinance.id;
+    syncInboxChatControl(title);
+  }
   const gratitude = document.createElement('label');
   gratitude.className = 'chat-thanks';
   const thankMode = document.createElement('input');

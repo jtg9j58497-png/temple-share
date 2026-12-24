@@ -120,12 +120,19 @@ def chat_badge_fixture(source):
         verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Private Chats list badge must be orange');
         verify(row.querySelectorAll('.card-chat-badge').length===1,'One badge per chat');
         verify(badge.parentElement.matches('.chat-inbox-heading')&&!badge.closest('details'),'Inbox badge sits visibly beside the member name outside the disclosure');
+        const readButton=row.querySelector('summary.chat-inbox-control');
+        verify(readButton.children[0].textContent==='Read New Message'&&visible(readButton)&&readButton.classList.contains('chat-unread'),'Unread inbox offers one prominent Read New Message control');
+        verify(['rgb(37, 75, 96)','rgb(28, 61, 80)'].includes(getComputedStyle(readButton).backgroundColor)&&getComputedStyle(readButton).color==='rgb(255, 255, 255)','Read New Message has the dark blue action color');
+        verify(row.querySelectorAll('details.claim-chat > summary').length===1,'A conversation has one opener, not two');
         await refreshAlerts(true);
         verify(row===$('chat-alert-list').firstElementChild&&visible(badge)&&badge.isConnected,'Refreshing does not remove the header badge or mark unread chat as read');
+        verify(readButton.children[0].textContent==='Read New Message','Refresh retains the unread button label');
         verify(unread&&!firstRead&&!row.querySelector('details.claim-chat').open,'Listing and refreshing leave the notified conversation unread');
         row.querySelector('summary').click();
         for(let n=0;n<60&&(main.textContent!=='1'||unread);n++)await new Promise(r=>setTimeout(r,50));
         verify(!main.hidden&&main.textContent==='1'&&original.hidden&&badge.hidden&&!unread,'Reading clears only the intended conversation badges');
+        verify(readButton.children[0].textContent==='Private Chat'&&!readButton.classList.contains('chat-unread'),'Confirmed read restores Private Chat on the same control');
+        verify($('chat-alert-list').querySelector('[data-conversation-id="other-qa-thread"] summary').children[0].textContent==='Read New Message','Other unread chat retains its action');
         verify(visible($('chat-alert-list').querySelector('[data-conversation-id="other-qa-thread"] .card-chat-badge')),'Other unread conversation remains visible');
         verify(row.isConnected,'Open chat stays visible after reading');
         verify(!visible(row.querySelector('.chat-recipient')),'Inbox recipient shown only once');
@@ -149,6 +156,7 @@ def chat_badge_fixture(source):
         const desktop=$('chat-alert-list').querySelector('[data-conversation-id="qa-thread"]');
         verify(!desktop.querySelector('details').open&&!firstRead,'Opening My Private Chats from the menu leaves chat closed');
         verify(visible(desktop.querySelector('.chat-inbox-heading .card-chat-badge'))&&main.textContent==='2','Direct menu navigation shows the unread badge without opening Private Chat');
+        verify(desktop.querySelector('summary').children[0].textContent==='Read New Message','Desktop menu opens inbox with explicit unread action');
         clearAlerts();
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
