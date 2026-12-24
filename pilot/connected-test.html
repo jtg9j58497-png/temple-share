@@ -3061,7 +3061,7 @@ function openPhoneAlert() {
   history.replaceState(history.state, '', alertUrl);
   if (destination === 'trade') tradeJump = alertItem || 'list';
   if (destination === 'messages') alertChat = alertItem;
-  if (destination === 'private-offers') go('serve', null, true);
+  if (destination === 'private-offers') go('serve');
   else if (destination === 'service') go('service', alertItem);
   else go(destination);
 
@@ -6883,7 +6883,7 @@ function focusPageHeading() {
   $(headings[page] || 'listtitle').focus({ preventScroll: true });
 }
 
-function go(p, focusCardId = null, openPrivateOffers = false) {
+function go(p, focusCardId = null) {
   if (busy || tradeBusy) {
     say('Wait for the current publication request to finish before navigating.','warning');
     return;
@@ -6906,10 +6906,7 @@ function go(p, focusCardId = null, openPrivateOffers = false) {
     $('change-password-form').reset();
     resetEmailChange();
   }
-  if (p === 'serve') {
-    resetServeChoices();
-    if (openPrivateOffers) { servePool = 'private'; serveMode = 'browse'; }
-  }
+  if (p === 'serve') resetServeChoices();
   setTradeBrowse(false);
   if (p === 'settings' && page !== 'settings') closeSettingsGroups();
   page = p;
@@ -6955,12 +6952,13 @@ function go(p, focusCardId = null, openPrivateOffers = false) {
       run(async () => {
         const uid = user.id, request = ordinanceLoad + 1;
         await loadOrdinances(true, focusCardId);
-        if (openPrivateOffers && user?.id === uid && request === ordinanceLoad && page === 'serve' && servePool === 'private' && $('serve-load-error').hidden) {
-          acknowledgePrivateOffers();
-          const heading = $('serve-results-heading').querySelector('h3');
-          heading.tabIndex = -1;
-          heading.focus({preventScroll:true});
-          heading.scrollIntoView({block:'center'});
+        // On entry, show the private-offer banner before the user chooses to review.
+        // Do not acknowledge offers or open their list merely because a phone alert was tapped.
+        if (p === 'serve' && user?.id === uid && request === ordinanceLoad && page === 'serve' &&
+            !servePool && !serveMode && $('serve-load-error').hidden && !$('private-offers-banner').hidden) {
+          const banner = $('serve-private-offers');
+          banner.focus({preventScroll:true});
+          banner.scrollIntoView({block:'center',inline:'nearest'});
         }
       });
     }
