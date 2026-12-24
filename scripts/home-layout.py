@@ -1,0 +1,62 @@
+"""Render the homepage locally, without login, app requests or real member data."""
+import re
+import tempfile
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from pathlib import Path
+from selenium import webdriver
+
+root = Path(__file__).resolve().parents[1]
+pilot = root / "pilot"
+html = (pilot / "connected-test.html").read_text()
+layout = html[html.index("/* Resolve proportional desktop sizes"):html.index("/* Temporary, opt-in layout")]
+html = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
+html = html.replace("</body>", "<script>" + layout + "</script></body>")
+# Simulate browsers that discard entire selector lists containing :has().
+legacy = html.replace(":has(", ":unsupported-selector(").replace('type="image/webp"', 'type="image/unsupported"')
+legacy = legacy.replace("image-set(", "unsupported-image-set(").replace("not (background:color-mix", "not (background:unsupported-mix")
+measure = """
+const q = s => document.querySelector(s);
+const box = s => q(s).getBoundingClientRect();
+const logo = q('.ts-logo img');
+const action = q('.ts-cards button.action');
+return {
+ rows:new Set(Array.from(document.querySelectorAll('nav button.navbtn'), b => b.offsetTop)).size,
+ slots:Array.from(document.querySelectorAll('nav > .sr-only'), s => getComputedStyle(s).position),
+ logo:logo.naturalWidth, png:logo.currentSrc.endsWith('temple-logo.png'),
+ photo:getComputedStyle(q('.ts-hero-image'),'::before').backgroundImage.includes('entrance.jpg'),
+ fill:getComputedStyle(action).backgroundImage !== 'none',
+ hero:box('.ts-hero').height, title:getComputedStyle(q('#home-title')).fontSize,
+ end:action.getBoundingClientRect().bottom,
+ overflow:document.documentElement.scrollWidth-innerWidth,
+ fits:box('.ts-hero-quote').bottom <= box('.ts-hero').bottom
+};
+"""
+with tempfile.TemporaryDirectory(dir=pilot) as tmp:
+    path = Path(tmp)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
+    Thread(target=server.serve_forever, daemon=True).start()
+    for browser in ("Chrome", "Firefox"):
+        options = getattr(webdriver, browser + "Options")()
+        options.add_argument("-headless" if browser == "Firefox" else "--headless=new")
+        with getattr(webdriver, browser)(options=options) as driver:
+            for old, page in [(False, html), (True, legacy)]:
+                # Preserve relative asset paths, with a fixed viewport independent of OS chrome.
+                (path / "home.html").write_text(page.replace("<head>", '<head><base href="../">', 1))
+                for width, height in [(1363, 1100), (1363, 936), (1280, 720), (920, 760), (390, 844)]:
+                    frame = path / f"{width}-{height}-{old}.html"
+                    frame.write_text(f'<iframe width="{width}" height="{height}" src="home.html"></iframe>')
+                    driver.get(f"http://127.0.0.1:{server.server_port}/{frame.relative_to(root)}")
+                    driver.switch_to.frame(0)
+                    m = driver.execute_script(measure)
+                    print(browser, old, width, height, m, flush=True)
+                    assert m["rows"] == (1 if width >= 768 else 2)
+                    assert m["slots"] == ["absolute"] * 4 and m["logo"] and m["fits"]
+                    assert m["overflow"] <= 1 and m["fill"]
+                    if old:
+                        assert m["png"] and m["photo"]
+                    if height == 1100:
+                        tall = m
+                    if height == 936:
+                        assert m["title"] == tall["title"] and m["hero"] < tall["hero"]

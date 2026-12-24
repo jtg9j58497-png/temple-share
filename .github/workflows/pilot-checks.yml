@@ -19,3 +19,7 @@ jobs:
           persist-credentials: false
       - name: Check pilot scripts, typography, chats, alerts, trades and account actions
         run: python3 scripts/check-pilot.py
+      - name: Check homepage in Chrome and Firefox
+        run: |
+          python3 -m pip install --quiet selenium==4.29.0
+          python3 scripts/home-layout.py
