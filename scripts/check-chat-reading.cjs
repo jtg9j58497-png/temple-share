@@ -18,7 +18,7 @@ class Element {
   querySelector() { return null; }
   focus() {}
   scrollIntoView() {}
-  setAttribute() {}
+  setAttribute(name, value) { (this.attributes ||= {})[name] = value; }
   addEventListener(name, listener) { this.listeners[name] = listener; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
@@ -56,6 +56,14 @@ details.open = true;
   details.ontoggle();
   await new Promise(setImmediate);
   assert.equal(refresh.hidden, true);
+  const recipientHeader = details.children.find(child=>child.className==='conversation-header');
+  const chatForms = details.children.filter(child=>typeof child.onsubmit==='function');
+  const thankYouInput = chatForms[0].children[0].children[0];
+  const messageInput = chatForms[1].children[0].children[0];
+  assert.equal(recipientHeader.children[0].textContent, "You're chatting with Fictional member");
+  assert.equal(messageInput.placeholder, 'Type a message to Fictional member…');
+  assert.equal(messageInput.attributes['aria-label'], 'Message to Fictional member');
+  assert.equal(thankYouInput.placeholder, 'Write a thank-you to Fictional member…');
   assert.equal(history.scrollTop, history.scrollHeight, 'An opened conversation starts at the latest message');
   assert.deepEqual(readCalls, [[1, 2, 3]]);
   const firstMessage = history.children[0];
@@ -91,9 +99,13 @@ details.open = true;
   result = null;
   await refresh.onclick();
   assert.equal(history.children.length, 0, 'Unavailable chat must clear previously visible messages');
+  assert.equal(recipientHeader.children[0].textContent, 'Conversation');
+  assert.equal(messageInput.placeholder, 'Type a message…', 'Unavailable chat must not retain the previous recipient');
+  assert.equal(messageInput.attributes['aria-label'], 'Message');
 
   result = {...conversation(5),can_thank:true};
   await refresh.onclick();
+  assert.equal(messageInput.placeholder, 'Type a message to Fictional member…');
   const forms = details.children.filter(child=>typeof child.onsubmit==='function');
   const [thankYouForm, messageForm] = forms;
   const composer = form=>({input:form.children[0].children[0],submit:()=>form.onsubmit({preventDefault(){}})});
