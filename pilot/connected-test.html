@@ -2002,11 +2002,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   flex-wrap:wrap; gap:.35rem; color:#234b61;
 }
 .simplified-ordinance-card .card-more[open] > summary { background:#edf4f8; }
-:is(.card-more,:is(.accepted-name-card,.shared-name-card) .claim-chat) .card-chat-badge {
+.simplified-ordinance-card .claim-chat .card-chat-badge {
   display:inline-block; padding:.2em .65em; border-radius:1rem;
   background:#bd4a04; color:white; font:600 .8rem/1.25 var(--sans);
 }
-:is(.card-more,:is(.accepted-name-card,.shared-name-card) .claim-chat) .card-chat-badge[hidden] { display:none; }
+.simplified-ordinance-card .claim-chat .card-chat-badge[hidden] { display:none; }
 .cardline.name-card .card-more .card-disclosure-body > .claim-chat > summary {
   width:100%; min-height:44px; display:flex; justify-content:center; align-items:center;
   border:2px solid transparent; border-radius:.45rem; text-decoration:none;
@@ -2018,10 +2018,10 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   .card-more .card-chat-badge, .simplified-ordinance-card .card-more > summary { border:1px solid ButtonText; }
 }
 /* Shared reading order for every card on My Accepted Name Cards. */
-#ordinances .accepted-name-card {
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card {
   padding:.8rem; gap:.38rem; text-align:center;
 }
-#ordinances .accepted-name-card > h3 {
+:is(#ordinances,#trade-mine,#trade-exchanges) .simplified-ordinance-card > :is(h3,h4) {
   font-size:1.28rem; font-weight:700; line-height:1.2; color:var(--ink);
   overflow-wrap:anywhere; text-wrap:balance; margin:0;
 }
@@ -2030,17 +2030,17 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   width:100%; min-height:1.85rem; margin:0; line-height:1.25;
   font-size:1rem; font-weight:600;
 }
-#ordinances .accepted-name-card > .card-footer {
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card > .card-footer {
   width:100%; grid-template-columns:minmax(0,1fr); gap:.32rem;
 }
-#ordinances .accepted-name-card > .card-footer > :is(button.name-card-action,button.prepare-pdf-card) {
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card > .card-footer > :is(button.name-card-action,button.prepare-pdf-card) {
   width:100%; min-height:44px; padding:.45rem .55rem;
   font:600 1rem/1.25 var(--sans); white-space:normal;
 }
 #ordinances .accepted-name-card .card-more > summary {
   min-height:44px; font-size:.96rem; font-weight:600;
 }
-#ordinances .accepted-name-card > .card-footer > .hint {
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card > .card-footer > .hint {
   text-align:center; line-height:1.35; margin:0; color:#425967;
 }
 
@@ -2068,18 +2068,18 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   #ordinances .accepted-name-card > h3 {min-height:2.4em; display:grid; place-items:center}
 }
 
-#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details {padding:0; min-width:0}
-#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details > summary {
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details {padding:0; min-width:0}
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details > summary {
   display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.3rem;
   width:100%; margin:0; padding:.4rem .25rem; min-height:44px;
   background:#edf4f8; color:#234b61; border:1px solid #98acb8;
   border-radius:.5rem; box-shadow:none; font:600 .94rem/1.25 var(--sans);
   text-decoration:none; cursor:pointer; overflow-wrap:anywhere;
 }
-#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details > summary:is(:hover,:focus-visible) {background:#dcebf4}
-#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > details[open] > summary {margin-bottom:.5rem}
-#ordinances :is(.accepted-name-card,.shared-name-card) .card-secondary-actions > .claim-chat:has(.card-chat-badge:not([hidden])) {flex-basis:100%}
-#ordinances :is(.accepted-name-card,.shared-name-card) .card-more > .card-disclosure-body {border:none; background:transparent; padding:0}
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details > summary:is(:hover,:focus-visible) {background:#dcebf4}
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details[open] > summary {margin-bottom:.5rem}
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > .claim-chat:has(.card-chat-badge:not([hidden])) {flex-basis:100%}
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-more > .card-disclosure-body {border:none; background:transparent; padding:0}
 
 /* Full-width status bands inside the gold frame. */
 :is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .name-card.compact-name-card:has(> .status-banner) {
@@ -3795,16 +3795,13 @@ function cardDetails(items) {
   const details = document.createElement('details');
   details.className = 'card-disclosure card-more';
   const summary = document.createElement('summary');
-  summary.textContent = 'More Options';
-  const chat = items.find(item => item.matches('.claim-chat'));
-  addChatBadge(summary, chat);
+  summary.textContent = 'Card Details';
   const body = document.createElement('div');
   body.className = 'card-disclosure-body';
   body.append(...items);
   details.append(summary, body);
   details.addEventListener('toggle', () => {
     if (!details.open) {
-      if (chat) chat.open = false;
       cancelConfirmations(body);
     }
   });
@@ -3836,11 +3833,10 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   let disclosure = null;
   for (const el of content) {
     if (visible.includes(el)) continue;
-    if (el.matches('.claim-chat') && box.matches('.accepted-name-card,.shared-name-card')) {
+    if (el.matches('.claim-chat')) {
       addChatBadge(el.querySelector('summary'), el);
       secondary.append(el);
-    } else if (el.matches('.claim-chat')) other.push(el);
-    else if (invitationAction && el.matches('.card-invitation-instructions,.card-text-action,.recipient-email-output,.invitation-sent-action')) invitation.push(el);
+    } else if (invitationAction && el.matches('.card-invitation-instructions,.card-text-action,.recipient-email-output,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-context,.card-text-action,.recipient-email-output,.card-link-action,.trade-card-secondary,.pdf-trade-action,.card-extra,.pdf-completion-action')) other.push(el);
     else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
     else other.push(el);
@@ -3862,18 +3858,13 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     footer.append(disclosure);
   }
   if (other.length) {
-    // Keep chat and next steps above context and return controls.
-    const order = el => el.matches('.claim-chat') ? 0 :
-      el.matches('.card-link-action,.card-extra:not(.prepare-pdf-card)') ? 3 :
+    const order = el => el.matches('.card-link-action,.card-extra:not(.prepare-pdf-card)') ? 3 :
       el.matches('.card-context') ? 2 : 1;
     const info = cardDetails(other.sort((a,b) => order(a) - order(b)));
-    if (box.matches('.accepted-name-card,.shared-name-card')) {
-      info.querySelector('summary').textContent = 'Card Details';
-      const chat = secondary.querySelector('.claim-chat');
-      if (chat) {
-        info.addEventListener('toggle', () => { if (info.open) chat.open = false; });
-        chat.addEventListener('toggle', () => { if (chat.open) info.open = false; });
-      }
+    const chat = secondary.querySelector('.claim-chat');
+    if (chat) {
+      info.addEventListener('toggle', () => { if (info.open) chat.open = false; });
+      chat.addEventListener('toggle', () => { if (chat.open) info.open = false; });
     }
     secondary.append(info);
   }
@@ -6067,7 +6058,10 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
     scope.textContent = offer.scope === 'stake' ? 'Shared with Stake' : 'Shared with Ward';
     context.textContent = offer.gender === 'male' ? 'Male card' : 'Female card';
     const offered = cardDate('Offered', offer.offered_at);
-    box.append(cardStatus('waiting'),heading,context,details,cardDetails([scope, offered].filter(Boolean)));
+    const secondary = document.createElement('div');
+    secondary.className = 'card-secondary-actions';
+    secondary.append(cardDetails([scope, offered].filter(Boolean)));
+    box.append(cardStatus('waiting'),heading,context,details,secondary);
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
     addNew.type='button';addNew.textContent=matches.length?'Offer a different card':'Offer a Card in Exchange';
