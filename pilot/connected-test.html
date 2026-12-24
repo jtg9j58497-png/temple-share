@@ -2160,18 +2160,25 @@ details.claim-chat .conversation-header button.chat-close-top:is(:hover,:focus-v
   border:1px solid #98acb8; border-radius:.5rem; padding:.5rem .6rem;
 }
 details.claim-chat > summary {box-sizing:border-box; scroll-margin-top:6rem}
-details.claim-chat[open] > summary::after {content:'▴'}
+
 /* Keep card actions outside the conversation and restore them on close. */
 .card-secondary-actions > details.claim-chat[open] ~ details.card-more { display:none !important }
-.simplified-ordinance-card .card-footer {container-type:inline-size}
-@container (min-width:14.45rem) {
-  :is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details.claim-chat[open]:has(+ .card-more:not([open])):not(:has(.card-chat-badge:not([hidden]))) {
-    border:0; background:transparent;
-  }
-  :is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details.claim-chat[open]:has(+ .card-more:not([open])):not(:has(.card-chat-badge:not([hidden]))) > summary {
-    width:calc((100% - .45rem)/2);
-  }
+/* Keep stateful actions mounted while the conversation is open. */
+.card-footer.chat-active > :not(.card-secondary-actions),
+.card-footer.chat-active > .card-secondary-actions > :not(.claim-chat[open]) {display:none !important}
+.simplified-ordinance-card .card-footer.chat-active .card-secondary-actions > .claim-chat[open] {flex:1 0 100%;border:0;padding:0;background:transparent}
+details.claim-chat[open] > summary {
+  width:100% !important; min-height:46px !important; padding: .4rem 3rem !important;
+  display:flex; justify-content:center; align-items:center;
 }
+details.claim-chat[open] > summary::after {display:none !important}
+details.claim-chat[open] .conversation-header .chat-close-top {
+  position:absolute; right:1px; top:1px; background:transparent; border:none; color:#203e51;
+}
+details.claim-chat .chat-recipient[hidden], details.claim-chat .chat-thanks[hidden] {display:none !important}
+details.claim-chat .chat-thanks {display:flex; align-items:center; gap:.5rem; text-align:left}
+details.claim-chat .chat-thanks input {width:1.15rem; height:1.15rem; margin:0}
+details.claim-chat form button[type=submit] {width:100%; margin:0}
 details.claim-chat .chat-history {max-height:15rem; overflow-y:auto; margin:.35rem 0; text-align:start}
 details.claim-chat .chat-history .message {
   width:fit-content; max-width:90%; box-sizing:border-box; margin:.3rem 0;
@@ -2489,7 +2496,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Complete Sharing in FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
   <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>Download Name Card</strong>.</li>
 
-              <li>After you both report completion, send a thank-you in <strong>Circle of Gratitude</strong> if you wish.</li>
+              <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Private Chat.</li>
             </ol>
           </div>
         </details>
@@ -2514,7 +2521,7 @@ details.claim-chat button.chat-close-top:focus-visible {
           <summary>Reporting Completion, Returning Cards &amp; Private Chats</summary>
           <div class="ts-guide-steps">
             <p><strong>Finished an ordinance?</strong> Open <strong>My Accepted Cards</strong> and select <strong>Card Details</strong>, then <strong>Report Completion</strong>.</p>
-            <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Private Chat</strong>, or choose <strong>Circle of Gratitude</strong>.</p>
+            <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Private Chat</strong>, then select <strong>Send as a thank-you</strong> when available.</p>
             <p><strong>Unable to finish?</strong> In <strong>Card Details</strong>, choose <strong>Request Return</strong> for FamilySearch or <strong>Return Card</strong> for a PDF.</p>
           </div>
         </details>
@@ -4137,7 +4144,6 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
         cancelConfirmations(body);
       }
     });
-    footer.append(disclosure);
   }
   if (other.length) {
     const order = el => el.matches('.card-link-action,.card-extra:not(.prepare-pdf-card)') ? 3 :
@@ -4154,10 +4160,20 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     secondary.append(info);
   }
   if (compactReadyPdf) box.classList.add('volunteer-ready-pdf-card');
-  // PDF access comes before the completion report, when both are offered.
-  primary.sort((a,b) => Number(b.matches('.prepare-pdf-card')) - Number(a.matches('.prepare-pdf-card')));
+  // Keep hints and consent ahead of the controls, with the main action last.
+  const priority = el => el.matches('.hint,.invitation-next-step,.card-accept-consent') ? 0 :
+    el.matches('.prepare-pdf-card') ? 2 : 1;
+  primary.sort((a,b) => priority(a) - priority(b));
   footer.append(...primary);
-  if (secondary.childElementCount) footer.append(secondary);
+  if (disclosure) footer.append(disclosure);
+  if (secondary.childElementCount) footer.prepend(secondary);
+  const conversation = secondary.querySelector('.claim-chat');
+  if (conversation) {
+    conversation.addEventListener('toggle', () => {
+      footer.classList.toggle('chat-active', conversation.open);
+      if (conversation.open && disclosure) disclosure.open = false;
+    });
+  }
   if (footer.childElementCount) box.append(footer);
   const heading = visible.find(el => el.matches('h3,h4'));
   const ordinance = visible.find(el => el.matches('.ordinance-label'));
@@ -4223,14 +4239,12 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
   chatLabel.textContent = 'Private Chat';
   title.append(chatLabel);
   addChatBadge(badgeContainer || title, details);
-  const gratitude = document.createElement('button');
-  gratitude.type = 'button';
-  gratitude.textContent = 'Circle of Gratitude';
-  gratitude.setAttribute('aria-expanded', 'false');
+  const gratitude = document.createElement('label');
+  gratitude.className = 'chat-thanks';
+  const thankMode = document.createElement('input');
+  thankMode.type = 'checkbox';
+  gratitude.append(thankMode, document.createTextNode('Send as a thank-you'));
   gratitude.hidden = true;
-  const gratitudeHelp = document.createElement('p');
-  gratitudeHelp.textContent = 'Send a private thank-you.';
-  gratitudeHelp.hidden = true;
   const history = document.createElement('div');
   history.className = 'chat-history';
   history.tabIndex = 0;
@@ -4320,12 +4334,13 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
   header.className = 'conversation-header';
   const partner = document.createElement('strong');
   partner.textContent = 'Conversation';
-  const recipient = document.createElement('div');
-  recipient.className = 'chat-recipient';
+  const recipientBlock = document.createElement('div');
+  recipientBlock.className = 'chat-recipient';
+  recipientBlock.hidden = true;
   const partnerWard = document.createElement('span');
   partnerWard.className = 'chat-recipient-ward';
   partnerWard.hidden = true;
-  recipient.append(partner, partnerWard);
+  recipientBlock.append(partner, partnerWard);
   const closeTop = document.createElement('button');
   closeTop.type = 'button';
   closeTop.className = 'chat-close-top';
@@ -4335,17 +4350,27 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
   closeTop.onclick = closeChat;
   controls.append(chat.send, retryLoad);
   const thanks = composer('Thank-you message', 'Send thank-you');
-  gratitude.onclick = () => {
-    thanks.form.hidden = !thanks.form.hidden;
-    gratitude.setAttribute('aria-expanded', String(!thanks.form.hidden));
-    if (!thanks.form.hidden) thanks.input.focus();
+  function syncComposer() {
+    const thank = !gratitude.hidden && thankMode.checked;
+    thanks.form.hidden = !thank;
+    chat.form.hidden = chat.send.hidden = !chatAvailable || thank;
+  }
+  thankMode.onchange = () => {
+    syncComposer();
+    (thankMode.checked ? thanks : chat).input.focus();
   };
 
   function showChatRecipient(name, ward) {
     const recipient = typeof name === 'string' ? name.trim() : '';
     partner.textContent = recipient ? "You're chatting with " + recipient : 'Conversation';
     partnerWard.textContent = recipient && typeof ward === 'string' ? ward.trim() : '';
-    partnerWard.hidden = !partnerWard.textContent;
+    const shown = badgeContainer ? box.querySelector('.chat-inbox-heading > span') : box.querySelector('.card-partner strong');
+    const shownWard = box.querySelector(badgeContainer ? '.chat-recipient-ward' : '.card-partner-ward');
+    partner.hidden = !!recipient && !!shown && (badgeContainer
+      ? shown.textContent.trim() === 'Chat with ' + recipient
+      : shown.dataset.partnerName === recipient);
+    partnerWard.hidden = !partnerWard.textContent || (partner.hidden && shownWard?.textContent.trim() === partnerWard.textContent);
+    recipientBlock.hidden = partner.hidden && partnerWard.hidden;
     chat.input.placeholder = recipient ? 'Type a message to ' + recipient + '…' : 'Type a message…';
     chat.input.setAttribute('aria-label', recipient ? 'Message to ' + recipient : 'Message');
     thanks.input.placeholder = recipient ? 'Write a thank-you to ' + recipient + '…' : 'Write a thank-you…';
@@ -4378,8 +4403,8 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
       chatAvailable = false;
       showChatRecipient(null);
       ownHeadings.clear();
-      gratitude.hidden = gratitudeHelp.hidden = chat.form.hidden = chat.send.hidden = thanks.form.hidden = true;
-      gratitude.setAttribute('aria-expanded', 'false');
+      gratitude.hidden = chat.form.hidden = chat.send.hidden = thanks.form.hidden = true;
+      thankMode.checked = false;
       history.replaceChildren();
       savedPartner = undefined;
       savedMessages = [];
@@ -4391,12 +4416,9 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
     unreadCandidates = result.messages.filter(message => !message.mine).map(message => message.id);
     chatAvailable = result.can_write;
     showChatRecipient(result.partner_name, result.partner_ward);
-    chat.form.hidden = chat.send.hidden = !result.can_write;
-    gratitude.hidden = gratitudeHelp.hidden = !result.can_thank;
-    if (!result.can_thank) {
-      thanks.form.hidden = true;
-      gratitude.setAttribute('aria-expanded', 'false');
-    }
+    gratitude.hidden = !result.can_thank || !result.can_write;
+    if (gratitude.hidden) thankMode.checked = false;
+    syncComposer();
     if (!result.can_write) status.textContent = 'You can read past thank-yous here. Sending is unavailable.';
 
     for (const c of [chat,thanks]) {
@@ -4556,8 +4578,8 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
       else if (!document.hidden) update();
     }, 5000);
   };
-  header.append(recipient, closeTop);
-  details.append(title, header, gratitude, gratitudeHelp, thanks.form, history, chat.form, controls, status);
+  header.append(recipientBlock, closeTop);
+  details.append(title, header, history, gratitude, thanks.form, chat.form, controls, status);
   box.append(details);
 }
 const confirmCardReturn = 'Return this card? Confirm the ordinance is incomplete and you will no longer use the card.';
@@ -4794,6 +4816,7 @@ function showCardPartner(box, role, label) {
   const note = document.createElement('p');
   note.className = 'card-context card-partner';
   const name = document.createElement('strong');
+  name.dataset.partnerName = label?.partner_name?.trim() || '';
   name.textContent = role + ' ' + (label?.partner_name || '— member details unavailable');
   const ward = document.createElement('span');
   ward.className = 'card-partner-ward';
@@ -6592,7 +6615,7 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
     const secondary = document.createElement('div');
     secondary.className = 'card-secondary-actions';
     secondary.append(cardDetails([scope, offered].filter(Boolean)));
-    box.append(cardStatus('waiting'),heading,context,details,secondary);
+    box.append(cardStatus('waiting'),heading,context,secondary,details);
     const matches = offer.compatible.filter(id => offers.has(id));
     const addNew=document.createElement('button');
     addNew.type='button';addNew.textContent=matches.length?'Offer a different card':'Offer a Card in Exchange';

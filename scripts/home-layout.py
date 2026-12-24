@@ -55,7 +55,8 @@ def chat_badge_fixture(source):
     styles = "\n".join(re.findall(r"<style\b[^>]*>.*?</style>", source, re.S))
     segments = [
         ("function openPhoneAlert()", "const email="),
-        ("const unreadCardChats =", "function cardDetails("),
+        ("const unreadCardChats =", "function addTakeBack("),
+        ("function showCardPartner(", "function showCardRelationship("),
         ("function addClaimChat(", "const confirmCardReturn"),
         ("let alertsLoad =", "// Count only offers addressed"),
     ]
@@ -87,12 +88,23 @@ def chat_badge_fixture(source):
         throw Error('Unexpected fixture RPC: '+name);
       }};
       function syncCompletedBadge(){}
+      function cancelConfirmations(){}
       """ + functions + """
       const done=result=>document.documentElement.dataset.qaResult=JSON.stringify(result);
       (async()=>{
         const verify=(condition,label)=>{if(!condition)throw Error(label)};
         const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
-        addClaimChat($('qa-card'),entry,user.id);
+        const card=$('qa-card');
+        card.style.width='300px';
+        showCardPartner(card,'Shared by',entry);
+        const download=document.createElement('button');
+        download.className='prepare-pdf-card'; download.textContent='Download Name Card';
+        const extra=document.createElement('button');extra.className='card-extra';extra.textContent='Return Card';
+        card.append(download,extra);
+        addClaimChat(card,entry,user.id);
+        simplifyOrdinanceCard(card,false,true);
+        const footer=card.querySelector('.card-footer'), info=card.querySelector('.card-more');
+        verify(footer.lastElementChild===download && visible(info) && visible(download),'Primary action last on closed card');
         const original=$('qa-card').querySelector('.card-chat-badge');
         verify(original.hidden,'No badge before unread data');
         openPhoneAlert();
@@ -116,6 +128,20 @@ def chat_badge_fixture(source):
         verify(!main.hidden&&main.textContent==='1'&&original.hidden&&badge.hidden&&!unread,'Reading clears only the intended conversation badges');
         verify(visible($('chat-alert-list').querySelector('[data-conversation-id="other-qa-thread"] .card-chat-badge')),'Other unread conversation remains visible');
         verify(row.isConnected,'Open chat stays visible after reading');
+        verify(!visible(row.querySelector('.chat-recipient')),'Inbox recipient shown only once');
+        const chat=card.querySelector('details.claim-chat');
+        chat.querySelector('summary').click();
+        const tick=()=>new Promise(r=>setTimeout(r,25));
+        for(let n=0;n<40&&!footer.classList.contains('chat-active');n++)await tick();
+        verify(!visible(download)&&!visible(info)&&visible(chat.querySelector('.chat-close-top')),'Chat hides card actions and shows close');
+        verify(visible(card.querySelector('.card-partner'))&&!visible(chat.querySelector('.chat-recipient')),'Keep one sender and ward');
+        const draft=[...chat.querySelectorAll('textarea')].find(visible);
+        verify(!!draft && visible(chat.querySelector('.chat-controls button')),'Message composer and Send visible');
+        draft.value='Fictional draft';
+        chat.querySelector('.chat-close-top').click();
+        for(let n=0;n<40&&footer.classList.contains('chat-active');n++)await tick();
+        verify(!chat.open&&visible(info)&&visible(download)&&draft.value==='Fictional draft','Closing restores buttons and keeps draft');
+        verify(footer.lastElementChild===download && download.getBoundingClientRect().top>=info.getBoundingClientRect().bottom-1,'Download stays below details');
         clearAlerts();
         verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');
         unread=true; firstRead=false; page='home';
