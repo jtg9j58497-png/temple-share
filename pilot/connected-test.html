@@ -2018,11 +2018,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   flex-wrap:wrap; gap:.35rem; color:#234b61;
 }
 .simplified-ordinance-card .card-more[open] > summary { background:#edf4f8; }
-.claim-chat .card-chat-badge {
+.card-chat-badge {
   display:inline-block; padding:.2em .65em; border-radius:1rem;
   background:#bd4a04; color:white; font:500 .8rem/1.25 var(--sans);
 }
-.claim-chat .card-chat-badge[hidden] { display:none; }
+.card-chat-badge[hidden] { display:none; }
 .cardline.name-card .card-more .card-disclosure-body > .claim-chat > summary {
   width:100%; min-height:44px; display:flex; justify-content:center; align-items:center;
   border:2px solid transparent; border-radius:.45rem; text-decoration:none;
@@ -2148,6 +2148,12 @@ details.claim-chat .conversation-header button.chat-close-top {
   font:500 1.6rem/1 var(--sans); cursor:pointer;
 }
 details.claim-chat .conversation-header button.chat-close-top:is(:hover,:focus-visible) {background:#d6e8f3}
+#chat-alert-list .chat-inbox-heading {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.45rem .75rem;
+}
+#chat-alert-list .chat-inbox-heading .card-chat-badge {
+  flex:none; font-size:.95rem; padding:.28em .7em;
+}
 #chat-alert-list details.claim-chat > summary {
   flex-wrap:wrap; gap:.35rem;
   display:flex; align-items:center; background:#edf4f8; color:#234b61;
@@ -4208,7 +4214,7 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
   parent.append(button);
   return button;
 }
-function addClaimChat(box, ordinance, uid) {
+function addClaimChat(box, ordinance, uid, badgeContainer = null) {
   const details = document.createElement('details');
   details.className = 'claim-chat';
   details.dataset.cardChat = ordinance.id;
@@ -4216,7 +4222,7 @@ function addClaimChat(box, ordinance, uid) {
   const chatLabel = document.createElement('span');
   chatLabel.textContent = 'Private Chat';
   title.append(chatLabel);
-  addChatBadge(title, details);
+  addChatBadge(badgeContainer || title, details);
   const gratitude = document.createElement('button');
   gratitude.type = 'button';
   gratitude.textContent = 'Circle of Gratitude';
@@ -5951,7 +5957,7 @@ async function refreshAlerts(showList = false) {
     for (const entry of data.unread_chats) {
       const existing = cards.get(entry.id);
       if (existing) {
-        existing.children[0].textContent = 'Chat with ' + entry.partner_name;
+        existing.children[0].children[0].textContent = 'Chat with ' + entry.partner_name;
         existing.children[1].textContent = entry.partner_ward || '';
         existing.children[1].hidden = !existing.children[1].textContent;
         continue;
@@ -5960,13 +5966,17 @@ async function refreshAlerts(showList = false) {
       card.className = 'cardline';
       card.dataset.conversationId = entry.id;
       const heading = document.createElement('h3');
-      heading.textContent = 'Chat with ' + entry.partner_name;
+      heading.className = 'chat-inbox-heading';
+      const name = document.createElement('span');
+      name.textContent = 'Chat with ' + entry.partner_name;
+      heading.append(name);
       const ward = document.createElement('p');
       ward.className = 'chat-recipient-ward';
       ward.textContent = entry.partner_ward || '';
       ward.hidden = !ward.textContent;
       card.append(heading, ward);
-      addClaimChat(card, entry, user.id);
+      // Show unread status next to the member’s name, outside the closed disclosure.
+      addClaimChat(card, entry, user.id, heading);
       list.append(card);
     }
     if (alertChat) {

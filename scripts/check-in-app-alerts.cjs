@@ -56,7 +56,8 @@ const context = vm.createContext({
     assert.equal(name, 'get_temple_share_alerts');
     return new Promise(resolve => pending.push(resolve));
   }},
-  addClaimChat(card, entry, userId) {
+  addClaimChat(card, entry, userId, badgeContainer) {
+    assert.equal(badgeContainer, card.children[0], 'The inbox badge belongs in the heading, not inside the chat');
     card.thread = {id:entry.id, userId};
     card.details = element();
     card.details.open = false;
@@ -113,7 +114,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner
   assert.equal($('chat-alert-button').getAttribute('aria-label'), 'My Private Chats, 1 chat with new messages');
   assert.match($('site-alert-announcement').textContent, /2 pending membership requests\. 1 chat with new messages/);
   const [card] = $('chat-alert-list').children;
-  assert.equal(card.children[0].textContent, 'Chat with Fictional partner');
+  assert.equal(card.children[0].children[0].textContent, 'Chat with Fictional partner');
   assert.equal(card.children[1].textContent, 'Fictional Ward');
   assert.equal(card.children[1].hidden, false);
   assert.deepEqual(card.thread, {id:'fictional-thread', userId:'fixture'});

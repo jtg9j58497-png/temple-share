@@ -107,8 +107,9 @@ def chat_badge_fixture(source):
         verify(badge.textContent==='New Message'&&main.textContent==='2','Unread text and count');
         verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Private Chats list badge must be orange');
         verify(row.querySelectorAll('.card-chat-badge').length===1,'One badge per chat');
+        verify(badge.parentElement.matches('.chat-inbox-heading')&&!badge.closest('details'),'Inbox badge sits visibly beside the member name outside the disclosure');
         await refreshAlerts(true);
-        verify(row===$('chat-alert-list').firstElementChild&&visible(badge),'Refreshing does not replace or mark unread chat as read');
+        verify(row===$('chat-alert-list').firstElementChild&&visible(badge)&&badge.isConnected,'Refreshing does not remove the header badge or mark unread chat as read');
         verify(unread&&!firstRead&&!row.querySelector('details.claim-chat').open,'Listing and refreshing leave the notified conversation unread');
         row.querySelector('summary').click();
         for(let n=0;n<60&&(main.textContent!=='1'||unread);n++)await new Promise(r=>setTimeout(r,50));
@@ -117,6 +118,12 @@ def chat_badge_fixture(source):
         verify(row.isConnected,'Open chat stays visible after reading');
         clearAlerts();
         verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');
+        unread=true; firstRead=false; page='home';
+        go('messages'); await navigation;
+        const desktop=$('chat-alert-list').querySelector('[data-conversation-id="qa-thread"]');
+        verify(!desktop.querySelector('details').open&&!firstRead,'Opening My Private Chats from the menu leaves chat closed');
+        verify(visible(desktop.querySelector('.chat-inbox-heading .card-chat-badge'))&&main.textContent==='2','Direct menu navigation shows the unread badge without opening Private Chat');
+        clearAlerts();
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
       </script></body></html>"""
