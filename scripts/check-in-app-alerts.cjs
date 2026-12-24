@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(process.argv[2], 'utf8');
-const source = html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tradeLoad ='));
+const badges = [];
+const source = html.slice(html.indexOf('const unreadCardChats ='), html.indexOf('function cardDetails(')) + html.slice(html.indexOf('let alertsLoad ='), html.indexOf('let tradeLoad ='));
 assert.match(html, /id="membership-alert-count" aria-hidden="true"/);
 assert.match(html, /id="chat-alert-count" aria-hidden="true"/);
 assert.match(html, /id="site-alert-announcement" role="status"/);
@@ -20,6 +21,7 @@ function element() {
       this.children.push(...children);
     },
     replaceChildren(...children) { this.children = children; },
+    querySelectorAll() { return []; },
     querySelector() { return this.open ? this : null; },
     contains(child) { return child === this; },
     remove() { this.parent.children = this.parent.children.filter(child => child !== this); },
@@ -34,7 +36,8 @@ const $ = id => {
 const pending = [];
 const context = vm.createContext({
   $, accountVersion: 1, user: {id:'fixture'}, recovering: false, page: 'messages',
-  document: {createElement: element, addEventListener() {}},
+  alertChat:null, syncCompletedBadge(){},
+  document: {querySelectorAll: s => s === ".card-chat-badge" ? badges : [], createElement: element, addEventListener() {}},
   setInterval() {},
   check: result => result,
   db: {rpc: name => {
@@ -45,15 +48,29 @@ const context = vm.createContext({
 });
 vm.runInContext(source, context);
 
+for (const id of ['fictional-thread','another-thread','fictional-thread']) {
+  context.addChatBadge({append: badge => badges.push(badge)}, {dataset:{cardChat:id}});
+}
+function checkBadges(expected) {
+  assert.deepEqual(badges.map(badge => !badge.hidden), expected);
+  for (const badge of badges) assert.equal(badge.textContent, 'New Message');
+}
 const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
 (async () => {
+  checkBadges([false,false,false]);
+  const both = context.refreshAlerts();
+  pending.shift()({membership_requests:0,unread_chats:[unread,{id:'another-thread'}]});
+  await both;
+  checkBadges([true,true,true]);
+  assert.equal($('chat-alert-count').textContent, '2');
   const opening = $('refresh-chat-alerts').onclick();
   pending.shift()({membership_requests: 2, unread_chats: [unread]});
   await opening;
+  checkBadges([true,false,true]);
   assert.equal($('membership-alert-count').textContent, '2');
   assert.equal($('chat-alert-count').textContent, '1');
   assert.equal($('settings-alert-button').getAttribute('aria-label'), 'Settings, 2 pending membership requests');
-  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'Private Chats, 1 chat with new messages');
+  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'My Private Chats, 1 chat with new messages');
   assert.match($('site-alert-announcement').textContent, /2 pending membership requests\. 1 chat with new messages/);
   const [card] = $('chat-alert-list').children;
   assert.equal(card.children[0].textContent, 'Chat with Fictional partner');
@@ -63,6 +80,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   const reading = context.refreshAlerts();
   pending.shift()({membership_requests: 2, unread_chats: []});
   await reading;
+  checkBadges([false,false,false]);
   assert.equal($('chat-alert-count').hidden, true);
   assert.equal($('chat-alert-button').getAttribute('aria-label'), null);
   assert.equal($('chat-alert-list').children[0], card, 'A read alert must leave the open conversation in place');
@@ -71,6 +89,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   const polling = context.refreshAlerts();
   pending.shift()({membership_requests: 2, unread_chats: [another]});
   await polling;
+  checkBadges([false,true,false]);
   assert.equal($('chat-alert-list').children.length, 2, 'A poll must add newly unread conversations');
   assert.equal($('chat-alert-list').children[0], card);
   const updated = $('refresh-chat-alerts').onclick();
@@ -89,6 +108,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner'};
   context.clearAlerts();
   pending.shift()({membership_requests: 2, unread_chats: [unread]});
   await stale;
+  checkBadges([false,false,false]);
   assert.equal($('membership-alert-count').hidden, true);
   assert.equal($('settings-alert-button').getAttribute('aria-label'), null);
   assert.equal($('chat-alert-count').hidden, true);

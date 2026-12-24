@@ -4,7 +4,7 @@ const vm = require('node:vm');
 
 const page = fs.readFileSync(process.argv[2], 'utf8');
 const start = page.indexOf('function resetPasswordChange()');
-const end = page.indexOf("$('logout').onclick=", start);
+const end = page.indexOf("$('refresh-app').onclick", start);
 assert.ok(start !== -1 && end > start, 'Locate the signed-in password change handler');
 
 const nodes = {
@@ -23,6 +23,7 @@ let signOuts = 0;
 const context = vm.createContext({
   user: { id: 'assigned-fictional-user', email: 'assigned@example.invalid' }, page: 'settings', recovering: false, accountVersion: 1,
   $: id => nodes[id],
+  TempleFeedback: {show(node, text) { node.textContent = text; node.hidden = false; }},
   db: { auth: { async signOut(options) { assert.equal(options.scope, 'local'); signOuts++; } } },
   async show(session) { assert.equal(session, null); context.user = null; context.accountVersion++; context.resetPasswordChange(); },
   check: response => { if (response.error) throw response.error; return response; },

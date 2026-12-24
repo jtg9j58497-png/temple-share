@@ -7,13 +7,17 @@ const source = html.slice(html.indexOf('function addClaimChat('), html.indexOf('
 
 class Element {
   constructor() {
-    this.children = [];
+    this.dataset = {}; this.style = {}; this.children = [];
     this.scrollTop = 0;
     this.clientHeight = 100;
     this.isConnected = true;
-    this.listeners = {}; this.classList = {add(){}};
+    this.listeners = {}; this.classList = {add(){},remove(){}};
   }
   get scrollHeight() { return this.children.length * 64; }
+  closest() { return null; }
+  querySelector() { return null; }
+  focus() {}
+  scrollIntoView() {}
   setAttribute() {}
   addEventListener(name, listener) { this.listeners[name] = listener; }
   append(...children) { this.children.push(...children); }
@@ -25,10 +29,12 @@ const conversation = (...messages) => ({claim_id:'fictional-thread', partner_nam
   can_thank:false, messages:messages.map(message)});
 let result = conversation(1, 2, 3);
 let send = async () => ({});
+let poll;
 const readCalls = [];
 const context = vm.createContext({
+  crypto:require("node:crypto").webcrypto, setTimeout(){},
   user:{id:'fixture'}, db:{rpc:async (name,args)=>{
-    if(name==='send_claim_chat') return send(args);
+    if(name==='send_claim_chat_once') return send(args);
     if(name==='mark_temple_share_chat_read') {
       readCalls.push([...args.p_message_ids]);
       return {};
@@ -36,24 +42,27 @@ const context = vm.createContext({
     return result;
   }},
   check:response=>{if(response?.error) throw Error(response.error); return response;},
-  document:{createElement:()=>new Element(), createTextNode:text=>text}, setInterval(){}, clearInterval(){}, refreshAlerts(){},
+  document:{createElement:()=>new Element(), createTextNode:text=>text}, setInterval(fn, ms){ assert.equal(ms,5000); poll=fn; return 1; }, clearInterval(){poll=null;}, refreshAlerts(){},
 });
 vm.runInContext(source, context);
 const card = new Element();
 context.addClaimChat(card, {id:'fictional-card'}, 'fixture');
 const details = card.children[0];
 const history = details.children.find(child=>child.className==='chat-history');
-const refresh = (details.children.find(child=>child.className==='chat-controls')?.children || details.children).find(child=>/^Refresh chat$/i.test(child.textContent));
+const refresh = (details.children.find(child=>child.className==='chat-controls')?.children || details.children).find(child=>/^Retry$/i.test(child.textContent));
 details.open = true;
 
 (async () => {
-  await refresh.onclick();
+  details.ontoggle();
+  await new Promise(setImmediate);
+  assert.equal(refresh.hidden, true);
   assert.equal(history.scrollTop, history.scrollHeight, 'An opened conversation starts at the latest message');
   assert.deepEqual(readCalls, [[1, 2, 3]]);
   const firstMessage = history.children[0];
   history.scrollTop = 8;
   result = conversation(1, 2, 3, 4);
-  await refresh.onclick();
+  poll();
+  await new Promise(setImmediate);
   assert.equal(history.scrollTop, 8, 'New messages must respect the reading position');
   assert.equal(history.children[0], firstMessage, 'Previously rendered messages must stay in place');
   assert.equal(history.children.at(-1).children[1].textContent, 'Fictional 4');
@@ -107,6 +116,7 @@ details.open = true;
     return new Promise(resolve=>{resolveSend=resolve;});
   };
   thankYou.input.value = 'Fictional thank-you';
+  details.children.find(child=>child.textContent==='Circle of Gratitude').onclick();
   const sendingThanks = thankYou.submit();
   details.open = false;
   resolveSend({});
@@ -118,6 +128,13 @@ details.open = true;
   thankYou.input.value = 'Fictional retry';
   await thankYou.submit();
   assert.equal(thankYou.input.value,'Fictional retry', 'A failed send must keep the draft');
+  const header = details.children.find(child=>child.className==='conversation-header');
+  const close = header.children.find(child=>child.className==='chat-close-top');
+  assert.equal(close.textContent, '×');
+  close.onclick();
+  assert.equal(details.open, false);
+  assert.equal(poll, null);
+  assert.equal(details.children[0].children[0].textContent, 'Private Chat');
   console.log('Chat reading position, inaccessible history and draft handling passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 

@@ -9,11 +9,11 @@ const cardGuard = html.indexOf('const isCurrentCard', claimStart);
 const claimEnd = cardGuard >= 0 ? cardGuard : html.indexOf("if(own&&r.sharing_method==='familysearch'", claimStart);
 assert.ok(claimStart >= 0 && claimEnd > claimStart, 'Could not locate the rendered Claim action');
 const claim = html.slice(claimStart, claimEnd);
-const emailAction = html.slice(claimEnd, html.indexOf('if ((own || assigned)', claimEnd));
-const pdfStart = html.search(/if\s*\(r\.sharing_method\s*===\s*'card'\s*&&\s*\(own\s*\|\|/);
-const pdfAction = html.slice(pdfStart, html.indexOf('root.append(box)}addRevokedPdfReturns', pdfStart));
-const tradeStart = html.indexOf("    const request = document.createElement('button');\n    request.textContent = 'Request trade';");
-const tradeAction = html.slice(tradeStart, html.indexOf('    return box;', tradeStart));
+const emailAction = "box.append(familySearchTools(r.id, isCurrentCard));";
+const pdfStart = html.indexOf('if (showVolunteerDownload(r, own, assigned, page))');
+const pdfAction = html.slice(pdfStart, html.indexOf("if (own && r.sharing_method === 'card' && r.status === 'draft')",pdfStart));
+const tradeStart = html.indexOf("const request = document.createElement('button');",html.indexOf("function renderTradeOffers("));
+const tradeAction = html.slice(tradeStart, html.indexOf('    addNew.onclick',tradeStart));
 const deferred = () => {
   let resolve;
   const promise = new Promise(done => { resolve = done; });
@@ -27,6 +27,7 @@ function prepare() {
   const nodes = {request: {disabled:false, hidden:false}, wardchoice: {value:'test-ward'}, refresh:{}};
   let refreshes = 0;
   const context = vm.createContext({
+    page:'service', navigator:{}, Blob, saveNameCard(){}, TempleFeedback:{show(node,text){node.textContent=text;}},
     user:{id:'fictional'}, firstWardRequest:false, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
     db:{rpc:(name,args)=>{calls.push({name,args}); return context.api();}},
     check:r=>{if (r.error) throw Error(r.error); return r;},
@@ -36,11 +37,11 @@ function prepare() {
     loadFamilyTrades:async()=>{refreshes++;}, downloadCard:()=>{calls.push({name:'download'}); return context.api();},
     URL:{createObjectURL:()=> 'blob:fictional',revokeObjectURL(){}}, setTimeout(){},
     document:{createTextNode:text=>text,createElement:(tag)=>{const node={style:{},dataset:{},classList:{add(){}},isConnected:true,alerts:[],children:[],
-      setAttribute(){},querySelector(){},append(...children){this.children.push(...children);},
-      after(message){this.alerts.push(message.textContent);}}; if(tag==='input') context.latestConsent=node; return node;}},
+      focus(){},select(){},setAttribute(){},querySelector(){},append(...children){this.children.push(...children);},
+      after(message){this.alerts.push(message);}}; if(tag==='input') context.latestConsent=node; return node;}},
     api:async()=>({}), confirm:async()=>true,
   });
-  vm.runInContext(handlers, context);
+  vm.runInContext(handlers + html.slice(html.indexOf('function familySearchTools('),html.indexOf('function ordinanceBanner(')), context);
   function action() {
     let button;
     context.action({append:value=>{button=value;}}, 'Approve', 'review_membership', {}, context.loadMembership, 'Confirm?');
@@ -56,20 +57,20 @@ function prepare() {
   function privateAction(kind) {
     const source = kind === 'pdf' ? pdfAction : emailAction;
     const render = vm.runInContext(`(r,box,own,assigned,uid,request) => {
-      ${kind === 'pdf' && cardGuard >= 0 ? "const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;" : ''}
+      ${cardGuard >= 0 ? "const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;" : ''}
       ${source}
     }`, context);
     const box = context.document.createElement('div');
     const r = kind === 'pdf' ? {sharing_method:'card', status:'ready_to_perform'} :
       {sharing_method:'familysearch', status:'awaiting_invitation'};
-    render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, true, false, 'fictional', 1);
+    render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, kind==='email', kind==='pdf', 'fictional', 1);
+    if(kind==='email') return {button:box.children[0].children[1],output:box.children[0].children[2]};
     return {box, button:box.children[0], output:box.children[1]};
   }
   function requestTrade() {
-    const render = vm.runInContext('(box, label, select, offer) => {' + tradeAction + '}', context);
+    const render = vm.runInContext('(box, label, select, offer) => {const needConsent=true;' + tradeAction + 'return request;}', context);
     const box = context.document.createElement('div');
-    render(box, {}, {value:'my-card'}, {id:'other-card'});
-    return box.children.at(-1);
+    return render(box, {}, {value:'my-card'}, {id:'other-card'});
   }
   return {context, nodes, status, calls, errors, action, claimAction, privateAction, requestTrade, refreshes:()=>refreshes};
 }
@@ -121,19 +122,16 @@ function prepare() {
   fixture.context.api = async()=>({error:'Current action failed'});
   button = fixture.action();
   await button.onclick();
-  assert.deepEqual(button.alerts, ['Current action failed']);
+  assert.deepEqual(button.alerts.map(alert=>alert.textContent), ['Current action failed']);
   assert.equal(button.disabled, false);
   assert.deepEqual(fixture.errors, ['Current action failed']);
 
   fixture = prepare();
   pending = deferred();
-  fixture.context.confirm = ()=>pending.promise;
   let renderedClaim = fixture.claimAction('familysearch');
-  click = renderedClaim.button.onclick();
   fixture.context.accountVersion++;
-  pending.resolve(true);
-  await click;
-  assert.equal(fixture.calls.length, 0, 'A Claim confirmation from an old account must not write');
+  await renderedClaim.button.onclick();
+  assert.equal(fixture.calls.length, 0, 'A Claim action from an old account must not write');
 
   fixture = prepare();
   for (const [method, consent] of [['familysearch',true], ['familysearch',false], ['card',false]]) {
@@ -169,16 +167,17 @@ function prepare() {
   fixture.context.api = async()=> 'member@example.invalid';
   const email = fixture.privateAction('email');
   await email.button.onclick();
-  assert.equal(email.output.textContent,'member@example.invalid');
+  assert.equal(email.output.children[0].value,'member@example.invalid');
+  fixture.context.api = async()=> new Blob(['fixture']);
   await fixture.privateAction('pdf').button.onclick();
-  assert.match(fixture.status.at(-1), /PDF ready/);
+  assert.match(fixture.status.at(-1), /Download requested/);
 
   fixture = prepare();
   pending = deferred();
   fixture.context.api = ()=>pending.promise;
   click = fixture.requestTrade().onclick();
   await new Promise(setImmediate);
-  assert.equal(fixture.calls[0].name,'propose_family_trade');
+  assert.equal(fixture.calls[0].name,'request_name_exchange');
   fixture.context.accountVersion++;
   pending.resolve({error:'Stale trade response'});
   await click;

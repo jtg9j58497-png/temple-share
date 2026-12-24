@@ -51,9 +51,10 @@ const $ = id => {
   if (!elements.has(id)) elements.set(id, new Element());
   return elements.get(id);
 };
-const context = vm.createContext({ document, Event, $, busy:false, tradeBusy:false, page:'share',
+const context = vm.createContext({ document, Event, $, TempleFeedback:{clearAll(){}}, clearShareSuccess(){}, busy:false, tradeBusy:false, page:'share',
   recovering:false, user:{id:'fictional'}, accountVersion:1, ordinanceLoad:0, tradeLoad:0,
-  say(){}, clearPdfLinks(){}, clearTradeLists(){}, applyPage(){}, focusPageHeading(){},
+  refreshSharedInvitationCount(){}, refreshPrivateOfferCount(){}, clearPrivateOfferCount(){}, clearSharedInvitationCount(){},
+  closeSettingsGroups(){}, say(){}, clearPdfLinks(){}, clearTradeLists(){}, applyPage(){}, focusPageHeading(){},
   clearBatchForAccountChange(){}, clearTradeAccount(){}, clearMembershipLists(){},
   clearAlerts(){}, resetPasswordChange(){}, resetEmailChange(){}, resetServeChoices(){}, setTradeBrowse(){}, alertChat:null, alertListLoad:0,
   window:{scrollTo(){}},
