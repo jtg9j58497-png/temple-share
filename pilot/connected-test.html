@@ -2131,7 +2131,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
               <li>On Home, click <strong>Accept Shared Name Cards</strong>.</li>
               <li>Find a random Ward or Stake card, or search directly by family name or ordinance. For private shares, open Private Offers for You.</li>
               <li>Choose a card you can help with, then click <strong>Accept Card</strong>. For an invitation, choose whether to share your email.</li>
-              <li>For a PDF card, go to <strong>My Accepted Cards</strong>, click <strong>Prepare PDF Card</strong>, then <strong>Save PDF</strong>.</li>
+              <li>For a PDF card, go to <strong>My Accepted Cards</strong>, select <strong>Download Name Card</strong>.</li>
               <li>Print the card and take it to the Temple.</li>
             </ol>
             <p>For a FamilySearch invitation, follow the invitation steps below instead.</p>
@@ -2521,7 +2521,33 @@ async function downloadCard(id) {
   const body = await result.error.context?.json().catch(() => null);
   throw new Error(body?.error || 'Could not download the PDF. Try again.');
 }
-function clearPdfLinks(){pdfAccessVersion++;document.querySelectorAll('.pdfsave').forEach(x=>{URL.revokeObjectURL(x.dataset.url);x.remove()});}
+const activeCardUrls = new Set();
+function releaseCardUrl(url) {
+  if (activeCardUrls.delete(url)) URL.revokeObjectURL(url);
+}
+function clearPdfLinks() {
+  pdfAccessVersion++;
+  activeCardUrls.forEach(releaseCardUrl);
+}
+function saveNameCard(blob, name) {
+  const link = document.createElement('a');
+  link.download = (name.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 80) || 'fictional-test-card') + '.pdf';
+  link.hidden = true;
+  const url = URL.createObjectURL(blob);
+  activeCardUrls.add(url);
+  try {
+    link.href = url;
+    document.body.append(link);
+    link.click();
+    // Allow the browser to start reading before releasing its temporary URL.
+    setTimeout(() => releaseCardUrl(url), 30000);
+  } catch (error) {
+    releaseCardUrl(url);
+    throw error;
+  } finally {
+    link.remove();
+  }
+}
 async function show(session) {
   clearPdfLinks();
   ordinanceLoad++;
@@ -4415,7 +4441,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (user?.id !== uid || request !== ordinanceLoad) return;
   let focusedCardHeading;
   cancelConfirmations(root);
-  root.querySelectorAll('.pdfsave').forEach(x=>URL.revokeObjectURL(x.dataset.url));root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;
+  root.replaceChildren();for(const r of rows){const own=r.contributor_id===uid, assigned=r.volunteer_id===uid;
 if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||page==='service'&&!assigned||page==='serve'&&(own||assigned||r.status!=='available'||r.contributor_suspended||(r.direct_recipient_id&&r.direct_recipient_id!==uid))||page==='share'&&!own)continue;if(!own&&!assigned&&r.status!=='available')continue;const box = document.createElement('div');
 box.className = 'cardline name-card';
 if (page === 'service') box.classList.add('accepted-name-card');
@@ -4585,7 +4611,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
 }if (r.sharing_method === 'card' && (own || (assigned && !r.return_held_at)) &&
     ['draft', 'available', 'ready_to_perform', 'return_pending'].includes(r.status)) {
   const button = document.createElement('button');
-  button.textContent = compactReadyPdf ? 'Prepare PDF Card' : 'Prepare PDF Name Card';
+  button.textContent = 'Download Name Card';
   button.classList.add('prepare-pdf-card');
   if (r.status === 'return_pending' || r.contributor_suspended) button.classList.add('card-extra');
   button.onclick = () => run(async () => {
@@ -4593,37 +4619,18 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
     const pdfVersion = pdfAccessVersion;
     const isCurrentDownload = () => isCurrentCard() && pdfVersion === pdfAccessVersion;
     button.disabled = true;
+    button.textContent = 'Downloading…';
     try {
       const blob = await downloadCard(r.id);
       if (!isCurrentDownload()) return;
       if (!blob) throw Error('The PDF has not been uploaded.');
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = (r.deceased_name.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 80) || 'fictional-test-card') + '.pdf';
-      link.textContent = 'Save PDF';
-      link.className = 'btn';
-      const previous = box.querySelector('.pdfsave');
-      if (previous) {
-        URL.revokeObjectURL(previous.dataset.url);
-        previous.remove();
-      }
-      const wrap = document.createElement('div');
-      wrap.className = 'pdfsave';
-      wrap.dataset.url = url;
-      wrap.append(link);
-      button.after(wrap);
-      setTimeout(() => {
-        URL.revokeObjectURL(url);
-        wrap.remove();
-      }, 30000);
-      link.onclick = () => {
-        say('PDF save requested. Check your Downloads folder.');
-      };
-      say('PDF ready. Click Save PDF beside this entry.');
+      if (!(blob instanceof Blob) || !blob.size) throw Error('The PDF could not be downloaded. Please try again.');
+      saveNameCard(blob, r.deceased_name);
+      say('Download requested. Check your browser’s downloads.');
     } catch (error) {
       if (isCurrentDownload()) throw error;
     } finally {
+      button.textContent = 'Download Name Card';
       button.disabled = false;
     }
   });
