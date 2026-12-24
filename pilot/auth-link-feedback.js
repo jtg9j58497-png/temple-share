@@ -64,7 +64,7 @@ function createTempleShareClient(url, key, options) {
     return supabase.createClient(url, key, options);
   }
 
-  const message = 'Temple Name Share could not load the sign-in service.';
+  const message = 'Temple Name SHARE could not load the sign-in service.';
   const status = document.getElementById('status');
   status.textContent = message;
   for (const id of ['signup', 'signin', 'reset']) {

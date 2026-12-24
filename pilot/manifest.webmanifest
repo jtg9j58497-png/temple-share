@@ -1,7 +1,7 @@
 {
   "id": "./connected-test.html",
-  "name": "Temple Name Share",
-  "short_name": "Temple Name Share",
+  "name": "Temple Name SHARE",
+  "short_name": "Temple Name SHARE",
   "start_url": "./connected-test.html",
   "scope": "./",
   "display": "standalone",

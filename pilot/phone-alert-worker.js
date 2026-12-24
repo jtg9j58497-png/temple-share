@@ -15,7 +15,7 @@ self.addEventListener('push', event => {
   try { payload = event.data?.json(); } catch { return; }
   const {kind, id} = payload || {};
   if (!Object.hasOwn(alerts, kind)) return;
-  event.waitUntil(self.registration.showNotification('Temple Name Share', {
+  event.waitUntil(self.registration.showNotification('Temple Name SHARE', {
     body: alerts[kind][0],
     icon: './app-icon-192.png',
     tag: 'temple-name-share-' + kind,

@@ -81,7 +81,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
     notify('');
     if (!uid) return;
     if (needsHomeScreen) {
-      notify('Open Temple Name Share from your Home Screen to enable phone alerts.', 'warning');
+      notify('Open Temple Name SHARE from your Home Screen to enable phone alerts.', 'warning');
       return;
     }
     if (!serviceWorkers) {

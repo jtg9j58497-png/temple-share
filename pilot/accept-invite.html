@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Accept your Temple Name Share invitation</title>
+  <title>Accept your Temple Name SHARE invitation</title>
   <style>
     body { margin: 0; background: #f8f7f2; color: #24384c; font: 1rem/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
     main { max-width: 36rem; margin: 4rem auto; padding: 1.5rem; }
@@ -22,8 +22,8 @@
 </head>
 <body class="ts-account ts-invitation">
   <main>
-    <span class="ts-logo"><img src="../temple-name-share-logo-horizontal.webp" alt="Temple Name Share" width="768" height="304"></span>
-    <h1>Accept your Temple Name Share invitation</h1>
+    <span class="ts-logo"><img src="../temple-name-share-logo-horizontal.webp" alt="Temple Name SHARE" width="768" height="304"></span>
+    <h1>Accept your Temple Name SHARE invitation</h1>
     <p id="status" role="status">Checking the invitation link…</p>
     <button id="accept" type="button" hidden>Accept invitation</button>
     <form id="password-form" hidden>
@@ -31,7 +31,7 @@
       <input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
       <button id="save" type="submit">Set password</button>
     </form>
-    <p><a href="./connected-test.html">Go to Temple Name Share sign-in</a></p>
+    <p><a href="./connected-test.html">Go to Temple Name SHARE sign-in</a></p>
   </main>
   <script>
     const tokenHash = new URLSearchParams(location.hash.slice(1)).get('token_hash');
@@ -54,7 +54,7 @@
       const form = document.getElementById('password-form');
       const password = document.getElementById('new-password');
       const save = document.getElementById('save');
-      status.textContent = 'Accept your invitation, then choose a password for your Temple Name Share account.';
+      status.textContent = 'Accept your invitation, then choose a password for your Temple Name SHARE account.';
       accept.hidden = false;
 
       accept.onclick = async () => {
@@ -89,7 +89,7 @@
           if (error) throw error;
           password.value = '';
           form.hidden = true;
-          TempleFeedback.show(status, 'Password set. Go to Temple Name Share and sign in.', 'success');
+          TempleFeedback.show(status, 'Password set. Go to Temple Name SHARE and sign in.', 'success');
           document.querySelector('main a').focus();
           await auth.signOut({ scope: 'local' });
         } catch {
