@@ -523,3 +523,26 @@ h1, h2, h3, h4, h5, h6, th, summary, strong, b, legend {
   .ts-masthead .ts-logo::after {background-image:url("./temple-logo.png")}
   .ts-masthead .ts-masthead-inner {padding-top:.15rem; padding-bottom:.15rem}
 }
+
+/* Original Temple Horizon artwork: one intact image, with its own subtle rays.
+   Scope this change to the live pilot masthead; preserve the original accessible image text. */
+.ts-masthead.ts-masthead {
+  background: #fbf9f6;
+}
+.ts-masthead .ts-masthead-inner .ts-logo {
+  display:block; position:relative; overflow:visible; transform:none;
+  width:12.5rem; width:clamp(12.5rem,25vw,18.5rem);
+  background: url("./temple-horizon-original.png") center / 100% 100% no-repeat;
+}
+.ts-masthead .ts-masthead-inner .ts-logo::before {
+  content:""; display:block; padding-top:33.0952381%;
+}
+.ts-masthead .ts-masthead-inner .ts-logo::after { content:none; display:none; }
+.ts-masthead .ts-masthead-inner .ts-logo picture { display:block; }
+.ts-masthead .ts-masthead-inner .ts-logo img {
+  position:absolute; inset:0; left:0; top:0; width:100%; height:100%;
+  opacity:0; -webkit-clip-path:none; clip-path:none;
+}
+@media (min-width:48rem) {
+  .ts-masthead .ts-masthead-inner .ts-logo { width:15.725rem; width:clamp(10.625rem,21.25vw,15.725rem); }
+}
