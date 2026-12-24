@@ -682,6 +682,8 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .name-card > .ordinance-label {
   width: 14rem;
   max-width: 100%;
+  align-self: center;
+  margin-inline: auto;
   text-align: center;
   padding: .35rem .65rem;
 }
@@ -743,8 +745,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   line-height: 1.25;
 }
 .compact-name-card > .ordinance-label {
-  width: 100%;
-  margin: 0;
+  margin: 0 auto;
   min-height: 2.1rem;
   display: grid;
   place-items: center;
@@ -919,7 +920,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   gap: .35rem;
   text-align: center;
 }
-.batch-name-card > .ordinance-label { width: 100%; margin: 0; }
+.batch-name-card > .ordinance-label { margin: 0 auto; }
 .batch-card-footer {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
