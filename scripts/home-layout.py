@@ -54,6 +54,7 @@ return {
 def chat_badge_fixture(source):
     styles = "\n".join(re.findall(r"<style\b[^>]*>.*?</style>", source, re.S))
     segments = [
+        ("function openPhoneAlert()", "const email="),
         ("const unreadCardChats =", "function cardDetails("),
         ("function addClaimChat(", "const confirmCardReturn"),
         ("let alertsLoad =", "// Count only offers addressed"),
@@ -72,10 +73,16 @@ def chat_badge_fixture(source):
       const check=x=>x;
       const entry={id:'qa-thread',partner_name:'Fictional partner',partner_ward:'Fictional Ward'};
       const messages=[{id:'qa-message',mine:false,message:'Fictional message',created_at:'2026-11-30T23:00:00Z',is_gratitude:false}];
-      let unread=true;
+      let unread=true, firstRead=false;
+      let alertDestination='messages', alertItem=entry.id, navigation;
+      const alertUrl=new URL(location.href);
+      alertUrl.searchParams.set('alert','messages');
+      alertUrl.searchParams.set('item',entry.id);
+      function go(destination){page=destination; navigation=refreshAlerts(true);}
+      const other={id:'other-qa-thread',partner_name:'Other fictional partner'};
       const db={rpc:async(name,args)=>{
-        if(name==='get_temple_share_alerts') return {membership_requests:0,unread_chats:unread?[entry]:[]};
-        if(name==='get_claim_chat') return {claim_id:'qa-claim',partner_name:entry.partner_name,partner_ward:entry.partner_ward,can_write:true,can_thank:false,messages};
+        if(name==='get_temple_share_alerts') return {membership_requests:0,unread_chats:unread?[other,entry]:[other]};
+        if(name==='get_claim_chat') {firstRead=true; return {claim_id:'qa-claim',partner_name:entry.partner_name,partner_ward:entry.partner_ward,can_write:true,can_thank:false,messages};}
         if(name==='mark_temple_share_chat_read') {if(args.p_message_ids.includes('qa-message')) unread=false; return {};}
         throw Error('Unexpected fixture RPC: '+name);
       }};
@@ -88,18 +95,25 @@ def chat_badge_fixture(source):
         addClaimChat($('qa-card'),entry,user.id);
         const original=$('qa-card').querySelector('.card-chat-badge');
         verify(original.hidden,'No badge before unread data');
-        await refreshAlerts(true);
+        openPhoneAlert();
+        await navigation;
+        verify(page==='messages'&&alertDestination===null,'Phone notification routes to My Private Chats');
         const row=$('chat-alert-list').firstElementChild;
+        verify(row.dataset.conversationId===entry.id,'Notification focuses the intended conversation first');
+        verify(!row.querySelector('details.claim-chat').open&&!firstRead,'Notification must not open or fetch the chat');
+        verify(document.activeElement===row.querySelector('summary'),'Target summary receives focus');
         const badge=row.querySelector('.card-chat-badge'), main=$('chat-alert-count');
         verify(visible(original)&&visible(badge)&&visible(main),'Both card badges and navigation count must be visible');
-        verify(badge.textContent==='New Message'&&main.textContent==='1','Unread text and count');
+        verify(badge.textContent==='New Message'&&main.textContent==='2','Unread text and count');
         verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Private Chats list badge must be orange');
         verify(row.querySelectorAll('.card-chat-badge').length===1,'One badge per chat');
         await refreshAlerts(true);
         verify(row===$('chat-alert-list').firstElementChild&&visible(badge),'Refreshing does not replace or mark unread chat as read');
+        verify(unread&&!firstRead&&!row.querySelector('details.claim-chat').open,'Listing and refreshing leave the notified conversation unread');
         row.querySelector('summary').click();
-        for(let n=0;n<60&&(!main.hidden||unread);n++)await new Promise(r=>setTimeout(r,50));
-        verify(main.hidden&&original.hidden&&badge.hidden&&!unread,'Reading clears each badge');
+        for(let n=0;n<60&&(main.textContent!=='1'||unread);n++)await new Promise(r=>setTimeout(r,50));
+        verify(!main.hidden&&main.textContent==='1'&&original.hidden&&badge.hidden&&!unread,'Reading clears only the intended conversation badges');
+        verify(visible($('chat-alert-list').querySelector('[data-conversation-id="other-qa-thread"] .card-chat-badge')),'Other unread conversation remains visible');
         verify(row.isConnected,'Open chat stays visible after reading');
         clearAlerts();
         verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');

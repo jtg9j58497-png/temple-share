@@ -5971,10 +5971,16 @@ async function refreshAlerts(showList = false) {
     }
     if (alertChat) {
       const thread = Array.from(list.children).find(card => card.dataset.conversationId === alertChat);
-      const details = thread?.querySelector('details');
-      if (details) {
-        details.open = true;
-        details.querySelector('summary')?.focus();
+      // A notification points to the unread chat; only opening the chat should mark it read.
+      if (thread && unread.has(alertChat)) {
+        const details = thread.querySelector('details.claim-chat');
+        if (details) {
+          details.open = false;
+          list.prepend(thread);
+          const summary = details.querySelector('summary');
+          summary?.focus({preventScroll:true});
+          summary?.scrollIntoView({block:'center',inline:'nearest'});
+        }
       }
       alertChat = null;
     }

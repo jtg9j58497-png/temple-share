@@ -20,9 +20,17 @@ function element() {
       children.forEach(child => { child.parent = this; });
       this.children.push(...children);
     },
+    prepend(child) {
+      this.children = [child, ...this.children.filter(item => item !== child)];
+      child.parent = this;
+    },
     replaceChildren(...children) { this.children = children; },
     querySelectorAll() { return []; },
-    querySelector() { return this.open ? this : null; },
+    querySelector(selector) {
+      if (selector === 'details.claim-chat') return this.details || null;
+      if (selector === 'summary') return this.summary || null;
+      return this.open ? this : null;
+    },
     contains(child) { return child === this; },
     remove() { this.parent.children = this.parent.children.filter(child => child !== this); },
   };
@@ -48,7 +56,12 @@ const context = vm.createContext({
     assert.equal(name, 'get_temple_share_alerts');
     return new Promise(resolve => pending.push(resolve));
   }},
-  addClaimChat(card, entry, userId) { card.thread = {id:entry.id, userId}; },
+  addClaimChat(card, entry, userId) {
+    card.thread = {id:entry.id, userId};
+    card.details = element();
+    card.details.open = false;
+    card.details.summary = {focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;}};
+  },
 });
 vm.runInContext(source, context);
 
@@ -78,11 +91,18 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner
   context.showCardPartner(fixture, 'Accepted by', null);
   assert.equal(fixture.children[1].children[1].hidden, true);
   checkBadges([false,false,false]);
+  context.alertChat = unread.id;
   const both = context.refreshAlerts();
-  pending.shift()({membership_requests:0,unread_chats:[unread,{id:'another-thread'}]});
+  pending.shift()({membership_requests:0,unread_chats:[{id:'another-thread'},unread]});
   await both;
   checkBadges([true,true,true]);
   assert.equal($('chat-alert-count').textContent, '2');
+  const notified = $('chat-alert-list').children[0];
+  assert.equal(notified.thread.id, unread.id, 'The notification target is listed first');
+  assert.equal(notified.details.open, false, 'A notification must not open the conversation');
+  assert.equal(notified.details.summary.focused, true);
+  assert.equal(notified.details.summary.scrolled, true);
+  assert.equal(context.alertChat, null);
   const opening = $('refresh-chat-alerts').onclick();
   pending.shift()({membership_requests: 2, unread_chats: [unread]});
   await opening;
