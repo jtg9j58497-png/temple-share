@@ -4490,7 +4490,7 @@ function exchangeBanner(exchange) {
   return exchange.assigned_card_id ? 'ready' : 'Trade accepted';
 }
 
-function cardStatus(kind) {
+function cardStatus(kind, view = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
   const labels = {waiting:'Awaiting Volunteer',action:'Action Needed',ready:'Ready to Perform',completed:'Completed'};
@@ -4536,7 +4536,8 @@ function cardStatus(kind) {
     state.append(icon);
   }
   const copy = document.createElement('span');
-  copy.textContent = labels[kind];
+  copy.textContent = kind === 'ready' && (view === 'activity' || view === 'share')
+    ? 'Volunteer Ready' : labels[kind];
   state.append(copy);
   return state;
 }
@@ -4691,7 +4692,7 @@ const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_meth
 showCardRelationship(box, relationships.get(r.id), compactReadyPdf);
 if (r.id === focusCardId && assigned && (r.status === 'ready_to_perform' || (page === 'service' && r.status === 'invitation_sent')) && !r.return_held_at) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
-box.append(cardStatus(ordinanceBanner(r, own, cardTrades.get(r.id))));
+box.append(cardStatus(ordinanceBanner(r, own, cardTrades.get(r.id)), page));
 if (r.sharing_method === 'familysearch' && assigned && r.status === 'invitation_sent') {
   const pilotStep = document.createElement('p');
   pilotStep.className = 'hint';
