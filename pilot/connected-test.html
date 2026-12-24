@@ -1290,8 +1290,8 @@ body{font-family:var(--sans)}
   padding: .65rem .85rem; border: 1px solid #c5a16b; border-radius: .5rem;
   background: linear-gradient(90deg, rgba(38, 69, 85, .675), rgba(38, 69, 85, .405)); color: #fff;
 }
-.ts-hero .ts-hero-quote p { margin: 0; color: #fae6cc; font-size: 1rem; line-height: 1.5; font-style: italic; }
-.ts-hero .ts-hero-quote a { display: block; margin-top: .35rem; color: #ccc; font-size: .8rem; line-height: 1.45; text-decoration: none; text-align: right; }
+.ts-hero .ts-hero-quote p { margin: 0; color: #fff; font-size: 1rem; line-height: 1.5; font-style: italic; }
+.ts-hero .ts-hero-quote a { display: block; margin-top: .35rem; color: #f6d6aa; font-size: .9rem; line-height: 1.45; text-decoration: none; text-align: right; }
 .ts-hero .ts-hero-quote a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .ts-hero .ts-hero-quote a:focus-visible { outline: 2px solid #f5d1a1; outline-offset: 4px; }
 .ts-home .ts-workspace { --why-gap: calc((clamp(2.2rem, 5vw, 4.25rem) + 1.15rem) / 2); padding-bottom: var(--why-gap); }
@@ -1729,8 +1729,8 @@ button.password-visibility-toggle { box-shadow:none; }
       max-width: calc(36 * var(--ts-home-unit));
       margin-top: clamp(.65rem, calc(1.35 * var(--ts-home-unit)), .95rem);
     }
-    .ts-home .ts-hero-quote p { font-size: clamp(.875rem, calc(1.4 * var(--ts-home-unit)), 1.1rem); line-height:1.32; }
-    .ts-home .ts-hero-quote a { font-size: .8rem; }
+    .ts-home .ts-hero-quote p { font-size: clamp(.875rem, calc(1.4 * var(--ts-home-unit)), 1.1rem); }
+    .ts-home .ts-hero-quote a { font-size: clamp(.875rem, calc(1.25 * var(--ts-home-unit)), .95rem); }
     .ts-home .ts-workspace {
       padding-block-start: clamp(1rem, calc(2.8 * var(--ts-home-unit)), 2.3rem);
       --why-gap: clamp(1.1rem, calc(3.2 * var(--ts-home-unit)), 2.5rem);
@@ -2212,7 +2212,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   .ts-home .ts-hero .ts-hero-intro {font-size:1rem; line-height:1.45}
   .ts-home .ts-hero-quote {padding:.48rem .65rem; margin-top:.75rem}
   .ts-home .ts-hero-quote p {font-size:.875rem; line-height:1.4}
-  .ts-home .ts-hero-quote a {font-size:.8rem; line-height:1.35}
+  .ts-home .ts-hero-quote a {font-size:.82rem; line-height:1.35}
   .ts-home .ts-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
   .ts-home .ts-cards > .ts-card { padding:.9rem .75rem; gap:.6rem; }
   .ts-home .ts-cards > .ts-card .action {padding-inline:.45rem}
@@ -2337,14 +2337,6 @@ details.claim-chat button.chat-close-top:focus-visible {
   }
   .ts-home[data-fit="wide"] .ts-hero-image::before {width:32%;background-position:center 30%}
   .ts-home[data-fit="wide"] .ts-hero-image::after {background:linear-gradient(90deg,#172e3e 68%,#172e3ee8 72%,transparent 82%)}
-}
-/* Side-by-side desktop windows: use the full text column for the quotation. */
-@media (min-width:56rem) and (max-width:64rem) {
-  .ts-home[data-fit="wide"] .ts-hero-content {row-gap:.4rem}
-  .ts-home[data-fit="wide"] .ts-headline {grid-column:1;grid-row:1}
-  .ts-home[data-fit="wide"] .ts-message {display:contents}
-  .ts-home[data-fit="wide"] .ts-hero-intro {grid-column:2;grid-row:1}
-  .ts-home[data-fit="wide"] .ts-hero-quote {grid-column:1/-1;grid-row:2;width:100%;max-width:100%;margin-top:0}
 }
 
 /* Preserve the banner's earlier height after removing its eyebrow. */
@@ -6934,29 +6926,6 @@ applyPage();
   let previousViewport = 0;
   let previousHome = 0;
   let lastFit = '';
-  // Use the available desktop quote width, keeping two lines where readable.
-  // On phones and very narrow layouts, allow natural wrapping rather than tiny text.
-  function sizeQuote() {
-    const quote = home?.querySelector('.ts-hero-quote p');
-    if (!quote) return;
-    quote.style.removeProperty('font-size');
-    if (!matchMedia('(min-width:48rem)').matches || quote.clientWidth <= 0) return;
-    const rem = parseFloat(getComputedStyle(root).fontSize);
-    let low = .875 * rem, high = 1.5 * rem;
-    function fits(size) {
-      quote.style.fontSize = size + 'px';
-      const lineHeight = parseFloat(getComputedStyle(quote).lineHeight);
-      return quote.getBoundingClientRect().height <= lineHeight * 2 + 1
-        && quote.scrollWidth <= quote.clientWidth + 1;
-    }
-    if (!fits(low)) return;
-    for (let i = 0; i < 10; i++) {
-      const mid = (low + high) / 2;
-      if (fits(mid)) low = mid;
-      else high = mid;
-    }
-    quote.style.fontSize = (Math.floor(low * 10) / 10) + 'px';
-  }
   function fitHome(width) {
     if (!home || width <= 0) { lastFit = ''; return; }
     const why = home.querySelector('.ts-why > summary');
@@ -6965,13 +6934,11 @@ applyPage();
     if (key === lastFit) return;
     lastFit = key;
     home.removeAttribute('data-fit');
-    sizeQuote();
     if (!matchMedia('(min-width:48rem)').matches) return;
     for (const mode of ['tight', 'row', 'wide']) {
       if (why.getBoundingClientRect().bottom + window.scrollY + 8 <= innerHeight) break;
       if (mode === 'wide' && !matchMedia('(min-width:56rem)').matches) break;
       home.dataset.fit = mode;
-      sizeQuote();
     }
   }
   const updateLayoutUnits = () => {
