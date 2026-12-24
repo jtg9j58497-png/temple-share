@@ -32,6 +32,10 @@ return {
  slots:Array.from(document.querySelectorAll('nav > .sr-only'), s => getComputedStyle(s).position),
  logo:logo.naturalWidth, png:logo.currentSrc.endsWith('temple-logo.png'),
  photo:getComputedStyle(q('.ts-hero-image'),'::before').backgroundImage.includes('entrance.jpg'),
+ quoteColor:getComputedStyle(q('.ts-hero-quote p')).color,
+ attributionColor:getComputedStyle(q('.ts-hero-quote a')).color,
+ quoteSize:parseFloat(getComputedStyle(q('.ts-hero-quote p')).fontSize),
+ attributionSize:parseFloat(getComputedStyle(q('.ts-hero-quote a')).fontSize),
  fill:getComputedStyle(action).backgroundImage !== 'none',
  hero:box('.ts-hero').height, title:getComputedStyle(q('#home-title')).fontSize,
  edges:['nav button:first-of-type','nav button:last-of-type','.ts-hero','.ts-cards > :first-child','.ts-cards > :last-child'].map((sel,i) => [box(sel).left,box(sel).right]),
@@ -67,6 +71,8 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert m["rows"] == (1 if width >= 768 else 2)
                     assert m["slots"] == ["absolute"] * 4 and m["logo"] and m["fits"]
                     assert m["overflow"] <= 1 and m["fill"]
+                    assert m["quoteColor"] == "rgb(246, 214, 170)" and m["attributionColor"] == "rgb(255, 255, 255)", m
+                    assert m["attributionSize"] < m["quoteSize"], m
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
