@@ -53,10 +53,12 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
         with getattr(webdriver, browser)(options=options) as driver:
             for old, page in [(False, html), (True, legacy)]:
                 # Preserve relative asset paths, with a fixed viewport independent of OS chrome.
-                (path / "home.html").write_text(page.replace("<head>", '<head><base href="../">', 1))
+                # Separate fixture URLs; caching must not reuse the modern page for legacy QA.
+                fixture = f"home-{old}.html"
+                (path / fixture).write_text(page.replace("<head>", '<head><base href="../">', 1))
                 for width, height in [(1363, 1100), (1440, 900), (1536, 864), (1366, 768), (1280, 800), (1363, 936), (1280, 720), (920, 760), (390, 844)]:
                     frame = path / f"{width}-{height}-{old}.html"
-                    frame.write_text(f'<iframe width="{width}" height="{height}" src="home.html"></iframe>')
+                    frame.write_text(f'<iframe width="{width}" height="{height}" src="{fixture}"></iframe>')
                     driver.get(f"http://127.0.0.1:{server.server_port}/{frame.relative_to(root)}")
                     driver.switch_to.frame(0)
                     driver.execute_async_script("document.fonts.ready.then(arguments[0].bind(null, true))")
