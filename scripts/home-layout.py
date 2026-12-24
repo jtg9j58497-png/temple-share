@@ -81,13 +81,7 @@ def chat_badge_fixture(source):
       }};
       function syncCompletedBadge(){}
       """ + functions + """
-      </script></body></html>"""
-
-
-def check_chat_badge_fixture(driver, fixture_url):
-    driver.get(fixture_url)
-    result = driver.execute_async_script("""
-      const done=arguments[0];
+      const done=result=>document.documentElement.dataset.qaResult=JSON.stringify(result);
       (async()=>{
         const verify=(condition,label)=>{if(!condition)throw Error(label)};
         const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
@@ -111,6 +105,21 @@ def check_chat_badge_fixture(driver, fixture_url):
         verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
+      </script></body></html>"""
+
+
+def check_chat_badge_fixture(driver, fixture_url):
+    driver.get(fixture_url)
+    result = driver.execute_async_script("""
+      const done=arguments[0];
+      let checks=0;
+      const wait=()=>{
+        const result=document.documentElement.dataset.qaResult;
+        if(result)done(JSON.parse(result));
+        else if(++checks>100)done({passed:false,error:'Fixture did not finish'});
+        else setTimeout(wait,50);
+      };
+      wait();
     """)
     assert result["passed"], result
     print("PASS chat badge CSS, card/list synchronization, read clearance and account cleanup", flush=True)
