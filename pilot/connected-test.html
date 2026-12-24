@@ -1650,14 +1650,14 @@ button.password-visibility-toggle { box-shadow:none; }
 :root { --ts-viewport-unit: 1vw; }
 #main-content > .ts-home { --ts-home-unit: 1vw; }
 @media (min-width: 56rem) {
-  /* Desktop navigation: 20% lower vertical dimensions; preserve label size. */
+  /* Desktop navigation: reserve breathing room above and below two-line labels. */
   header.ts-navigation { padding-block: clamp(.32rem, calc(.52 * var(--ts-viewport-unit)), .384rem); }
   .ts-navigation nav { --nav-icon-band: clamp(1.32rem, calc(1.944 * var(--ts-viewport-unit)), 1.44rem); }
   .ts-navigation nav button.navbtn {
     min-height: clamp(2.64rem, calc(4.32 * var(--ts-viewport-unit)), 3.2rem);
-    font-size: clamp(.7875rem, calc(1.26 * var(--ts-viewport-unit)), .945rem);
+    font-size: clamp(.75rem, calc(1.11 * var(--ts-viewport-unit)), .832rem);
   }
-  .ts-navigation .ts-nav-label { padding-block: clamp(.064rem, calc(.36 * var(--ts-viewport-unit) - .152rem), .112rem); }
+  .ts-navigation .ts-nav-label { padding-block: .235rem .195rem; }
   .ts-navigation .ts-nav-icon { transform: scale(.82); transform-origin: center; }
     #main-content > .ts-home > .ts-hero {
       min-height: clamp(24rem, calc(44.3 * var(--ts-home-unit)), 35rem);
