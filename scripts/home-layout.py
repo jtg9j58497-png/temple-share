@@ -35,6 +35,8 @@ return {
  quoteColor:getComputedStyle(q('.ts-hero-quote p')).color,
  attributionColor:getComputedStyle(q('.ts-hero-quote a')).color,
  quoteSize:parseFloat(getComputedStyle(q('.ts-hero-quote p')).fontSize),
+ quoteLines:Math.round(box('.ts-hero-quote p').height / parseFloat(getComputedStyle(q('.ts-hero-quote p')).lineHeight)),
+ eyebrow:!!q('.ts-hero-eyebrow'),
  attributionSize:parseFloat(getComputedStyle(q('.ts-hero-quote a')).fontSize),
  fill:getComputedStyle(action).backgroundImage !== 'none',
  hero:box('.ts-hero').height, title:getComputedStyle(q('#home-title')).fontSize,
@@ -73,6 +75,9 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert m["overflow"] <= 1 and m["fill"]
                     assert m["quoteColor"] == "rgb(250, 230, 204)" and m["attributionColor"] == "rgb(204, 204, 204)", m
                     assert m["attributionSize"] < m["quoteSize"], m
+                    assert not m["eyebrow"], m
+                    if width >= 920:
+                        assert m["quoteLines"] <= 2, m
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
