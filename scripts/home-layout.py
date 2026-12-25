@@ -231,7 +231,7 @@ def chat_badge_fixture(source):
         verify(staged.firstElementChild.querySelector('h3').textContent==='Share Names via FamilySearch (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
         const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
-        verify(!plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='1px'&&plaqueStyle.borderTopColor==='rgb(181, 155, 115)'&&parseFloat(plaqueStyle.borderTopLeftRadius)>0&&plaqueStyle.backgroundImage==='none'&&plaqueStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&plaqueStyle.boxShadow==='none'&&plaqueStyle.fontWeight==='550'&&plaqueStyle.textAlign==='center','Stage title uses centered serif type with a thin rounded outline, no fill or shadow');
+        verify(!plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='1px'&&plaqueStyle.borderTopColor==='rgb(181, 155, 115)'&&parseFloat(plaqueStyle.borderTopLeftRadius)>0&&plaqueStyle.backgroundImage.includes('linear-gradient')&&plaqueStyle.boxShadow==='none'&&plaqueStyle.fontWeight==='550'&&plaqueStyle.textAlign==='center','Stage title uses centered serif type with a thin rounded outline, pale blue fill and no shadow');
         const sampleMain=document.createElement('div'); sampleMain.className='trade-page-heading';
         const mainTitle=document.createElement('h2'); mainTitle.className='standard-panel-title'; mainTitle.textContent='Family Name Trade';
         sampleMain.append(mainTitle); document.body.append(sampleMain);
@@ -263,7 +263,7 @@ def chat_badge_fixture(source):
         verify(!accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Existing completed archive preserved');
         const archive=accepted.querySelector('.completed-cards > summary');
         const archiveStyle=getComputedStyle(archive);
-        verify(archiveStyle.borderTopWidth==='1px'&&archiveStyle.borderTopColor===plaqueStyle.borderTopColor&&archiveStyle.borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&archiveStyle.backgroundImage==='none'&&archiveStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&archiveStyle.boxShadow==='none'&&archiveStyle.textAlign==='center'&&archiveStyle.fontWeight==='550'&&archiveStyle.fontFamily===plaqueStyle.fontFamily&&archiveStyle.fontSize===plaqueStyle.fontSize&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching outlined serif heading');
+        verify(archiveStyle.borderTopWidth==='1px'&&archiveStyle.borderTopColor===plaqueStyle.borderTopColor&&archiveStyle.borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&archiveStyle.backgroundImage===plaqueStyle.backgroundImage&&archiveStyle.boxShadow==='none'&&archiveStyle.textAlign==='center'&&archiveStyle.fontWeight==='550'&&archiveStyle.fontFamily===plaqueStyle.fontFamily&&archiveStyle.fontSize===plaqueStyle.fontSize&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching outlined serif heading');
         archive.click();
         verify(accepted.querySelector('.completed-cards').open,'Completed heading still opens its archive');
         archive.click();
@@ -348,7 +348,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == 1, stage_layout
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
-                        assert section["fill"] == "none" and section["bg"] == "rgba(0, 0, 0, 0)" and section["shadow"] == "none", section
+                        assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section
                         assert section["weight"] == "550" and "Baskerville" in section["family"] and section["fontSize"] < heading["size"] and section["scallop"] == "none", section
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
