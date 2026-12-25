@@ -286,19 +286,19 @@ def chat_badge_fixture(source):
         groupAcceptedCards(accepted,[complete]);
         verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
         const readyHeading=accepted.querySelector('[data-stage="ready"] h3');
-        verify(readyHeading.textContent==='Ordinance is Ready (1 Card)'&&cardStatus('ready','service').lastElementChild.textContent==='Ordinance is Ready','Ready section and volunteer cards use the new plain-language label');
+        verify(readyHeading.textContent==='Ordinances Ready to Perform (1 Card)'&&cardStatus('ready','service').lastElementChild.textContent==='Ordinance is Ready','Ready heading is plural and the individual card status remains unchanged');
         verify(cardStatus('ready','activity').lastElementChild.textContent==='Volunteer Ready','Sharer status remains Volunteer Ready');
         verify(getComputedStyle(readyHeading).fontFamily===plaqueStyle.fontFamily&&getComputedStyle(readyHeading).fontSize===plaqueStyle.fontSize&&getComputedStyle(readyHeading).fontWeight===plaqueStyle.fontWeight,'Ready heading matches the other section headings');
         verify(accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Completed archive opens automatically');
         verify(complete.classList.contains('completed-celebration')&&getComputedStyle(complete).animationName==='completion-celebration','Newly displayed completed card has a gentle pulse');
         const archive=accepted.querySelector('.completed-cards > summary');
-        verify(archive.firstChild.textContent==='Completed Cards (1 Card)','Completed count uses singular Card');
+        verify(archive.firstChild.textContent==='Completed Family Name Cards (1 Card)','Completed count uses singular Card');
         const archiveStyle=getComputedStyle(archive);
         verify(archiveStyle.borderTopWidth==='1px'&&archiveStyle.borderTopColor===plaqueStyle.borderTopColor&&archiveStyle.borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&archiveStyle.backgroundImage===plaqueStyle.backgroundImage&&archiveStyle.boxShadow==='none'&&archiveStyle.textAlign==='center'&&archiveStyle.fontWeight==='550'&&archiveStyle.fontFamily===plaqueStyle.fontFamily&&archiveStyle.fontSize===plaqueStyle.fontSize&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching outlined serif heading');
         const unreadCompleted=document.createElement('span');unreadCompleted.className='card-chat-badge';complete.append(unreadCompleted);
         syncCompletedBadge(accepted.querySelector('.completed-cards'));
         const closeCompleted=accepted.querySelector('.completed-close');
-        verify(visible(closeCompleted)&&closeCompleted.getAttribute('aria-label')==='Close Completed Cards','Close X is visible for the expanded archive');
+        verify(visible(closeCompleted)&&closeCompleted.getAttribute('aria-label')==='Close Completed Family Name Cards','Close X is visible for the expanded archive');
         closeCompleted.click();
         verify(!accepted.querySelector('.completed-cards').open&&document.activeElement===archive,'X collapses archive and restores heading focus');
         verify(visible(accepted.querySelector('.completed-unread')),'Unread badge remains visible on the collapsed completed heading');
@@ -315,7 +315,7 @@ def chat_badge_fixture(source):
         const next=document.createElement('div');$('ordinances').append(next);
         groupAcceptedCards(next,[same,newDone]);
         verify(next.querySelector('.completed-cards').open&&newDone.classList.contains('completed-celebration')&&!same.classList.contains('completed-celebration'),'New completion reopens and celebrates only the new card');
-        verify(next.querySelector('.completed-cards > summary').firstChild.textContent==='Completed Cards (2 Cards)','Completed count uses plural Cards');
+        verify(next.querySelector('.completed-cards > summary').firstChild.textContent==='Completed Family Name Cards (2 Cards)','Completed count uses plural Cards');
         const sharedArchive=staged.querySelector('.completed-cards');
         verify(sharedArchive.open&&visible(sharedArchive.querySelector('.completed-close')),'Shared Cards also automatically opens completed cards');
         done({passed:true});
@@ -393,9 +393,15 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       stage.append(title); root.append(stage); document.body.append(root);
                       const range=document.createRange();range.selectNodeContents(title);
                       const dims={width:title.getBoundingClientRect().width,parent:stage.getBoundingClientRect().width,lines:range.getClientRects().length,font:getComputedStyle(title).fontSize};
+                      title.textContent='Ordinances Ready to Perform (3 Cards)';
+                      range.selectNodeContents(title); dims.readyLines=range.getClientRects().length;
+                      const completed=document.createElement('details'); completed.className='completed-cards';
+                      const summary=document.createElement('summary'); summary.textContent='Completed Family Name Cards (2 Cards)';
+                      completed.append(summary); root.append(completed);
+                      range.selectNodeContents(summary); dims.completedLines=range.getClientRects().length;
                       root.remove();return dims;
                     """)
-                    assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == 1, stage_layout
+                    assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == stage_layout["readyLines"] == stage_layout["completedLines"] == 1, stage_layout
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section
