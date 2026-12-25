@@ -67,13 +67,16 @@ function prepare() {
       {sharing_method:'familysearch', status:'awaiting_invitation'};
     render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, kind==='email', kind==='pdf', 'fictional', 1);
     if(kind==='email') {
-      const [title,note,steps,button,output,open,help] = box.children[0].children;
+      const [title,note,guide] = box.children[0].children;
+      const [warning,first,button,output,second,open,third,fourth,help] = guide.children[1].children;
       assert.equal(title.textContent,'Share with Hope Shines');
-      assert.equal(steps.children.length,5);
-      assert.match(steps.children[2].textContent,/Share with Individual/);
-      assert.match(steps.children[3].textContent,/skip sending/);
+      assert.match(note.textContent,/No email will be sent/);
+      assert.match(warning.textContent,/Do not send/);
+      assert.match(first.textContent,/Copy/);
+      assert.match(second.textContent,/My Reservations/);
+      assert.match(third.textContent,/Share with Individual/);
       assert.equal(open.href,'https://www.familysearch.org/en/temple/reservations');
-      assert.equal(help.textContent,'Need more help?');
+      assert.equal(help.textContent,'FamilySearch help');
       return {button,output};
     }
     return {box, button:box.children[0].children[0], view:box.children[0].children[1]};
