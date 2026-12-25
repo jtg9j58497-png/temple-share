@@ -2131,8 +2131,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 #ordinances .completed-cards > .completed-close:focus-visible {outline:2px solid #255770;outline-offset:2px}
 @media (max-width:32rem) {
   #ordinances .completed-cards > summary {padding-inline:.4rem 1.8rem; font-size:clamp(.82rem,3.5vw,1.35rem)}
-  #ordinances .completed-cards[open] > summary {padding-inline:.4rem 3.1rem}
-  #ordinances .completed-cards > .completed-close {top:.95rem}
+  #ordinances .completed-cards[open] > summary {padding-inline:.4rem}
+  /* On phones, preserve space for the full title and a comfortable close target. */
+  #ordinances .completed-cards > .completed-close {
+    position:static; margin:.1rem .35rem .45rem auto;
+  }
 }
 @keyframes completion-celebration {
   0%, 100% {box-shadow:var(--rounded-card-shadow)}
