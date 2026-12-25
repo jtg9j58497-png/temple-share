@@ -2747,7 +2747,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
   <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
-  <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
+  <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. Expand <strong>Accept FamilySearch Invitation</strong> and select <strong>I Accepted the Invitation</strong> to simulate acceptance. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
               <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Chat.</li>
             </ol>
@@ -2765,7 +2765,7 @@ details.claim-chat button.chat-close-top:focus-visible {
             <p><strong>If you are accepting:</strong></p>
             <ol>
               <li>During the pilot, simulate accepting the invitation. Do not send or accept real invitations for test names.</li>
-              <li>Go to <strong>My Accepted Cards</strong> and click <strong>I Accepted the Invitation</strong>.</li>
+              <li>Go to <strong>My Accepted Cards</strong> and expand <strong>Accept FamilySearch Invitation</strong>. Select <strong>I Accepted the Invitation</strong>.</li>
             </ol>
             <p><a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">See the FamilySearch steps</a></p>
           </div>
@@ -2776,6 +2776,7 @@ details.claim-chat button.chat-close-top:focus-visible {
             <p><strong>Finished an ordinance?</strong> Open <strong>My Accepted Cards</strong> and select <strong>Card Details</strong>, then <strong>Report Completion</strong>.</p>
             <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Chat</strong>, then select <strong>Send as a thank-you</strong> when available.</p>
             <p><strong>Unable to finish?</strong> In <strong>Card Details</strong>, choose <strong>Request Return</strong> for FamilySearch or <strong>Return Card</strong> for a PDF.</p>
+            <p><strong>Reviewing a return?</strong> In <strong>My Shared Cards</strong>, open <strong>Review Return Request</strong>. Keep the card on hold until it is safe to reassign.</p>
           </div>
         </details>
       </div>
@@ -2864,7 +2865,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
   <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
-  <li>Choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
+  <li>Choose <strong>Open Assigned Card</strong> for the name you received. Expand <strong>Accept FamilySearch Invitation</strong> and select <strong>I Accepted the Invitation</strong> to simulate acceptance. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
 
 </ol>
@@ -4429,6 +4430,52 @@ function cardDate(label, value) {
   return note;
 }
 
+function addFamilySearchGuidance(box, row, own, assigned, addAction) {
+  if (row.sharing_method !== 'familysearch') return;
+  const accepting = assigned && row.status === 'invitation_sent' && !row.return_held_at;
+  const reviewing = own && row.status === 'return_pending';
+  if (!accepting && !reviewing) return;
+
+  const guide = document.createElement('div');
+  guide.className = 'handoff-tools';
+  guide.dataset.guideTitle = accepting ? 'Accept FamilySearch Invitation' : 'Review Return Request';
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = accepting
+    ? 'Pilot only. No email will arrive. Skip the FamilySearch steps and select I Accepted the Invitation below to practice.'
+    : 'Pilot only. Simulate these checks here. Leave real FamilySearch reservations unchanged.';
+  const steps = document.createElement('ol');
+  const instructions = accepting ? [
+    'For a real invitation, look for the FamilySearch email in your inbox or junk folder.',
+    'Open the invitation, sign in to FamilySearch and accept the ordinances. Check Temple → My Reservations for the name.',
+    'Return to this card and select I Accepted the Invitation.'
+  ] : [
+    'Check with the volunteer in Chat that the ordinance is unfinished and they will no longer use the card.',
+    'Choose Approve Return only when the invitation is no longer active and the work can safely be reassigned.',
+    row.return_held_at
+      ? 'This card is already on hold. Leave it on hold until you can rule out duplicate work.'
+      : 'If you need more time to check, choose Keep on Hold. The card stays unavailable until you approve the return.'
+  ];
+  for (const instruction of instructions) {
+    const item = document.createElement('li');
+    item.textContent = instruction;
+    steps.append(item);
+  }
+  guide.append(note, steps);
+  box.append(guide);
+  if (accepting) {
+    guide.append(addAction('I Accepted the Invitation', 'accept_invitation'));
+  } else {
+    if (!row.return_held_at) {
+      const hold = addAction('Keep on Hold', 'review_ordinance_return', {p_decision:'hold', p_safety_confirmed:false});
+      hold.classList.add('secondary');
+      guide.append(hold);
+    }
+    guide.append(addAction('Approve Return', 'review_ordinance_return', {p_decision:'approve', p_safety_confirmed:true},
+      'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?'));
+  }
+}
+
 function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = false, browse = false) {
   box.classList.add('compact-name-card','simplified-ordinance-card');
   const content = [...box.children];
@@ -4440,22 +4487,23 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   secondary.className = 'card-secondary-actions';
   const primary = [];
   const invitation = [];
+  const guide = content.find(el => el.dataset.guideTitle);
   const other = [];
   let disclosure = null;
   for (const el of content) {
     if (visible.includes(el)) continue;
     if (el.matches('.claim-chat')) {
       secondary.append(el);
-    } else if (invitationAction && el.matches('.handoff-tools,.invitation-sent-action')) invitation.push(el);
+    } else if (el === guide || (invitationAction && el.matches('.handoff-tools,.invitation-sent-action'))) invitation.push(el);
     else if (el.matches('.card-context,.card-text-action,.recipient-email-output,.card-link-action,.trade-card-secondary,.pdf-trade-action,.card-extra,.pdf-completion-action')) other.push(el);
     else if (el.matches('button.name-card-action,button.prepare-pdf-card,.pdf-card-actions,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
     else other.push(el);
   }
-  if (invitationAction && invitation.length) {
+  if (invitation.length) {
     disclosure = document.createElement('details');
     disclosure.className = 'card-disclosure card-disclosure-primary';
     const summary = document.createElement('summary');
-    summary.textContent = 'Share Name via FamilySearch';
+    summary.textContent = guide?.dataset.guideTitle || 'Share Name via FamilySearch';
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...invitation);
@@ -5660,12 +5708,6 @@ const actionLabel = r.status === 'awaiting_invitation' && own ? 'Share Name via 
   : r.status === 'return_pending' && own ? 'Review Return Request'
   : exchange?.status === 'pending' && !exchange.sent_by_me ? 'Review Trade Request' : null;
 box.append(cardStatus(ordinanceBanner(r, own, exchange), page, actionLabel));
-if (r.sharing_method === 'familysearch' && assigned && r.status === 'invitation_sent') {
-  const pilotStep = document.createElement('p');
-  pilotStep.className = 'hint';
-  pilotStep.textContent = 'Pilot test: simulate accepting the invitation.';
-  box.append(pilotStep);
-}
 if (page !== 'serve' && !r.family_trade_only && r.status !== 'draft' && (own || assigned)) {
   const scopeLabel = document.createElement('p');
   scopeLabel.className = 'card-context card-scope';
@@ -5727,7 +5769,9 @@ if (r.family_trade_only && (own || assigned)) {
     if (exchange?.status === 'accepted' && !r.return_held_at) addClaimChat(box, exchange, uid);
   }
 }
-if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
+if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I Shared the Name','mark_invitation_sent');
+addFamilySearchGuidance(box, r, own, assigned, a);
+if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
   if (compactReadyPdf) completion.classList.add('pdf-completion-action');
 }if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
@@ -5737,11 +5781,7 @@ if (assigned && r.sharing_method === 'familysearch' && ['awaiting_invitation', '
   const returnButton = a('Request Return', 'request_ordinance_return');
   returnButton.classList.add('secondary', 'request-return', 'card-link-action');
 }
-if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
-  const note=document.createElement('p');note.className='hint';note.textContent='This card stays unavailable until you safely approve its return.';box.append(note);
-  a('Approve Return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');
-  if(!r.return_held_at)a('Keep on Hold','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false}).classList.add('card-link-action');
-}if (showVolunteerDownload(r, own, assigned, page)) {
+if (showVolunteerDownload(r, own, assigned, page)) {
   addPdfCardActions(box, r, isCurrentCard, r.status === 'return_pending' || r.contributor_suspended);
 }
 if (own && r.sharing_method === 'card' && r.status === 'draft') {

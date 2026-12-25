@@ -183,6 +183,37 @@ def chat_badge_fixture(source):
         verify(visible(desktop.querySelector('.chat-inbox-heading .card-chat-badge'))&&main.textContent==='2','Direct menu navigation shows the unread badge without opening Chat');
         verify(desktop.querySelector('summary').children[0].textContent==='Read New Message','Desktop menu opens inbox with explicit unread action');
         clearAlerts();
+        for (const [status,own,held,label] of [
+          ['invitation_sent',false,false,'Accept FamilySearch Invitation'],
+          ['return_pending',true,false,'Review Return Request'],
+          ['return_pending',true,true,'Review Return Request']
+        ]) {
+          const box=document.createElement('div');box.className='cardline name-card';box.style.width='300px';
+          box.append(document.createElement('h3'));$('ordinances').append(box);
+          const calls=[];
+          const add=(text,rpc,args,q)=>{
+            const btn=document.createElement('button');btn.className='name-card-action';btn.textContent=text;
+            box.append(btn);calls.push({rpc,args,q});return btn;
+          };
+          const row={status,return_held_at:held,sharing_method:'familysearch'};
+          addFamilySearchGuidance(box,{...row,sharing_method:'card'},own,!own,add);
+          addFamilySearchGuidance(box,row,!own,own,add);
+          verify(!calls.length,'No guidance actions for PDFs or the wrong role');
+          addFamilySearchGuidance(box,row,own,!own,add);
+          const panel=simplifyOrdinanceCard(box);
+          verify(panel.firstElementChild.textContent===label&&!panel.open,'Collapsed guide '+label);
+          panel.firstElementChild.click();
+          const guide=panel.querySelector('.handoff-tools');
+          verify(visible(guide)&&guide.querySelectorAll('li').length===3&&guide.scrollWidth<=guide.clientWidth+1,'Narrow guide '+label);
+          verify(calls.length===(own&&!held?2:1),'Correct number of actions');
+          if (own) {
+            const approve=calls[calls.length-1];
+            verify(approve.q&&approve.args.p_safety_confirmed&&approve.args.p_decision==='approve','Explicit return confirmation');
+            if (!held) verify(!calls[0].args.p_safety_confirmed&&calls[0].args.p_decision==='hold','Hold without approval');
+          } else verify(calls[0].rpc==='accept_invitation'&&guide.textContent.includes('No email'),'Simulated invitation');
+          panel.querySelector('.card-close-top').click();
+          verify(!panel.open,'Close guide without taking action');box.remove();
+        }
         // An accepted FamilySearch card explains the action immediately.
         const shareCard=document.createElement('div'); shareCard.className='cardline name-card';
         shareCard.style.width='300px';
