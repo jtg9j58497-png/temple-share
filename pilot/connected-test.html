@@ -2198,6 +2198,17 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .banner-waiting,.banner-invitation-sent {--band-fill:#205985}
 .banner-action {--band-fill:#ad4408}
 .banner-completed {--band-ink:#071d30; --band-fill:linear-gradient(#ffe8a25c,#ffe8a25c),var(--gold-frame)}
+/* Completion has a distinct celebratory frame; normal cards keep their 3px border. */
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .name-card.compact-name-card.completed-name-card {
+  border-width:6px; padding-top:0; padding-inline:.8rem; border-radius:1.15rem;
+}
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .name-card.compact-name-card > .card-status.status-banner.banner-completed {
+  border-radius:calc(1.15rem - 6px) calc(1.15rem - 6px) 0 0;
+  gap:.23rem; padding:.665rem .35rem; align-items:center;
+}
+.status-banner.banner-completed > svg {width:1.15em;height:1.15em;display:block;flex:none}
+.status-banner.banner-completed > span {white-space:nowrap}
+
 .status-banner > svg {width:1.4em; height:1.4em; flex:none}
 .banner-waiting > svg {width:1.55em; height:1.55em}
 #trade-exchanges .trade-highlight:has(> .status-banner) {position:relative; margin-top:1rem}
@@ -4213,6 +4224,7 @@ function standardizeNameCard(box, actionTitle = 'Card Details') {
   const heading = visible.find(el => el.matches('h3,h4'));
   const ordinance = visible.find(el => el.matches('.ordinance-label'));
   const status = visible.find(el => el.matches('.card-status'));
+  box.classList.toggle('completed-name-card', !!status?.classList.contains('banner-completed'));
   const context = visible.filter(el => el.matches('.card-context'));
   box.prepend(...[status, heading, ordinance, ...context].filter(Boolean));
   return disclosure;
@@ -5195,7 +5207,7 @@ function exchangeBanner(exchange) {
 function cardStatus(kind, view = null, actionLabel = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
-  const labels = {waiting:'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ready to Perform',completed:'Completed'};
+  const labels = {waiting:'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ready to Perform',completed:'COMPLETED'};
   if (!Object.hasOwn(labels, kind)) {
     state.textContent = kind;
     return state;
@@ -5238,11 +5250,15 @@ function cardStatus(kind, view = null, actionLabel = null) {
       draw('M16 2 20.2 11.4 30.5 12.5 22.8 19.5 25 29.5 16 24.3 7 29.5 9.2 19.5 1.5 12.5 11.8 11.4Z');
     }
     state.append(icon);
+    if (kind === 'completed') state.append(icon.cloneNode(true));
   }
   const copy = document.createElement('span');
   copy.textContent = kind === 'ready' && (view === 'activity' || view === 'share')
     ? 'Volunteer Ready' : kind === 'action' && actionLabel ? actionLabel : labels[kind];
   state.append(copy);
+  if (kind === 'completed') {
+    for (const star of [...state.querySelectorAll('svg')]) state.append(star.cloneNode(true));
+  }
   return state;
 }
 
