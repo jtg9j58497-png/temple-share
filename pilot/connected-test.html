@@ -417,10 +417,14 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 .ts-serve-choices > .ts-card > p,
 .trade-choices > .ts-card > div > p {
-  font-size: clamp(1.08rem, 1.35vw, 1.2rem);
   line-height: 1.42;
   max-width: 35ch;
   margin: 0 auto;
+}
+.trade-choices > .ts-card > div > p {
+  font-size: clamp(1.296rem, 1.62vw, 1.44rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .ts-serve-choices > .ts-card > p {
   font-size: clamp(1.25rem, 1.55vw, 1.38rem);

@@ -422,6 +422,19 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       return ok && (innerWidth<920 || Math.abs(buttons[0].bottom-buttons[1].bottom)<1);
                     """)
                     assert serve_ok, (browser, old, width, "Serve card layout")
+                    trade_ok = driver.execute_script("""
+                      const grid=document.querySelector('.trade-choices').cloneNode(true);
+                      document.body.append(grid);
+                      const rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+                      const expected=1.2*Math.max(1.08*rem,Math.min(innerWidth*.0135,1.2*rem));
+                      const descriptions=[...grid.querySelectorAll('.ts-card > div > p')];
+                      const ok=descriptions.length===2 && descriptions.every(p=>
+                        Math.abs(parseFloat(getComputedStyle(p).fontSize)-expected)<.1 &&
+                        p.scrollWidth<=p.clientWidth+1);
+                      grid.remove();
+                      return ok;
+                    """)
+                    assert trade_ok, (browser, old, width, "Trade descriptions 20% larger")
                     m = driver.execute_script(measure)
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
