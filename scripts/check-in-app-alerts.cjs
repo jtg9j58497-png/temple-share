@@ -78,7 +78,7 @@ const unread = {id:'fictional-thread', partner_name:'Fictional partner', partner
 const control = {dataset:{inboxChat:unread.id},children:[{textContent:''}],classList:{toggle(name,active){assert.equal(name,'chat-unread');control.unread=active;}}};
 inboxControls.push(control);
 context.syncInboxChatControl(control);
-assert.equal(control.children[0].textContent,'Private Chat');
+assert.equal(control.children[0].textContent,'Chat');
 (async () => {
   const labels = await context.loadCardPartners(['fixture-card']);
   assert.equal((await context.loadCardPartners([])).size, 0);
@@ -118,7 +118,7 @@ assert.equal(control.children[0].textContent,'Private Chat');
   assert.equal($('membership-alert-count').textContent, '2');
   assert.equal($('chat-alert-count').textContent, '1');
   assert.equal($('settings-alert-button').getAttribute('aria-label'), 'Settings, 2 pending membership requests');
-  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'My Private Chats, 1 chat with new messages');
+  assert.equal($('chat-alert-button').getAttribute('aria-label'), 'My Chats, 1 chat with new messages');
   assert.match($('site-alert-announcement').textContent, /2 pending membership requests\. 1 chat with new messages/);
   const [card] = $('chat-alert-list').children;
   assert.equal(card.children[0].children[0].textContent, 'Chat with Fictional partner');
@@ -132,7 +132,7 @@ assert.equal(control.children[0].textContent,'Private Chat');
   await reading;
   checkBadges([false,false,false]);
   assert.equal($('chat-alert-count').hidden, true);
-  assert.equal(control.children[0].textContent,'Private Chat');
+  assert.equal(control.children[0].textContent,'Chat');
   assert.equal(control.unread,false);
   assert.equal($('chat-alert-button').getAttribute('aria-label'), null);
   assert.equal($('chat-alert-list').children[0], card, 'A read alert must leave the open conversation in place');

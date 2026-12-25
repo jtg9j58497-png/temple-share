@@ -166,7 +166,7 @@ details.open = true;
   close.onclick();
   assert.equal(details.open, false);
   assert.equal(poll, null);
-  assert.equal(details.children[0].children[0].textContent, 'Private Chat');
+  assert.equal(details.children[0].children[0].textContent, 'Chat');
   console.log('Chat reading position, inaccessible history and draft handling passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 

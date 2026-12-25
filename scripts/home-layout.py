@@ -67,7 +67,7 @@ def chat_badge_fixture(source):
     ]
     functions = "\n".join(source[source.index(a):source.index(b)] for a, b in segments)
     return """<!doctype html><html><head><meta charset="utf-8">""" + styles + """
-      </head><body><nav class="ts-navigation"><button id="chat-alert-button">My Private Chats<span id="chat-alert-count" class="trade-request-count" hidden></span></button>
+      </head><body><nav class="ts-navigation"><button id="chat-alert-button">My Chats<span id="chat-alert-count" class="trade-request-count" hidden></span></button>
       <button id="settings-alert-button">Settings<span id="membership-alert-count" class="trade-request-count" hidden></span></button></nav>
       <span id="site-alert-announcement" role="status"></span>
       <button id="refresh-chat-alerts" hidden>Retry</button><p id="chat-alert-status"></p>
@@ -113,7 +113,7 @@ def chat_badge_fixture(source):
         verify(original.hidden,'No badge before unread data');
         openPhoneAlert();
         await navigation;
-        verify(page==='messages'&&alertDestination===null,'Phone notification routes to My Private Chats');
+        verify(page==='messages'&&alertDestination===null,'Phone notification routes to My Chats');
         const row=$('chat-alert-list').firstElementChild;
         verify(row.dataset.conversationId===entry.id,'Notification focuses the intended conversation first');
         verify(!row.querySelector('details.claim-chat').open&&!firstRead,'Notification must not open or fetch the chat');
@@ -121,7 +121,7 @@ def chat_badge_fixture(source):
         const badge=row.querySelector('.card-chat-badge'), main=$('chat-alert-count');
         verify(visible(original)&&visible(badge)&&visible(main),'Both card badges and navigation count must be visible');
         verify(badge.textContent==='New Message'&&main.textContent==='2','Unread text and count');
-        verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Private Chats list badge must be orange');
+        verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Chats list badge must be orange');
         verify(row.querySelectorAll('.card-chat-badge').length===1,'One badge per chat');
         verify(badge.parentElement.matches('.chat-inbox-heading')&&!badge.closest('details'),'Inbox badge sits visibly beside the member name outside the disclosure');
         const readButton=row.querySelector('summary.chat-inbox-control');
@@ -135,7 +135,7 @@ def chat_badge_fixture(source):
         row.querySelector('summary').click();
         for(let n=0;n<60&&(main.textContent!=='1'||unread);n++)await new Promise(r=>setTimeout(r,50));
         verify(!main.hidden&&main.textContent==='1'&&original.hidden&&badge.hidden&&!unread,'Reading clears only the intended conversation badges');
-        verify(readButton.children[0].textContent==='Private Chat'&&!readButton.classList.contains('chat-unread'),'Confirmed read restores Private Chat on the same control');
+        verify(readButton.children[0].textContent==='Chat'&&!readButton.classList.contains('chat-unread'),'Confirmed read restores Chat on the same control');
         verify($('chat-alert-list').querySelector('[data-conversation-id="other-qa-thread"] summary').children[0].textContent==='Read New Message','Other unread chat retains its action');
         verify(visible($('chat-alert-list').querySelector('[data-conversation-id="other-qa-thread"] .card-chat-badge')),'Other unread conversation remains visible');
         verify(row.isConnected,'Open chat stays visible after reading');
@@ -167,8 +167,8 @@ def chat_badge_fixture(source):
         unread=true; firstRead=false; page='home';
         go('messages'); await navigation;
         const desktop=$('chat-alert-list').querySelector('[data-conversation-id="qa-thread"]');
-        verify(!desktop.querySelector('details').open&&!firstRead,'Opening My Private Chats from the menu leaves chat closed');
-        verify(visible(desktop.querySelector('.chat-inbox-heading .card-chat-badge'))&&main.textContent==='2','Direct menu navigation shows the unread badge without opening Private Chat');
+        verify(!desktop.querySelector('details').open&&!firstRead,'Opening My Chats from the menu leaves chat closed');
+        verify(visible(desktop.querySelector('.chat-inbox-heading .card-chat-badge'))&&main.textContent==='2','Direct menu navigation shows the unread badge without opening Chat');
         verify(desktop.querySelector('summary').children[0].textContent==='Read New Message','Desktop menu opens inbox with explicit unread action');
         clearAlerts();
         // An accepted FamilySearch card explains the action immediately.
@@ -177,11 +177,11 @@ def chat_badge_fixture(source):
         const title=document.createElement('h3');title.textContent='Fictional family name';
         const handoff=familySearchTools('fixture-card',()=>true);
         const confirm=document.createElement('button');confirm.className='name-card-action invitation-sent-action';confirm.textContent='3. Confirm Name Shared';
-        shareCard.append(title,cardStatus('action','activity','Send FamilySearch Invitation'),handoff,confirm);
+        shareCard.append(title,cardStatus('action','activity','Share Name via FamilySearch'),handoff,confirm);
         $('ordinances').append(shareCard);
         const disclosure=simplifyOrdinanceCard(shareCard,true);
         enableAcceptedCardGlow(shareCard,disclosure,user.id,'qa-accepted-familysearch');
-        verify(shareCard.firstElementChild.textContent==='Send FamilySearch Invitation','Orange band specifies the action');
+        verify(shareCard.firstElementChild.textContent==='Share Name via FamilySearch','Orange band specifies the action');
         verify(disclosure.firstElementChild.textContent==='Share Name via FamilySearch','Directly named primary control');
         verify(shareCard.querySelector('.card-footer').lastElementChild===disclosure,'Primary action at bottom');
         verify(!visible(handoff)&&!visible(confirm)&&shareCard.classList.contains('accepted-card-glow'),'Closed card remains simple and glows');
@@ -228,7 +228,7 @@ def chat_badge_fixture(source):
         staged.append(sent,ready,waiting,needed,returned,complete);
         groupCardStages(staged,'activity');
         verify([...staged.children].map(el=>el.dataset.stage).join(',')==='send,review-return,waiting,invite-sent,ready,completed','Shared lifecycle sections in priority order');
-        verify(staged.firstElementChild.querySelector('h3').textContent==='Send FamilySearch Invitations (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
+        verify(staged.firstElementChild.querySelector('h3').textContent==='Share Names via FamilySearch (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
         const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
         verify(plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='3px'&&plaqueStyle.textAlign==='center','Stage title uses the boxed heading style');
