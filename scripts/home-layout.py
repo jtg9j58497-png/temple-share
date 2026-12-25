@@ -236,7 +236,7 @@ def chat_badge_fixture(source):
         const mainTitle=document.createElement('h2'); mainTitle.className='standard-panel-title'; mainTitle.textContent='Family Name Trade';
         sampleMain.append(mainTitle); document.body.append(sampleMain);
         const mainStyle=getComputedStyle(mainTitle);
-        verify(mainStyle.fontWeight==='550'&&parseFloat(mainStyle.fontSize)>parseFloat(plaqueStyle.fontSize)&&mainStyle.fontFamily===plaqueStyle.fontFamily,'Main title and subheading have the same moderate weight and distinct sizes');
+        verify(mainStyle.fontWeight==='550'&&parseFloat(mainStyle.fontSize)>parseFloat(plaqueStyle.fontSize) ,'Main title and subheading have the same moderate weight and distinct sizes: '+JSON.stringify({mainWeight:mainStyle.fontWeight,mainSize:mainStyle.fontSize,subWeight:plaqueStyle.fontWeight,subSize:plaqueStyle.fontSize}));
         sampleMain.remove();
         const plaqueBox=plaque.getBoundingClientRect();
         const titleRange=document.createRange(); titleRange.selectNodeContents(plaque);
@@ -320,6 +320,12 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert m["quoteColor"] == "rgb(255, 255, 255)" and m["attributionColor"] == "rgb(246, 214, 170)", m
                     assert m["quoteSize"] <= 17.7 and 12 <= m["attributionSize"] <= 15.3, m
                     assert not m["eyebrow"], m
+                    heading = driver.execute_script("""
+                      const title = document.querySelector('#trade-title');
+                      const style = getComputedStyle(title);
+                      return {weight:style.fontWeight, family:style.fontFamily, size:parseFloat(style.fontSize)};
+                    """)
+                    assert heading["weight"] == "550" and "Baskerville" in heading["family"], heading
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
