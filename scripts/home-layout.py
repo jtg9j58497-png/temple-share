@@ -192,7 +192,7 @@ def chat_badge_fixture(source):
         simplifyOrdinanceCard(sentCard);
         verify(sentCard.firstElementChild===sentStatus&&sentStatus.textContent==='Invitation Sent','Invitation Sent is the top status banner');
         verify(sentStatus.classList.contains('banner-invitation-sent')&&getComputedStyle(sentStatus).backgroundColor==='rgb(32, 89, 133)','Invitation Sent receives a blue full-width band');
-        const staged=document.createElement('div');
+        const staged=document.createElement('div'); staged.style.width='320px'; $('ordinances').append(staged);
         const makeCard=(status,view,method='familysearch')=>{
           const item=document.createElement('div');
           item.dataset.cardStage=ordinanceStage({status,sharing_method:method},view);
@@ -206,12 +206,17 @@ def chat_badge_fixture(source):
         verify([...staged.children].map(el=>el.dataset.stage).join(',')==='send,review-return,waiting,invite-sent,ready,completed','Shared lifecycle sections in priority order');
         verify(staged.firstElementChild.querySelector('h3').textContent==='Send FamilySearch Invitations (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
-        const accepted=document.createElement('div');
+        const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
+        verify(plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='3px'&&plaqueStyle.textAlign==='center','Stage title uses the boxed heading style');
+        verify(parseFloat(plaqueStyle.fontSize)>=22&&plaque.getBoundingClientRect().width<=320.5&&plaque.scrollWidth<=plaque.clientWidth+1,'Prominent title fits a narrow mobile group');
+        const accepted=document.createElement('div'); accepted.style.width='320px'; $('ordinances').append(accepted);
         const doNow=makeCard('invitation_sent','service'), doLater=makeCard('awaiting_invitation','service');
         accepted.append(doLater,makeCard('ready_to_perform','service'),doNow);
         groupAcceptedCards(accepted,[complete],false);
         verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
         verify(!accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Existing completed archive preserved');
+        const archive=accepted.querySelector('.completed-cards > summary');
+        verify(getComputedStyle(archive).borderTopWidth==='3px'&&getComputedStyle(archive).textAlign==='center'&&archive.getBoundingClientRect().width<=320.5,'Completed section uses matching boxed heading while retaining its disclosure');
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
       </script></body></html>"""

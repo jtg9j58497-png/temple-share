@@ -547,7 +547,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   text-align: center;
 }
 #workflow-list-header:is(.shared-list-header, .serve-list-header),
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title {
   width: fit-content;
   min-width: min(100%, 24rem);
   max-width: 100%;
@@ -564,7 +564,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 @supports (mask-image: radial-gradient(circle, #000, transparent)) and (mask-composite: intersect) {
   @media (forced-colors: none) {
     #workflow-list-header:is(.shared-list-header, .serve-list-header),
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title {
       --plaque-edge: 4px;
       --plaque-scallop: clamp(9.6px, 1.12vw, 14.4px);
       --plaque-inner-scallop: calc(var(--plaque-scallop) + var(--plaque-edge));
@@ -579,7 +579,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
     /* Mask the two decorative layers, not the title itself, so the
        shadow can extend naturally beyond the concave edge. */
     #workflow-list-header:is(.shared-list-header, .serve-list-header)::before,
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title::before {
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title::before {
       content: "";
       position: absolute;
       inset: calc(0px - var(--plaque-edge));
@@ -594,7 +594,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
       mask-composite: intersect;
     }
     #workflow-list-header:is(.shared-list-header, .serve-list-header)::after,
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title::after {
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -612,7 +612,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 #workflow-list-header.serve-list-header { margin-bottom: var(--serve-section-gap); }
 #workflow-list-header:is(.shared-list-header, .serve-list-header) h2,
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title {
   margin: 0 auto;
   text-align: center;
   font-size: clamp(1.9rem, 3vw, 2.75rem);
@@ -620,7 +620,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   font-family: var(--serif);
   font-weight: 500;
 }
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title {
   margin-bottom: .8rem;
 }
 #trade-results-heading > h2.standard-panel-title {
@@ -1558,7 +1558,7 @@ button.password-visibility-toggle { box-shadow:none; }
 }
 @media (forced-colors: active) {
   #workflow-list-header:is(.shared-list-header, .serve-list-header),
-  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title,
+  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management, .ordinance-stage) > :is(h2,h3).standard-panel-title,
   #settings-layout .profile-settings-grid > section { border-color: CanvasText; }
 }
 #settings-layout .settings-section-title {
@@ -2062,13 +2062,24 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 
 #ordinances > :is(.ordinance-stage,.accepted-active-grid,.completed-cards) {grid-column:1/-1;min-width:0}
 #ordinances .ordinance-stage {display:grid;gap:.85rem;min-width:0;margin-block:.25rem .65rem}
-#ordinances .ordinance-stage-title {margin:0;padding:.35rem .15rem .55rem;border-bottom:1px solid #a9bac6;color:var(--ink);font:500 clamp(1.15rem,2vw,1.4rem)/1.3 var(--sans);text-align:start;overflow-wrap:anywhere}
+#ordinances .ordinance-stage > h3.ordinance-stage-title {
+  --plaque-edge:3px; --plaque-scallop:clamp(7px,.85vw,10px);
+  box-sizing:border-box; justify-self:center; width:fit-content; min-width:min(100%,22rem); max-width:100%;
+  margin:.2rem auto .35rem; padding:.65rem clamp(.8rem,2.5vw,1.65rem); border-width:3px;
+  color:var(--ink); font:500 clamp(1.4rem,2.4vw,1.85rem)/1.2 var(--serif,Georgia,serif);
+  text-align:center; overflow-wrap:anywhere; text-wrap:balance;
+}
 #ordinances .ordinance-stage .name-card-grid {min-width:0}
 #ordinances .ordinance-stage .accepted-active-grid {padding-top:.4rem}
 #ordinances .completed-cards > summary {
-  cursor:pointer; color:#24465a; font-weight:500; font-size:1.1rem;
-  background:#edf4f8; border:1px solid #98acb8; border-radius:.65rem;
-  padding:.75rem 1rem; min-height:44px; text-align:left;
+  cursor:pointer; color:var(--ink); font:500 clamp(1.4rem,2.4vw,1.85rem)/1.2 var(--serif,Georgia,serif);
+  box-sizing:border-box; width:fit-content; min-width:min(100%,22rem); max-width:100%; margin:.2rem auto .35rem;
+  background:linear-gradient(105deg,var(--heading-tint,#d3e0ee),var(--heading-tint-end,#eaf1f8)) padding-box,var(--gold-frame) border-box;
+  border:3px solid transparent; border-radius:.65rem; box-shadow:var(--rounded-card-shadow);
+  padding:.65rem clamp(.8rem,2.5vw,1.65rem); min-height:44px; text-align:center; overflow-wrap:anywhere;
+}
+@media (forced-colors:active) {
+  #ordinances .completed-cards > summary {border-color:CanvasText}
 }
 #ordinances .completed-unread:not([hidden]) {
   display:inline-block; margin-left:.6rem; padding:.2em .65em; border-radius:1rem;
@@ -5093,7 +5104,7 @@ function groupCardStages(root, view) {
     section.dataset.stage = key;
     const heading = document.createElement('h3');
     heading.id = 'ordinance-stage-' + view + '-' + key;
-    heading.className = 'ordinance-stage-title';
+    heading.className = 'ordinance-stage-title standard-panel-title';
     heading.textContent = label + ' (' + matches.length + ')';
     section.setAttribute('aria-labelledby', heading.id);
     const grid = document.createElement('div');
