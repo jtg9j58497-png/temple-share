@@ -9,7 +9,7 @@ const cardGuard = html.indexOf('const isCurrentCard', claimStart);
 const claimEnd = cardGuard >= 0 ? cardGuard : html.indexOf("if(own&&r.sharing_method==='familysearch'", claimStart);
 assert.ok(claimStart >= 0 && claimEnd > claimStart, 'Could not locate the rendered Claim action');
 const claim = html.slice(claimStart, claimEnd);
-const emailAction = "box.append(familySearchTools(r.id, isCurrentCard));";
+const emailAction = "box.append(familySearchTools(r.id, isCurrentCard, r.status === 'awaiting_invitation'));";
 const pdfStart = html.indexOf('if (showVolunteerDownload(r, own, assigned, page))');
 const pdfAction = html.slice(pdfStart, html.indexOf("if (own && r.sharing_method === 'card' && r.status === 'draft')",pdfStart));
 const tradeStart = html.indexOf("const request = document.createElement('button');",html.indexOf("function renderTradeOffers("));
@@ -64,7 +64,7 @@ function prepare() {
     const r = kind === 'pdf' ? {sharing_method:'card', status:'ready_to_perform'} :
       {sharing_method:'familysearch', status:'awaiting_invitation'};
     render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, kind==='email', kind==='pdf', 'fictional', 1);
-    if(kind==='email') return {button:box.children[0].children[1],output:box.children[0].children[2]};
+    if(kind==='email') return {button:box.children[0].children[2],output:box.children[0].children[3]};
     return {box, button:box.children[0], output:box.children[1]};
   }
   function requestTrade() {
@@ -166,6 +166,7 @@ function prepare() {
   fixture = prepare();
   fixture.context.api = async()=> 'member@example.invalid';
   const email = fixture.privateAction('email');
+  assert.equal(email.button.textContent, '1. Copy Volunteer’s Email');
   await email.button.onclick();
   assert.equal(email.output.children[0].value,'member@example.invalid');
   fixture.context.api = async()=> new Blob(['fixture']);

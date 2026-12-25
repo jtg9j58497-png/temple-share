@@ -2060,7 +2060,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   text-align:center; line-height:1.35; margin:0; color:#425967;
 }
 
-#ordinances > :is(.accepted-active-grid,.completed-cards) {grid-column:1/-1;min-width:0}
+#ordinances > :is(.ordinance-stage,.accepted-active-grid,.completed-cards) {grid-column:1/-1;min-width:0}
+#ordinances .ordinance-stage {display:grid;gap:.85rem;min-width:0;margin-block:.25rem .65rem}
+#ordinances .ordinance-stage-title {margin:0;padding:.35rem .15rem .55rem;border-bottom:1px solid #a9bac6;color:var(--ink);font:500 clamp(1.15rem,2vw,1.4rem)/1.3 var(--sans);text-align:start;overflow-wrap:anywhere}
+#ordinances .ordinance-stage .name-card-grid {min-width:0}
+#ordinances .ordinance-stage .accepted-active-grid {padding-top:.4rem}
 #ordinances .completed-cards > summary {
   cursor:pointer; color:#24465a; font-weight:500; font-size:1.1rem;
   background:#edf4f8; border:1px solid #98acb8; border-radius:.65rem;
@@ -2134,6 +2138,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .handoff-tools > :is(button,a) {display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box; min-height:44px; margin:0; white-space:normal; padding:.48rem; border:2px solid transparent; border-radius:.5rem; background:linear-gradient(100deg,#203e51,#416b83) padding-box,var(--gold-frame) border-box; color:white; text-decoration:none; font:500 1rem/1.25 var(--sans)}
 .handoff-tools > :is(button,a):focus-visible {outline:3px solid #205985;outline-offset:2px}
 .handoff-tools input {width:100%; min-width:0; box-sizing:border-box}
+.handoff-tools > a.invitation-help-link {display:inline-flex; justify-self:center; width:auto; min-height:44px; padding:.25rem .4rem; background:transparent; border:0; color:var(--blue-deep); text-decoration:underline; text-underline-offset:.15em; font:500 .88rem/1.3 var(--sans)}
+.handoff-tools > .recipient-email-output:empty {display:none}
+.status-banner > span {min-width:0; overflow-wrap:normal; white-space:normal}
 
 details.claim-chat {position:relative}
 details.claim-chat .conversation-header {
@@ -2503,7 +2510,7 @@ details.claim-chat button.chat-close-top:focus-visible {
               <li>On Home, click <strong>Trade a Family Name</strong>.</li>
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Complete Sharing in FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
+  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>Confirm Name Shared</strong>. PDFs are shared automatically.</li>
   <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>Download Name Card</strong>.</li>
 
               <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Private Chat.</li>
@@ -2516,8 +2523,8 @@ details.claim-chat button.chat-close-top:focus-visible {
             <p><strong>If you are sharing:</strong></p>
             <ol>
               <li>Choose My Ward, Entire Stake, or Specific Individual. Leave <strong>FamilySearch Invitation</strong> selected. Verify the recipient for private offers only. Share the name and wait for a volunteer to accept.</li>
-              <li>In My Shared Cards, expand <strong>Complete Sharing in FamilySearch</strong>. Use <strong>Copy Volunteer’s Email</strong> with consent, then <strong>Open FamilySearch</strong>. During the pilot, simulate the invitation without sending it.</li>
-              <li>Go to <strong>My Shared Cards</strong> and click <strong>I Shared the Name</strong>.</li>
+              <li>In My Shared Cards, expand <strong>Share Name via FamilySearch</strong>. Use <strong>Copy Volunteer’s Email</strong> with consent, then <strong>Open FamilySearch</strong>. During the pilot, simulate the invitation without sending it.</li>
+              <li>In the same card, select <strong>3. Confirm Name Shared</strong>.</li>
             </ol>
             <p><strong>If you are accepting:</strong></p>
             <ol>
@@ -2620,7 +2627,7 @@ details.claim-chat button.chat-close-top:focus-visible {
 <ol class="trade-steps">
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Complete Sharing in FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
+  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>Confirm Name Shared</strong>. PDFs are shared automatically.</li>
   <li>Choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>Download Name Card</strong>.</li>
 
 
@@ -4141,7 +4148,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     if (visible.includes(el)) continue;
     if (el.matches('.claim-chat')) {
       secondary.append(el);
-    } else if (invitationAction && el.matches('.card-invitation-instructions,.handoff-tools,.invitation-sent-action')) invitation.push(el);
+    } else if (invitationAction && el.matches('.handoff-tools,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-context,.card-text-action,.recipient-email-output,.card-link-action,.trade-card-secondary,.pdf-trade-action,.card-extra,.pdf-completion-action')) other.push(el);
     else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
     else other.push(el);
@@ -4150,7 +4157,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     disclosure = document.createElement('details');
     disclosure.className = 'card-disclosure card-disclosure-primary';
     const summary = document.createElement('summary');
-    summary.textContent = 'Complete Sharing in FamilySearch';
+    summary.textContent = 'Share Name via FamilySearch';
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...invitation);
@@ -4613,6 +4620,7 @@ function addRevokedPdfReturns(root, cards) {
     title.textContent = card.ordinance_type;
     box.append(title);
     box.classList.add('accepted-name-card');
+    box.dataset.cardStage = 'hold';
     const claimed = cardDate('Assigned', card.claimed_at);
     if (claimed) box.append(claimed);
     const status = document.createElement('p');
@@ -4868,7 +4876,7 @@ function addTradeReviewHint(box) {
   box.append(hint);
 }
 
-function familySearchTools(cardId, current) {
+function familySearchTools(cardId, current, pending = true) {
   const tools = document.createElement('div');
   tools.className = 'handoff-tools';
   const note = document.createElement('p');
@@ -4876,7 +4884,7 @@ function familySearchTools(cardId, current) {
   note.textContent = 'Pilot only. Do not send a real invitation.';
   const copy = document.createElement('button');
   copy.type = 'button';
-  copy.textContent = 'Copy Volunteer’s Email';
+  copy.textContent = (pending ? '1. ' : '') + 'Copy Volunteer’s Email';
   const output = document.createElement('p');
   output.setAttribute('role','status');
   output.className = 'recipient-email-output';
@@ -4884,7 +4892,7 @@ function familySearchTools(cardId, current) {
   open.href = 'https://www.familysearch.org/en/temple/reservations';
   open.target = '_blank';
   open.rel = 'noopener noreferrer';
-  open.textContent = 'Open FamilySearch';
+  open.textContent = (pending ? '2. ' : '') + 'Open FamilySearch';
   open.setAttribute('aria-label','Open FamilySearch in a new tab');
   copy.onclick = async () => {
     if (!current() || copy.disabled) return;
@@ -4934,7 +4942,14 @@ function familySearchTools(cardId, current) {
       copy.disabled = false;
     }
   };
-  tools.append(note,copy,output,open);
+  const help = document.createElement('a');
+  help.className = 'invitation-help-link';
+  help.href = 'https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email';
+  help.target = '_blank';
+  help.rel = 'noopener noreferrer';
+  help.textContent = 'How to share the name';
+  help.setAttribute('aria-label','How to share the name in FamilySearch (opens in a new tab)');
+  tools.append(note,help,copy,output,open);
   return tools;
 }
 
@@ -4970,7 +4985,7 @@ function exchangeBanner(exchange) {
   return exchange.assigned_card_id ? 'ready' : 'Trade accepted';
 }
 
-function cardStatus(kind, view = null) {
+function cardStatus(kind, view = null, actionLabel = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
   const labels = {waiting:'Awaiting Volunteer',action:'Action Needed',ready:'Ready to Perform',completed:'Completed'};
@@ -5017,7 +5032,7 @@ function cardStatus(kind, view = null) {
   }
   const copy = document.createElement('span');
   copy.textContent = kind === 'ready' && (view === 'activity' || view === 'share')
-    ? 'Volunteer Ready' : labels[kind];
+    ? 'Volunteer Ready' : kind === 'action' && actionLabel ? actionLabel : labels[kind];
   state.append(copy);
   return state;
 }
@@ -5041,13 +5056,53 @@ function syncCompletedBadge(group) {
   group.querySelector('.completed-unread').hidden = !group.querySelector('.card-chat-badge:not([hidden])');
 }
 
-function groupAcceptedCards(root, completed, expanded) {
-  if (root.children.length) {
-    const active = document.createElement('div');
-    active.className = 'name-card-grid accepted-active-grid';
-    active.append(...root.children);
-    root.append(active);
+// Group the existing card elements by lifecycle stage without replacing their controls.
+const ordinanceStageTitles = {
+  activity: [
+    ['send','Send FamilySearch Invitations'], ['review-return','Review Return Requests'],
+    ['waiting','Awaiting Volunteers'], ['invite-sent','Awaiting Invitation Acceptance'],
+    ['ready','Volunteers Ready'], ['hold','Returns and Holds'],
+    ['completed','Completed Cards'], ['draft','Drafts'], ['withdrawn','Taken Back'], ['other','Other Cards']
+  ],
+  service: [
+    ['accept','Accept FamilySearch Invitations'], ['ready','Ready to Perform'],
+    ['invite-wait','Awaiting FamilySearch Invitation'], ['hold','Returns and Holds'],
+    ['other','Other Cards']
+  ]
+};
+function ordinanceStage(row, view) {
+  if (row.return_held_at || (row.contributor_suspended && row.status === 'available')) return 'hold';
+  if (row.status === 'return_pending') return view === 'activity' && row.sharing_method === 'familysearch' ? 'review-return' : 'hold';
+  if (row.status === 'awaiting_invitation') return view === 'activity' ? 'send' : 'invite-wait';
+  if (row.status === 'invitation_sent') return view === 'activity' ? 'invite-sent' : 'accept';
+  if (row.status === 'ready_to_perform') return 'ready';
+  if (view === 'activity') return ({available:'waiting',reported_complete:'completed',draft:'draft',withdrawn:'withdrawn'})[row.status] || 'other';
+  return 'other';
+}
+function groupCardStages(root, view) {
+  const cards = [...root.children];
+  const stages = ordinanceStageTitles[view];
+  const keys = new Set(stages.map(([key]) => key));
+  for (const [key, label] of stages) {
+    const matches = cards.filter(card => (keys.has(card.dataset.cardStage) ? card.dataset.cardStage : 'other') === key);
+    if (!matches.length) continue;
+    const section = document.createElement('section');
+    section.className = 'ordinance-stage';
+    section.dataset.stage = key;
+    const heading = document.createElement('h3');
+    heading.id = 'ordinance-stage-' + view + '-' + key;
+    heading.className = 'ordinance-stage-title';
+    heading.textContent = label + ' (' + matches.length + ')';
+    section.setAttribute('aria-labelledby', heading.id);
+    const grid = document.createElement('div');
+    grid.className = 'name-card-grid' + (view === 'service' ? ' accepted-active-grid' : '');
+    grid.append(...matches);
+    section.append(heading, grid);
+    root.append(section);
   }
+}
+function groupAcceptedCards(root, completed, expanded) {
+  groupCardStages(root, 'service');
   if (!completed.length) return;
   const group = document.createElement('details');
   group.className = 'completed-cards';
@@ -5158,6 +5213,7 @@ if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||pag
 box.className = 'cardline name-card';
 if (page === 'service') box.classList.add('accepted-name-card');
 else if (page === 'activity' || page === 'share') box.classList.add('shared-name-card');
+if (page === 'activity' || page === 'service') box.dataset.cardStage = ordinanceStage(r, page);
 const h = document.createElement('h3');
 h.textContent = r.deceased_name;
 box.append(h);
@@ -5180,7 +5236,12 @@ const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_meth
 showCardRelationship(box, relationships.get(r.id), compactReadyPdf);
 if (r.id === focusCardId && !r.return_held_at && ((assigned && page==='service' && ['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status)) || (own && page==='activity' && r.status==='awaiting_invitation'))) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
-box.append(cardStatus(ordinanceBanner(r, own, cardTrades.get(r.id)), page));
+const exchange = cardTrades.get(r.id);
+const actionLabel = r.status === 'awaiting_invitation' && own ? 'Send FamilySearch Invitation'
+  : r.status === 'invitation_sent' && assigned ? 'Accept FamilySearch Invitation'
+  : r.status === 'return_pending' && own ? 'Review Return Request'
+  : exchange?.status === 'pending' && !exchange.sent_by_me ? 'Review Trade Request' : null;
+box.append(cardStatus(ordinanceBanner(r, own, exchange), page, actionLabel));
 if (r.sharing_method === 'familysearch' && assigned && r.status === 'invitation_sent') {
   const pilotStep = document.createElement('p');
   pilotStep.className = 'hint';
@@ -5230,32 +5291,8 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
   button.classList.add('name-card-action', 'card-main-action');
 }
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
-if (page === 'activity' && own && r.volunteer_id && !r.return_held_at &&
-    r.sharing_method === 'familysearch' && r.status === 'awaiting_invitation') {
-  const nextStep = document.createElement('details');
-  nextStep.className = 'card-invitation-instructions';
-  const summary = document.createElement('summary');
-  summary.textContent = 'How to Share the Name';
-  const copy = document.createElement('div');
-  copy.className = 'invitation-instruction-copy';
-  const instruction = document.createElement('p');
-  const method = document.createElement('strong');
-  method.textContent = 'Share with Individual';
-  instruction.append('In FamilySearch, choose ', method, '.');
-  const pilot = document.createElement('p');
-  pilot.className = 'hint';
-  pilot.textContent = 'Pilot testing: simulate this step. Do not send a real invitation.';
-  const guide = document.createElement('a');
-  guide.href = 'https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email';
-  guide.target = '_blank';
-  guide.rel = 'noopener noreferrer';
-  guide.textContent = 'FamilySearch instructions';
-  copy.append(instruction, guide, pilot);
-  nextStep.append(summary, copy);
-  box.append(nextStep);
-}
 if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent'].includes(r.status)) {
-  if (!r.return_held_at && r.volunteer_id) box.append(familySearchTools(r.id, isCurrentCard));
+  if (!r.return_held_at && r.volunteer_id) box.append(familySearchTools(r.id, isCurrentCard, r.status === 'awaiting_invitation'));
 }
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
@@ -5272,7 +5309,7 @@ if (r.family_trade_only && (own || assigned)) {
     if (exchange?.status === 'accepted' && !r.return_held_at) addClaimChat(box, exchange, uid);
   }
 }
-if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
+if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('3. Confirm Name Shared','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
   if (compactReadyPdf) completion.classList.add('pdf-completion-action');
 }if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {
@@ -5332,6 +5369,7 @@ if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.o
 }
   addRevokedPdfReturns(root, returnableCards);
   if (page === 'service') groupAcceptedCards(root, completedCards, completedOpen);
+  else if (page === 'activity') groupCardStages(root, 'activity');
   const hasOrdinances = root.children.length > 0;
   if (page === 'serve') {
     updateServeChoices();
@@ -6775,7 +6813,7 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
       if (exchange.my_method === 'familysearch' && exchange.my_status === 'awaiting_invitation') {
         const share = document.createElement('button');
         share.type = 'button';
-        share.textContent = 'Complete Sharing in FamilySearch';
+        share.textContent = 'Share Name via FamilySearch';
         share.classList.add('name-card-action');
         share.onclick = () => go('activity', exchange.my_card_id);
         box.append(share);

@@ -56,6 +56,10 @@ def chat_badge_fixture(source):
     segments = [
         ("function openPhoneAlert()", "const email="),
         ("const unreadCardChats =", "function addTakeBack("),
+        ("function familySearchTools(", "function showVolunteerDownload("),
+        ("function cardStatus(", "function indexCardTrades("),
+        ("const acceptedCardAckKey =", "function standardizeNameCard("),
+        ("function syncCompletedBadge(", "async function loadOrdinances("),
         ("function showCardPartner(", "function showCardRelationship("),
         ("function addClaimChat(", "const confirmCardReturn"),
         ("let alertsLoad =", "// Count only offers addressed"),
@@ -87,7 +91,6 @@ def chat_badge_fixture(source):
         if(name==='mark_temple_share_chat_read') {if(args.p_message_ids.includes('qa-message')) unread=false; return {};}
         throw Error('Unexpected fixture RPC: '+name);
       }};
-      function syncCompletedBadge(){}
       function cancelConfirmations(){}
       """ + functions + """
       const done=result=>document.documentElement.dataset.qaResult=JSON.stringify(result);
@@ -158,6 +161,49 @@ def chat_badge_fixture(source):
         verify(visible(desktop.querySelector('.chat-inbox-heading .card-chat-badge'))&&main.textContent==='2','Direct menu navigation shows the unread badge without opening Private Chat');
         verify(desktop.querySelector('summary').children[0].textContent==='Read New Message','Desktop menu opens inbox with explicit unread action');
         clearAlerts();
+        // An accepted FamilySearch card explains the action immediately.
+        const shareCard=document.createElement('div'); shareCard.className='cardline name-card';
+        shareCard.style.width='300px';
+        const title=document.createElement('h3');title.textContent='Fictional family name';
+        const handoff=familySearchTools('fixture-card',()=>true);
+        const confirm=document.createElement('button');confirm.className='name-card-action invitation-sent-action';confirm.textContent='3. Confirm Name Shared';
+        shareCard.append(title,cardStatus('action','activity','Send FamilySearch Invitation'),handoff,confirm);
+        $('ordinances').append(shareCard);
+        const disclosure=simplifyOrdinanceCard(shareCard,true);
+        enableAcceptedCardGlow(shareCard,disclosure,user.id,'qa-accepted-familysearch');
+        verify(shareCard.firstElementChild.textContent==='Send FamilySearch Invitation','Orange band specifies the action');
+        verify(disclosure.firstElementChild.textContent==='Share Name via FamilySearch','Directly named primary control');
+        verify(shareCard.querySelector('.card-footer').lastElementChild===disclosure,'Primary action at bottom');
+        verify(!visible(handoff)&&!visible(confirm)&&shareCard.classList.contains('accepted-card-glow'),'Closed card remains simple and glows');
+        disclosure.firstElementChild.click();
+        for(let n=0;n<40&&shareCard.classList.contains('accepted-card-glow');n++)await tick();
+        verify(visible(handoff)&&visible(confirm)&&!shareCard.classList.contains('accepted-card-glow'),'Opening handoff reveals steps and acknowledges glow');
+        const steps=[...handoff.querySelectorAll('button,a:not(.invitation-help-link)'),confirm];
+        verify(steps.map(el=>el.textContent).join('|')==='1. Copy Volunteer’s Email|2. Open FamilySearch|3. Confirm Name Shared','Three ordered steps');
+        verify(visible(handoff.querySelector('.invitation-help-link'))&&!disclosure.querySelector('details'),'Help is a link rather than a nested dropdown');
+        verify(handoff.querySelector('.hint').textContent==='Pilot only. Do not send a real invitation.','Preserve pilot warning');
+        verify(steps.every(el=>el.scrollWidth<=el.clientWidth+1),'Step labels fit a narrow card');
+        // Deliberately shuffle stages; assert section titles, ordering and node identity.
+        const staged=document.createElement('div');
+        const makeCard=(status,view,method='familysearch')=>{
+          const item=document.createElement('div');
+          item.dataset.cardStage=ordinanceStage({status,sharing_method:method},view);
+          item.className='name-card'; return item;
+        };
+        const sent=makeCard('invitation_sent','activity'), ready=makeCard('ready_to_perform','activity');
+        const waiting=makeCard('available','activity'), needed=makeCard('awaiting_invitation','activity');
+        const returned=makeCard('return_pending','activity'), complete=makeCard('reported_complete','activity');
+        staged.append(sent,ready,waiting,needed,returned,complete);
+        groupCardStages(staged,'activity');
+        verify([...staged.children].map(el=>el.dataset.stage).join(',')==='send,review-return,waiting,invite-sent,ready,completed','Shared lifecycle sections in priority order');
+        verify(staged.firstElementChild.querySelector('h3').textContent==='Send FamilySearch Invitations (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
+        verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
+        const accepted=document.createElement('div');
+        const doNow=makeCard('invitation_sent','service'), doLater=makeCard('awaiting_invitation','service');
+        accepted.append(doLater,makeCard('ready_to_perform','service'),doNow);
+        groupAcceptedCards(accepted,[complete],false);
+        verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
+        verify(!accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Existing completed archive preserved');
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
       </script></body></html>"""
@@ -177,7 +223,7 @@ def check_chat_badge_fixture(driver, fixture_url):
       wait();
     """)
     assert result["passed"], result
-    print("PASS chat badge CSS, card/list synchronization, read clearance and account cleanup", flush=True)
+    print("PASS chat badge CSS, card/list synchronization, read clearance, account cleanup clear FamilySearch handoff and grouped card stages", flush=True)
 
 cutoffs = []
 with tempfile.TemporaryDirectory(dir=pilot) as tmp:
