@@ -399,9 +399,10 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       const summary=document.createElement('summary'); summary.textContent='Completed Family Name Cards (2 Cards)';
                       completed.append(summary); root.append(completed);
                       range.selectNodeContents(summary); dims.completedLines=range.getClientRects().length;
+                      completed.open=true; range.selectNodeContents(summary); dims.completedOpenLines=range.getClientRects().length;
                       root.remove();return dims;
                     """)
-                    assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == stage_layout["readyLines"] == stage_layout["completedLines"] == 1, stage_layout
+                    assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == stage_layout["readyLines"] == stage_layout["completedLines"] == stage_layout["completedOpenLines"] == 1, stage_layout
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section
