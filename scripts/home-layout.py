@@ -284,6 +284,10 @@ def chat_badge_fixture(source):
         accepted.append(doLater,makeCard('ready_to_perform','service'),doNow);
         groupAcceptedCards(accepted,[complete]);
         verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
+        const readyHeading=accepted.querySelector('[data-stage="ready"] h3');
+        verify(readyHeading.textContent==='Ordinance is Ready (1)'&&cardStatus('ready','service').lastElementChild.textContent==='Ordinance is Ready','Ready section and volunteer cards use the new plain-language label');
+        verify(cardStatus('ready','activity').lastElementChild.textContent==='Volunteer Ready','Sharer status remains Volunteer Ready');
+        verify(getComputedStyle(readyHeading).fontFamily===plaqueStyle.fontFamily&&getComputedStyle(readyHeading).fontSize===plaqueStyle.fontSize&&getComputedStyle(readyHeading).fontWeight===plaqueStyle.fontWeight,'Ready heading matches the other section headings');
         verify(accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Completed archive opens automatically');
         verify(complete.classList.contains('completed-celebration')&&getComputedStyle(complete).animationName==='completion-celebration','Newly displayed completed card has a gentle pulse');
         const archive=accepted.querySelector('.completed-cards > summary');

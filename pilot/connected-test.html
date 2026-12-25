@@ -5301,7 +5301,7 @@ function exchangeBanner(exchange) {
 function cardStatus(kind, view = null, actionLabel = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
-  const labels = {waiting:'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ready to Perform',completed:'COMPLETED'};
+  const labels = {waiting:'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ordinance is Ready',completed:'COMPLETED'};
   if (!Object.hasOwn(labels, kind)) {
     state.textContent = kind;
     return state;
@@ -5385,7 +5385,7 @@ const ordinanceStageTitles = {
     ['completed','Completed Cards'], ['draft','Drafts'], ['withdrawn','Taken Back'], ['other','Other Cards']
   ],
   service: [
-    ['accept','Accept FamilySearch Invitations'], ['ready','Ready to Perform'],
+    ['accept','Accept FamilySearch Invitations'], ['ready','Ordinance is Ready'],
     ['invite-wait','Awaiting FamilySearch Invitation'], ['hold','Returns and Holds'],
     ['other','Other Cards']
   ]
