@@ -2204,9 +2204,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 }
 :is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .name-card.compact-name-card > .card-status.status-banner.banner-completed {
   border-radius:calc(1.15rem - 6px) calc(1.15rem - 6px) 0 0;
-  gap:.23rem; padding:.665rem .35rem; align-items:center;
+  gap:.68rem; padding:.665rem .35rem; align-items:center;
 }
-.status-banner.banner-completed > svg {width:1.15em;height:1.15em;display:block;flex:none}
+.status-banner.banner-completed > svg {width:1.15em;height:1.15em;display:block;flex:none;fill:#fff;stroke:#fff;filter:drop-shadow(0 1px 1px rgb(83 55 20 / 30%))}
 .status-banner.banner-completed > span {white-space:nowrap}
 
 .status-banner > svg {width:1.4em; height:1.4em; flex:none}
@@ -5321,14 +5321,13 @@ function cardStatus(kind, view = null, actionLabel = null) {
       draw('M16 2 20.2 11.4 30.5 12.5 22.8 19.5 25 29.5 16 24.3 7 29.5 9.2 19.5 1.5 12.5 11.8 11.4Z');
     }
     state.append(icon);
-    if (kind === 'completed') state.append(icon.cloneNode(true));
   }
   const copy = document.createElement('span');
   copy.textContent = kind === 'ready' && (view === 'activity' || view === 'share')
     ? 'Volunteer Ready' : kind === 'action' && actionLabel ? actionLabel : labels[kind];
   state.append(copy);
   if (kind === 'completed') {
-    for (const star of [...state.querySelectorAll('svg')]) state.append(star.cloneNode(true));
+    state.append(state.querySelector('svg').cloneNode(true));
   }
   return state;
 }

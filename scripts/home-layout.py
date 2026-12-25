@@ -232,8 +232,9 @@ def chat_badge_fixture(source):
         const doneTitle=document.createElement('h3');doneTitle.textContent='Fictional completed name';
         const doneBanner=cardStatus('completed');doneCard.append(doneTitle,doneBanner);
         $('ordinances').append(doneCard);simplifyOrdinanceCard(doneCard);
-        const elements=[...doneBanner.children], label=elements[2], bannerBox=doneBanner.getBoundingClientRect(), labelBox=label.getBoundingClientRect();
-        verify(elements.length===5&&elements.map(el=>el.tagName.toLowerCase()).join(',')==='svg,svg,span,svg,svg'&&label.textContent==='COMPLETED','Completed banner has two stars on either side and uppercase wording');
+        const elements=[...doneBanner.children], label=elements[1], bannerBox=doneBanner.getBoundingClientRect(), labelBox=label.getBoundingClientRect();
+        verify(elements.length===3&&elements.map(el=>el.tagName.toLowerCase()).join(',')==='svg,span,svg'&&label.textContent==='COMPLETED','Completed banner has one star on either side and uppercase wording');
+        verify(getComputedStyle(elements[0]).fill==='rgb(255, 255, 255)'&&getComputedStyle(elements[2]).fill==='rgb(255, 255, 255)'&&labelBox.left-elements[0].getBoundingClientRect().right>=8&&elements[2].getBoundingClientRect().left-labelBox.right>=8,'White stars have comfortable spacing from the text');
         verify(elements.filter(el=>el.tagName.toLowerCase()==='svg').every(star=>{const b=star.getBoundingClientRect();return Math.abs((b.top+b.bottom-labelBox.top-labelBox.bottom)/2)<1&&b.left>=bannerBox.left&&b.right<=bannerBox.right;}),'Completed stars align vertically and fit within the banner');
         verify(getComputedStyle(doneCard).borderTopWidth==='6px'&&getComputedStyle(sentCard).borderTopWidth==='3px','Only completed cards have double-thickness borders: '+JSON.stringify({completed:getComputedStyle(doneCard).borderTopWidth,normal:getComputedStyle(sentCard).borderTopWidth,classes:doneCard.className}));
         doneCard.remove();
