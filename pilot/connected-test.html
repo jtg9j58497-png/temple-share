@@ -664,8 +664,8 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   overflow-wrap: anywhere;
   margin: 0 0 .55rem;
   color: var(--ink);
-  font: 500 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--sans);
-  letter-spacing: -.01em;
+  font: 550 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--serif);
+  letter-spacing: normal;
 }
 .name-card > p {
   margin: .25rem 0;
@@ -741,7 +741,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   width: 100%;
   margin: 0 0 .15rem;
   font-size: 1.2rem;
-  font-weight: 500;
+  font-weight: 550;
   line-height: 1.25;
 }
 .compact-name-card > .ordinance-label {
@@ -2037,9 +2037,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   padding:.8rem; gap:.38rem; text-align:center;
 }
 :is(#ordinances,#trade-mine,#trade-exchanges) .simplified-ordinance-card > :is(h3,h4) {
-  font:var(--tns-emphasis,500) 1.28rem/1.25 var(--sans); color:var(--ink);
+  font:550 1.28rem/1.25 var(--serif); color:var(--ink);
   overflow-wrap:anywhere; text-wrap:balance; margin:0;
 }
+/* Only the person's name is set in the dignified serif face. */
+#ordinances .cardline.name-card > h3.ordinance-only-heading {font-family:var(--sans);font-weight:500}
+#trade-available .trade-picker > .trade-picker-name,
+.family-name-heading {font-family:var(--serif);font-weight:550}
 #ordinances .accepted-name-card > .card-status {
   display:flex; align-items:center; justify-content:center;
   width:100%; min-height:1.85rem; margin:0; line-height:1.25;
@@ -4050,6 +4054,7 @@ async function loadMembership(clearLists = false) {
    const { row, actions, details } = membershipAdminRow();
    const heading = document.createElement('h4');
    heading.textContent = m.deceased_name;
+   heading.classList.add('family-name-heading');
    const status = document.createElement('p');
    status.textContent = m.assignment_status;
    details.append(heading, ordinanceLabel(m.ordinance_type), status);
@@ -4884,6 +4889,7 @@ function addRevokedPdfReturns(root, cards) {
     box.className = 'cardline name-card';
     const title = document.createElement('h3');
     title.textContent = card.ordinance_type;
+    title.classList.add('ordinance-only-heading');
     box.append(title);
     box.classList.add('accepted-name-card');
     box.dataset.cardStage = 'hold';

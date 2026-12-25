@@ -401,9 +401,18 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       completed.append(summary); root.append(completed);
                       range.selectNodeContents(summary); dims.completedLines=range.getClientRects().length;
                       completed.open=true; range.selectNodeContents(summary); dims.completedOpenLines=range.getClientRects().length;
+                      dims.names=[];
+                      for (const [classes,tag] of [['cardline name-card','h3'],['cardline name-card compact-name-card simplified-ordinance-card','h3'],['cardline name-card batch-name-card','h3'],['cardline name-card compact-name-card simplified-ordinance-card','h4']]) {
+                        const card=document.createElement('article');card.className=classes;
+                        const name=document.createElement(tag);name.textContent='Fictional family name';
+                        const label=document.createElement('p');label.className='ordinance-label';label.textContent='Endowment';label.style.fontFamily='var(--sans)';
+                        card.append(name,label);root.append(card);
+                        const style=getComputedStyle(name);dims.names.push({family:style.fontFamily,weight:style.fontWeight,ordinance:getComputedStyle(label).fontFamily});
+                      }
                       root.remove();return dims;
                     """)
                     assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == stage_layout["readyLines"] == stage_layout["completedLines"] == stage_layout["completedOpenLines"] == 1, stage_layout
+                    assert all("Baskerville" in n["family"] and n["weight"] == "550" and "Baskerville" not in n["ordinance"] for n in stage_layout["names"]), stage_layout["names"]
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section
