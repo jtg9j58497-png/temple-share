@@ -2278,18 +2278,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 @media(min-width:38.01rem) and (max-width:51.99rem){#shareform #scope .share-scope-option:last-child{grid-column:1/-1}}
 .handoff-tools {display:grid; gap:.45rem; min-width:0; text-align:center}
 .handoff-tools > strong {overflow-wrap:anywhere; font-weight:500}
-.handoff-tools > ol {margin:0; padding:0 0 0 1.5em; min-width:0; text-align:left; line-height:1.4; overflow-wrap:anywhere}
-.handoff-tools > ol > li {text-align:left; margin:0 0 .4em}
+.handoff-tools > p.handoff-step {text-align:left; line-height:1.4; margin-top:.4rem}
+.handoff-tools > p.pilot-stop {color:#853609; background:#fff4e4; padding:.55rem; border-radius:.45rem; line-height:1.35}
 .handoff-tools > p {margin:0; overflow-wrap:anywhere}
 .handoff-tools > :is(button,a) {display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box; min-height:44px; margin:0; white-space:normal; padding:.48rem; border:2px solid transparent; border-radius:.5rem; background:linear-gradient(100deg,#203e51,#416b83) padding-box,var(--gold-frame) border-box; color:white; text-decoration:none; font:500 1rem/1.25 var(--sans)}
 .handoff-tools > :is(button,a):focus-visible {outline:3px solid #205985;outline-offset:2px}
 .handoff-tools input {width:100%; min-width:0; box-sizing:border-box}
 .handoff-tools > a.invitation-help-link {display:inline-flex; justify-self:center; width:auto; min-height:44px; padding:.25rem .4rem; background:transparent; border:0; color:var(--blue-deep); text-decoration:underline; text-underline-offset:.15em; font:500 .88rem/1.3 var(--sans)}
-.sharing-example:not([open]) > .handoff-tools {display:none}
-.sharing-example > summary {cursor:pointer; color:#214c63; text-decoration:underline; padding:.65rem 0; line-height:1.35}
-.sharing-example > .handoff-tools {text-align:left; line-height:1.4; gap:.55rem}
-.sharing-example > .handoff-tools > p:first-child {color:#883707}
-.sharing-example > .handoff-tools > p:not(:first-child) {margin-top:.4rem}
 .handoff-tools > .recipient-email-output:empty {display:none}
 .status-banner > span {min-width:0; overflow-wrap:normal; white-space:normal}
 
@@ -2760,7 +2755,7 @@ details.claim-chat button.chat-close-top:focus-visible {
               <li>On Home, click <strong>Trade a Family Name</strong>.</li>
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Choose <strong>Practice Sharing</strong>. No email will be sent. PDFs are shared automatically.</li>
+  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Follow the steps, stop before Send, then select <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
   <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. Expand <strong>Accept FamilySearch Invitation</strong> and select <strong>I Accepted the Invitation</strong> to simulate acceptance. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
               <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Chat.</li>
@@ -2774,7 +2769,7 @@ details.claim-chat button.chat-close-top:focus-visible {
             <ol>
               <li>Choose My Ward, Entire Stake, or Specific Individual. Leave <strong>FamilySearch Invitation</strong> selected. Verify the recipient for private offers only. Share the name and wait for a volunteer to accept.</li>
               <li>In My Shared Cards, expand <strong>Share Name via FamilySearch</strong>.</li>
-              <li>Select <strong>Practice Sharing</strong>. No email will be sent.</li>
+              <li>Follow the steps. During the pilot, stop before Send and return here to select <strong>I Shared the Name</strong>.</li>
             </ol>
             <p><strong>If you are accepting:</strong></p>
             <ol>
@@ -2878,7 +2873,7 @@ details.claim-chat button.chat-close-top:focus-visible {
 <ol class="trade-steps">
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Choose <strong>Practice Sharing</strong>. No email will be sent. PDFs are shared automatically.</li>
+  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Follow the steps, stop before Send, then select <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
   <li>Choose <strong>Open Assigned Card</strong> for the name you received. Expand <strong>Accept FamilySearch Invitation</strong> and select <strong>I Accepted the Invitation</strong> to simulate acceptance. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
 
@@ -4455,38 +4450,29 @@ function addFamilySearchGuidance(box, row, own, assigned, addAction) {
   guide.dataset.guideTitle = accepting ? 'Accept FamilySearch Invitation' : 'Review Return Request';
   const note = document.createElement('p');
   note.className = 'hint';
-  note.textContent = accepting
-    ? 'Pilot only. No email will arrive. Skip the FamilySearch steps and select I Accepted the Invitation below to practice.'
-    : 'Pilot only. Simulate these checks here. Leave real FamilySearch reservations unchanged.';
-  const steps = document.createElement('ol');
-  const instructions = accepting ? [
-    'For a real invitation, look for the FamilySearch email in your inbox or junk folder.',
-    'Open the invitation, sign in to FamilySearch and accept the ordinances. Check Temple → My Reservations for the name.',
-    'Return to this card and select I Accepted the Invitation.'
-  ] : [
-    'Check with the volunteer in Chat that the ordinance is unfinished and they will no longer use the card.',
-    'Choose Approve Return only when the invitation is no longer active and the work can safely be reassigned.',
-    row.return_held_at
-      ? 'This card is already on hold. Leave it on hold until you can rule out duplicate work.'
-      : 'If you need more time to check, choose Keep on Hold. The card stays unavailable until you approve the return.'
-  ];
-  for (const instruction of instructions) {
-    const item = document.createElement('li');
-    item.textContent = instruction;
-    steps.append(item);
-  }
-  guide.append(note, steps);
+  note.className = 'hint pilot-stop';
   box.append(guide);
   if (accepting) {
-    guide.append(addAction('I Accepted the Invitation', 'accept_invitation'));
+    note.textContent = 'Pilot only. No email will arrive. Read steps 1 and 2, then go to step 3. Do not accept a real invitation.';
+    guide.append(note,
+      handoffStep('1. Look in your email for the FamilySearch invitation. Check your junk folder too.'),
+      handoffStep('2. Open the invitation. Sign in to FamilySearch and accept the name. Look for it under Temple → My Reservations.'),
+      handoffStep('3. Come back to this card and tap the button below.'),
+      addAction('I Accepted the Invitation', 'accept_invitation'));
   } else {
+    note.textContent = 'Pilot only. Use the test card. Leave real FamilySearch reservations alone.';
+    guide.append(note,
+      handoffStep('1. Ask the volunteer in Chat if the work is still unfinished and they have stopped using the card.'),
+      handoffStep('2. Check that the invitation is no longer active. ' +
+        (row.return_held_at ? 'This card is already on hold.' : 'Need more time? Keep the card on hold so no one else can take it.')));
     if (!row.return_held_at) {
       const hold = addAction('Keep on Hold', 'review_ordinance_return', {p_decision:'hold', p_safety_confirmed:false});
       hold.classList.add('secondary');
       guide.append(hold);
     }
-    guide.append(addAction('Approve Return', 'review_ordinance_return', {p_decision:'approve', p_safety_confirmed:true},
-      'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?'));
+    guide.append(handoffStep('3. Approve the return only when the work is unfinished and no one else can use the old card or invitation.'),
+      addAction('Approve Return', 'review_ordinance_return', {p_decision:'approve', p_safety_confirmed:true},
+        'Is the test invitation inactive and the work still unfinished? Confirm that it is safe to share this name again.'));
   }
 }
 
@@ -4521,6 +4507,9 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...invitation);
+    const help = body.querySelector('.invitation-help-link');
+    const confirm = body.querySelector('.invitation-sent-action');
+    if (help && confirm) help.before(confirm);
     addCardDisclosureClose(disclosure, summary, body);
     disclosure.append(summary,body);
     disclosure.addEventListener('toggle', () => {
@@ -5313,33 +5302,31 @@ function familySearchTools(cardId, current, pending = true, recipient = '') {
   help.setAttribute('aria-label','FamilySearch help (opens in a new tab)');
   const title = document.createElement('strong');
   title.textContent = (pending ? 'Share with ' : 'Shared with ') + (recipient?.trim() || 'your volunteer');
-  note.textContent = pending
-    ? 'Tap Practice Sharing to mark this name as shared. No email will be sent.'
-    : 'Practice complete. No email was sent.';
-  const guide = document.createElement('details');
-  guide.className = 'sharing-example';
-  const summary = document.createElement('summary');
-  summary.textContent = 'How do I share a real name?';
-  const example = document.createElement('div');
-  example.className = 'handoff-tools';
-  const line = text => {
-    const p = document.createElement('p');
-    p.textContent = text;
-    return p;
-  };
-  example.append(
-    line('These steps are for real names only. Do not send an invitation during this test.'),
-    line('1. Copy the email address your volunteer agreed to share.'),
-    copy, output,
-    line('2. Open My Reservations in FamilySearch.'),
-    open,
-    line('3. Check the box next to the name. Choose Share, then Share with Individual.'),
-    line('4. Enter the volunteer’s name. Paste their email address. For a real invitation, choose Send.'),
-    help
-  );
-  guide.append(summary, example);
-  tools.append(title, note, guide);
+  if (pending) {
+    note.className = 'hint pilot-stop';
+    note.textContent = 'Pilot only. Do not send a real invitation or select a real name.';
+    tools.append(title, note,
+      handoffStep('1. Copy the email address for ' + (recipient?.trim() || 'your volunteer') + '.'),
+      copy, output,
+      handoffStep('2. Open FamilySearch. Go to Temple → My Reservations.'),
+      open,
+      handoffStep('3. Look for the test name. If it is missing, skip to step 5. Otherwise, check the box next to it. Choose Share, then Share with Individual.'),
+      handoffStep('4. Enter the volunteer’s name and paste the email address.'),
+      handoffStep('Pilot only. Stop before you tap Send.', true),
+      handoffStep('5. Come back here and tap I Shared the Name.'),
+      help);
+  } else {
+    note.textContent = 'Waiting for the volunteer to accept. No FamilySearch email was sent during this test.';
+    tools.append(title, note);
+  }
   return tools;
+}
+
+function handoffStep(text, warning = false) {
+  const line = document.createElement('p');
+  line.className = warning ? 'pilot-stop' : 'handoff-step';
+  line.textContent = text;
+  return line;
 }
 
 function addPdfCardActions(box, card, isCurrentCard, extra = false) {
@@ -5790,7 +5777,7 @@ if (r.family_trade_only && (own || assigned)) {
     if (exchange?.status === 'accepted' && !r.return_held_at) addClaimChat(box, exchange, uid);
   }
 }
-if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('Practice Sharing','mark_invitation_sent');
+if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation'&&r.volunteer_id&&!r.return_held_at)a('I Shared the Name','mark_invitation_sent');
 addFamilySearchGuidance(box, r, own, assigned, a);
 if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');

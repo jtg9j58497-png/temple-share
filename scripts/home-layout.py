@@ -204,7 +204,7 @@ def chat_badge_fixture(source):
           verify(panel.firstElementChild.textContent===label&&!panel.open,'Collapsed guide '+label);
           panel.firstElementChild.click();
           const guide=panel.querySelector('.handoff-tools');
-          verify(visible(guide)&&guide.querySelectorAll('li').length===3&&guide.scrollWidth<=guide.clientWidth+1,'Narrow guide '+label);
+          verify(visible(guide)&&guide.querySelectorAll('.handoff-step').length===3&&[...guide.querySelectorAll('button')].every(btn=>btn.previousElementSibling.matches('.handoff-step'))&&guide.scrollWidth<=guide.clientWidth+1,'Narrow guide '+label);
           verify(calls.length===(own&&!held?2:1),'Correct number of actions');
           if (own) {
             const approve=calls[calls.length-1];
@@ -219,7 +219,7 @@ def chat_badge_fixture(source):
         shareCard.style.width='300px';
         const title=document.createElement('h3');title.textContent='Fictional family name';
         const handoff=familySearchTools('fixture-card',()=>true);
-        const confirm=document.createElement('button');confirm.className='name-card-action invitation-sent-action';confirm.textContent='Practice Sharing';
+        const confirm=document.createElement('button');confirm.className='name-card-action invitation-sent-action';confirm.textContent='I Shared the Name';
         shareCard.append(title,cardStatus('action','activity','Share Name via FamilySearch'),handoff,confirm);
         $('ordinances').append(shareCard);
         const disclosure=simplifyOrdinanceCard(shareCard,true);
@@ -232,16 +232,12 @@ def chat_badge_fixture(source):
         disclosure.firstElementChild.click();
         for(let n=0;n<40&&shareCard.classList.contains('accepted-card-glow');n++)await tick();
         verify(visible(handoff)&&visible(confirm)&&!shareCard.classList.contains('accepted-card-glow'),'Opening handoff reveals steps and acknowledges glow');
-        const example=handoff.querySelector('.sharing-example');
-        const steps=[...handoff.querySelectorAll('button,a:not(.invitation-help-link)'),confirm];
-        verify(!example.open&&!visible(steps[0])&&!visible(steps[1])&&visible(confirm),'Practice needs no external actions');
-        verify(handoff.querySelector('.hint').textContent.includes('No email will be sent'),'Preserve pilot warning');
-        example.querySelector('summary').click();
-        verify(steps.map(el=>el.textContent).join('|')==='Copy Email Address|Open FamilySearch|Practice Sharing','Practice and optional sharing tools');
-        verify(steps[0].previousElementSibling.textContent.includes('Copy')&&steps[1].previousElementSibling.textContent.includes('My Reservations'),'Instructions next to controls');
-        verify(steps.every(el=>visible(el)&&el.scrollWidth<=el.clientWidth+1),'Step labels fit a narrow card');
+        const steps=[...handoff.querySelectorAll('button,a:not(.invitation-help-link)')];
+        verify(!handoff.querySelector('details')&&handoff.querySelectorAll('.handoff-step').length===5,'One sharing flow');
+        verify(handoff.textContent.includes('Stop before you tap Send'),'Pilot stop');
+        verify(steps.map(el=>el.textContent).join('|')==='Copy Email Address|Open FamilySearch|I Shared the Name','Ordered sharing controls');
+        verify(steps.every((el,i)=>el.previousElementSibling.textContent.startsWith(['1.','2.','5.'][i])&&visible(el)&&el.scrollWidth<=el.clientWidth+1),'Controls follow their instructions and fit');
         verify(visible(handoff.querySelector('.invitation-help-link')),'Help available in guide');
-        example.querySelector('summary').click();
         const handoffClose=disclosure.querySelector('.card-close-top');
         verify(visible(handoffClose)&&handoffClose.getAttribute('aria-label')==='Close Share Name via FamilySearch','Handoff also has an explicit close X');
         handoffClose.click();
