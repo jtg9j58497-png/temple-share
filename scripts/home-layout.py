@@ -244,7 +244,7 @@ def chat_badge_fixture(source):
         const rootFont=parseFloat(getComputedStyle(document.documentElement).fontSize);
         // Scalloped decorative pseudo-elements may extend beyond the content box.
         // Measure the text itself, not scrollWidth (which includes that decoration).
-        verify(parseFloat(plaqueStyle.fontSize)>=1.35*rootFont-.25&&plaqueBox.width<=320.5&&titleBox.left>=plaqueBox.left-1&&titleBox.right<=plaqueBox.right+1,
+        verify(parseFloat(plaqueStyle.fontSize)>=1.35*rootFont-.25&&Math.abs(plaqueBox.width-320)<.5&&titleBox.left>=plaqueBox.left-1&&titleBox.right<=plaqueBox.right+1,
           'Prominent title fits a narrow mobile group: '+JSON.stringify({font:plaqueStyle.fontSize,rootFont,width:plaqueBox.width,textWidth:titleBox.width,left:titleBox.left-plaqueBox.left,right:plaqueBox.right-titleBox.right}));
         const centerGrid=staged.firstElementChild.querySelector('.name-card-grid');
         const gridRect=centerGrid.getBoundingClientRect(), cardRect=needed.getBoundingClientRect();
@@ -333,6 +333,19 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                         return {sel, outline:s.borderTopWidth, color:s.borderTopColor, radius:s.borderTopLeftRadius, fill:s.backgroundImage, bg:s.backgroundColor, shadow:s.boxShadow, weight:s.fontWeight, family:s.fontFamily, fontSize:parseFloat(s.fontSize), scallop:getComputedStyle(el,'::before').content};
                       });
                     """)
+                    # Check a real rendered stage at each viewport, including the longest label on mobile.
+                    stage_layout = driver.execute_script("""
+                      const root=document.createElement('div'); root.id='ordinances';
+                      root.style.cssText='width:calc(100% - 2rem);max-width:75rem;margin:auto';
+                      const stage=document.createElement('section'); stage.className='ordinance-stage';
+                      const title=document.createElement('h3'); title.className='ordinance-stage-title';
+                      title.textContent='Awaiting FamilySearch Invitation (2)';
+                      stage.append(title); root.append(stage); document.body.append(root);
+                      const range=document.createRange();range.selectNodeContents(title);
+                      const dims={width:title.getBoundingClientRect().width,parent:stage.getBoundingClientRect().width,lines:range.getClientRects().length,font:getComputedStyle(title).fontSize};
+                      root.remove();return dims;
+                    """)
+                    assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == 1, stage_layout
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert section["fill"] == "none" and section["bg"] == "rgba(0, 0, 0, 0)" and section["shadow"] == "none", section
