@@ -2328,9 +2328,9 @@ details.claim-chat > summary {box-sizing:border-box; scroll-margin-top:6rem}
 .card-secondary-actions > details.claim-chat[open] ~ details.card-more { display:none !important }
 /* Keep stateful actions mounted while the conversation is open. */
 .card-footer.details-active > :not(.card-secondary-actions),
-.card-footer.details-active > .card-secondary-actions > :not(.card-more[open]),
+.card-footer.details-active > .card-secondary-actions > :not(.card-more),
 .card-footer.chat-active > :not(.card-secondary-actions),
-.card-footer.chat-active > .card-secondary-actions > :not(.claim-chat[open]) {display:none !important}
+.card-footer.chat-active > .card-secondary-actions > :not(.claim-chat) {display:none !important}
 .simplified-ordinance-card .card-footer.chat-active .card-secondary-actions > .claim-chat[open] {flex:1 0 100%;border:0;padding:0;background:transparent}
 details.claim-chat[open] > summary {
   width:100% !important; min-height:46px !important; padding: .4rem 3rem !important;
