@@ -2549,6 +2549,21 @@ details.claim-chat button.chat-close-top:focus-visible {
   .ts-home .ts-hero-content {padding-bottom:calc(clamp(1.7rem,4.2vw,4rem) + 2.07rem)}
 }
 </style><style>
+/* Redistribute card space from oversized footer controls to the family information. */
+:is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .cardline.name-card.simplified-ordinance-card {gap:.55rem}
+.cardline.name-card.simplified-ordinance-card > :is(h3,h4) {margin-block:.2rem .1rem}
+.cardline.name-card.simplified-ordinance-card > .card-partner {margin-block:.08rem .18rem;line-height:1.45}
+.cardline.name-card.simplified-ordinance-card > .card-partner .card-partner-ward {margin-top:.12rem;line-height:1.35}
+@media (min-width:44rem) and (pointer:fine) {
+  .name-card > .card-footer > button,
+  .name-card > .card-footer > details > summary,
+  .name-card > .card-footer > .card-secondary-actions > button,
+  .name-card > .card-footer > .card-secondary-actions > details > summary,
+  .name-card > .card-footer .pdf-card-actions > button,
+  .name-card > .batch-card-footer > button {
+    box-sizing:border-box; min-height:38px !important; padding-block:.34rem !important;
+  }
+}
 /* All name-card actions share the existing light-blue control style.
    Leave status banners, orange unread badges, confirmation dialogs and close icons distinct. */
 .name-card > .card-footer > button,
