@@ -2112,13 +2112,35 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 }
 #trade-manage-title, #trade-form > h3, #serve-results-heading > h3, #settings-layout .settings-section-title {margin:.15rem auto 1rem}
 #settings-layout #pending-membership-title, #ward-administration > h4 {margin:1.1rem auto .85rem}
-#ordinances .completed-cards {margin:0; border:0; border-radius:0; border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem; min-width:0}
+#ordinances .completed-cards {position:relative; margin:0; border:0; border-radius:0; border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem; min-width:0}
 #ordinances .completed-cards > summary {cursor:pointer; display:block; position:relative; list-style:none; padding-inline:2rem}
 #ordinances .completed-cards > summary:is(:hover,:focus-visible) {text-decoration:underline; text-underline-offset:.2em}
 #ordinances .completed-cards > summary:focus-visible {outline:2px solid currentColor; outline-offset:3px}
 #ordinances .completed-cards > summary::-webkit-details-marker {display:none}
 #ordinances .completed-cards > summary::after {content:""; position:absolute; inset-inline-end:.9rem; top:50%; transform:translateY(-40%); border:.33rem solid transparent; border-bottom:0; border-top-color:currentColor}
-#ordinances .completed-cards[open] > summary::after {transform:translateY(-60%) rotate(180deg)}
+#ordinances .completed-cards[open] > summary::after {display:none}
+#ordinances .completed-cards[open] > summary {padding-inline:3.1rem}
+#ordinances .completed-cards > .completed-close {
+  position:absolute; z-index:2; top:1.08rem; inset-inline-end:.45rem;
+  display:grid; place-items:center; box-sizing:border-box; width:44px; height:44px; min-height:44px;
+  padding:0; margin:0; border:1px solid #98acb8; border-radius:50%; background:#edf4f8;
+  box-shadow:none; color:#234b61; font:500 1.65rem/1 var(--sans);
+}
+#ordinances .completed-cards > .completed-close[hidden] {display:none!important}
+#ordinances .completed-cards > .completed-close:is(:hover,:focus-visible) {background:#dcebf4}
+#ordinances .completed-cards > .completed-close:focus-visible {outline:2px solid #255770;outline-offset:2px}
+@media (max-width:32rem) {
+  #ordinances .completed-cards > .completed-close {top:.95rem}
+}
+@keyframes completion-celebration {
+  0%, 100% {box-shadow:var(--rounded-card-shadow)}
+  50% {box-shadow:0 0 0 4px rgb(226 184 82 / 30%),0 0 22px 6px rgb(226 184 82 / 52%),var(--rounded-card-shadow)}
+}
+#ordinances .completed-celebration {animation:completion-celebration 1.6s ease-in-out 3}
+@media (prefers-reduced-motion:reduce) {
+  #ordinances .completed-celebration {animation:none;box-shadow:0 0 0 3px rgb(226 184 82 / 35%),var(--rounded-card-shadow)}
+}
+
 @media (forced-colors:active) {
   #ordinances .ordinance-stage > h3.ordinance-stage-title,
   #ordinances .completed-cards > summary,
@@ -3148,6 +3170,7 @@ async function show(session) {
     clearPrivateOfferCount();
     clearSharedInvitationCount();
     clearAlerts();
+    completedArchiveState.clear();
     resetPasswordChange();
     resetEmailChange();
     $('profile-save-status').textContent = '';
@@ -5350,6 +5373,8 @@ function describeCardTrade(exchange) {
 function syncCompletedBadge(group) {
   group.querySelector('.completed-unread').hidden = !group.querySelector('.card-chat-badge:not([hidden])');
 }
+// Remember a deliberate close during this signed-in session, separately for each page.
+const completedArchiveState = new Map();
 
 // Group the existing card elements by lifecycle stage without replacing their controls.
 const ordinanceStageTitles = {
@@ -5374,13 +5399,17 @@ function ordinanceStage(row, view) {
   if (view === 'activity') return ({available:'waiting',reported_complete:'completed',draft:'draft',withdrawn:'withdrawn'})[row.status] || 'other';
   return 'other';
 }
-function groupCardStages(root, view) {
+function groupCardStages(root, view, focusCardId = null) {
   const cards = [...root.children];
   const stages = ordinanceStageTitles[view];
   const keys = new Set(stages.map(([key]) => key));
   for (const [key, label] of stages) {
     const matches = cards.filter(card => (keys.has(card.dataset.cardStage) ? card.dataset.cardStage : 'other') === key);
     if (!matches.length) continue;
+    if (key === 'completed') {
+      groupCompletedCards(root, matches, view, focusCardId);
+      continue;
+    }
     const section = document.createElement('section');
     section.className = 'ordinance-stage';
     section.dataset.stage = key;
@@ -5396,29 +5425,59 @@ function groupCardStages(root, view) {
     root.append(section);
   }
 }
-function groupAcceptedCards(root, completed, expanded) {
-  groupCardStages(root, 'service');
+function groupCompletedCards(root, completed, view, focusCardId = null) {
   if (!completed.length) return;
+  const key = (user?.id || '') + ':' + view;
+  const prior = completedArchiveState.get(key);
+  const ids = new Set(completed.map(card => card.dataset.cardId));
+  const newlyCompleted = completed.filter(card => !prior?.ids.has(card.dataset.cardId));
+  const record = {ids, open: !prior || prior.open || newlyCompleted.length > 0 || (focusCardId != null && ids.has(focusCardId))};
+  completedArchiveState.set(key, record);
   const group = document.createElement('details');
   group.className = 'completed-cards';
+  group.dataset.stage = 'completed';
   const summary = document.createElement('summary');
+  summary.className = 'ordinance-stage-title';
   summary.textContent = 'Completed Cards (' + completed.length + ')';
   const badge = document.createElement('span');
   badge.className = 'completed-unread';
   badge.textContent = 'New Message';
   summary.append(badge);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'completed-close';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'Close Completed Cards');
+  close.title = 'Close Completed Cards';
+  close.hidden = !record.open;
+  close.onclick = () => {
+    record.open = false;
+    group.open = false;
+    close.hidden = true;
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'nearest'});
+  };
   const grid = document.createElement('div');
-  grid.className = 'name-card-grid accepted-completed-grid';
+  grid.className = 'name-card-grid' + (view === 'service' ? ' accepted-completed-grid' : '');
+  for (const card of newlyCompleted) card.classList.add('completed-celebration');
   grid.append(...completed);
-  group.append(summary, grid);
-  group.open = expanded;
+  group.append(summary, close, grid);
+  group.open = record.open;
   group.addEventListener('toggle', () => {
+    if (completedArchiveState.get(key) !== record) return;
+    record.open = group.open;
+    close.hidden = !group.open;
     if (group.open) return;
     cancelConfirmations(grid);
     grid.querySelectorAll('.claim-chat[open]').forEach(chat => { chat.open = false; });
+    grid.querySelectorAll('.completed-celebration').forEach(card => card.classList.remove('completed-celebration'));
   });
   syncCompletedBadge(group);
   root.append(group);
+}
+function groupAcceptedCards(root, completed, focusCardId = null) {
+  groupCardStages(root, 'service', focusCardId);
+  groupCompletedCards(root, completed, 'service', focusCardId);
 }
 
 async function loadOrdinances(clearList = false, focusCardId = null) {
@@ -5426,7 +5485,6 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   if (!user) return;
   const uid = user.id, request = ++ordinanceLoad;
   const root = $('ordinances');
-  const completedOpen = page === 'service' && !!root.querySelector('.completed-cards[open]');
   if (page === 'serve') $('serve-load-error').hidden = true;
   if (clearList) {
     cancelConfirmations(root);
@@ -5508,7 +5566,10 @@ if(r.family_trade_only&&!r.volunteer_id)continue;if(page==='activity'&&!own||pag
 box.className = 'cardline name-card';
 if (page === 'service') box.classList.add('accepted-name-card');
 else if (page === 'activity' || page === 'share') box.classList.add('shared-name-card');
-if (page === 'activity' || page === 'service') box.dataset.cardStage = ordinanceStage(r, page);
+if (page === 'activity' || page === 'service') {
+  box.dataset.cardStage = ordinanceStage(r, page);
+  box.dataset.cardId = r.id;
+}
 const h = document.createElement('h3');
 h.textContent = r.deceased_name;
 box.append(h);
@@ -5639,8 +5700,8 @@ if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.o
   else root.append(box);
 }
   addRevokedPdfReturns(root, returnableCards);
-  if (page === 'service') groupAcceptedCards(root, completedCards, completedOpen);
-  else if (page === 'activity') groupCardStages(root, 'activity');
+  if (page === 'service') groupAcceptedCards(root, completedCards, focusCardId);
+  else if (page === 'activity') groupCardStages(root, 'activity', focusCardId);
   const hasOrdinances = root.children.length > 0;
   if (page === 'serve') {
     updateServeChoices();

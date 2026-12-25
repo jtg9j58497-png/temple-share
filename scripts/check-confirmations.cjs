@@ -56,7 +56,7 @@ const context = vm.createContext({ document, Event, $, TempleFeedback:{clearAll(
   refreshSharedInvitationCount(){}, refreshPrivateOfferCount(){}, clearPrivateOfferCount(){}, clearSharedInvitationCount(){},
   closeSettingsGroups(){}, say(){}, clearPdfLinks(){}, clearTradeLists(){}, applyPage(){}, focusPageHeading(){},
   clearBatchForAccountChange(){}, clearTradeAccount(){}, clearMembershipLists(){},
-  clearAlerts(){}, resetPasswordChange(){}, resetEmailChange(){}, resetServeChoices(){}, setTradeBrowse(){}, alertChat:null, alertListLoad:0,
+  completedArchiveState:new Map([['fictional:service',{open:false}]]), clearAlerts(){}, resetPasswordChange(){}, resetEmailChange(){}, resetServeChoices(){}, setTradeBrowse(){}, alertChat:null, alertListLoad:0,
   window:{scrollTo(){}},
 });
 vm.runInContext(confirmations + go + show, context);
@@ -109,6 +109,7 @@ function fixture() {
 
   item = fixture();
   await context.show(null);
+  assert.equal(context.completedArchiveState.size,0,'Sign out clears completion-archive session state');
   assert.equal(await item.decision, false);
   assert.equal(item.button.disabled, false);
   assert.equal(item.section.querySelector(), undefined);
