@@ -366,7 +366,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     driver.execute_async_script("document.fonts.ready.then(arguments[0].bind(null, true))")
                     font_loaded = driver.execute_async_script("""
                       const done=arguments[0];
-                      document.fonts.load('700 20px "Noto Serif Display"', 'Paul Bunyan').then(
+                      document.fonts.load('700 20px "Cormorant Garamond"', 'Paul Bunyan').then(
                         faces=>done(faces.length>0&&faces.every(face=>face.status==='loaded')),()=>done(false));
                     """)
                     assert font_loaded, "Bundled family name font did not load"
@@ -431,7 +431,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert all(h >= (38 if layout["compact"] else 44) - 0.5 for h in layout["heights"]), layout
                     if layout["compact"]:
                         assert all(h <= 42 for h in layout["heights"]), layout
-                    assert all("Noto Serif Display" in n["family"] and n["weight"] == "700" and "Noto Serif Display" not in n["ordinance"] for n in stage_layout["names"]), stage_layout["names"]
+                    assert all("Cormorant Garamond" in n["family"] and n["weight"] == "700" and "Cormorant Garamond" not in n["ordinance"] for n in stage_layout["names"]), stage_layout["names"]
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section
