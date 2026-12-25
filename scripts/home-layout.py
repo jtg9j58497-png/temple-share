@@ -117,6 +117,8 @@ def chat_badge_fixture(source):
         const downloadBox=downloadAction.getBoundingClientRect(),viewBox=viewAction.getBoundingClientRect();
         verify(pdfCard.querySelector('.card-footer').lastElementChild===pdfRow&&downloadAction.textContent==='Download Card'&&viewAction.textContent==='View / Print Card','Attached PDF actions are grouped at the bottom');
         verify(downloadBox.height>=44&&viewBox.height>=44&&Math.abs(downloadBox.top-viewBox.top)<1&&downloadBox.right<=viewBox.left&&viewBox.right<=pdfRow.getBoundingClientRect().right+1,'PDF actions sit side by side with readable touch targets');
+        const lightBlue=el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgb(237, 244, 248)'&&s.backgroundImage==='none'&&s.color==='rgb(35, 75, 97)'&&s.borderTopWidth==='1px'&&s.borderTopColor==='rgb(152, 172, 184)'&&s.boxShadow==='none'};
+        verify([download,info.querySelector('summary'),footer.querySelector('.claim-chat > summary'),downloadAction,viewAction].every(lightBlue),'Chat, Card Details, Download and View / Print use the same light-blue button style');
         pdfCard.remove();
         const original=$('qa-card').querySelector('.card-chat-badge');
         verify(original.hidden,'No badge before unread data');
@@ -193,6 +195,7 @@ def chat_badge_fixture(source):
         verify(shareCard.firstElementChild.textContent==='Share Name via FamilySearch','Orange band specifies the action');
         verify(disclosure.firstElementChild.textContent==='Share Name via FamilySearch','Directly named primary control');
         verify(shareCard.querySelector('.card-footer').lastElementChild===disclosure,'Primary action at bottom');
+        verify(lightBlue(disclosure.firstElementChild),'FamilySearch action uses the same light-blue control style');
         verify(!visible(handoff)&&!visible(confirm)&&shareCard.classList.contains('accepted-card-glow'),'Closed card remains simple and glows');
         disclosure.firstElementChild.click();
         for(let n=0;n<40&&shareCard.classList.contains('accepted-card-glow');n++)await tick();
