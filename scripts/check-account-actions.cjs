@@ -184,16 +184,19 @@ function prepare() {
   assert.equal(fixture.tabs.length,1);
   assert.equal(fixture.tabs[0].opener,null);
   assert.equal(fixture.tabs[0].url,'blob:fictional');
-  assert.deepEqual(fixture.calls.map(c=>c.name),['download']);
+  assert.deepEqual(fixture.calls.map(c=>c.name),['download','save']);
+  assert.match(fixture.status.at(-1),/Download requested.*Card opened/);
   fixture.context.clearPdfLinks();
   assert.equal(fixture.tabs[0].closed,true);
   assert.deepEqual(fixture.revoked,['blob:fictional']);
 
   fixture = prepare();
   fixture.context.window.open = ()=>null;
+  fixture.context.api = async()=>new Blob(['fictional PDF'],{type:'application/pdf'});
   await fixture.privateAction('pdf').view.onclick();
-  assert.match(fixture.errors[0],/blocked the card preview/);
-  assert.equal(fixture.calls.length,0);
+  assert.match(fixture.status.at(-1),/Download requested.*blocked the preview/);
+  assert.deepEqual(fixture.calls.map(c=>c.name),['download','save']);
+  assert.deepEqual(fixture.errors,[]);
 
   fixture = prepare();
   pending = deferred();

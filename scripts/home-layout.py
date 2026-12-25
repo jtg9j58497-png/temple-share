@@ -232,7 +232,7 @@ def chat_badge_fixture(source):
         const elements=[...doneBanner.children], label=elements[2], bannerBox=doneBanner.getBoundingClientRect(), labelBox=label.getBoundingClientRect();
         verify(elements.length===5&&elements.map(el=>el.tagName.toLowerCase()).join(',')==='svg,svg,span,svg,svg'&&label.textContent==='COMPLETED','Completed banner has two stars on either side and uppercase wording');
         verify(elements.filter(el=>el.tagName.toLowerCase()==='svg').every(star=>{const b=star.getBoundingClientRect();return Math.abs((b.top+b.bottom-labelBox.top-labelBox.bottom)/2)<1&&b.left>=bannerBox.left&&b.right<=bannerBox.right;}),'Completed stars align vertically and fit within the banner');
-        verify(getComputedStyle(doneCard).borderTopWidth==='6px'&&getComputedStyle(sentCard).borderTopWidth==='3px','Only completed cards have double-thickness borders');
+        verify(getComputedStyle(doneCard).borderTopWidth==='6px'&&getComputedStyle(sentCard).borderTopWidth==='3px','Only completed cards have double-thickness borders: '+JSON.stringify({completed:getComputedStyle(doneCard).borderTopWidth,normal:getComputedStyle(sentCard).borderTopWidth,classes:doneCard.className}));
         doneCard.remove();
         const staged=document.createElement('div'); staged.style.width='320px'; $('ordinances').append(staged);
         const makeCard=(status,view,method='familysearch')=>{
