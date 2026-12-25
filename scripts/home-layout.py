@@ -208,7 +208,14 @@ def chat_badge_fixture(source):
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
         const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
         verify(plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='3px'&&plaqueStyle.textAlign==='center','Stage title uses the boxed heading style');
-        verify(parseFloat(plaqueStyle.fontSize)>=22&&plaque.getBoundingClientRect().width<=320.5&&plaque.scrollWidth<=plaque.clientWidth+1,'Prominent title fits a narrow mobile group');
+        const plaqueBox=plaque.getBoundingClientRect();
+        const titleRange=document.createRange(); titleRange.selectNodeContents(plaque);
+        const titleBox=titleRange.getBoundingClientRect();
+        const rootFont=parseFloat(getComputedStyle(document.documentElement).fontSize);
+        // Scalloped decorative pseudo-elements may extend beyond the content box.
+        // Measure the text itself, not scrollWidth (which includes that decoration).
+        verify(parseFloat(plaqueStyle.fontSize)>=1.4*rootFont-.25&&plaqueBox.width<=320.5&&titleBox.left>=plaqueBox.left-1&&titleBox.right<=plaqueBox.right+1,
+          'Prominent title fits a narrow mobile group: '+JSON.stringify({font:plaqueStyle.fontSize,rootFont,width:plaqueBox.width,textWidth:titleBox.width,left:titleBox.left-plaqueBox.left,right:plaqueBox.right-titleBox.right}));
         const accepted=document.createElement('div'); accepted.style.width='320px'; $('ordinances').append(accepted);
         const doNow=makeCard('invitation_sent','service'), doLater=makeCard('awaiting_invitation','service');
         accepted.append(doLater,makeCard('ready_to_perform','service'),doNow);

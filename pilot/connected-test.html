@@ -2061,7 +2061,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 }
 
 #ordinances > :is(.ordinance-stage,.accepted-active-grid,.completed-cards) {grid-column:1/-1;min-width:0}
-#ordinances .ordinance-stage {display:grid;gap:.85rem;min-width:0;margin-block:.25rem .65rem}
+#ordinances .ordinance-stage {display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;min-width:0;margin-block:.25rem .65rem}
 #ordinances .ordinance-stage > h3.ordinance-stage-title {
   --plaque-edge:3px; --plaque-scallop:clamp(7px,.85vw,10px);
   box-sizing:border-box; justify-self:center; width:fit-content; min-width:min(100%,22rem); max-width:100%;
