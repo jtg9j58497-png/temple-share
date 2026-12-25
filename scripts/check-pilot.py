@@ -38,6 +38,9 @@ class Page(HTMLParser):
 
 def check_type(path, source):
     # Also catch a weight buried in a font shorthand or set from JavaScript.
+    # Font-face descriptors describe a font file, not the displayed type weight.
+    # Family-name headings intentionally use the user-approved bold font via --family-name-weight.
+    source = re.sub(r"@font-face\s*\{[^}]*\}", lambda m: re.sub(r"[^\n]", " ", m.group()), source)
     heavy = re.search(r"""(?:font(?:-weight)?\s*:\s*(?:(?:normal|italic)\s+)*|fontWeight\s*=\s*['"]?)(?:bold(?:er)?|[6-9]\d\d|1000)\b""", source, re.I)
     if heavy:
         line = source.count('\n', 0, heavy.start()) + 1

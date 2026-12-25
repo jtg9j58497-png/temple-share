@@ -662,16 +662,16 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 /* A bundled font keeps family names consistent across browsers and devices. */
 @font-face {
   font-family:"Noto Serif Display";
-  src:url("fonts/noto-serif-display-regular.woff") format("woff");
-  font-style:normal; font-weight:400; font-display:swap;
+  src:url("fonts/noto-serif-display-bold.woff") format("woff");
+  font-style:normal; font-weight:700; font-display:swap;
 }
-:root {--family-name-font:"Noto Serif Display",var(--serif,Georgia,serif)}
+:root {--family-name-font:"Noto Serif Display",var(--serif,Georgia,serif);--family-name-weight:700}
 .cardline.name-card > :is(h3, h4) {
   text-align: center;
   overflow-wrap: anywhere;
   margin: 0 0 .55rem;
   color: var(--ink);
-  font: 400 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--family-name-font);
+  font: var(--family-name-weight) clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--family-name-font);
   letter-spacing: normal;
 }
 .name-card > p {
@@ -748,7 +748,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   width: 100%;
   margin: 0 0 .15rem;
   font-size: 1.2rem;
-  font-weight: 400;
+  font-weight: var(--family-name-weight);
   line-height: 1.25;
 }
 .compact-name-card > .ordinance-label {
@@ -2044,13 +2044,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   padding:.8rem; gap:.38rem; text-align:center;
 }
 :is(#ordinances,#trade-mine,#trade-exchanges) .simplified-ordinance-card > :is(h3,h4) {
-  font:400 1.28rem/1.25 var(--family-name-font); color:var(--ink);
+  font:var(--family-name-weight) 1.28rem/1.25 var(--family-name-font); color:var(--ink);
   overflow-wrap:anywhere; text-wrap:balance; margin:0;
 }
 /* Only the person's name is set in the dignified serif face. */
 #ordinances .cardline.name-card > h3.ordinance-only-heading {font-family:var(--sans);font-weight:500}
 #trade-available .trade-picker > .trade-picker-name,
-.family-name-heading {font-family:var(--family-name-font);font-weight:400}
+.family-name-heading {font-family:var(--family-name-font);font-weight:var(--family-name-weight)}
 #ordinances .accepted-name-card > .card-status {
   display:flex; align-items:center; justify-content:center;
   width:100%; min-height:1.85rem; margin:0; line-height:1.25;
@@ -2562,13 +2562,14 @@ details.claim-chat button.chat-close-top:focus-visible {
 .cardline.name-card.simplified-ordinance-card > .card-partner {margin-block:.08rem .18rem;line-height:1.45}
 .cardline.name-card.simplified-ordinance-card > .card-partner .card-partner-ward {margin-top:.12rem;line-height:1.35}
 @media (min-width:44rem) and (pointer:fine) {
+  .cardline.name-card.simplified-ordinance-card > :is(h3,h4) {margin-block:.3rem .2rem}
   .name-card > .card-footer > button,
   .name-card > .card-footer > details > summary,
   .name-card > .card-footer > .card-secondary-actions > button,
   .name-card > .card-footer > .card-secondary-actions > details > summary,
   .name-card > .card-footer .pdf-card-actions > button,
   .name-card > .batch-card-footer > button {
-    box-sizing:border-box; min-height:38px !important; padding-block:.34rem !important;
+    box-sizing:border-box; min-height:33px !important; padding-block:.26rem !important;
   }
   .name-card > .card-footer > details[open] > summary,
   .name-card > .card-footer > .card-secondary-actions > details[open] > summary {
