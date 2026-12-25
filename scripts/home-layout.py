@@ -231,7 +231,13 @@ def chat_badge_fixture(source):
         verify(staged.firstElementChild.querySelector('h3').textContent==='Share Names via FamilySearch (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
         const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
-        verify(!plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='0px'&&plaqueStyle.backgroundImage==='none'&&plaqueStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&plaqueStyle.boxShadow==='none'&&plaqueStyle.fontWeight==='500'&&plaqueStyle.textAlign==='center','Stage title uses centered plain serif type, not a decorative plaque');
+        verify(!plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='0px'&&plaqueStyle.backgroundImage==='none'&&plaqueStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&plaqueStyle.boxShadow==='none'&&plaqueStyle.fontWeight==='550'&&plaqueStyle.textAlign==='center','Stage title uses centered plain serif type, not a decorative plaque');
+        const sampleMain=document.createElement('div'); sampleMain.className='trade-page-heading';
+        const mainTitle=document.createElement('h2'); mainTitle.className='standard-panel-title'; mainTitle.textContent='Family Name Trade';
+        sampleMain.append(mainTitle); document.body.append(sampleMain);
+        const mainStyle=getComputedStyle(mainTitle);
+        verify(mainStyle.fontWeight==='550'&&parseFloat(mainStyle.fontSize)>parseFloat(plaqueStyle.fontSize)&&mainStyle.fontFamily===plaqueStyle.fontFamily,'Main title and subheading have the same moderate weight and distinct sizes');
+        sampleMain.remove();
         const plaqueBox=plaque.getBoundingClientRect();
         const titleRange=document.createRange(); titleRange.selectNodeContents(plaque);
         const titleBox=titleRange.getBoundingClientRect();
@@ -257,7 +263,7 @@ def chat_badge_fixture(source):
         verify(!accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Existing completed archive preserved');
         const archive=accepted.querySelector('.completed-cards > summary');
         const archiveStyle=getComputedStyle(archive);
-        verify(archiveStyle.borderTopWidth==='0px'&&archiveStyle.backgroundImage==='none'&&archiveStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&archiveStyle.boxShadow==='none'&&archiveStyle.textAlign==='center'&&archiveStyle.fontFamily===plaqueStyle.fontFamily&&archiveStyle.fontSize===plaqueStyle.fontSize&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching plain serif heading');
+        verify(archiveStyle.borderTopWidth==='0px'&&archiveStyle.backgroundImage==='none'&&archiveStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&archiveStyle.boxShadow==='none'&&archiveStyle.textAlign==='center'&&archiveStyle.fontWeight==='550'&&archiveStyle.fontFamily===plaqueStyle.fontFamily&&archiveStyle.fontSize===plaqueStyle.fontSize&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching plain serif heading');
         archive.click();
         verify(accepted.querySelector('.completed-cards').open,'Completed heading still opens its archive');
         archive.click();
