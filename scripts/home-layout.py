@@ -116,7 +116,7 @@ def chat_badge_fixture(source):
         const [downloadAction,viewAction]=pdfRow.children;
         const downloadBox=downloadAction.getBoundingClientRect(),viewBox=viewAction.getBoundingClientRect();
         verify(pdfCard.querySelector('.card-footer').lastElementChild===pdfRow&&downloadAction.textContent==='Download Card'&&viewAction.textContent==='View / Print Card','Attached PDF actions are grouped at the bottom');
-        const minimumCardButton=matchMedia('(min-width:44rem) and (pointer:fine)').matches?33:44;
+        const minimumCardButton=matchMedia('(min-width:44rem) and (pointer:fine)').matches?38:44;
         verify(downloadBox.height>=minimumCardButton&&viewBox.height>=minimumCardButton&&Math.abs(downloadBox.top-viewBox.top)<1&&downloadBox.right<=viewBox.left&&viewBox.right<=pdfRow.getBoundingClientRect().right+1,'PDF actions sit side by side with readable touch targets');
         const lightBlue=el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgb(237, 244, 248)'&&s.backgroundImage==='none'&&s.color==='rgb(35, 75, 97)'&&s.borderTopWidth==='1px'&&s.borderTopColor==='rgb(152, 172, 184)'&&s.boxShadow==='none'};
         verify([download,info.querySelector('summary'),footer.querySelector('.claim-chat > summary'),downloadAction,viewAction].every(lightBlue),'Chat, Card Details, Download and View / Print use the same light-blue button style');
@@ -427,10 +427,10 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     """)
                     assert abs(stage_layout["width"] - stage_layout["parent"]) < 1 and stage_layout["lines"] == stage_layout["readyLines"] == stage_layout["completedLines"] == stage_layout["completedOpenLines"] == 1, stage_layout
                     layout = stage_layout["cardLayout"]
-                    assert layout["gap"] >= 8, layout
-                    assert all(h >= (33 if layout["compact"] else 44) - 0.5 for h in layout["heights"]), layout
+                    assert layout["gap"] >= 9, layout
+                    assert all(h >= (38 if layout["compact"] else 44) - 0.5 for h in layout["heights"]), layout
                     if layout["compact"]:
-                        assert all(h <= 37 for h in layout["heights"]), layout
+                        assert all(h <= 42 for h in layout["heights"]), layout
                     assert all("Noto Serif Display" in n["family"] and n["weight"] == "700" and "Noto Serif Display" not in n["ordinance"] for n in stage_layout["names"]), stage_layout["names"]
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
