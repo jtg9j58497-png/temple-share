@@ -467,6 +467,28 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                         """)
                         expected = driver.execute_script("return 14 * parseFloat(getComputedStyle(document.documentElement).fontSize)")
                         assert all(abs(o["width"]-expected)<1 and o["center"]<1 and o["overflow"]<=1 for o in widths), widths
+                    if width >= 1000 and height == 1100:
+                        spacing = driver.execute_script("""
+                          const probe = document.createElement('div');
+                          probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px';
+                          probe.id = 'ordinances';
+                          document.body.append(probe);
+                          const measurements = [];
+                          for (const name of ['Paul Bunyan', 'A Very Long Fictional Family Name for Layout Testing']) {
+                            const card = document.createElement('article');
+                            card.className = 'cardline name-card compact-name-card simplified-ordinance-card accepted-name-card';
+                            card.innerHTML = '<h3></h3><p class="ordinance-label">Endowment</p><p class="card-context card-partner"><strong>Shared by Hope Shines</strong><span class="card-partner-ward">Fremont Hills Ward</span></p>';
+                            card.querySelector('h3').textContent = name;
+                            probe.append(card);
+                            const rect = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect(); };
+                            const heading = rect(card.querySelector('h3')), label = card.querySelector('.ordinance-label').getBoundingClientRect(), partner = rect(card.querySelector('strong')), boundary = card.getBoundingClientRect();
+                            measurements.push({top:label.top-heading.bottom,bottom:partner.top-label.bottom,center:Math.abs((label.left+label.right-boundary.left-boundary.right)/2)});
+                          }
+                          probe.remove();
+                          return measurements;
+                        """)
+                        assert all(o["top"]>=0 and o["bottom"]>=0 and o["center"]<1 for o in spacing), spacing
+                        assert abs(spacing[0]["top"]-spacing[0]["bottom"]) <= 8, spacing
                     if height == 1100:
                         tall = m
                     if height == 936:

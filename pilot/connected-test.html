@@ -2189,7 +2189,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   #ordinances :is(.accepted-active-grid,.accepted-completed-grid):not(:has(details[open],.inlineconfirm,.pdfsave,.batch-card-replacement)) {
     grid-auto-rows:1fr;
   }
-  #ordinances .accepted-name-card > h3 {min-height:2.4em; display:grid; place-items:center}
+  #ordinances .accepted-name-card > h3 {min-height:1.8em; display:grid; place-items:center}
+  /* Balance the open space above and below the centered ordinance label. */
+  #ordinances .accepted-name-card > .ordinance-label {align-self:center; margin-block:0 .45rem; margin-inline:auto;}
 }
 
 :is(#ordinances,#trade-mine,#trade-available,#trade-exchanges) .simplified-ordinance-card .card-secondary-actions > details {padding:0; min-width:0}
