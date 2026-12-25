@@ -2284,7 +2284,14 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 .handoff-tools > :is(button,a) {display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box; min-height:44px; margin:0; white-space:normal; padding:.48rem; border:2px solid transparent; border-radius:.5rem; background:linear-gradient(100deg,#203e51,#416b83) padding-box,var(--gold-frame) border-box; color:white; text-decoration:none; font:500 1rem/1.25 var(--sans)}
 .handoff-tools > :is(button,a):focus-visible {outline:3px solid #205985;outline-offset:2px}
 .handoff-tools input {width:100%; min-width:0; box-sizing:border-box}
-.handoff-tools > a.invitation-help-link {display:inline-flex; justify-self:center; width:auto; min-height:44px; padding:.25rem .4rem; background:transparent; border:0; color:var(--blue-deep); text-decoration:underline; text-underline-offset:.15em; font:500 .88rem/1.3 var(--sans)}
+.sharing-help {min-width:0; text-align:left; line-height:1.4}
+.sharing-help > summary {cursor:pointer; color:var(--blue-deep); text-decoration:underline; padding:.65rem 0; text-align:center}
+.sharing-help:not([open]) > div {display:none}
+.sharing-help ul {margin:.4rem 0; padding-left:1.3rem}
+.sharing-help li {margin-bottom:.45rem}
+.sharing-help > div {text-align:center}
+.sharing-help ul {text-align:left}
+.sharing-help a.invitation-help-link {display:inline-flex; justify-self:center; width:auto; min-height:44px; padding:.25rem .4rem; background:transparent; border:0; color:var(--blue-deep); text-decoration:underline; text-underline-offset:.15em; font:500 .88rem/1.3 var(--sans)}
 .handoff-tools > .recipient-email-output:empty {display:none}
 .status-banner > span {min-width:0; overflow-wrap:normal; white-space:normal}
 
@@ -4509,9 +4516,9 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...invitation);
-    const help = body.querySelector('.invitation-help-link');
+    const sharing = body.querySelector('.handoff-tools');
     const confirm = body.querySelector('.invitation-sent-action');
-    if (help && confirm) help.before(confirm);
+    if (sharing && confirm) sharing.append(confirm);
     addCardDisclosureClose(disclosure, summary, body);
     disclosure.append(summary,body);
     disclosure.addEventListener('toggle', () => {
@@ -5311,17 +5318,31 @@ function familySearchTools(cardId, current, pending = true, recipient = '') {
     const title = document.createElement('strong');
     title.textContent = 'Share with ' + (recipient?.trim() || 'your volunteer');
     note.className = 'hint pilot-stop';
-    note.textContent = 'Pilot only. Do not send a real invitation or select a real name.';
+    note.textContent = 'Pilot only. Do not select a real name or send an invitation. If the test name is missing, go to step 3.';
+    const guide = document.createElement('details');
+    guide.className = 'sharing-help';
+    const summary = document.createElement('summary');
+    summary.textContent = 'How do I share a name?';
+    const directions = document.createElement('div');
+    const list = document.createElement('ul');
+    for (const instruction of [
+      'Sign in to FamilySearch. Go to Temple → My Reservations.',
+      'Check the box next to the test name.',
+      'Choose Share, then Share with Individual.',
+      'Enter the volunteer’s name and paste their email address. Stop before you tap Send.'
+    ]) {
+      const item = document.createElement('li');
+      item.textContent = instruction;
+      list.append(item);
+    }
+    directions.append(list, help);
+    guide.append(summary, directions);
     tools.append(title, note,
-      handoffStep('1. Copy the email address for ' + (recipient?.trim() || 'your volunteer') + '.'),
+      handoffStep('1. Copy the volunteer’s email address.'),
       copy, output,
-      handoffStep('2. Open FamilySearch. Go to Temple → My Reservations.'),
-      open,
-      handoffStep('3. Look for the test name. If it is missing, skip to step 5. Otherwise, check the box next to it. Choose Share, then Share with Individual.'),
-      handoffStep('4. Enter the volunteer’s name and paste the email address.'),
-      handoffStep('Pilot only. Stop before you tap Send.', true),
-      handoffStep('5. Come back here and tap I Shared the Name.'),
-      help);
+      handoffStep('2. Share the name in FamilySearch.'),
+      open, guide,
+      handoffStep('3. Return here when finished.'));
   } else {
     note.textContent = 'Waiting for the volunteer to accept. No FamilySearch email was sent during this test.';
     tools.append(note);
@@ -5329,9 +5350,9 @@ function familySearchTools(cardId, current, pending = true, recipient = '') {
   return tools;
 }
 
-function handoffStep(text, warning = false) {
+function handoffStep(text) {
   const line = document.createElement('p');
-  line.className = warning ? 'pilot-stop' : 'handoff-step';
+  line.className = 'handoff-step';
   line.textContent = text;
   return line;
 }

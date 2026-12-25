@@ -67,14 +67,18 @@ function prepare() {
       {sharing_method:'familysearch', status:'awaiting_invitation'};
     render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, kind==='email', kind==='pdf', 'fictional', 1);
     if(kind==='email') {
-      const [title,note,first,button,output,second,open,third,fourth,warning,last,help] = box.children[0].children;
+      const [title,note,first,button,output,second,open,guide,last] = box.children[0].children;
+      const [summary,directions] = guide.children;
+      const [list,help] = directions.children;
       assert.equal(title.textContent,'Share with Hope Shines');
-      assert.match(note.textContent,/Do not send/);
-      assert.match(warning.textContent,/Stop before/);
-      assert.match(last.textContent,/I Shared the Name/);
+      assert.match(note.textContent,/Do not select a real name or send an invitation/);
       assert.match(first.textContent,/Copy/);
-      assert.match(second.textContent,/My Reservations/);
-      assert.match(third.textContent,/Share with Individual/);
+      assert.match(second.textContent,/Share the name/);
+      assert.match(last.textContent,/Return here/);
+      assert.equal(summary.textContent,'How do I share a name?');
+      assert.match(list.children[0].textContent,/My Reservations/);
+      assert.match(list.children[2].textContent,/Share with Individual/);
+      assert.match(list.children[3].textContent,/Stop before/);
       assert.equal(open.href,'https://www.familysearch.org/en/temple/reservations');
       assert.equal(help.textContent,'FamilySearch help');
       return {button,output};
