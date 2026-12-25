@@ -252,7 +252,7 @@ def chat_badge_fixture(source):
         staged.append(sent,ready,waiting,needed,returned,complete);
         groupCardStages(staged,'activity');
         verify([...staged.children].map(el=>el.dataset.stage).join(',')==='send,review-return,waiting,invite-sent,ready,completed','Shared lifecycle sections in priority order');
-        verify(staged.firstElementChild.querySelector('h3').textContent==='Share Names via FamilySearch (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
+        verify(staged.firstElementChild.querySelector('h3').textContent==='Share Names via FamilySearch (1 Card)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
         const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
         verify(!plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='1px'&&plaqueStyle.borderTopColor==='rgb(181, 155, 115)'&&parseFloat(plaqueStyle.borderTopLeftRadius)>0&&plaqueStyle.backgroundImage.includes('linear-gradient')&&plaqueStyle.boxShadow==='none'&&plaqueStyle.fontWeight==='550'&&plaqueStyle.textAlign==='center','Stage title uses centered serif type with a thin rounded outline, pale blue fill and no shadow');
@@ -277,6 +277,7 @@ def chat_badge_fixture(source):
         const wide=document.createElement('div');wide.style.width='900px';$('ordinances').append(wide);
         const leftCard=makeCard('available','activity'), rightCard=makeCard('available','activity');
         wide.append(leftCard,rightCard);groupCardStages(wide,'activity');
+        verify(wide.querySelector('.ordinance-stage-title').textContent==='Awaiting Volunteers (2 Cards)','Plural section count says Cards');
         const wideGrid=wide.querySelector('.name-card-grid').getBoundingClientRect(), leftRect=leftCard.getBoundingClientRect(), rightRect=rightCard.getBoundingClientRect();
         verify(Math.abs(leftRect.width-rightRect.width)<1&&Math.abs((wideGrid.left+wideGrid.right-Math.min(leftRect.left,rightRect.left)-Math.max(leftRect.right,rightRect.right))/2)<1,'Two equal-width cards form a centered row');
         const accepted=document.createElement('div'); accepted.style.width='320px'; $('ordinances').append(accepted);
@@ -285,12 +286,13 @@ def chat_badge_fixture(source):
         groupAcceptedCards(accepted,[complete]);
         verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
         const readyHeading=accepted.querySelector('[data-stage="ready"] h3');
-        verify(readyHeading.textContent==='Ordinance is Ready (1)'&&cardStatus('ready','service').lastElementChild.textContent==='Ordinance is Ready','Ready section and volunteer cards use the new plain-language label');
+        verify(readyHeading.textContent==='Ordinance is Ready (1 Card)'&&cardStatus('ready','service').lastElementChild.textContent==='Ordinance is Ready','Ready section and volunteer cards use the new plain-language label');
         verify(cardStatus('ready','activity').lastElementChild.textContent==='Volunteer Ready','Sharer status remains Volunteer Ready');
         verify(getComputedStyle(readyHeading).fontFamily===plaqueStyle.fontFamily&&getComputedStyle(readyHeading).fontSize===plaqueStyle.fontSize&&getComputedStyle(readyHeading).fontWeight===plaqueStyle.fontWeight,'Ready heading matches the other section headings');
         verify(accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Completed archive opens automatically');
         verify(complete.classList.contains('completed-celebration')&&getComputedStyle(complete).animationName==='completion-celebration','Newly displayed completed card has a gentle pulse');
         const archive=accepted.querySelector('.completed-cards > summary');
+        verify(archive.firstChild.textContent==='Completed Cards (1 Card)','Completed count uses singular Card');
         const archiveStyle=getComputedStyle(archive);
         verify(archiveStyle.borderTopWidth==='1px'&&archiveStyle.borderTopColor===plaqueStyle.borderTopColor&&archiveStyle.borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&archiveStyle.backgroundImage===plaqueStyle.backgroundImage&&archiveStyle.boxShadow==='none'&&archiveStyle.textAlign==='center'&&archiveStyle.fontWeight==='550'&&archiveStyle.fontFamily===plaqueStyle.fontFamily&&archiveStyle.fontSize===plaqueStyle.fontSize&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching outlined serif heading');
         const unreadCompleted=document.createElement('span');unreadCompleted.className='card-chat-badge';complete.append(unreadCompleted);
@@ -313,6 +315,7 @@ def chat_badge_fixture(source):
         const next=document.createElement('div');$('ordinances').append(next);
         groupAcceptedCards(next,[same,newDone]);
         verify(next.querySelector('.completed-cards').open&&newDone.classList.contains('completed-celebration')&&!same.classList.contains('completed-celebration'),'New completion reopens and celebrates only the new card');
+        verify(next.querySelector('.completed-cards > summary').firstChild.textContent==='Completed Cards (2 Cards)','Completed count uses plural Cards');
         const sharedArchive=staged.querySelector('.completed-cards');
         verify(sharedArchive.open&&visible(sharedArchive.querySelector('.completed-close')),'Shared Cards also automatically opens completed cards');
         done({passed:true});
@@ -386,7 +389,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       root.style.cssText='width:calc(100% - 2rem);max-width:75rem;margin:auto';
                       const stage=document.createElement('section'); stage.className='ordinance-stage';
                       const title=document.createElement('h3'); title.className='ordinance-stage-title';
-                      title.textContent='Awaiting FamilySearch Invitation (2)';
+                      title.textContent='Awaiting FamilySearch Invitation (2 Cards)';
                       stage.append(title); root.append(stage); document.body.append(root);
                       const range=document.createRange();range.selectNodeContents(title);
                       const dims={width:title.getBoundingClientRect().width,parent:stage.getBoundingClientRect().width,lines:range.getClientRects().length,font:getComputedStyle(title).fontSize};

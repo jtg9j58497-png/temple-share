@@ -5416,7 +5416,7 @@ function groupCardStages(root, view, focusCardId = null) {
     const heading = document.createElement('h3');
     heading.id = 'ordinance-stage-' + view + '-' + key;
     heading.className = 'ordinance-stage-title';
-    heading.textContent = label + ' (' + matches.length + ')';
+    heading.textContent = label + ' (' + matches.length + (matches.length === 1 ? ' Card)' : ' Cards)');
     section.setAttribute('aria-labelledby', heading.id);
     const grid = document.createElement('div');
     grid.className = 'name-card-grid' + (view === 'service' ? ' accepted-active-grid' : '');
@@ -5438,7 +5438,7 @@ function groupCompletedCards(root, completed, view, focusCardId = null) {
   group.dataset.stage = 'completed';
   const summary = document.createElement('summary');
   summary.className = 'ordinance-stage-title';
-  summary.textContent = 'Completed Cards (' + completed.length + ')';
+  summary.textContent = 'Completed Cards (' + completed.length + (completed.length === 1 ? ' Card)' : ' Cards)');
   const badge = document.createElement('span');
   badge.className = 'completed-unread';
   badge.textContent = 'New Message';
