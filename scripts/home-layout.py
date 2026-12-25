@@ -364,6 +364,12 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     driver.get(f"http://127.0.0.1:{server.server_port}/{frame.relative_to(root)}")
                     driver.switch_to.frame(0)
                     driver.execute_async_script("document.fonts.ready.then(arguments[0].bind(null, true))")
+                    font_loaded = driver.execute_async_script("""
+                      const done=arguments[0];
+                      document.fonts.load('400 20px "Noto Serif Display"', 'Paul Bunyan').then(
+                        faces=>done(faces.length>0&&faces.every(face=>face.status==='loaded')),()=>done(false));
+                    """)
+                    assert font_loaded, "Bundled family name font did not load"
                     m = driver.execute_script(measure)
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
@@ -425,7 +431,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert all(h >= (38 if layout["compact"] else 44) - 0.5 for h in layout["heights"]), layout
                     if layout["compact"]:
                         assert all(h <= 42 for h in layout["heights"]), layout
-                    assert all("Baskerville" in n["family"] and n["weight"] == "550" and "Baskerville" not in n["ordinance"] for n in stage_layout["names"]), stage_layout["names"]
+                    assert all("Noto Serif Display" in n["family"] and n["weight"] == "400" and "Noto Serif Display" not in n["ordinance"] for n in stage_layout["names"]), stage_layout["names"]
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section

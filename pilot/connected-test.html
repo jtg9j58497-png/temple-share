@@ -659,12 +659,19 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   box-shadow: var(--rounded-card-shadow);
   overflow-wrap: anywhere;
 }
+/* A bundled font keeps family names consistent across browsers and devices. */
+@font-face {
+  font-family:"Noto Serif Display";
+  src:url("fonts/noto-serif-display-regular.woff") format("woff");
+  font-style:normal; font-weight:400; font-display:swap;
+}
+:root {--family-name-font:"Noto Serif Display",var(--serif,Georgia,serif)}
 .cardline.name-card > :is(h3, h4) {
   text-align: center;
   overflow-wrap: anywhere;
   margin: 0 0 .55rem;
   color: var(--ink);
-  font: 550 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--serif);
+  font: 400 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--family-name-font);
   letter-spacing: normal;
 }
 .name-card > p {
@@ -741,7 +748,7 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
   width: 100%;
   margin: 0 0 .15rem;
   font-size: 1.2rem;
-  font-weight: 550;
+  font-weight: 400;
   line-height: 1.25;
 }
 .compact-name-card > .ordinance-label {
@@ -2037,13 +2044,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   padding:.8rem; gap:.38rem; text-align:center;
 }
 :is(#ordinances,#trade-mine,#trade-exchanges) .simplified-ordinance-card > :is(h3,h4) {
-  font:550 1.28rem/1.25 var(--serif); color:var(--ink);
+  font:400 1.28rem/1.25 var(--family-name-font); color:var(--ink);
   overflow-wrap:anywhere; text-wrap:balance; margin:0;
 }
 /* Only the person's name is set in the dignified serif face. */
 #ordinances .cardline.name-card > h3.ordinance-only-heading {font-family:var(--sans);font-weight:500}
 #trade-available .trade-picker > .trade-picker-name,
-.family-name-heading {font-family:var(--serif);font-weight:550}
+.family-name-heading {font-family:var(--family-name-font);font-weight:400}
 #ordinances .accepted-name-card > .card-status {
   display:flex; align-items:center; justify-content:center;
   width:100%; min-height:1.85rem; margin:0; line-height:1.25;
