@@ -24,10 +24,12 @@ function prepare() {
   const status = [];
   const calls = [];
   const errors = [];
+  const tabs = [], revoked = [];
   const nodes = {request: {disabled:false, hidden:false}, wardchoice: {value:'test-ward'}, refresh:{}};
   let refreshes = 0;
   const context = vm.createContext({
-    page:'service', navigator:{}, Blob, saveNameCard(){}, TempleFeedback:{show(node,text){node.textContent=text;}},
+    page:'service', navigator:{}, Blob, saveNameCard(){calls.push({name:'save'});},
+    window:{open(){const tab={closed:false,opener:{},document:{body:{}},location:{replace(url){tab.url=url;}},close(){tab.closed=true;}};tabs.push(tab);return tab;}}, TempleFeedback:{show(node,text){node.textContent=text;}},
     user:{id:'fictional'}, firstWardRequest:false, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
     db:{rpc:(name,args)=>{calls.push({name,args}); return context.api();}},
     check:r=>{if (r.error) throw Error(r.error); return r;},
@@ -35,13 +37,13 @@ function prepare() {
     run:async fn=>{try{await fn();}catch(error){errors.push(error.message);}},
     loadMembership:async()=>{refreshes++;}, loadOrdinances:async()=>{refreshes++;},
     loadFamilyTrades:async()=>{refreshes++;}, downloadCard:()=>{calls.push({name:'download'}); return context.api();},
-    URL:{createObjectURL:()=> 'blob:fictional',revokeObjectURL(){}}, setTimeout(){},
+    URL:{createObjectURL:()=> 'blob:fictional',revokeObjectURL(url){revoked.push(url);}}, setTimeout(){},
     document:{createTextNode:text=>text,createElement:(tag)=>{const node={style:{},dataset:{},classList:{add(){}},isConnected:true,alerts:[],children:[],
       focus(){},select(){},setAttribute(){},querySelector(){},append(...children){this.children.push(...children);},
       after(message){this.alerts.push(message);}}; if(tag==='input') context.latestConsent=node; return node;}},
     api:async()=>({}), confirm:async()=>true,
   });
-  vm.runInContext(handlers + html.slice(html.indexOf('function familySearchTools('),html.indexOf('function ordinanceBanner(')), context);
+  vm.runInContext(handlers + html.slice(html.indexOf('const activeCardUrls ='),html.indexOf('function saveNameCard(')) + html.slice(html.indexOf('function familySearchTools('),html.indexOf('function ordinanceBanner(')), context);
   function action() {
     let button;
     context.action({append:value=>{button=value;}}, 'Approve', 'review_membership', {}, context.loadMembership, 'Confirm?');
@@ -65,14 +67,14 @@ function prepare() {
       {sharing_method:'familysearch', status:'awaiting_invitation'};
     render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, kind==='email', kind==='pdf', 'fictional', 1);
     if(kind==='email') return {button:box.children[0].children[2],output:box.children[0].children[3]};
-    return {box, button:box.children[0], output:box.children[1]};
+    return {box, button:box.children[0].children[0], view:box.children[0].children[1]};
   }
   function requestTrade() {
     const render = vm.runInContext('(box, label, select, offer) => {const needConsent=true;' + tradeAction + 'return request;}', context);
     const box = context.document.createElement('div');
     return render(box, {}, {value:'my-card'}, {id:'other-card'});
   }
-  return {context, nodes, status, calls, errors, action, claimAction, privateAction, requestTrade, refreshes:()=>refreshes};
+  return {context, nodes, status, calls, errors, tabs, revoked, action, claimAction, privateAction, requestTrade, refreshes:()=>refreshes};
 }
 
 (async()=>{
@@ -172,6 +174,47 @@ function prepare() {
   fixture.context.api = async()=> new Blob(['fixture']);
   await fixture.privateAction('pdf').button.onclick();
   assert.match(fixture.status.at(-1), /Download requested/);
+
+  fixture = prepare();
+  fixture.context.api = async()=>new Blob(['fictional PDF'],{type:'application/pdf'});
+  let pdf = fixture.privateAction('pdf');
+  assert.equal(pdf.button.textContent,'Download Card');
+  assert.equal(pdf.view.textContent,'View / Print Card');
+  await pdf.view.onclick();
+  assert.equal(fixture.tabs.length,1);
+  assert.equal(fixture.tabs[0].opener,null);
+  assert.equal(fixture.tabs[0].url,'blob:fictional');
+  assert.deepEqual(fixture.calls.map(c=>c.name),['download']);
+  fixture.context.clearPdfLinks();
+  assert.equal(fixture.tabs[0].closed,true);
+  assert.deepEqual(fixture.revoked,['blob:fictional']);
+
+  fixture = prepare();
+  fixture.context.window.open = ()=>null;
+  await fixture.privateAction('pdf').view.onclick();
+  assert.match(fixture.errors[0],/blocked the card preview/);
+  assert.equal(fixture.calls.length,0);
+
+  fixture = prepare();
+  pending = deferred();
+  fixture.context.api = ()=>pending.promise;
+  pdf = fixture.privateAction('pdf');
+  click = pdf.view.onclick();
+  assert.equal(fixture.tabs.length,1,'Preview opens before asynchronous request');
+  fixture.context.clearPdfLinks();
+  pending.resolve(new Blob(['fictional PDF'],{type:'application/pdf'}));
+  await click;
+  assert.equal(fixture.tabs[0].closed,true);
+  assert.equal(fixture.tabs[0].url,undefined);
+  assert.deepEqual(fixture.errors,[]);
+  assert.deepEqual(fixture.status,[]);
+
+  fixture = prepare();
+  fixture.context.api = async()=>null;
+  await fixture.privateAction('pdf').view.onclick();
+  assert.match(fixture.errors[0],/no longer available/);
+  assert.equal(fixture.tabs[0].closed,true);
+
 
   fixture = prepare();
   pending = deferred();

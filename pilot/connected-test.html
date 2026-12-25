@@ -2052,6 +2052,23 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   width:100%; min-height:44px; padding:.45rem .55rem;
   font:500 1rem/1.25 var(--sans); white-space:normal;
 }
+/* Compact actions for the same attached name-card PDF. */
+.cardline.name-card .pdf-card-actions {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; width:100%; min-width:0;
+}
+.cardline.name-card .pdf-card-actions > button {
+  box-sizing:border-box; width:100%; min-width:0; min-height:44px; margin:0 !important;
+  padding:.45rem .32rem; font:500 .94rem/1.25 var(--sans); white-space:normal;
+}
+.cardline.name-card .pdf-card-actions > .view-pdf-card {
+  color:#24475b; border:1px solid #91a9b6; border-radius:.5rem; background:#eaf1f8;
+  box-shadow:none;
+}
+.cardline.name-card .pdf-card-actions > .view-pdf-card:is(:hover,:focus-visible):not(:disabled) {background:#d9e8f1}
+.cardline.name-card .pdf-card-actions > .view-pdf-card:disabled {opacity:.65}
+@media (forced-colors:active) {
+  .cardline.name-card .pdf-card-actions > .view-pdf-card {border-color:ButtonText; color:ButtonText}
+}
 #ordinances .accepted-name-card .card-more > summary {
   min-height:44px; font-size:.96rem; font-weight:500;
 }
@@ -2579,7 +2596,7 @@ details.claim-chat button.chat-close-top:focus-visible {
               <li>Find a random Ward or Stake card, or search directly by family name or ordinance. For private shares, open Private Offers for You.</li>
               <li>Choose a card you can help with, then click <strong>Accept Card</strong>. For an invitation, choose whether to share your email.</li>
               <li>For FamilySearch, wait for the invitation. During the pilot, simulate accepting it and choose <strong>I Accepted the Invitation</strong> in <strong>My Accepted Cards</strong>.</li>
-              <li>For an optional PDF, open <strong>My Accepted Cards</strong> and choose <strong>Download Name Card</strong>.</li>
+              <li>For an optional PDF, open <strong>My Accepted Cards</strong> and choose <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
             </ol>
 
           </div>
@@ -2592,7 +2609,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
   <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>Confirm Name Shared</strong>. PDFs are shared automatically.</li>
-  <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>Download Name Card</strong>.</li>
+  <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
               <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Chat.</li>
             </ol>
@@ -2709,7 +2726,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
   <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>Confirm Name Shared</strong>. PDFs are shared automatically.</li>
-  <li>Choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>Download Name Card</strong>.</li>
+  <li>Choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
 
 </ol>
@@ -2976,11 +2993,52 @@ async function downloadCard(id) {
   throw new Error(body?.error || 'Could not download the PDF. Try again.');
 }
 const activeCardUrls = new Set();
+const activeCardPreviews = new Map();
 function releaseCardUrl(url) {
   if (activeCardUrls.delete(url)) URL.revokeObjectURL(url);
 }
+function closeCardPreview(tab) {
+  if (!activeCardPreviews.has(tab)) return;
+  const url = activeCardPreviews.get(tab);
+  activeCardPreviews.delete(tab);
+  if (url) releaseCardUrl(url);
+  try { if (!tab.closed) tab.close(); } catch {}
+}
+function openCardPreview() {
+  for (const tab of activeCardPreviews.keys()) {
+    if (tab.closed) closeCardPreview(tab);
+  }
+  // Open during the actual click, before the asynchronous authorized file request.
+  const tab = window.open('about:blank', '_blank');
+  if (!tab) throw Error('Your browser blocked the card preview. Please allow pop-ups or choose Download Card.');
+  activeCardPreviews.set(tab, null);
+  try {
+    tab.opener = null;
+    tab.document.title = 'Opening name card';
+    if (tab.document.body) tab.document.body.textContent = 'Opening name card…';
+    return tab;
+  } catch (error) {
+    closeCardPreview(tab);
+    throw error;
+  }
+}
+function displayCardPreview(tab, blob) {
+  if (!activeCardPreviews.has(tab) || tab.closed) return false;
+  const pdf = blob.type === 'application/pdf' ? blob : blob.slice(0, blob.size, 'application/pdf');
+  const url = URL.createObjectURL(pdf);
+  activeCardUrls.add(url);
+  activeCardPreviews.set(tab, url);
+  try {
+    tab.location.replace(url);
+    return true;
+  } catch (error) {
+    closeCardPreview(tab);
+    throw error;
+  }
+}
 function clearPdfLinks() {
   pdfAccessVersion++;
+  for (const tab of activeCardPreviews.keys()) closeCardPreview(tab);
   activeCardUrls.forEach(releaseCardUrl);
 }
 function saveNameCard(blob, name) {
@@ -4249,7 +4307,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
       secondary.append(el);
     } else if (invitationAction && el.matches('.handoff-tools,.invitation-sent-action')) invitation.push(el);
     else if (el.matches('.card-context,.card-text-action,.recipient-email-output,.card-link-action,.trade-card-secondary,.pdf-trade-action,.card-extra,.pdf-completion-action')) other.push(el);
-    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
+    else if (el.matches('button.name-card-action,button.prepare-pdf-card,.pdf-card-actions,.hint,.invitation-next-step,.trade-card-control,.card-accept-consent')) primary.push(el);
     else other.push(el);
   }
   if (invitationAction && invitation.length) {
@@ -4285,7 +4343,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   if (compactReadyPdf) box.classList.add('volunteer-ready-pdf-card');
   // Keep hints and consent ahead of the controls, with the main action last.
   const priority = el => el.matches('.hint,.invitation-next-step,.card-accept-consent') ? 0 :
-    el.matches('.prepare-pdf-card') ? 2 : 1;
+    el.matches('.prepare-pdf-card,.pdf-card-actions') ? 2 : 1;
   primary.sort((a,b) => priority(a) - priority(b));
   footer.append(...primary);
   if (disclosure) footer.append(disclosure);
@@ -5053,6 +5111,55 @@ function familySearchTools(cardId, current, pending = true) {
   return tools;
 }
 
+function addPdfCardActions(box, card, isCurrentCard, extra = false) {
+  const row = document.createElement('div');
+  row.className = 'pdf-card-actions';
+  if (extra) row.classList.add('card-extra');
+  const download = document.createElement('button');
+  download.type = 'button';
+  download.textContent = 'Download Card';
+  download.classList.add('prepare-pdf-card');
+  const view = document.createElement('button');
+  view.type = 'button';
+  view.textContent = 'View / Print Card';
+  view.classList.add('secondary', 'view-pdf-card');
+  view.title = 'Open the attached PDF in a new tab to view or print';
+  const handle = (button, preview) => () => run(async () => {
+    if (!isCurrentCard() || button.disabled) return;
+    const pdfVersion = pdfAccessVersion;
+    const current = () => isCurrentCard() && pdfVersion === pdfAccessVersion;
+    let tab = null, displayed = false;
+    download.disabled = view.disabled = true;
+    button.textContent = preview ? 'Opening…' : 'Downloading…';
+    try {
+      if (preview) tab = openCardPreview();
+      const blob = await downloadCard(card.id);
+      if (!current() || (tab && tab.closed)) return;
+      if (!blob) throw Error('The PDF is no longer available.');
+      if (!(blob instanceof Blob) || !blob.size) throw Error('The PDF could not be opened. Please try again.');
+      if (preview) {
+        displayed = displayCardPreview(tab, blob);
+        if (displayed) say('Card opened in a new tab. Use Print or Share, then Print.');
+      } else {
+        saveNameCard(blob, card.deceased_name);
+        say('Download requested. Check your browser’s downloads, or choose View / Print Card to open it directly.');
+      }
+    } catch (error) {
+      if (current()) throw error;
+    } finally {
+      if (tab && !displayed) closeCardPreview(tab);
+      download.textContent = 'Download Card';
+      view.textContent = 'View / Print Card';
+      download.disabled = view.disabled = false;
+    }
+  });
+  download.onclick = handle(download, false);
+  view.onclick = handle(view, true);
+  row.append(download, view);
+  box.append(row);
+  return row;
+}
+
 function showVolunteerDownload(r, own, assigned, view) {
   return view === 'service' && assigned && !own && r.sharing_method === 'card' &&
     !r.return_held_at && ['ready_to_perform','return_pending'].includes(r.status);
@@ -5426,31 +5533,7 @@ if(own&&r.sharing_method==='familysearch'&&r.status==='return_pending'){
   a('Approve Return','review_ordinance_return',{p_decision:'approve',p_safety_confirmed:true},'Confirm the simulated invitation has been safely recalled and no duplicate ordinance can occur?');
   if(!r.return_held_at)a('Keep on Hold','review_ordinance_return',{p_decision:'hold',p_safety_confirmed:false}).classList.add('card-link-action');
 }if (showVolunteerDownload(r, own, assigned, page)) {
-  const button = document.createElement('button');
-  button.textContent = 'Download Name Card';
-  button.classList.add('prepare-pdf-card');
-  if (r.status === 'return_pending' || r.contributor_suspended) button.classList.add('card-extra');
-  button.onclick = () => run(async () => {
-    if (!isCurrentCard() || button.disabled) return;
-    const pdfVersion = pdfAccessVersion;
-    const isCurrentDownload = () => isCurrentCard() && pdfVersion === pdfAccessVersion;
-    button.disabled = true;
-    button.textContent = 'Downloading…';
-    try {
-      const blob = await downloadCard(r.id);
-      if (!isCurrentDownload()) return;
-      if (!blob) throw Error('The PDF has not been uploaded.');
-      if (!(blob instanceof Blob) || !blob.size) throw Error('The PDF could not be downloaded. Please try again.');
-      saveNameCard(blob, r.deceased_name);
-      say('Download requested. Check your browser’s downloads.');
-    } catch (error) {
-      if (isCurrentDownload()) throw error;
-    } finally {
-      button.textContent = 'Download Name Card';
-      button.disabled = false;
-    }
-  });
-  box.append(button);
+  addPdfCardActions(box, r, isCurrentCard, r.status === 'return_pending' || r.contributor_suspended);
 }
 if (own && r.sharing_method === 'card' && r.status === 'draft') {
   const note = document.createElement('p');
