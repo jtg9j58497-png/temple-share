@@ -188,7 +188,7 @@ def chat_badge_fixture(source):
         shareCard.style.width='300px';
         const title=document.createElement('h3');title.textContent='Fictional family name';
         const handoff=familySearchTools('fixture-card',()=>true);
-        const confirm=document.createElement('button');confirm.className='name-card-action invitation-sent-action';confirm.textContent='3. Confirm Name Shared';
+        const confirm=document.createElement('button');confirm.className='name-card-action invitation-sent-action';confirm.textContent='I Shared the Name';
         shareCard.append(title,cardStatus('action','activity','Share Name via FamilySearch'),handoff,confirm);
         $('ordinances').append(shareCard);
         const disclosure=simplifyOrdinanceCard(shareCard,true);
@@ -201,8 +201,10 @@ def chat_badge_fixture(source):
         disclosure.firstElementChild.click();
         for(let n=0;n<40&&shareCard.classList.contains('accepted-card-glow');n++)await tick();
         verify(visible(handoff)&&visible(confirm)&&!shareCard.classList.contains('accepted-card-glow'),'Opening handoff reveals steps and acknowledges glow');
+        verify(handoff.querySelectorAll('ol li').length===5&&handoff.scrollWidth<=handoff.clientWidth+1,'Five instructions fit the card');
+        verify(!familySearchTools('fixture-card',()=>true,false).querySelector('ol'),'Sent cards omit pending steps');
         const steps=[...handoff.querySelectorAll('button,a:not(.invitation-help-link)'),confirm];
-        verify(steps.map(el=>el.textContent).join('|')==='1. Copy Volunteer’s Email|2. Open FamilySearch|3. Confirm Name Shared','Three ordered steps');
+        verify(steps.map(el=>el.textContent).join('|')==='Copy Email Address|Open FamilySearch|I Shared the Name','Three ordered steps');
         verify(visible(handoff.querySelector('.invitation-help-link'))&&!disclosure.querySelector('details'),'Help is a link rather than a nested dropdown');
         verify(handoff.querySelector('.hint').textContent==='Pilot only. Do not send a real invitation.','Preserve pilot warning');
         verify(steps.every(el=>el.scrollWidth<=el.clientWidth+1),'Step labels fit a narrow card');

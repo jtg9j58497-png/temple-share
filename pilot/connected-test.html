@@ -2268,6 +2268,9 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 @media(min-width:52rem){#shareform #scope .share-scope-grid{grid-template-columns:1fr 1fr 1.55fr}}
 @media(min-width:38.01rem) and (max-width:51.99rem){#shareform #scope .share-scope-option:last-child{grid-column:1/-1}}
 .handoff-tools {display:grid; gap:.45rem; min-width:0; text-align:center}
+.handoff-tools > strong {overflow-wrap:anywhere; font-weight:500}
+.handoff-tools > ol {margin:0; padding:0 0 0 1.5em; min-width:0; text-align:left; line-height:1.4; overflow-wrap:anywhere}
+.handoff-tools > ol > li {text-align:left; margin:0 0 .4em}
 .handoff-tools > p {margin:0; overflow-wrap:anywhere}
 .handoff-tools > :is(button,a) {display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box; min-height:44px; margin:0; white-space:normal; padding:.48rem; border:2px solid transparent; border-radius:.5rem; background:linear-gradient(100deg,#203e51,#416b83) padding-box,var(--gold-frame) border-box; color:white; text-decoration:none; font:500 1rem/1.25 var(--sans)}
 .handoff-tools > :is(button,a):focus-visible {outline:3px solid #205985;outline-offset:2px}
@@ -2743,7 +2746,7 @@ details.claim-chat button.chat-close-top:focus-visible {
               <li>On Home, click <strong>Trade a Family Name</strong>.</li>
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>Confirm Name Shared</strong>. PDFs are shared automatically.</li>
+  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
   <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
               <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Chat.</li>
@@ -2756,8 +2759,8 @@ details.claim-chat button.chat-close-top:focus-visible {
             <p><strong>If you are sharing:</strong></p>
             <ol>
               <li>Choose My Ward, Entire Stake, or Specific Individual. Leave <strong>FamilySearch Invitation</strong> selected. Verify the recipient for private offers only. Share the name and wait for a volunteer to accept.</li>
-              <li>In My Shared Cards, expand <strong>Share Name via FamilySearch</strong>. Use <strong>Copy Volunteer’s Email</strong> with consent, then <strong>Open FamilySearch</strong>. During the pilot, simulate the invitation without sending it.</li>
-              <li>In the same card, select <strong>3. Confirm Name Shared</strong>.</li>
+              <li>In My Shared Cards, expand <strong>Share Name via FamilySearch</strong>. Use <strong>Copy Email Address</strong> with consent, then <strong>Open FamilySearch</strong>. During the pilot, simulate the invitation without sending it.</li>
+              <li>In the same card, select <strong>I Shared the Name</strong>.</li>
             </ol>
             <p><strong>If you are accepting:</strong></p>
             <ol>
@@ -2860,7 +2863,7 @@ details.claim-chat button.chat-close-top:focus-visible {
 <ol class="trade-steps">
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>Confirm Name Shared</strong>. PDFs are shared automatically.</li>
+  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Simulate sending the invitation, then choose <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
   <li>Choose <strong>Open Assigned Card</strong> for the name you received. After the simulated invitation, select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
 
 
@@ -5174,7 +5177,7 @@ function addTradeReviewHint(box) {
   box.append(hint);
 }
 
-function familySearchTools(cardId, current, pending = true) {
+function familySearchTools(cardId, current, pending = true, recipient = '') {
   const tools = document.createElement('div');
   tools.className = 'handoff-tools';
   const note = document.createElement('p');
@@ -5182,7 +5185,7 @@ function familySearchTools(cardId, current, pending = true) {
   note.textContent = 'Pilot only. Do not send a real invitation.';
   const copy = document.createElement('button');
   copy.type = 'button';
-  copy.textContent = (pending ? '1. ' : '') + 'Copy Volunteer’s Email';
+  copy.textContent = 'Copy Email Address';
   const output = document.createElement('p');
   output.setAttribute('role','status');
   output.className = 'recipient-email-output';
@@ -5190,7 +5193,7 @@ function familySearchTools(cardId, current, pending = true) {
   open.href = 'https://www.familysearch.org/en/temple/reservations';
   open.target = '_blank';
   open.rel = 'noopener noreferrer';
-  open.textContent = (pending ? '2. ' : '') + 'Open FamilySearch';
+  open.textContent = 'Open FamilySearch';
   open.setAttribute('aria-label','Open FamilySearch in a new tab');
   copy.onclick = async () => {
     if (!current() || copy.disabled) return;
@@ -5245,9 +5248,28 @@ function familySearchTools(cardId, current, pending = true) {
   help.href = 'https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email';
   help.target = '_blank';
   help.rel = 'noopener noreferrer';
-  help.textContent = 'How to share the name';
-  help.setAttribute('aria-label','How to share the name in FamilySearch (opens in a new tab)');
-  tools.append(note,help,copy,output,open);
+  help.textContent = 'Need more help?';
+  help.setAttribute('aria-label','Need more help? Open FamilySearch sharing instructions in a new tab');
+  if (pending) {
+    const title = document.createElement('strong');
+    title.textContent = 'Share with ' + (recipient?.trim() || 'your volunteer');
+    const steps = document.createElement('ol');
+    for (const instruction of [
+      'Copy the volunteer’s email address with their permission.',
+      'Open FamilySearch and go to Temple → My Reservations.',
+      'Select the family name, then choose Share → Share with Individual.',
+      'Normally, you’d enter the volunteer’s name and email and choose Send. For this pilot, skip sending.',
+      'Return to this card and select I Shared the Name to confirm the simulation.'
+    ]) {
+      const item = document.createElement('li');
+      item.textContent = instruction;
+      steps.append(item);
+    }
+    tools.append(title, note, steps);
+  } else {
+    tools.append(note);
+  }
+  tools.append(copy, output, open, help);
   return tools;
 }
 
@@ -5688,7 +5710,7 @@ if (!own && !assigned && r.status === 'available' && !r.contributor_suspended) {
 }
 const isCurrentCard = () => user?.id === uid && request === ordinanceLoad && box.isConnected;
 if (own && r.sharing_method === 'familysearch' && ['awaiting_invitation', 'invitation_sent'].includes(r.status)) {
-  if (!r.return_held_at && r.volunteer_id) box.append(familySearchTools(r.id, isCurrentCard, r.status === 'awaiting_invitation'));
+  if (!r.return_held_at && r.volunteer_id) box.append(familySearchTools(r.id, isCurrentCard, r.status === 'awaiting_invitation', partners.get(r.id)?.partner_name));
 }
 if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_held_at &&
     ['awaiting_invitation', 'invitation_sent', 'ready_to_perform', 'return_pending', 'reported_complete'].includes(r.status)) {
@@ -5705,7 +5727,7 @@ if (r.family_trade_only && (own || assigned)) {
     if (exchange?.status === 'accepted' && !r.return_held_at) addClaimChat(box, exchange, uid);
   }
 }
-if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('3. Confirm Name Shared','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
+if(own&&r.status==='available'&&!r.volunteer_id)addTakeBack(box,r);if(own&&r.status==='awaiting_invitation')a('I Shared the Name','mark_invitation_sent');if(assigned&&r.status==='invitation_sent')a('I Accepted the Invitation','accept_invitation');if(assigned&&r.status==='ready_to_perform') {
   const completion = a('Report Completion','report_completion',{},'Confirm simulated completion? This is not FamilySearch verification.');
   if (compactReadyPdf) completion.classList.add('pdf-completion-action');
 }if (assigned && r.sharing_method === 'card' && ['ready_to_perform', 'return_pending'].includes(r.status)) {

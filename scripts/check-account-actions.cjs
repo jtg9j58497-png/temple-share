@@ -9,7 +9,7 @@ const cardGuard = html.indexOf('const isCurrentCard', claimStart);
 const claimEnd = cardGuard >= 0 ? cardGuard : html.indexOf("if(own&&r.sharing_method==='familysearch'", claimStart);
 assert.ok(claimStart >= 0 && claimEnd > claimStart, 'Could not locate the rendered Claim action');
 const claim = html.slice(claimStart, claimEnd);
-const emailAction = "box.append(familySearchTools(r.id, isCurrentCard, r.status === 'awaiting_invitation'));";
+const emailAction = html.match(/box\.append\(familySearchTools\(r\.id, [^;]+;/)[0];
 const pdfStart = html.indexOf('if (showVolunteerDownload(r, own, assigned, page))');
 const pdfAction = html.slice(pdfStart, html.indexOf("if (own && r.sharing_method === 'card' && r.status === 'draft')",pdfStart));
 const tradeStart = html.indexOf("const request = document.createElement('button');",html.indexOf("function renderTradeOffers("));
@@ -28,7 +28,7 @@ function prepare() {
   const nodes = {request: {disabled:false, hidden:false}, wardchoice: {value:'test-ward'}, refresh:{}};
   let refreshes = 0;
   const context = vm.createContext({
-    page:'service', navigator:{}, Blob, saveNameCard(){calls.push({name:'save'});},
+    page:'service', partners:new Map([['fictional-card',{partner_name:'Hope Shines'}]]), navigator:{}, Blob, saveNameCard(){calls.push({name:'save'});},
     window:{open(){const tab={closed:false,opener:{},document:{body:{}},location:{replace(url){tab.url=url;}},close(){tab.closed=true;}};tabs.push(tab);return tab;}}, TempleFeedback:{show(node,text){node.textContent=text;}},
     user:{id:'fictional'}, firstWardRequest:false, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
     db:{rpc:(name,args)=>{calls.push({name,args}); return context.api();}},
@@ -66,7 +66,16 @@ function prepare() {
     const r = kind === 'pdf' ? {sharing_method:'card', status:'ready_to_perform'} :
       {sharing_method:'familysearch', status:'awaiting_invitation'};
     render({...r,id:'fictional-card',deceased_name:'Fictional name'}, box, kind==='email', kind==='pdf', 'fictional', 1);
-    if(kind==='email') return {button:box.children[0].children[2],output:box.children[0].children[3]};
+    if(kind==='email') {
+      const [title,note,steps,button,output,open,help] = box.children[0].children;
+      assert.equal(title.textContent,'Share with Hope Shines');
+      assert.equal(steps.children.length,5);
+      assert.match(steps.children[2].textContent,/Share with Individual/);
+      assert.match(steps.children[3].textContent,/skip sending/);
+      assert.equal(open.href,'https://www.familysearch.org/en/temple/reservations');
+      assert.equal(help.textContent,'Need more help?');
+      return {button,output};
+    }
     return {box, button:box.children[0].children[0], view:box.children[0].children[1]};
   }
   function requestTrade() {
@@ -168,7 +177,7 @@ function prepare() {
   fixture = prepare();
   fixture.context.api = async()=> 'member@example.invalid';
   const email = fixture.privateAction('email');
-  assert.equal(email.button.textContent, '1. Copy Volunteer’s Email');
+  assert.equal(email.button.textContent, 'Copy Email Address');
   await email.button.onclick();
   assert.equal(email.output.children[0].value,'member@example.invalid');
   fixture.context.api = async()=> new Blob(['fixture']);
