@@ -253,6 +253,7 @@ def chat_badge_fixture(source):
         verify(steps.map(el=>el.textContent).join('|')==='Copy Email Address|Open FamilySearch|I Shared the Name','Ordered sharing controls');
         verify(steps.every((el,i)=>el.previousElementSibling.textContent.startsWith(['1.','2.','3.'][i])&&visible(el)&&el.scrollWidth<=el.clientWidth+1),'Controls follow their instructions and fit');
         sharingHelp.querySelector('summary').click();
+        verify(!/pilot|test name|simulat|stop before/i.test(sharingHelp.textContent)&&sharingHelp.textContent.includes('tap Send')&&handoff.textContent.includes('Return here after you send'),'Permanent directions are separate from pilot warning');
         verify(visible(helpLink)&&visible(confirm)&&sharingHelp.querySelectorAll('li').length===4&&handoff.scrollWidth<=handoff.clientWidth+1,'Expanded help fits inside the card');
         sharingHelp.querySelector('summary').click();
         verify(!visible(helpLink)&&visible(confirm)&&disclosure.open,'Closing help keeps sharing open');

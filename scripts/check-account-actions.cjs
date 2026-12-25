@@ -78,7 +78,8 @@ function prepare() {
       assert.equal(summary.textContent,'How do I share a name?');
       assert.match(list.children[0].textContent,/My Reservations/);
       assert.match(list.children[2].textContent,/Share with Individual/);
-      assert.match(list.children[3].textContent,/Stop before/);
+      assert.match(list.children[3].textContent,/tap Send/);
+      assert.doesNotMatch([first,second,last,...list.children].map(el=>el.textContent).join(' '),/pilot|test name|simulat|stop before/i);
       assert.equal(open.href,'https://www.familysearch.org/en/temple/reservations');
       assert.equal(help.textContent,'FamilySearch help');
       return {button,output};
