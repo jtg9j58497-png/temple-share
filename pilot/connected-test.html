@@ -2065,23 +2065,21 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   display:grid; grid-template-columns:minmax(0,1fr); gap:.9rem; min-width:0;
   margin:0; padding:.8rem 0 1.1rem; border-top:1px solid #cbd4da;
 }
+/* Plain serif stage headings keep the main page plaque visually distinct. */
 #ordinances .ordinance-stage > h3.ordinance-stage-title,
 #ordinances .completed-cards > summary {
   color:var(--ink,#172e3e); font:500 clamp(1.35rem,2.25vw,1.65rem)/1.25 var(--serif,Georgia,serif);
   box-sizing:border-box; justify-self:center; width:min(100%,26rem); max-width:100%; margin:.15rem auto .35rem;
-  background:linear-gradient(105deg,var(--heading-tint,#d3e0ee),var(--heading-tint-end,#eaf1f8)) padding-box,var(--gold-frame) border-box;
-  border:3px solid transparent; border-radius:.65rem; box-shadow:var(--rounded-card-shadow);
+  background:none; border:0; border-radius:0; box-shadow:none;
   padding:.62rem clamp(.8rem,2vw,1.5rem); min-height:44px; text-align:center; overflow-wrap:anywhere; text-wrap:balance;
 }
 #ordinances .completed-cards {margin:0; border:0; border-radius:0; border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem; min-width:0}
 #ordinances .completed-cards > summary {cursor:pointer; display:block; position:relative; list-style:none; padding-inline:2rem}
+#ordinances .completed-cards > summary:is(:hover,:focus-visible) {text-decoration:underline; text-underline-offset:.2em}
+#ordinances .completed-cards > summary:focus-visible {outline:2px solid currentColor; outline-offset:3px}
 #ordinances .completed-cards > summary::-webkit-details-marker {display:none}
 #ordinances .completed-cards > summary::after {content:""; position:absolute; inset-inline-end:.9rem; top:50%; transform:translateY(-40%); border:.33rem solid transparent; border-bottom:0; border-top-color:currentColor}
 #ordinances .completed-cards[open] > summary::after {transform:translateY(-60%) rotate(180deg)}
-@media (forced-colors:active) {
-  #ordinances .ordinance-stage > h3.ordinance-stage-title,
-  #ordinances .completed-cards > summary {border-color:CanvasText}
-}
 /* Keep grouped cards at the same width, even on incomplete rows, and center them. */
 #ordinances :is(.ordinance-stage,.completed-cards) > .name-card-grid {
   --stage-card-gap:clamp(.9rem,2vw,1.4rem);
