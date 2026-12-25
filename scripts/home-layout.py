@@ -132,6 +132,16 @@ def chat_badge_fixture(source):
         verify(document.activeElement===row.querySelector('summary'),'Target summary receives focus');
         const badge=row.querySelector('.card-chat-badge'), main=$('chat-alert-count');
         verify(visible(original)&&visible(badge)&&visible(main),'Both card badges and navigation count must be visible');
+        const waitForDetails=async open=>{
+          for(let i=0;i<40&&footer.classList.contains('details-active')!==open;i++)await new Promise(r=>setTimeout(r,25));
+        };
+        info.querySelector('summary').click();
+        await waitForDetails(true);
+        verify(visible(info)&&!visible(original)&&!visible(card.querySelector('.claim-chat'))&&!visible(download),'Details hides Chat and primary actions');
+        verify(unread&&!firstRead&&visible(badge)&&main.textContent==='2','Details preserves unread conversation');
+        info.querySelector('.card-close-top').click();
+        await waitForDetails(false);
+        verify(visible(original)&&visible(download)&&visible(info)&&!firstRead,'Closing Details restores unread Chat and actions');
         verify(badge.textContent==='New Message'&&main.textContent==='2','Unread text and count');
         verify(getComputedStyle(badge).backgroundColor==='rgb(189, 74, 4)','Chats list badge must be orange');
         verify(row.querySelectorAll('.card-chat-badge').length===1,'One badge per chat');
@@ -168,11 +178,14 @@ def chat_badge_fixture(source):
         const detailsClose=info.querySelector('.card-close-top'), detailsSummary=info.querySelector('summary');
         verify(!visible(detailsClose),'Card Details close only appears when expanded');
         detailsSummary.click();
-        for(let n=0;n<40&&!info.open;n++)await tick();
+        await waitForDetails(true);
+        verify(!visible(chat)&&!visible(download)&&visible(extra),'Only details actions visible');
         verify(visible(detailsClose)&&detailsClose.getAttribute('aria-label')==='Close Card Details','Expanded Card Details has accessible X');
         const closeBox=detailsClose.getBoundingClientRect(), summaryBox=detailsSummary.getBoundingClientRect();
         verify(closeBox.width>=44&&closeBox.height>=44&&closeBox.left>=summaryBox.left&&closeBox.right<=summaryBox.right+1&&closeBox.top>=summaryBox.top&&closeBox.bottom<=summaryBox.bottom+1,'Close X fits inside the open detail header');
         detailsClose.click();
+        await waitForDetails(false);
+        verify(visible(chat)&&draft.value==='Fictional draft','Details preserves Chat and its draft');
         verify(!info.open&&!visible(detailsClose)&&document.activeElement===detailsSummary&&visible(download),'X closes details, restores focus and leaves card action intact');
         clearAlerts();
         verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');
@@ -257,8 +270,11 @@ def chat_badge_fixture(source):
         const sentTitle=document.createElement('h3');sentTitle.textContent='Fictional sent name';
         const sentStatus=cardStatus(ordinanceBanner({status:'invitation_sent'},true,null),'activity');
         sentCard.append(sentTitle,sentStatus);
+        showCardPartner(sentCard,'Accepted by',entry);
+        sentCard.append(familySearchTools('sent',()=>true,false,entry.partner_name));
         $('ordinances').append(sentCard);
         simplifyOrdinanceCard(sentCard);
+        verify(sentCard.textContent.split(entry.partner_name).length===2&&!sentCard.querySelector('.card-more').textContent.includes(entry.partner_name),'Recipient only shown once');
         verify(sentCard.firstElementChild===sentStatus&&sentStatus.textContent==='Invitation Sent','Invitation Sent is the top status banner');
         verify(sentStatus.classList.contains('banner-invitation-sent')&&getComputedStyle(sentStatus).backgroundColor==='rgb(32, 89, 133)','Invitation Sent receives a blue full-width band');
         const doneCard=document.createElement('div'); doneCard.className='cardline name-card';doneCard.style.width='300px';

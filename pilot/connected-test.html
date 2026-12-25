@@ -2327,6 +2327,8 @@ details.claim-chat > summary {box-sizing:border-box; scroll-margin-top:6rem}
 /* Keep card actions outside the conversation and restore them on close. */
 .card-secondary-actions > details.claim-chat[open] ~ details.card-more { display:none !important }
 /* Keep stateful actions mounted while the conversation is open. */
+.card-footer.details-active > :not(.card-secondary-actions),
+.card-footer.details-active > .card-secondary-actions > :not(.card-more[open]),
 .card-footer.chat-active > :not(.card-secondary-actions),
 .card-footer.chat-active > .card-secondary-actions > :not(.claim-chat[open]) {display:none !important}
 .simplified-ordinance-card .card-footer.chat-active .card-secondary-actions > .claim-chat[open] {flex:1 0 100%;border:0;padding:0;background:transparent}
@@ -4523,8 +4525,13 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
       el.matches('.card-context') ? 2 : 1;
     const info = cardDetails(other.sort((a,b) => order(a) - order(b)));
     const chat = secondary.querySelector('.claim-chat');
+    info.addEventListener('toggle', () => {
+      footer.classList.toggle('details-active', info.open);
+      if (!info.open) return;
+      if (chat) chat.open = false;
+      if (disclosure) disclosure.open = false;
+    });
     if (chat) {
-      info.addEventListener('toggle', () => { if (info.open) chat.open = false; });
       chat.addEventListener('toggle', () => {
         info.hidden = chat.open;
         if (chat.open) info.open = false;
@@ -5300,9 +5307,9 @@ function familySearchTools(cardId, current, pending = true, recipient = '') {
   help.rel = 'noopener noreferrer';
   help.textContent = 'FamilySearch help';
   help.setAttribute('aria-label','FamilySearch help (opens in a new tab)');
-  const title = document.createElement('strong');
-  title.textContent = (pending ? 'Share with ' : 'Shared with ') + (recipient?.trim() || 'your volunteer');
   if (pending) {
+    const title = document.createElement('strong');
+    title.textContent = 'Share with ' + (recipient?.trim() || 'your volunteer');
     note.className = 'hint pilot-stop';
     note.textContent = 'Pilot only. Do not send a real invitation or select a real name.';
     tools.append(title, note,
@@ -5317,7 +5324,7 @@ function familySearchTools(cardId, current, pending = true, recipient = '') {
       help);
   } else {
     note.textContent = 'Waiting for the volunteer to accept. No FamilySearch email was sent during this test.';
-    tools.append(title, note);
+    tools.append(note);
   }
   return tools;
 }
