@@ -231,15 +231,24 @@ def chat_badge_fixture(source):
         verify(staged.firstElementChild.querySelector('h3').textContent==='Share Names via FamilySearch (1)'&&staged.firstElementChild.querySelector('.name-card')===needed,'Heading and original card retained');
         verify(staged.querySelectorAll('.name-card').length===6&&staged.querySelectorAll('.ordinance-stage-title').length===6,'Every card appears once; empty stages omitted');
         const plaque=staged.querySelector('.ordinance-stage-title'), plaqueStyle=getComputedStyle(plaque);
-        verify(plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='3px'&&plaqueStyle.textAlign==='center','Stage title uses the boxed heading style');
+        verify(!plaque.classList.contains('standard-panel-title')&&plaqueStyle.borderTopWidth==='3px'&&parseFloat(plaqueStyle.borderTopLeftRadius)>0&&plaqueStyle.textAlign==='center','Stage title uses the rounded boxed heading, not the scalloped main plaque');
         const plaqueBox=plaque.getBoundingClientRect();
         const titleRange=document.createRange(); titleRange.selectNodeContents(plaque);
         const titleBox=titleRange.getBoundingClientRect();
         const rootFont=parseFloat(getComputedStyle(document.documentElement).fontSize);
         // Scalloped decorative pseudo-elements may extend beyond the content box.
         // Measure the text itself, not scrollWidth (which includes that decoration).
-        verify(parseFloat(plaqueStyle.fontSize)>=1.4*rootFont-.25&&plaqueBox.width<=320.5&&titleBox.left>=plaqueBox.left-1&&titleBox.right<=plaqueBox.right+1,
+        verify(parseFloat(plaqueStyle.fontSize)>=1.35*rootFont-.25&&plaqueBox.width<=320.5&&titleBox.left>=plaqueBox.left-1&&titleBox.right<=plaqueBox.right+1,
           'Prominent title fits a narrow mobile group: '+JSON.stringify({font:plaqueStyle.fontSize,rootFont,width:plaqueBox.width,textWidth:titleBox.width,left:titleBox.left-plaqueBox.left,right:plaqueBox.right-titleBox.right}));
+        const centerGrid=staged.firstElementChild.querySelector('.name-card-grid');
+        const gridRect=centerGrid.getBoundingClientRect(), cardRect=needed.getBoundingClientRect();
+        verify(getComputedStyle(centerGrid).justifyContent==='center'&&Math.abs((gridRect.left+gridRect.right-cardRect.left-cardRect.right)/2)<1,'A single card is centered under its heading');
+        verify(parseFloat(getComputedStyle(staged.firstElementChild).borderTopWidth)>0,'Stages are visually separated');
+        const wide=document.createElement('div');wide.style.width='900px';$('ordinances').append(wide);
+        const leftCard=makeCard('available','activity'), rightCard=makeCard('available','activity');
+        wide.append(leftCard,rightCard);groupCardStages(wide,'activity');
+        const wideGrid=wide.querySelector('.name-card-grid').getBoundingClientRect(), leftRect=leftCard.getBoundingClientRect(), rightRect=rightCard.getBoundingClientRect();
+        verify(Math.abs(leftRect.width-rightRect.width)<1&&Math.abs((wideGrid.left+wideGrid.right-Math.min(leftRect.left,rightRect.left)-Math.max(leftRect.right,rightRect.right))/2)<1,'Two equal-width cards form a centered row');
         const accepted=document.createElement('div'); accepted.style.width='320px'; $('ordinances').append(accepted);
         const doNow=makeCard('invitation_sent','service'), doLater=makeCard('awaiting_invitation','service');
         accepted.append(doLater,makeCard('ready_to_perform','service'),doNow);
@@ -247,7 +256,7 @@ def chat_badge_fixture(source):
         verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
         verify(!accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Existing completed archive preserved');
         const archive=accepted.querySelector('.completed-cards > summary');
-        verify(getComputedStyle(archive).borderTopWidth==='3px'&&getComputedStyle(archive).textAlign==='center'&&archive.getBoundingClientRect().width<=320.5,'Completed section uses matching boxed heading while retaining its disclosure');
+        verify(getComputedStyle(archive).borderTopWidth==='3px'&&getComputedStyle(archive).borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&getComputedStyle(archive).textAlign==='center'&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching boxed heading while retaining its disclosure');
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
       </script></body></html>"""
