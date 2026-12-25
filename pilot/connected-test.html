@@ -398,6 +398,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 .serve-choice-heading {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: .6rem;
@@ -420,6 +421,10 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   line-height: 1.42;
   max-width: 35ch;
   margin: 0 auto;
+}
+.ts-serve-choices > .ts-card > p {
+  font-size: clamp(1.25rem, 1.55vw, 1.38rem);
+  text-wrap: balance;
 }
 .ts-serve-choices > .ts-card > .action {
   font-size: 1.05rem;

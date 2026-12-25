@@ -403,6 +403,25 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                         faces=>done(faces.length>0&&faces.every(face=>face.status==='loaded')),()=>done(false));
                     """)
                     assert font_loaded, "Bundled family name font did not load"
+                    serve_ok = driver.execute_script("""
+                      const choices=document.querySelector('.ts-serve-choices').cloneNode(true);
+                      document.body.append(choices);
+                      const cards=[...choices.children];
+                      const buttons=cards.map(c=>c.querySelector('.action').getBoundingClientRect());
+                      const rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+                      const ok=cards.length===2 && cards.every(c=>{
+                        const icon=c.querySelector('.ts-card-icon').getBoundingClientRect();
+                        const title=c.querySelector('h3').getBoundingClientRect();
+                        const p=c.querySelector('p');
+                        return icon.height>0 && icon.bottom<title.top &&
+                          Math.abs(icon.left+icon.width/2-title.left-title.width/2)<1 &&
+                          parseFloat(getComputedStyle(p).fontSize)>=1.24*rem &&
+                          c.scrollWidth<=c.clientWidth+1 && p.scrollWidth<=p.clientWidth+1;
+                      });
+                      choices.remove();
+                      return ok && (innerWidth<920 || Math.abs(buttons[0].bottom-buttons[1].bottom)<1);
+                    """)
+                    assert serve_ok, (browser, old, width, "Serve card layout")
                     m = driver.execute_script(measure)
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
