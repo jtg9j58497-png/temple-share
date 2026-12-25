@@ -72,3 +72,10 @@ const second = {...old,id:'other'};
   assert.match(html,/id="method-familysearch" value="familysearch" checked/);
   console.log('Trade counts, review, account isolation, invitation steps and PDF readiness passed');
 })().catch(error=>{ console.error(error); process.exitCode=1; });
+
+vm.runInContext(section('function describeCardTrade(', 'function syncCompletedBadge('),context);
+for (const other_ordinance of ['Endowment','Initiatory']) {
+  const pair={my_ordinance:'Endowment',other_ordinance};
+  assert.equal(context.describeCardTrade({...pair,status:'accepted'}),'');
+  assert.match(context.describeCardTrade({...pair,status:'pending'}),/Trade requested/);
+}

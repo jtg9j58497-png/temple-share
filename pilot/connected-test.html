@@ -5436,7 +5436,7 @@ function exchangeBanner(exchange) {
 function cardStatus(kind, view = null, actionLabel = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
-  const labels = {waiting:'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ordinance is Ready',completed:'COMPLETED'};
+  const labels = {waiting:view === 'trade' ? 'Awaiting Trade Request' : 'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ordinance is Ready',completed:'COMPLETED'};
   if (!Object.hasOwn(labels, kind)) {
     state.textContent = kind;
     return state;
@@ -5502,7 +5502,7 @@ function indexCardTrades(exchanges, received) {
 
 function describeCardTrade(exchange) {
   if (exchange.status === 'pending') return 'Trade requested · ' + exchange.my_ordinance + ' for ' + exchange.other_ordinance;
-  return 'You offered ' + exchange.my_ordinance + ' and received ' + exchange.other_ordinance + '.';
+  return '';
 }
 
 function syncCompletedBadge(group) {
@@ -5787,10 +5787,13 @@ if ((own || assigned) && r.volunteer_id && !r.family_trade_only && !r.return_hel
 if (r.family_trade_only && (own || assigned)) {
   const exchange = cardTrades.get(r.id);
   if (exchange || tradeInfoUnavailable) {
-    const detail = document.createElement('p');
-    detail.className = 'card-context';
-    detail.textContent = exchange ? describeCardTrade(exchange) : 'Trade details unavailable. Refresh the card list to try again.';
-    box.append(detail);
+    const summary = exchange ? describeCardTrade(exchange) : 'Trade details unavailable. Refresh the card list to try again.';
+    if (summary) {
+      const detail = document.createElement('p');
+      detail.className = 'card-context';
+      detail.textContent = summary;
+      box.append(detail);
+    }
     if (exchange?.status === 'pending' && !exchange.sent_by_me && !r.return_held_at) addTradeReviewHint(box);
     if (exchange?.status === 'accepted' && !r.return_held_at) addClaimChat(box, exchange, uid);
   }
@@ -6876,7 +6879,7 @@ function tradeCard(title, description, ordinance, offeredAt, kind) {
   text.className = 'card-context';
   box.append(heading);
   if (ordinance) box.append(ordinanceLabel(ordinance));
-  box.append(cardStatus(kind));
+  box.append(cardStatus(kind, 'trade'));
   if (!ordinance) text.classList.add('exchange-ordinances');
   if (description) box.append(text);
   const offered = cardDate('Offered', offeredAt);
@@ -7095,7 +7098,7 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
   owned.replaceChildren(...data.my_offers.map(offer => {
     const kind = offer.status === 'draft' ? 'action' : offer.status === 'pending' &&
       data.exchanges.some(e => e.status === 'pending' && !e.sent_by_me && e.my_card_id === offer.id)
-      ? 'action' : 'waiting';
+      ? 'action' : offer.status === 'pending' ? 'Request Sent' : 'waiting';
     const box = tradeCard(offer.name, (offer.gender === 'male' ? 'Male' : 'Female') + ' · ' + tradeDelivery(offer.method), offer.ordinance, offer.offered_at, kind);
     if (kind === 'action' && offer.status === 'pending') addTradeReviewHint(box);
     showCardRelationship(box, relationships.get(offer.id));

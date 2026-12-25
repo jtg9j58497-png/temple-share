@@ -98,6 +98,7 @@ def chat_badge_fixture(source):
       (async()=>{
         const verify=(condition,label)=>{if(!condition)throw Error(label)};
         const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
+        verify(cardStatus('waiting','trade').textContent==='Awaiting Trade Request'&&cardStatus('waiting','activity').textContent==='Awaiting Volunteer','Trade offers and volunteer cards use distinct labels');
         const card=$('qa-card');
         card.style.width='300px';
         showCardPartner(card,'Shared by',entry);
