@@ -2073,8 +2073,11 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   border:3px solid transparent; border-radius:.65rem; box-shadow:var(--rounded-card-shadow);
   padding:.62rem clamp(.8rem,2vw,1.5rem); min-height:44px; text-align:center; overflow-wrap:anywhere; text-wrap:balance;
 }
-#ordinances .completed-cards {border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem}
-#ordinances .completed-cards > summary {cursor:pointer}
+#ordinances .completed-cards {margin:0; border:0; border-radius:0; border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem; min-width:0}
+#ordinances .completed-cards > summary {cursor:pointer; display:block; position:relative; list-style:none; padding-inline:2rem}
+#ordinances .completed-cards > summary::-webkit-details-marker {display:none}
+#ordinances .completed-cards > summary::after {content:""; position:absolute; inset-inline-end:.9rem; top:50%; transform:translateY(-40%); border:.33rem solid transparent; border-bottom:0; border-top-color:currentColor}
+#ordinances .completed-cards[open] > summary::after {transform:translateY(-60%) rotate(180deg)}
 @media (forced-colors:active) {
   #ordinances .ordinance-stage > h3.ordinance-stage-title,
   #ordinances .completed-cards > summary {border-color:CanvasText}

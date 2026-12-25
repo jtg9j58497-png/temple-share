@@ -256,7 +256,7 @@ def chat_badge_fixture(source):
         verify([...accepted.querySelectorAll('.ordinance-stage')].map(el=>el.dataset.stage).join(',')==='accept,ready,invite-wait','Accepted lifecycle sections in priority order');
         verify(!accepted.querySelector('.completed-cards').open&&accepted.querySelector('.completed-cards .name-card')===complete,'Existing completed archive preserved');
         const archive=accepted.querySelector('.completed-cards > summary');
-        verify(getComputedStyle(archive).borderTopWidth==='3px'&&getComputedStyle(archive).borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&getComputedStyle(archive).textAlign==='center'&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching boxed heading while retaining its disclosure');
+        verify(getComputedStyle(archive).borderTopWidth==='3px'&&getComputedStyle(archive).borderTopLeftRadius===plaqueStyle.borderTopLeftRadius&&getComputedStyle(archive).textAlign==='center'&&Math.abs(archive.getBoundingClientRect().width-plaqueBox.width)<1,'Completed section uses matching boxed heading while retaining its disclosure: '+JSON.stringify({archiveWidth:archive.getBoundingClientRect().width,plaqueWidth:plaqueBox.width,border:getComputedStyle(archive).borderTopWidth,radius:getComputedStyle(archive).borderTopLeftRadius,align:getComputedStyle(archive).textAlign}));
         done({passed:true});
       })().catch(error=>done({passed:false,error:String(error)}));
       </script></body></html>"""
