@@ -547,7 +547,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   text-align: center;
 }
 #workflow-list-header:is(.shared-list-header, .serve-list-header),
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   width: fit-content;
   min-width: min(100%, 24rem);
   max-width: 100%;
@@ -564,7 +564,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 @supports (mask-image: radial-gradient(circle, #000, transparent)) and (mask-composite: intersect) {
   @media (forced-colors: none) {
     #workflow-list-header:is(.shared-list-header, .serve-list-header),
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
       --plaque-edge: 4px;
       --plaque-scallop: clamp(9.6px, 1.12vw, 14.4px);
       --plaque-inner-scallop: calc(var(--plaque-scallop) + var(--plaque-edge));
@@ -579,7 +579,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
     /* Mask the two decorative layers, not the title itself, so the
        shadow can extend naturally beyond the concave edge. */
     #workflow-list-header:is(.shared-list-header, .serve-list-header)::before,
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title::before {
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title::before {
       content: "";
       position: absolute;
       inset: calc(0px - var(--plaque-edge));
@@ -594,7 +594,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
       mask-composite: intersect;
     }
     #workflow-list-header:is(.shared-list-header, .serve-list-header)::after,
-    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title::after {
+    :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -612,7 +612,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 }
 #workflow-list-header.serve-list-header { margin-bottom: var(--serve-section-gap); }
 #workflow-list-header:is(.shared-list-header, .serve-list-header) h2,
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   margin: 0 auto;
   text-align: center;
   font-size: clamp(1.9rem, 3vw, 2.75rem);
@@ -620,7 +620,7 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
   font-family: var(--serif);
   font-weight: 550;
 }
-:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title {
+:is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title {
   margin-bottom: .8rem;
 }
 #trade-results-heading > h2.standard-panel-title {
@@ -1558,7 +1558,7 @@ button.password-visibility-toggle { box-shadow:none; }
 }
 @media (forced-colors: active) {
   #workflow-list-header:is(.shared-list-header, .serve-list-header),
-  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout, .trade-management) > :is(h2,h3).standard-panel-title,
+  :is(.panel, #trade-results-heading, .trade-page-heading, #shareform, #settings-layout) > h2.standard-panel-title,
   #settings-layout .profile-settings-grid > section { border-color: CanvasText; }
 }
 #settings-layout .settings-section-title {
@@ -1920,7 +1920,6 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 #settings-layout > .settings-group:not([open]) > .settings-group-body { display:none; }
 #settings-layout .settings-group-body > section { min-width:0; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
 #settings-layout #settings-profile-group #membership { border-top:1px solid #c8d5dc; margin-top:1.2rem; padding-top:1.1rem; border-radius:0; }
-#settings-layout #settings-profile-group .settings-section-title { text-align:start; font:500 1.15rem/1.35 var(--sans); margin:0 0 .65rem; }
 #settings-layout .settings-group-body button { max-width:100%; white-space:normal; }
 #settings-layout #pending-admin-review > h4 { margin-top:0; }
 #settings-layout #ward-administration { margin-top:1rem; }
@@ -2065,14 +2064,22 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   display:grid; grid-template-columns:minmax(0,1fr); gap:.9rem; min-width:0;
   margin:0; padding:.8rem 0 1.1rem; border-top:1px solid #cbd4da;
 }
-/* Delicate outline and bare serif type keep the main page plaque visually distinct. */
+/* Shared section-heading treatment; reserve scalloped plaques for page titles. */
 #ordinances .ordinance-stage > h3.ordinance-stage-title,
-#ordinances .completed-cards > summary {
+#ordinances .completed-cards > summary,
+#trade-manage-title,
+#trade-form > h3,
+#serve-results-heading > h3,
+#settings-layout .settings-section-title,
+#settings-layout #pending-membership-title,
+#ward-administration > h4 {
   color:var(--ink,#172e3e); font:550 clamp(1.35rem,2.25vw,1.65rem)/1.25 var(--serif,Georgia,serif);
   box-sizing:border-box; justify-self:center; width:min(100%,26rem); max-width:100%; margin:.15rem auto .35rem;
   background:none; border:1px solid #b59b73; border-radius:.6rem; box-shadow:none;
   padding:.62rem clamp(.8rem,2vw,1.5rem); min-height:44px; text-align:center; overflow-wrap:anywhere; text-wrap:balance;
 }
+#trade-manage-title, #trade-form > h3, #serve-results-heading > h3, #settings-layout .settings-section-title {margin:.15rem auto 1rem}
+#settings-layout #pending-membership-title, #ward-administration > h4 {margin:1.1rem auto .85rem}
 #ordinances .completed-cards {margin:0; border:0; border-radius:0; border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem; min-width:0}
 #ordinances .completed-cards > summary {cursor:pointer; display:block; position:relative; list-style:none; padding-inline:2rem}
 #ordinances .completed-cards > summary:is(:hover,:focus-visible) {text-decoration:underline; text-underline-offset:.2em}
@@ -2082,7 +2089,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 #ordinances .completed-cards[open] > summary::after {transform:translateY(-60%) rotate(180deg)}
 @media (forced-colors:active) {
   #ordinances .ordinance-stage > h3.ordinance-stage-title,
-  #ordinances .completed-cards > summary {border-color:CanvasText}
+  #ordinances .completed-cards > summary,
+  #trade-manage-title,
+  #trade-form > h3,
+  #serve-results-heading > h3,
+  #settings-layout .settings-section-title,
+  #settings-layout #pending-membership-title,
+  #ward-administration > h4 {border-color:CanvasText}
 }
 /* Keep grouped cards at the same width, even on incomplete rows, and center them. */
 #ordinances :is(.ordinance-stage,.completed-cards) > .name-card-grid {
@@ -2280,7 +2293,6 @@ details.claim-chat button.chat-close-top:focus-visible {
   outline:3px solid #205985; outline-offset:1px
 }
 .ts-home .ts-cards > .ts-card:is(:nth-child(2),:nth-child(3)), .ts-serve-choices > .ts-card:is(:nth-child(2),:nth-child(3)) {--card-wash:#d3e0ee; --icon-ink:#34586a}
-#trade-manage-title.standard-panel-title {font-size:clamp(1.35rem,2.4vw,2rem); margin:0 auto 1rem; padding:.6rem 1.5rem}
 /* Center numeric alerts in a circle, growing horizontally for longer counts. */
 .ts-navigation .trade-request-count:not([hidden]), #my-trades-count:not([hidden]) {
   display:inline-grid; place-items:center; box-sizing:border-box;
@@ -2715,7 +2727,7 @@ details.claim-chat button.chat-close-top:focus-visible {
   <div id="trade-available" class="name-card-grid"></div>
 </section>
 <section class="trade-management" aria-labelledby="trade-manage-title">
-  <h3 id="trade-manage-title" class="standard-panel-title trade-section-title">My Trade Activity</h3>
+  <h3 id="trade-manage-title" class="trade-section-title">My Trade Activity</h3>
   <div class="trade-management-grid">
     <button type="button" id="trade-mine-section-toggle" disabled aria-expanded="false" aria-controls="trade-mine-section">My Offered Cards</button>
     <button type="button" id="trade-exchange-section-toggle" disabled aria-expanded="false" aria-controls="trade-exchange-section">My Trades<span class="trade-request-count" id="my-trades-count" aria-hidden="true" hidden></span></button>

@@ -326,6 +326,17 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       return {weight:style.fontWeight, family:style.fontFamily, size:parseFloat(style.fontSize)};
                     """)
                     assert heading["weight"] == "550" and "Baskerville" in heading["family"], heading
+                    sections = driver.execute_script("""
+                      const selectors = ['#trade-manage-title','#trade-form > h3','#serve-results-heading > h3','#profile-title','#membership-title','#pending-membership-title'];
+                      return selectors.map(sel=>{
+                        const el=document.querySelector(sel), s=getComputedStyle(el);
+                        return {sel, outline:s.borderTopWidth, color:s.borderTopColor, radius:s.borderTopLeftRadius, fill:s.backgroundImage, bg:s.backgroundColor, shadow:s.boxShadow, weight:s.fontWeight, family:s.fontFamily, fontSize:parseFloat(s.fontSize), scallop:getComputedStyle(el,'::before').content};
+                      });
+                    """)
+                    for section in sections:
+                        assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
+                        assert section["fill"] == "none" and section["bg"] == "rgba(0, 0, 0, 0)" and section["shadow"] == "none", section
+                        assert section["weight"] == "550" and "Baskerville" in section["family"] and section["fontSize"] < heading["size"] and section["scallop"] == "none", section
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
