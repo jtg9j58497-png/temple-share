@@ -61,7 +61,7 @@ def chat_badge_fixture(source):
         ("function ordinanceBanner(", "function indexCardTrades("),
         ("const acceptedCardAckKey =", "function standardizeNameCard("),
         ("function syncCompletedBadge(", "async function loadOrdinances("),
-        ("function showCardPartner(", "function showCardRelationship("),
+        ("function showCardPartner(", "function addTradeReviewHint("),
         ("function addClaimChat(", "const confirmCardReturn"),
         ("let alertsLoad =", "// Count only offers addressed"),
     ]
@@ -101,6 +101,21 @@ def chat_badge_fixture(source):
         const card=$('qa-card');
         card.style.width='300px';
         showCardPartner(card,'Shared by',entry);
+        for (const tag of ['h3','h4']) {
+          const sample=document.createElement('div');
+          sample.className='cardline name-card';sample.style.width='285px';
+          const name=document.createElement(tag);name.textContent='Mary Elizabeth Jones';
+          const label=document.createElement('p');label.className='ordinance-label';label.textContent='Endowment';
+          sample.append(name,label);
+          showCardRelationship(sample,'great-great-grandmother','A long fictional sharer’s');
+          const date=document.createElement('p');date.className='card-context';date.textContent='Shared yesterday';sample.append(date);
+          $('ordinances').append(sample);
+          simplifyOrdinanceCard(sample);
+          const line=sample.querySelector('.card-relationship');
+          verify(visible(line)&&line.previousElementSibling===name&&line.nextElementSibling.matches('.ordinance-label'),'Relationship below name');
+          verify(getComputedStyle(line).fontStyle==='italic'&&line.scrollWidth<=line.clientWidth+1&&!sample.querySelector('.card-more .card-relationship'),'Relationship fits and stays outside Details');
+          sample.remove();
+        }
         const download=document.createElement('button');
         download.className='prepare-pdf-card'; download.textContent='Download Card';
         const extra=document.createElement('button');extra.className='card-extra';extra.textContent='Return Card';

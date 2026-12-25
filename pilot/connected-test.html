@@ -888,16 +888,9 @@ main:has(#workflow:not([hidden]) #ordinances:not([hidden]),
 .simplified-ordinance-card .card-footer .recipient-email-output { overflow-wrap:anywhere; }
 .simplified-ordinance-card .card-footer .recipient-email-output:empty { display:none; }
 .simplified-ordinance-card .card-footer > .prepare-pdf-card { width:100%; margin:0 !important; min-height:2.65rem; }
-.card-relationship {display:flex; flex-direction:column; align-items:center; gap:.25rem; text-align:center; overflow-wrap:anywhere}
-.card-relationship-label {font-size:.85rem; color:var(--muted,#526775)}
-.card-relationship-value {display:block; width:fit-content; max-width:100%; padding:.22rem .7rem; border:1px solid #a6bac7; border-radius:.4rem; background:#eaf1f6; color:#254b60; font-size:.95rem; line-height:1.35; cursor:default}
-@media (forced-colors: active) {
-  .card-relationship-value {border-color:CanvasText}
-}
-.volunteer-ready-pdf-card > .pdf-relationship {
-  font-size: .84rem;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+.name-card > p.card-relationship {
+  margin:0; width:100%; max-width:100%; overflow-wrap:anywhere;
+  color:#234b61; font:italic 400 1rem/1.35 var(--sans); text-align:center;
 }
 .volunteer-ready-pdf-card .card-footer > .prepare-pdf-card {
   padding: .4rem .55rem;
@@ -4488,7 +4481,7 @@ function addFamilySearchGuidance(box, row, own, assigned, addAction) {
 function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = false, browse = false) {
   box.classList.add('compact-name-card','simplified-ordinance-card');
   const content = [...box.children];
-  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.exchange-ordinances,.card-partner') ||
+  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.exchange-ordinances,.card-partner,.card-relationship') ||
     (browse && el.matches('.card-context')));
   const footer = document.createElement('div');
   footer.className = 'card-footer';
@@ -4568,7 +4561,8 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   box.classList.toggle('completed-name-card', !!status?.classList.contains('banner-completed'));
   const context = visible.filter(el => el.matches('.card-context'));
   const banner = status?.matches('.status-banner');
-  const top = banner ? [status,heading,ordinance] : [heading,ordinance,status];
+  const relation = visible.find(el => el.matches('.card-relationship'));
+  const top = banner ? [status,heading,relation,ordinance] : [heading,relation,ordinance,status];
   box.prepend(...[...top,...context].filter(Boolean));
   return disclosure;
 }
@@ -5221,17 +5215,12 @@ function showCardPartner(box, role, label) {
   box.append(note);
 }
 
-function showCardRelationship(box, relationship, compact = false) {
-  if (!relationship) return;
+function showCardRelationship(box, relationship, sharer = 'Your') {
+  const relation = relationship?.trim();
+  if (!relation) return;
   const note = document.createElement('p');
-  note.className = compact ? 'card-context card-relationship pdf-relationship' : 'card-context card-relationship';
-  const label = document.createElement('span');
-  label.className = 'card-relationship-label';
-  label.textContent = 'Relation to the Sharer';
-  const value = document.createElement('span');
-  value.className = 'card-relationship-value';
-  value.textContent = relationship;
-  note.append(label, value);
+  note.className = 'card-relationship';
+  note.textContent = sharer + ' ' + relation.replace(/^my\s+/i, '');
   box.append(note);
 }
 
@@ -5735,7 +5724,8 @@ if (r.volunteer_id && (page === 'service' && assigned && !own || ['activity','sh
   showCardPartner(box, assigned && !own ? 'Shared by' : 'Accepted by', partners.get(r.id));
 }
 const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at;
-showCardRelationship(box, relationships.get(r.id), compactReadyPdf);
+const sharerName = partners.get(r.id)?.partner_name?.trim();
+showCardRelationship(box, relationships.get(r.id), own ? 'Your' : (sharerName || 'The sharer') + '’s');
 if (r.id === focusCardId && !r.return_held_at && ((assigned && page==='service' && ['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status)) || (own && page==='activity' && r.status==='awaiting_invitation'))) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
 const exchange = cardTrades.get(r.id);
@@ -6045,7 +6035,7 @@ function updateDuplicateWarning() {
     : '';
   if (warning.textContent !== text) TempleFeedback.show(warning, text, text ? 'warning' : 'info', {scroll:false});
 }
-function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card batch-name-card';const footer=document.createElement('div');footer.className='batch-card-footer';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : g.scope === 'ward' ? 'Ward' : 'Stake')+' — '+(g.method==='card'?'PDF Card':'FamilySearch Invitation')+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type),p);showCardRelationship(box, g.relationship);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});footer.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card batch-name-card';const footer=document.createElement('div');footer.className='batch-card-footer';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : g.scope === 'ward' ? 'Ward' : 'Stake')+' — '+(g.method==='card'?'PDF Card':'FamilySearch Invitation')+(g.file?' — '+g.file.name:'');box.append(heading);showCardRelationship(box, g.relationship);box.append(ordinanceLabel(g.type),p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});footer.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
   label.className = 'batch-card-replacement';
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
@@ -7264,6 +7254,7 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
   const exchanges = [...data.exchanges].sort((a, b) => Number(b.can_accept === true) - Number(a.can_accept === true));
   requests.replaceChildren(...exchanges.map(exchange => {
     const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance, null, null, exchangeBanner(exchange));
+    showCardRelationship(box, relationships.get(exchange.my_card_id));
     box.dataset.exchangeId = exchange.id;
     box.dataset.exchangeStatus = exchange.status;
     const respond = (label, decision, question) => tradeAction(box, label, 'decide_name_exchange',
@@ -7329,7 +7320,10 @@ async function loadFamilyTrades(clearList = false) {
     if (data.wards.some(item => item.id === previous)) ward.value = previous;
     else if (data.wards.length === 1) ward.value = data.wards[0].id;
     $('trade-post').disabled = !data.wards.length;
-    const relationships = await loadCardRelationships(data.my_offers.map(offer => offer.id));
+    const relationships = await loadCardRelationships([...new Set([
+      ...data.my_offers.map(offer => offer.id),
+      ...data.exchanges.map(exchange => exchange.my_card_id)
+    ].filter(Boolean))]);
     if (!current()) return;
     renderTradeOffers(data, uid, relationships, 'New update');
     tradeListStale = false;
