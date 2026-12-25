@@ -2200,6 +2200,23 @@ details.claim-chat[open] > summary {
   display:flex; justify-content:center; align-items:center;
 }
 details.claim-chat[open] > summary::after {display:none !important}
+/* Mirror the chat's explicit X without placing an interactive button inside summary. */
+details.card-disclosure {position:relative}
+details.card-disclosure[open] > summary {min-height:46px !important;padding:.45rem 3rem !important;white-space:normal}
+details.card-disclosure[open] > summary::after {display:none !important}
+details.card-disclosure > .card-disclosure-body > button.card-close-top {
+  position:absolute; top:1px; right:1px; z-index:1;
+  display:grid; place-items:center; box-sizing:border-box;
+  width:44px; min-width:44px; height:44px; min-height:44px;
+  margin:0 !important; padding:0; border:0; border-radius:50%;
+  background:transparent; color:#203e51; box-shadow:none;
+  font:500 1.6rem/1 var(--sans,system-ui,sans-serif); cursor:pointer;
+}
+details.card-disclosure-primary > .card-disclosure-body > button.card-close-top {color:#fff}
+details.card-disclosure > .card-disclosure-body > button.card-close-top:is(:hover,:focus-visible) {background:rgb(32 62 81 / 8%)}
+details.card-disclosure-primary > .card-disclosure-body > button.card-close-top:is(:hover,:focus-visible) {background:rgb(255 255 255 / 18%)}
+details.card-disclosure > .card-disclosure-body > button.card-close-top:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+details.card-disclosure:not([open]) > .card-disclosure-body > button.card-close-top {display:none}
 details.claim-chat[open] .conversation-header .chat-close-top {
   position:absolute; right:1px; top:1px; background:transparent; border:none; color:#203e51;
 }
@@ -4070,6 +4087,7 @@ function standardizeNameCard(box, actionTitle = 'Card Details') {
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...metadata);
+    addCardDisclosureClose(disclosure, summary, body);
     disclosure.append(summary, body);
     disclosure.addEventListener('toggle', () => {
       if (!disclosure.open) {
@@ -4115,6 +4133,22 @@ function addChatBadge(summary, chat) {
     summary.append(badge);
   }
 }
+// Use a real keyboard-accessible close button on every expanded card panel.
+function addCardDisclosureClose(disclosure, summary, body) {
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'card-close-top';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'Close ' + summary.textContent);
+  close.title = 'Close ' + summary.textContent;
+  close.onclick = () => {
+    disclosure.open = false;
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+  body.prepend(close);
+}
+
 function cardDetails(items) {
   const details = document.createElement('details');
   details.className = 'card-disclosure card-more';
@@ -4123,6 +4157,7 @@ function cardDetails(items) {
   const body = document.createElement('div');
   body.className = 'card-disclosure-body';
   body.append(...items);
+  addCardDisclosureClose(details, summary, body);
   details.append(summary, body);
   details.addEventListener('toggle', () => {
     if (!details.open) {
@@ -4172,6 +4207,7 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
     body.append(...invitation);
+    addCardDisclosureClose(disclosure, summary, body);
     disclosure.append(summary,body);
     disclosure.addEventListener('toggle', () => {
       if (!disclosure.open) {
@@ -6675,6 +6711,7 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
     summary.setAttribute('aria-label','Request Trade — ' + offer.ordinance + ', ' + context.textContent);
     const body = document.createElement('div');
     body.className = 'card-disclosure-body';
+    addCardDisclosureClose(details, summary, body);
     details.append(summary,body);
     details.addEventListener('toggle', () => {
       if (!details.open) cancelConfirmations(body);

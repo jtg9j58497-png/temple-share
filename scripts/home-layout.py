@@ -55,6 +55,7 @@ def chat_badge_fixture(source):
     styles = "\n".join(re.findall(r"<style\b[^>]*>.*?</style>", source, re.S))
     segments = [
         ("function openPhoneAlert()", "const email="),
+        ("function standardizeNameCard(", "const unreadCardChats ="),
         ("const unreadCardChats =", "function addTakeBack("),
         ("function familySearchTools(", "function showVolunteerDownload("),
         ("function ordinanceBanner(", "function indexCardTrades("),
@@ -152,6 +153,15 @@ def chat_badge_fixture(source):
         for(let n=0;n<40&&footer.classList.contains('chat-active');n++)await tick();
         verify(!chat.open&&visible(info)&&visible(download)&&draft.value==='Fictional draft','Closing restores buttons and keeps draft');
         verify(footer.lastElementChild===download && download.getBoundingClientRect().top>=info.getBoundingClientRect().bottom-1,'Download stays below details');
+        const detailsClose=info.querySelector('.card-close-top'), detailsSummary=info.querySelector('summary');
+        verify(!visible(detailsClose),'Card Details close only appears when expanded');
+        detailsSummary.click();
+        for(let n=0;n<40&&!info.open;n++)await tick();
+        verify(visible(detailsClose)&&detailsClose.getAttribute('aria-label')==='Close Card Details','Expanded Card Details has accessible X');
+        const closeBox=detailsClose.getBoundingClientRect(), summaryBox=detailsSummary.getBoundingClientRect();
+        verify(closeBox.width>=44&&closeBox.height>=44&&closeBox.left>=summaryBox.left&&closeBox.right<=summaryBox.right+1&&closeBox.top>=summaryBox.top&&closeBox.bottom<=summaryBox.bottom+1,'Close X fits inside the open detail header');
+        detailsClose.click();
+        verify(!info.open&&!visible(detailsClose)&&document.activeElement===detailsSummary&&visible(download),'X closes details, restores focus and leaves card action intact');
         clearAlerts();
         verify($('chat-alert-list').children.length===0&&main.hidden,'Sign-out clears chat list and badge');
         unread=true; firstRead=false; page='home';
@@ -183,6 +193,20 @@ def chat_badge_fixture(source):
         verify(visible(handoff.querySelector('.invitation-help-link'))&&!disclosure.querySelector('details'),'Help is a link rather than a nested dropdown');
         verify(handoff.querySelector('.hint').textContent==='Pilot only. Do not send a real invitation.','Preserve pilot warning');
         verify(steps.every(el=>el.scrollWidth<=el.clientWidth+1),'Step labels fit a narrow card');
+        const handoffClose=disclosure.querySelector('.card-close-top');
+        verify(visible(handoffClose)&&handoffClose.getAttribute('aria-label')==='Close Share Name via FamilySearch','Handoff also has an explicit close X');
+        handoffClose.click();
+        verify(!disclosure.open&&!visible(confirm)&&document.activeElement===disclosure.firstElementChild,'Closing handoff does not confirm the name');
+        const generic=document.createElement('div');generic.className='cardline name-card';
+        const genericTitle=document.createElement('h3');genericTitle.textContent='Fictional generic card';
+        const genericInfo=document.createElement('p');genericInfo.className='hint';genericInfo.textContent='More information';
+        generic.append(genericTitle,genericInfo);$('ordinances').append(generic);
+        const genericDisclosure=standardizeNameCard(generic);
+        genericDisclosure.open=true;
+        const genericClose=genericDisclosure.querySelector('.card-close-top');
+        verify(visible(genericClose),'Standardized card details also have an X');
+        genericClose.click();
+        verify(!genericDisclosure.open&&document.activeElement===genericDisclosure.firstElementChild,'Generic close restores focus');
         // Deliberately shuffle stages; assert section titles, ordering and node identity.
         const sentCard=document.createElement('div');sentCard.className='cardline name-card';
         const sentTitle=document.createElement('h3');sentTitle.textContent='Fictional sent name';
