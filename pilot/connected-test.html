@@ -2113,7 +2113,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   background:var(--band-fill); color:var(--band-ink,white); font-weight:var(--tns-emphasis,500); font-size:1.07rem;
 }
 .banner-ready {--band-fill:#008340}
-.banner-waiting {--band-fill:#205985}
+.banner-waiting,.banner-invitation-sent {--band-fill:#205985}
 .banner-action {--band-fill:#ad4408}
 .banner-completed {--band-ink:#071d30; --band-fill:linear-gradient(#ffe8a25c,#ffe8a25c),var(--gold-frame)}
 .status-banner > svg {width:1.4em; height:1.4em; flex:none}
@@ -4966,7 +4966,7 @@ function ordinanceBanner(r, own, exchange) {
       if (exchange?.status === 'pending') return exchange.sent_by_me ? 'waiting' : 'action';
       return 'waiting';
     case 'awaiting_invitation': return own ? 'action' : 'Waiting for the sharer to send your invitation';
-    case 'invitation_sent': return own ? 'Invitation Sent' : 'action';
+    case 'invitation_sent': return own ? 'invitation-sent' : 'action';
     case 'ready_to_perform': return 'ready';
     case 'reported_complete': return 'completed';
     case 'return_pending': return own && r.sharing_method === 'familysearch' ? 'action' : 'Return requested';
@@ -4988,7 +4988,7 @@ function exchangeBanner(exchange) {
 function cardStatus(kind, view = null, actionLabel = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
-  const labels = {waiting:'Awaiting Volunteer',action:'Action Needed',ready:'Ready to Perform',completed:'Completed'};
+  const labels = {waiting:'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ready to Perform',completed:'Completed'};
   if (!Object.hasOwn(labels, kind)) {
     state.textContent = kind;
     return state;
@@ -5022,6 +5022,8 @@ function cardStatus(kind, view = null, actionLabel = null) {
       icon.setAttribute('stroke','none');
       const palm = 'M15.3 3.3C15.3 1 12.8 1 12.3 3.1L8.9 13Q8.2 15 6.6 16.7L4.7 18.6L11 25L13.9 22.2Q15.3 20.7 15.3 18.2V11.4C15.3 9.5 13.4 9.5 13 11.1L11.2 16.6Q11 17.2 10.5 17Q10 16.9 10.2 16.1L12 10.5Q12.8 8.3 15.3 9Z M3.7 19.6L10.1 26L5.3 30.8H.4V23Z';
       draw(palm); draw(palm,true);
+    } else if (kind === 'invitation-sent') {
+      draw('M3 7h26v18H3Z M3 7l13 11L29 7');
     } else if (kind === 'action') {
       draw('M29 16a13 13 0 1 1-26 0 13 13 0 1 1 26 0Z');
       draw('M16 9v9M16 22v.6');

@@ -57,7 +57,7 @@ def chat_badge_fixture(source):
         ("function openPhoneAlert()", "const email="),
         ("const unreadCardChats =", "function addTakeBack("),
         ("function familySearchTools(", "function showVolunteerDownload("),
-        ("function cardStatus(", "function indexCardTrades("),
+        ("function ordinanceBanner(", "function indexCardTrades("),
         ("const acceptedCardAckKey =", "function standardizeNameCard("),
         ("function syncCompletedBadge(", "async function loadOrdinances("),
         ("function showCardPartner(", "function showCardRelationship("),
@@ -184,6 +184,14 @@ def chat_badge_fixture(source):
         verify(handoff.querySelector('.hint').textContent==='Pilot only. Do not send a real invitation.','Preserve pilot warning');
         verify(steps.every(el=>el.scrollWidth<=el.clientWidth+1),'Step labels fit a narrow card');
         // Deliberately shuffle stages; assert section titles, ordering and node identity.
+        const sentCard=document.createElement('div');sentCard.className='cardline name-card';
+        const sentTitle=document.createElement('h3');sentTitle.textContent='Fictional sent name';
+        const sentStatus=cardStatus(ordinanceBanner({status:'invitation_sent'},true,null),'activity');
+        sentCard.append(sentTitle,sentStatus);
+        $('ordinances').append(sentCard);
+        simplifyOrdinanceCard(sentCard);
+        verify(sentCard.firstElementChild===sentStatus&&sentStatus.textContent==='Invitation Sent','Invitation Sent is the top status banner');
+        verify(sentStatus.classList.contains('banner-invitation-sent')&&getComputedStyle(sentStatus).backgroundColor==='rgb(32, 89, 133)','Invitation Sent receives a blue full-width band');
         const staged=document.createElement('div');
         const makeCard=(status,view,method='familysearch')=>{
           const item=document.createElement('div');
