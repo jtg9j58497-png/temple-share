@@ -2033,6 +2033,13 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 #workflow-list-header:is(.shared-list-header,.serve-list-header) {
   display:flex; align-items:center; justify-content:center; gap:.55rem;
 }
+/* Match the panel's 25px (20px on small screens) top inset with the gap
+   below the Shared/Accepted Cards plaque. Empty status text adds no space. */
+#workflow-list-header.shared-list-header { margin-block: 0 25px; }
+#workflow-list-header.shared-list-header ~ #takeback-status:empty { margin: 0; }
+@media (max-width:500px) {
+  #workflow-list-header.shared-list-header { margin-bottom: 20px; }
+}
 #workflow-list-header #listtitle { min-width:0; overflow-wrap:anywhere; text-wrap:balance; }
 #workflow-list-header #listrefresh {
   margin:0; padding:0; flex:0 0 44px; width:44px; height:44px; min-height:44px;

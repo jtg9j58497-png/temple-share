@@ -474,6 +474,25 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     """)
                     assert trade_ok, (browser, old, width, "Trade descriptions 20% larger")
                     m = driver.execute_script(measure)
+                    plaque = driver.execute_script("""
+                      const q=s=>document.querySelector(s), root=q('#workflow'), header=q('#workflow-list-header'), title=q('#listtitle'), refresh=q('#listrefresh'), grid=q('#ordinances');
+                      const nodes=[root,header,refresh,grid,q('#shareform'),q('#serve-filters')], hidden=nodes.map(e=>e.hidden);
+                      const oldClass=header.className, oldTitle=title.textContent;
+                      root.hidden=header.hidden=refresh.hidden=grid.hidden=false;
+                      q('#shareform').hidden=q('#serve-filters').hidden=true;
+                      header.className='shared-list-header';
+                      const stage=document.createElement('section');stage.className='ordinance-stage';grid.prepend(stage);
+                      const result=[];
+                      for(const name of ['My Shared Name Cards','My Accepted Name Cards']){
+                        title.textContent=name;
+                        const a=root.getBoundingClientRect(), b=header.getBoundingClientRect(), c=stage.getBoundingClientRect(), t=title.getBoundingClientRect(), r=refresh.getBoundingClientRect();
+                        result.push({name,top:b.top-a.top,bottom:c.top-b.bottom,alignment:Math.abs((t.top+t.bottom-r.top-r.bottom)/2),horizontalOverflow:header.scrollWidth-header.clientWidth});
+                      }
+                      stage.remove();header.className=oldClass;title.textContent=oldTitle;
+                      nodes.forEach((e,i)=>e.hidden=hidden[i]);
+                      return result;
+                    """)
+                    assert all(abs(p["top"]-p["bottom"])<=2 and p["alignment"]<=1 and p["horizontalOverflow"]<=1 for p in plaque), plaque
                     account = driver.execute_script("""
                       const login=document.querySelector('#login'), passkey=document.querySelector('#passkey-signin');
                       const wasHidden=login.hidden, passkeyHidden=passkey.hidden;
