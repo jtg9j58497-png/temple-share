@@ -66,7 +66,7 @@ def chat_badge_fixture(source):
         ("let alertsLoad =", "// Count only offers addressed"),
     ]
     functions = "\n".join(source[source.index(a):source.index(b)] for a, b in segments)
-    return """<!doctype html><html><head><meta charset="utf-8">""" + styles + """
+    return """<!doctype html><html><head><meta charset="utf-8"><base href="../">""" + styles + """
       </head><body><nav class="ts-navigation"><button id="chat-alert-button">My Chats<span id="chat-alert-count" class="trade-request-count" hidden></span></button>
       <button id="settings-alert-button">Settings<span id="membership-alert-count" class="trade-request-count" hidden></span></button></nav>
       <span id="site-alert-announcement" role="status"></span>
@@ -76,6 +76,7 @@ def chat_badge_fixture(source):
       <script>
       const $ = id => document.getElementById(id);
       let page='messages', user={id:'qa-member'}, accountVersion=1, recovering=false, alertChat=null;
+      let accountSignOutPending=false, privateAccessVersion=0, pdfAccessVersion=0;
       const check=x=>x;
       const entry={id:'qa-thread',partner_name:'Fictional partner',partner_ward:'Fictional Ward'};
       const messages=[{id:'qa-message',mine:false,message:'Fictional message',created_at:'2026-11-30T23:00:00Z',is_gratitude:false}];
@@ -142,8 +143,8 @@ def chat_badge_fixture(source):
         openPhoneAlert();
         await navigation;
         verify(page==='messages'&&alertDestination===null,'Phone notification routes to My Chats');
-        const row=$('chat-alert-list').firstElementChild;
-        verify(row.dataset.conversationId===entry.id,'Notification focuses the intended conversation first');
+        const row=$('chat-alert-list').querySelector('[data-conversation-id="qa-thread"]');
+        verify(row&&$('chat-alert-list').firstElementChild.dataset.conversationId===other.id,'Notification retains newest-first ordering and the target conversation');
         verify(!row.querySelector('details.claim-chat').open&&!firstRead,'Notification must not open or fetch the chat');
         verify(document.activeElement===row.querySelector('summary'),'Target summary receives focus');
         const badge=row.querySelector('.card-chat-badge'), main=$('chat-alert-count');
@@ -167,7 +168,7 @@ def chat_badge_fixture(source):
         verify(['rgb(37, 75, 96)','rgb(28, 61, 80)'].includes(getComputedStyle(readButton).backgroundColor)&&getComputedStyle(readButton).color==='rgb(255, 255, 255)','Read New Message has the dark blue action color');
         verify(row.querySelectorAll('details.claim-chat > summary').length===1,'A conversation has one opener, not two');
         await refreshAlerts(true);
-        verify(row===$('chat-alert-list').firstElementChild&&visible(badge)&&badge.isConnected,'Refreshing does not remove the header badge or mark unread chat as read');
+        verify(row===$('chat-alert-list').querySelector('[data-conversation-id="qa-thread"]')&&visible(badge)&&badge.isConnected,'Refreshing does not remove the header badge or mark unread chat as read');
         verify(readButton.children[0].textContent==='Read New Message','Refresh retains the unread button label');
         verify(unread&&!firstRead&&!row.querySelector('details.claim-chat').open,'Listing and refreshing leave the notified conversation unread');
         row.querySelector('summary').click();
