@@ -28,7 +28,7 @@ assert.match(source, /bindPasswordReset\(db.auth,/);
 assert.match(source, /\$\('signin-form'\)\.onsubmit/);
 assert.match(source, /db.auth.signInWithPasskey\(\)/);
 assert.doesNotMatch(source, /login-guidance|Sign in to open/);
-assert.match(source, /#login \.login-account-request h3, #login \.login-signin-heading \{[^}]*font-family: var\(--sans\);[^}]*font-size: 1\.3rem;/);
+assert.match(source, /#login \.login-account-request h3, #login \.login-signin-heading \{[^}]*font-family: var\(--heading-font, Optima, sans-serif\);[^}]*font-size: 1\.3rem;/);
 assert.match(source, /#login :is\(\.login-account-request \.hint, \.login-independence-notice\) \{[^}]*font-family: var\(--sans\);[^}]*font-size: 1rem;/);
 const vm = require('node:vm');
 const nav = source.slice(source.indexOf("  if (!user && !recovering && p !== 'home')"), source.indexOf("  if (user && !recovering) {", source.indexOf("function go(")));

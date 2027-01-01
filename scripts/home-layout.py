@@ -517,7 +517,12 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert account["requestBeforeEmail"] and account["requestHeight"]>=44 and account["requestColor"]=="rgb(255, 255, 255)" and "linear-gradient" in account["requestFill"] and account["requestInside"], account
                     assert account["resetHeight"]>=44 and account["resetFill"]=="none" and "underline" in account["resetDecoration"] and account["installAfterPasskey"], account
                     assert account["shadow"]=="none" or account["shadow"].count("drop-shadow(")==1, account
-                    assert not account["redundantPrompt"] and all(t["family"]==account["bodyFamily"] and t["overflow"]<=1 for t in account["typography"]), account
+                    assert not account["redundantPrompt"] and all("Optima" in t["family"] and t["overflow"]<=1 for t in account["typography"][:2]), account
+                    assert all(t["family"]==account["bodyFamily"] and t["overflow"]<=1 for t in account["typography"][2:]), account
+                    page_headings = driver.execute_script("""
+                      return [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.matches('.family-name-heading,.ordinance-only-heading')&&!h.closest('.name-card')).map(h=>({title:h.textContent.trim(),family:getComputedStyle(h).fontFamily}));
+                    """)
+                    assert page_headings and all("Optima" in x["family"] for x in page_headings), page_headings
                     assert all(t["size"]>=1.29*account["rem"] for t in account["typography"][:2]) and all(t["size"]>=account["rem"] for t in account["typography"][2:]), account
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
@@ -531,7 +536,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       const style = getComputedStyle(title);
                       return {weight:style.fontWeight, family:style.fontFamily, size:parseFloat(style.fontSize)};
                     """)
-                    assert heading["weight"] == "550" and "Baskerville" in heading["family"], heading
+                    assert heading["weight"] == "550" and "Optima" in heading["family"], heading
                     sections = driver.execute_script("""
                       if(document.querySelector('#trade-manage-title')) throw Error('Removed My Trade Activity heading should stay absent');
                       const selectors = ['#trade-form > h3','#serve-results-heading > h3','#profile-title','#membership-title','#pending-membership-title'];
@@ -584,7 +589,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     for section in sections:
                         assert section["outline"] == "1px" and section["color"] == "rgb(181, 155, 115)" and section["radius"] != "0px", section
                         assert "linear-gradient" in section["fill"] and section["shadow"] == "none", section
-                        assert section["weight"] == "550" and "Baskerville" in section["family"] and section["fontSize"] < heading["size"] and section["scallop"] == "none", section
+                        assert section["weight"] == "550" and "Optima" in section["family"] and section["fontSize"] < heading["size"] and section["scallop"] == "none", section
                     expected = driver.execute_script("""
                       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
                       return Math.min(18.5*rem, Math.max(12.5*rem, innerWidth*.25))
