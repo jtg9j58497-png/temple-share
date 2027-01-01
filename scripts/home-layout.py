@@ -486,7 +486,11 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                         requestInside:box('.login-account-request a').right<=innerWidth,
                         resetHeight:box('#reset').height, resetFill:style('#reset').backgroundImage, resetDecoration:style('#reset').textDecorationLine,
                         installAfterPasskey:box('[data-open-phone-install]').top>box('#use-passkey').bottom,
-                        shadow:style('#login-title').filter
+                        shadow:style('#login-title').filter,
+                        typography:['.login-account-request h3','.login-signin-heading','.login-account-request .hint','.login-independence-notice'].map(s=>({family:style(s).fontFamily,size:parseFloat(style(s).fontSize),overflow:q(s).scrollWidth-q(s).clientWidth})),
+                        bodyFamily:getComputedStyle(document.body).fontFamily,
+                        rem:parseFloat(getComputedStyle(document.documentElement).fontSize),
+                        redundantPrompt:!!login.querySelector('#login-guidance')
                       };
                       login.hidden=wasHidden;passkey.hidden=passkeyHidden;
                       return result;
@@ -494,6 +498,8 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert account["requestBeforeEmail"] and account["requestHeight"]>=44 and account["requestColor"]=="rgb(255, 255, 255)" and "linear-gradient" in account["requestFill"] and account["requestInside"], account
                     assert account["resetHeight"]>=44 and account["resetFill"]=="none" and "underline" in account["resetDecoration"] and account["installAfterPasskey"], account
                     assert account["shadow"]=="none" or account["shadow"].count("drop-shadow(")==1, account
+                    assert not account["redundantPrompt"] and all(t["family"]==account["bodyFamily"] and t["overflow"]<=1 for t in account["typography"]), account
+                    assert all(t["size"]>=1.29*account["rem"] for t in account["typography"][:2]) and all(t["size"]>=account["rem"] for t in account["typography"][2:]), account
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
                     assert m["slots"] == ["absolute"] * 4 and m["logo"] and m["fits"]

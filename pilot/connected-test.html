@@ -1661,10 +1661,11 @@ button.password-visibility-toggle { box-shadow:none; }
 #login .login-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 #login #passkey-signin, #login .login-install-action { margin: 12px 0 0; }
 #login .login-account-request { margin: 1rem 0; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-#login .login-account-request h3, #login .login-signin-heading { margin: 0 0 .5rem; font-size: 1.1rem; font-weight: 500; }
+#login .login-account-request h3, #login .login-signin-heading { margin: 0 0 .5rem; font-family: var(--sans); font-size: 1.3rem; font-weight: 500; line-height: 1.3; }
 #login .login-account-request .btn { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 44px; color: #fff; text-decoration: none; white-space: normal; background: linear-gradient(105deg, #203e51, #426b80) padding-box, var(--gold-frame) border-box; border: 2px solid transparent; }
 #login .login-account-request .btn:is(:hover,:focus-visible) { background: linear-gradient(105deg, #172e3e, #34596d) padding-box, var(--gold-frame) border-box; }
 #login .login-account-request .hint { margin: .6rem 0 0; }
+#login :is(.login-account-request .hint, .login-independence-notice) { font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
 #login #reset { background: transparent; border: 0; border-radius: 4px; box-shadow: none; color: var(--blue-deep); padding: .5rem .35rem; min-height: 44px; text-decoration: underline; text-underline-offset: .15em; }
 #login #reset:is(:hover,:focus-visible):not(:disabled) { background: rgb(32 62 81 / 7%); color: var(--blue-deep); }
 @media (forced-colors: active) { #login .login-account-request .btn { border-color: ButtonText; } }
@@ -2818,7 +2819,7 @@ details.claim-chat button.chat-close-top:focus-visible {
           </div>
         </details>
       </div>
-    </details></div><p class="notice">Pilot test only. Use fictional names and test PDFs. Do not send or accept real FamilySearch invitations.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Welcome to Temple Name SHARE</h2><div class="login-account-request"><h3>New to Temple Name SHARE?</h3><a class="btn" href="mailto:templenameshare@gmail.com?subject=Temple%20Name%20SHARE%20%E2%80%94%20Account%20Request&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20an%20account%20for%20the%20Temple%20Name%20SHARE%20pilot.%0D%0A%0D%0AFull%20name%3A%0D%0AEmail%20address%20to%20use%20for%20sign-in%3A%0D%0AWard%3A%0D%0AStake%3A%0D%0A%0D%0AThank%20you.">Request an Account</a><p class="hint">The pilot organizer will review your request. You can also email <span class="login-request-address">templenameshare@gmail.com</span>.</p></div><h3 class="login-signin-heading">Already have an account?</h3><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p id="login-guidance" class="hint" hidden></p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form" method="post"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name SHARE to Your Phone</button></p><p class="hint login-independence-notice">Temple Name SHARE operates independently of FamilySearch.</p></section><div id="settings-layout" hidden>
+    </details></div><p class="notice">Pilot test only. Use fictional names and test PDFs. Do not send or accept real FamilySearch invitations.</p><p id="auth-link-feedback" tabindex="-1" role="alert" hidden></p><section class="panel" id="login"><h2 id="login-title" class="standard-panel-title" tabindex="-1">Welcome to Temple Name SHARE</h2><div class="login-account-request"><h3>New to Temple Name SHARE?</h3><a class="btn" href="mailto:templenameshare@gmail.com?subject=Temple%20Name%20SHARE%20%E2%80%94%20Account%20Request&amp;body=Hello%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20an%20account%20for%20the%20Temple%20Name%20SHARE%20pilot.%0D%0A%0D%0AFull%20name%3A%0D%0AEmail%20address%20to%20use%20for%20sign-in%3A%0D%0AWard%3A%0D%0AStake%3A%0D%0A%0D%0AThank%20you.">Request an Account</a><p class="hint">The pilot organizer will review your request. You can also email <span class="login-request-address">templenameshare@gmail.com</span>.</p></div><h3 class="login-signin-heading">Already have an account?</h3><p>Sign in with your assigned pilot account. If you need help signing in, contact the pilot organizer.</p><p id="password-change-notice" role="status" hidden>Password changed. Sign in with your new password.</p><form id="signin-form" method="post"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password (at least 12 characters)<input id="password" type="password" autocomplete="current-password" required></label><div class="login-action-row"><button id="signin" type="submit">Sign in</button><button id="reset" type="button">Forgot Password</button></div></form><div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey</button><p id="passkey-signin-status" class="hint" role="status"></p></div><p class="login-install-action"><button type="button" class="secondary" data-open-phone-install aria-haspopup="dialog">Add Temple Name SHARE to Your Phone</button></p><p class="hint login-independence-notice">Temple Name SHARE operates independently of FamilySearch.</p></section><div id="settings-layout" hidden>
 <h2 id="settings-title" class="standard-panel-title" tabindex="-1">Settings</h2>
 <div class="settings-account-bar"><dl class="profile-email"><dt><span class="signed-in-check" aria-hidden="true">✓</span>Signed in as</dt><dd id="identity"></dd></dl><div class="settings-switch-account"><div class="settings-account-actions"><button id="refresh-app" type="button" class="secondary">Refresh App</button><button id="logout" type="button" class="secondary">Sign Out</button></div><p class="hint">To use another account, sign out and sign in again.</p></div></div>
 <details class="settings-group" id="settings-profile-group"><summary><span class="settings-group-label"><span class="settings-group-title">My Profile &amp; Ward</span><span class="settings-group-description">Name, Ward and Stake membership</span></span></summary><div class="settings-group-body">
@@ -3283,8 +3284,6 @@ async function show(session) {
   if (!user) {
     recovering = false;
     page = 'home';
-    $('login-guidance').hidden = true;
-    $('login-title').removeAttribute('aria-describedby');
   }
   $('login').hidden = !!user;
   $('recovery').hidden = !recovering;
@@ -7718,21 +7717,14 @@ function go(p, focusCardId = null) {
   $('ordinance-announcement').textContent = '';
   applyPage();
 
-  if (!user && !recovering) {
-    const guidance = $('login-guidance');
-    guidance.hidden = p === 'home';
-    if (p !== 'home') {
-      const destination = document.querySelector(`nav button[onclick="go('${p}')"] .ts-nav-label`).textContent;
-      guidance.textContent = 'Sign in to open ' + destination + '.';
-      const title = $('login-title');
-      title.setAttribute('aria-describedby', guidance.id);
-      title.focus({ preventScroll: true });
-      const header = document.querySelector('header');
-      const offset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
-      window.scrollTo(0, title.getBoundingClientRect().top + window.scrollY - offset - 12);
-      return;
-    }
-    $('login-title').removeAttribute('aria-describedby');
+  if (!user && !recovering && p !== 'home') {
+    // Every signed-out destination shares the same account panel.
+    const title = $('login-title');
+    title.focus({ preventScroll: true });
+    const header = document.querySelector('header');
+    const offset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    window.scrollTo(0, title.getBoundingClientRect().top + window.scrollY - offset - 12);
+    return;
   }
 
   if (user && !recovering) {

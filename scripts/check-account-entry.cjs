@@ -27,4 +27,17 @@ assert.match(login, /login-independence-notice">Temple Name SHARE operates indep
 assert.match(source, /bindPasswordReset\(db.auth,/);
 assert.match(source, /\$\('signin-form'\)\.onsubmit/);
 assert.match(source, /db.auth.signInWithPasskey\(\)/);
-console.log('Prominent account request, existing mailto, sign-in, password recovery, passkey and install controls passed');
+assert.doesNotMatch(source, /login-guidance|Sign in to open/);
+assert.match(source, /#login \.login-account-request h3, #login \.login-signin-heading \{[^}]*font-family: var\(--sans\);[^}]*font-size: 1\.3rem;/);
+assert.match(source, /#login :is\(\.login-account-request \.hint, \.login-independence-notice\) \{[^}]*font-family: var\(--sans\);[^}]*font-size: 1rem;/);
+const vm = require('node:vm');
+const nav = source.slice(source.indexOf("  if (!user && !recovering && p !== 'home')"), source.indexOf("  if (user && !recovering) {", source.indexOf("function go(")));
+for (const p of ['share','serve','trade','activity','service','messages','settings','home']) {
+  let focused = 0, scrolled = 0;
+  const title = {focus(){focused++;}, getBoundingClientRect(){return {top:200}}};
+  const context = {p,user:null,recovering:false,$:id=>{assert.equal(id,'login-title');return title},document:{querySelector:()=>({offsetHeight:50})},getComputedStyle:()=>({position:'sticky'}),window:{scrollY:10,scrollTo(x,y){scrolled++;assert.equal(y,148)}}};
+  vm.runInNewContext('(function(){'+nav+'})()',context);
+  assert.equal(focused,p==='home'?0:1);
+  assert.equal(scrolled,p==='home'?0:1);
+}
+console.log('Account typography, signed-out navigation without redundant messages, and account controls passed');
