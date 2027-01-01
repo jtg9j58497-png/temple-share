@@ -41,3 +41,38 @@ for (const p of ['share','serve','trade','activity','service','messages','settin
   assert.equal(scrolled,p==='home'?0:1);
 }
 console.log('Account typography, signed-out navigation without redundant messages, and account controls passed');
+
+// Exercise the actual shared session initializer used by password and passkey authentication.
+(async () => {
+  const show = source.slice(source.indexOf('async function show(session)'), source.indexOf('const phoneAlerts = setupTemplePhoneAlerts'));
+  const openAlert = source.slice(source.indexOf('function openPhoneAlert()'), source.indexOf('const email=()'));
+  for (const prior of ['share','serve','trade','activity','service','messages','settings','home']) {
+    for (const destination of [null,'trade','service','messages']) {
+      const nodes = new Map(), focused = [], scroll = [], routes = [];
+      const noop = () => {};
+      const c = {
+        user:null, page:prior, ordinanceLoad:0, accountVersion:0, recovering:false,
+        $:id=>{if(!nodes.has(id))nodes.set(id,{replaceChildren:noop});return nodes.get(id)},
+        TempleFeedback:{clearAll:noop}, completedArchiveState:new Map(),
+        alertDestination:destination, alertItem:'fictional-card', alertChat:null,
+        alertUrl:new URL('https://example.invalid/?alert=trade'), history:{replaceState:noop},
+        window:{scrollTo:(x,y)=>scroll.push([x,y])},
+        focusPageHeading:()=>focused.push(c.page), go:(p,id)=>{routes.push([p,id]);c.page=p},
+        db:{from:()=>({select:()=>({eq:()=>({single:async()=>({data:{full_name:'Fictional',ward_name:'Fictional',stake_name:'Fictional'}})})})})},
+        check:r=>r.data, applyPage:noop, loadMembership:async()=>{}, loadOrdinances:async()=>{}, loadFamilyTrades:async()=>{},
+        ...Object.fromEntries(['clearPdfLinks','cancelConfirmations','clearBatchForAccountChange','clearTradeAccount','clearPrivateOfferCount','clearSharedInvitationCount','clearAlerts','resetPasswordChange','resetEmailChange','clearMembershipLists','closeSettingsGroups','resetServeChoices','say','refreshTradeRequestCount','refreshPrivateOfferCount','refreshSharedInvitationCount','refreshAlerts','clearTradeRequestCount'].map(k=>[k,noop]))
+      };
+      vm.createContext(c);vm.runInContext(show+openAlert,c);
+      await c.show({user:{id:'fictional',email:'fictional@example.invalid'}});
+      assert.deepEqual(focused,['home']);assert.deepEqual(scroll,[[0,0]]);
+      assert.equal(c.page,destination||'home');
+      if (destination) assert.equal(routes[0][0],destination);
+      else assert.equal(routes.length,0);
+      c.page='share';
+      await c.show({user:{id:'fictional',email:'fictional@example.invalid'}});
+      assert.equal(c.page,'share','Same-account refresh must not return to Home');
+      assert.deepEqual(focused,['home']);
+    }
+  }
+  console.log('All fresh signed-in routes start at Home; explicit alerts and same-account navigation remain intact');
+})().catch(err=>{console.error(err);process.exitCode=1});

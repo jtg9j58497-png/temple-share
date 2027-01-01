@@ -3244,7 +3244,10 @@ async function show(session) {
   clearPdfLinks();
   ordinanceLoad++;
   const nextUser = session?.user || null;
-  if (user?.id !== nextUser?.id) {
+  const accountChanged = user?.id !== nextUser?.id;
+  if (accountChanged) {
+    // A fresh account session begins at Home; explicit phone alerts are handled below.
+    page = 'home';
     TempleFeedback.clearAll();
     accountVersion++;
     cancelConfirmations();
@@ -3288,6 +3291,10 @@ async function show(session) {
   $('login').hidden = !!user;
   $('recovery').hidden = !recovering;
   applyPage();
+  if (accountChanged && user && !recovering) {
+    focusPageHeading();
+    window.scrollTo(0, 0);
+  }
   if (!user) {
     say('Signed out. Ready to test.');
     return;
