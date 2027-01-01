@@ -477,7 +477,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     if not old:
                         rhythm = driver.execute_script("""
                           const q=s=>document.querySelector(s), css=s=>getComputedStyle(q(s));
-                          const nodes=['#workflow','#shareform','#workflow-list-header','#ordinances','#serve-filters','#share-ward-choice','#share-verified-ward','#addgroup','#name-line-help'].map(q);
+                          const nodes=['#workflow','#shareform','#workflow-list-header','#ordinances','#serve-filters','#share-ward-choice','#addgroup'].map(q);
                           const previous=nodes.map(e=>e.hidden);
                           nodes.forEach((e,i)=>e.hidden=i>=2&&i<=7);
                           const rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -489,7 +489,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                           q('#addgroup').hidden=false;
                           const visibleGap=parseFloat(getComputedStyle(actions).marginTop);
                           q('#addgroup').hidden=true;
-                          const note=q('#name-line-help').getBoundingClientRect(), publish=q('#publish').parentElement.getBoundingClientRect();
+                          const note=q('#method').getBoundingClientRect(), publish=q('#publish').parentElement.getBoundingClientRect();
                           const titleBox=q('#share-title').getBoundingClientRect(), instructions=q('.share-instructions').getBoundingClientRect();
                           const result={section,title,empty,hiddenGap,visibleGap,publishGap:publish.top-note.bottom,titleGap:instructions.top-titleBox.bottom,
                             other:[parseFloat(css('.trade-management').marginBottom),parseFloat(css('.trade-choices').gap),parseFloat(css('#settings-layout').gap),parseFloat(css('#chat-alert-list').gap),parseFloat(css('#login .login-account-request').paddingBottom)],
@@ -501,6 +501,41 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                         assert abs(rhythm["visibleGap"]-rhythm["section"])<=.2 and abs(rhythm["titleGap"]-rhythm["title"])<=1, rhythm
                         assert all(abs(g-rhythm["section"])<=.2 for g in rhythm["other"]), rhythm
                         assert abs(rhythm["headingGap"]-.5*rhythm["rem"])<=.2 and rhythm["publishGap"]<=rhythm["section"]+2, rhythm
+                    if not old:
+                        setup_start = pilot_html.index("for (const group of document.querySelectorAll('#settings-layout > .settings-group')) {")
+                        setup_end = pilot_html.index("document.addEventListener('visibilitychange', () => {", setup_start)
+                        driver.execute_script("const page='home', user=null, cancelConfirmations=()=>{};"+pilot_html[setup_start:setup_end])
+                        clarity = driver.execute_script("""
+                          const q=s=>document.querySelector(s), cs=s=>getComputedStyle(q(s)), rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+                          const settings=q('#settings-layout'), wasHidden=settings.hidden;settings.hidden=false;
+                          const groups=[...settings.querySelectorAll(':scope > .settings-group')], closes=[];
+                          for (const group of groups) {
+                            const wasOpen=group.open, wasGroupHidden=group.hidden;
+                            group.hidden=false;group.open=false;group.querySelector('summary').click();
+                            const opened=group.open;
+                            group.querySelector('.settings-close-group').click();
+                            closes.push(opened&&!group.open);
+                            group.open=wasOpen;group.hidden=wasGroupHidden;
+                          }
+                          settings.hidden=wasHidden;
+                          return {
+                            rem, closes, retry:q('#membership-retry-row').hidden,
+                            review:q('#revoked-assignments-section').hidden,
+                            pending:q('#pending-membership-title').textContent,
+                            alerts:q('#settings-alerts-group .settings-group-description').textContent,
+                            duplicate:q('#phone-alerts').textContent.includes('Choose alerts for this device.'),
+                            ward:q('#serve-own-ward').textContent,stake:q('#serve-stake-ward').textContent,
+                            tradeSize:parseFloat(cs('.trade-page-heading > p').fontSize)/rem,
+                            choiceSizes:[parseFloat(cs('.serve-choice-heading h3').fontSize)/rem,parseFloat(cs('.trade-choices h4').fontSize)/rem],
+                            tradeButton:parseFloat(cs('#trade-exchange-section-toggle').minHeight)/rem,
+                            alertSize:parseFloat(cs('#phone-alerts fieldset label').fontSize)/rem,
+                            omitted:!q('#share-verified-ward')&&!q('#name-line-help')
+                          };
+                        """)
+                        assert all(clarity["closes"]) and clarity["retry"] and clarity["review"] and clarity["omitted"], clarity
+                        assert clarity["pending"]=="Pending Membership Requests" and clarity["alerts"]=="Choose alerts for this device" and not clarity["duplicate"], clarity
+                        assert clarity["ward"]=="Find a Family Name Card" and clarity["stake"]=="Find a Stake Family Name Card", clarity
+                        assert clarity["tradeSize"]>=1.687 and min(clarity["choiceSizes"])>=1.89 and clarity["tradeButton"]>=3.24 and clarity["alertSize"]>=1.14, clarity
                     plaque = driver.execute_script("""
                       const q=s=>document.querySelector(s), root=q('#workflow'), header=q('#workflow-list-header'), title=q('#listtitle'), refresh=q('#listrefresh'), grid=q('#ordinances');
                       const nodes=[root,header,refresh,grid,q('#shareform'),q('#serve-filters')], hidden=nodes.map(e=>e.hidden);
