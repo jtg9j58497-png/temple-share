@@ -21,6 +21,7 @@ function element() {
       children.forEach(child => { child.parent = this; });
       this.children.push(...children);
     },
+    insertBefore(child, before) { this.children = this.children.filter(item => item !== child); const i = this.children.indexOf(before); this.children.splice(i < 0 ? this.children.length : i, 0, child); child.parent = this; },
     prepend(child) {
       this.children = [child, ...this.children.filter(item => item !== child)];
       child.parent = this;
@@ -44,6 +45,7 @@ const $ = id => {
 };
 const pending = [];
 const context = vm.createContext({
+  accountSignOutPending:false, privateAccessVersion:1,
   $, accountVersion: 1, user: {id:'fixture'}, recovering: false, page: 'messages',
   alertChat:null, syncCompletedBadge(){},
   document: {querySelectorAll: s => s === ".card-chat-badge" ? badges : s === '.chat-inbox-control' ? inboxControls : [], createElement: element, addEventListener() {}},
@@ -107,10 +109,11 @@ assert.equal(control.children[0].textContent,'Chat');
   assert.equal(control.children[0].textContent,'Read New Message');
   assert.equal(control.unread,true);
   const notified = $('chat-alert-list').children[0];
-  assert.equal(notified.thread.id, unread.id, 'The notification target is listed first');
-  assert.equal(notified.details.open, false, 'A notification must not open the conversation');
-  assert.equal(notified.details.summary.focused, true);
-  assert.equal(notified.details.summary.scrolled, true);
+  assert.equal(notified.thread.id, 'another-thread', 'The newest unread chat stays first');
+  const target = $('chat-alert-list').children.find(card=>card.thread.id===unread.id);
+  assert.equal(target.details.open, false, 'A notification must not open the conversation');
+  assert.equal(target.details.summary.focused, true);
+  assert.equal(target.details.summary.scrolled, true);
   assert.equal(context.alertChat, null);
   const opening = $('refresh-chat-alerts').onclick();
   pending.shift()({membership_requests: 2, unread_chats: [unread]});
@@ -144,12 +147,12 @@ assert.equal(control.children[0].textContent,'Chat');
   await polling;
   checkBadges([false,true,false]);
   assert.equal($('chat-alert-list').children.length, 2, 'A poll must add newly unread conversations');
-  assert.equal($('chat-alert-list').children[1].children[1].hidden, true);
-  assert.equal($('chat-alert-list').children[0], card);
+  assert.equal($('chat-alert-list').children[0].children[1].hidden, true);
+  assert.equal($('chat-alert-list').children[1], card);
   const updated = $('refresh-chat-alerts').onclick();
   pending.shift()({membership_requests: 2, unread_chats: [another]});
   await updated;
-  assert.equal($('chat-alert-list').children[0], card, 'A manual refresh must preserve an open conversation');
+  assert.equal($('chat-alert-list').children[1], card, 'A manual refresh must preserve an open conversation');
 
   card.open = false;
   const afterClosing = context.refreshAlerts();
@@ -170,3 +173,4 @@ assert.equal(control.children[0].textContent,'Chat');
   assert.equal($('site-alert-announcement').textContent, '');
   console.log('In-app alert counts, chat opening and account isolation passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

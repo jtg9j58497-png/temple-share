@@ -28,6 +28,7 @@ function prepare() {
   const nodes = {request: {disabled:false, hidden:false}, wardchoice: {value:'test-ward'}, refresh:{}};
   let refreshes = 0;
   const context = vm.createContext({
+  accountSignOutPending:false, privateAccessVersion:1,
     page:'service', partners:new Map([['fictional-card',{partner_name:'Hope Shines'}]]), navigator:{}, Blob, saveNameCard(){calls.push({name:'save'});},
     window:{open(){const tab={closed:false,opener:{},document:{body:{}},location:{replace(url){tab.url=url;}},close(){tab.closed=true;}};tabs.push(tab);return tab;}}, TempleFeedback:{show(node,text){node.textContent=text;}},
     user:{id:'fictional'}, firstWardRequest:false, accountVersion:1, ordinanceLoad:1, pdfAccessVersion:1, $:id=>nodes[id],
@@ -43,7 +44,7 @@ function prepare() {
       after(message){this.alerts.push(message);}}; if(tag==='input') context.latestConsent=node; return node;}},
     api:async()=>({}), confirm:async()=>true,
   });
-  vm.runInContext(handlers + html.slice(html.indexOf('const activeCardUrls ='),html.indexOf('function saveNameCard(')) + html.slice(html.indexOf('function familySearchTools('),html.indexOf('function ordinanceBanner(')), context);
+  vm.runInContext(handlers + html.slice(html.indexOf('async function isPlausiblePdf('),html.indexOf('async function uploadCard(')) + html.slice(html.indexOf('const activeCardUrls ='),html.indexOf('function saveNameCard(')) + html.slice(html.indexOf('function familySearchTools('),html.indexOf('function ordinanceBanner(')), context);
   function action() {
     let button;
     context.action({append:value=>{button=value;}}, 'Approve', 'review_membership', {}, context.loadMembership, 'Confirm?');
@@ -188,12 +189,12 @@ function prepare() {
   assert.equal(email.button.textContent, 'Copy Email Address');
   await email.button.onclick();
   assert.equal(email.output.children[0].value,'member@example.invalid');
-  fixture.context.api = async()=> new Blob(['fixture']);
+  fixture.context.api = async()=> new Blob(['%PDF-1.4\nfixture'],{type:'application/pdf'});
   await fixture.privateAction('pdf').button.onclick();
   assert.match(fixture.status.at(-1), /Download requested/);
 
   fixture = prepare();
-  fixture.context.api = async()=>new Blob(['fictional PDF'],{type:'application/pdf'});
+  fixture.context.api = async()=>new Blob(['%PDF-1.4\nfictional PDF'],{type:'application/pdf'});
   let pdf = fixture.privateAction('pdf');
   assert.equal(pdf.button.textContent,'Download Card');
   assert.equal(pdf.view.textContent,'View / Print Card');
@@ -209,7 +210,7 @@ function prepare() {
 
   fixture = prepare();
   fixture.context.window.open = ()=>null;
-  fixture.context.api = async()=>new Blob(['fictional PDF'],{type:'application/pdf'});
+  fixture.context.api = async()=>new Blob(['%PDF-1.4\nfictional PDF'],{type:'application/pdf'});
   await fixture.privateAction('pdf').view.onclick();
   assert.match(fixture.status.at(-1),/Download requested.*blocked the preview/);
   assert.deepEqual(fixture.calls.map(c=>c.name),['download','save']);
@@ -222,7 +223,7 @@ function prepare() {
   click = pdf.view.onclick();
   assert.equal(fixture.tabs.length,1,'Preview opens before asynchronous request');
   fixture.context.clearPdfLinks();
-  pending.resolve(new Blob(['fictional PDF'],{type:'application/pdf'}));
+  pending.resolve(new Blob(['%PDF-1.4\nfictional PDF'],{type:'application/pdf'}));
   await click;
   assert.equal(fixture.tabs[0].closed,true);
   assert.equal(fixture.tabs[0].url,undefined);
@@ -253,4 +254,5 @@ function prepare() {
   assert.equal(fixture.calls.length,1);
   console.log('Same-account actions, stale confirmations and results, and current errors passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
 

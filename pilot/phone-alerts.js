@@ -10,7 +10,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
   const openedFromHomeScreen = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const needsHomeScreen = appleMobile && !openedFromHomeScreen;
   const registrationUrl = new URL('./phone-alert-worker.js', location.href);
-  let state, revision = 0, retry = false, pending = null, signingOut = false;
+  let state, revision = 0, retry = false, pending = null, loading = null, signingOut = false;
   stop.textContent = 'Disable Phone Alerts';
 
   if (serviceWorkers && !needsHomeScreen) {
@@ -28,12 +28,15 @@ function setupTemplePhoneAlerts(db, currentUser) {
     }
   }
 
-  async function prepareSettings() {
+  async function prepareSettings(valid) {
     const registration = await serviceWorkers.register(registrationUrl);
+    if (!valid()) return null;
     const worker = registration.active ? registration : await serviceWorkers.ready;
+    if (!valid()) return null;
     const manager = worker.pushManager;
     if (!manager) return null;
     const subscription = await manager.getSubscription();
+    if (!valid()) return null;
     const result = requireData(await db.rpc('get_temple_phone_alert_settings', {
       p_endpoint: subscription?.endpoint ?? null,
     }));
@@ -66,14 +69,32 @@ function setupTemplePhoneAlerts(db, currentUser) {
     const enabled = !!state?.enabled;
     save.hidden = enabled;
     stop.hidden = !enabled;
-    save.textContent = retry ? 'Retry Phone Alert Setup' : 'Enable Phone Alerts';
-    lock(!!pending || signingOut);
+    const checking = loading?.uid === currentUser() && !!loading;
+    save.textContent = checking ? 'Checking Phone Alerts…' : retry ? 'Retry Phone Alert Setup' : 'Enable Phone Alerts';
+    lock(!!pending || signingOut || checking);
   }
-  async function load() {
-    if (pending) await pending;
-    if (signingOut) return;
-    const version = ++revision;
+  function load() {
     const uid = currentUser();
+    if (signingOut) return Promise.resolve();
+    if (loading?.uid === uid && loading) return loading.promise;
+    const record = {uid, promise: null};
+    loading = record;
+    record.promise = loadSettings(uid, record).finally(() => {
+      if (loading !== record) return;
+      loading = null;
+      if (uid === currentUser() && !signingOut) render();
+    });
+    return record.promise;
+  }
+  function ensureLoaded() {
+    if (!currentUser() || signingOut) return Promise.resolve();
+    if (state?.uid === currentUser() && !retry) return Promise.resolve();
+    return load();
+  }
+  async function loadSettings(uid, record) {
+    if (pending) await pending;
+    if (signingOut || uid !== currentUser() || loading !== record) return;
+    const version = ++revision;
     state = null;
     retry = false;
     for (const option of options) option.checked = option.defaultChecked;
@@ -89,9 +110,11 @@ function setupTemplePhoneAlerts(db, currentUser) {
       return;
     }
     notify('Checking phone alerts…');
+    let setupOpen = true;
+    const valid = () => setupOpen && !signingOut && version === revision && uid === currentUser() && loading === record;
     try {
-      const setup = await withSetupTimeout(prepareSettings());
-      if (version !== revision || uid !== currentUser()) return;
+      const setup = await withSetupTimeout(prepareSettings(valid));
+      if (!valid()) return;
       if (!setup) {
         notify('This browser does not support phone alerts. If you’re using an iPhone or iPad, update iOS or iPadOS and open the app from its Home Screen icon.', 'warning');
         return;
@@ -104,11 +127,11 @@ function setupTemplePhoneAlerts(db, currentUser) {
       render();
       notify(enabled ? 'Phone alerts are enabled on this device.' : '', enabled ? 'success' : 'info');
     } catch {
-      if (version !== revision || uid !== currentUser()) return;
+      if (!valid()) return;
       retry = true;
       render();
       notify('Phone alert setup could not connect. Tap Retry Phone Alert Setup to try again.', 'warning');
-    }
+    } finally { setupOpen = false; }
   }
 
   // Serialize changes, including sign-out, so an earlier save cannot overwrite a later disable.
@@ -213,6 +236,7 @@ function setupTemplePhoneAlerts(db, currentUser) {
   async function removeSubscription(uid) {
     if (!serviceWorkers || !uid || uid !== currentUser()) return null;
     const worker = await withSetupTimeout(serviceWorkers.getRegistration(registrationUrl));
+    if (uid !== currentUser()) return null;
     const subscription = await withSetupTimeout(worker?.pushManager?.getSubscription());
     if (!subscription || uid !== currentUser()) return null;
     const removed = await subscription.unsubscribe().catch(() => false);
@@ -229,10 +253,13 @@ function setupTemplePhoneAlerts(db, currentUser) {
   async function disable() {
     const uid = currentUser();
     signingOut = true;
+    loading = null;
     revision++;
     state = null;
     retry = false;
-    lock(true);
+    for (const option of options) option.checked = option.defaultChecked;
+    render();
+    notify('');
     try {
       if (pending) await pending;
       await removeSubscription(uid);
@@ -258,5 +285,5 @@ function setupTemplePhoneAlerts(db, currentUser) {
     });
   };
 
-  return {load, disable};
+  return {load, ensureLoaded, disable};
 }

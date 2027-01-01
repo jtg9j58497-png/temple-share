@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Temple Name SHARE — Fictional Pilot</title><style>
+<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ikurcwxnoosrvcxfoksr.supabase.co wss://ikurcwxnoosrvcxfoksr.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Temple Name SHARE — Fictional Pilot</title><style>
 #share-success{margin:1rem 0 0;padding:.8rem 1rem;border:2px solid #39834f;border-radius:.65rem;background:#e8f5ec;color:#176238;font-weight:500;line-height:1.4}
 #phone-install-guide{box-sizing:border-box;width:min(34rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);padding:0;border:1px solid #afc3ce;border-radius:.8rem;color:#16334a;background:#fff;overflow:hidden}
 #phone-install-guide::backdrop{background:rgb(13 32 48 / 55%)}
@@ -1286,7 +1286,23 @@ details.share-help > summary::after {
   font-size: 1rem;
 }
 
-</style><link rel="stylesheet" href="../temple-share-theme.css?v=temple-horizon-feather-2"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=brand-share-1"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=brand-share-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
+
+/* Incoming trade requests: a direct choice, without disclosure navigation. */
+#trade-exchanges .incoming-trade-card { min-height:0; gap:.55rem; }
+#trade-exchanges .incoming-trade-card .trade-direction { display:grid; gap:.2rem; min-width:0; padding:.45rem .2rem; }
+#trade-exchanges .incoming-trade-card .trade-direction + .trade-direction { border-top:1px solid #b4c5cd; }
+#trade-exchanges .incoming-trade-card .trade-direction-label { margin:0; font:500 .96rem/1.3 var(--sans); color:var(--blue-deep); }
+#trade-exchanges .incoming-trade-card .trade-direction h4 { margin:0; font:var(--family-name-weight) 1.22rem/1.3 var(--family-name-font); color:var(--ink); overflow-wrap:anywhere; }
+#trade-exchanges .incoming-trade-card .trade-direction p { margin:0; line-height:1.3; overflow-wrap:anywhere; }
+#trade-exchanges .incoming-trade-card .trade-direction .card-relationship { font-size:.85rem; color:#425967; }
+#trade-exchanges .incoming-trade-card .trade-method-summary { color:#425967; font-size:.92rem; }
+#trade-exchanges .incoming-trade-card > .card-footer > .trade-accept-primary { background:linear-gradient(100deg,#173745,#3b6175) !important; color:#fff !important; border:2px solid #b89a60 !important; border-radius:.5rem; font-weight:500; min-height:48px !important; margin:0 !important; }
+#trade-exchanges .incoming-trade-card > .card-footer > .trade-accept-primary:is(:hover,:focus-visible):not(:disabled) { background:#1e4357 !important; }
+#trade-exchanges .incoming-trade-card > .card-footer > .trade-decline-secondary { background:transparent !important; border:0 !important; box-shadow:none; color:#24475b !important; text-decoration:underline; min-height:44px !important; margin:0 !important; }
+@media (forced-colors:active) {
+  #trade-exchanges .incoming-trade-card > .card-footer > :is(.trade-accept-primary,.trade-decline-secondary) { background:ButtonFace !important; color:ButtonText !important; border:1px solid ButtonText !important; }
+}
+</style><link rel="stylesheet" href="../temple-share-theme.css?v=temple-horizon-feather-2"><script src="../temple-feedback.js?v=1"></script><script src="./phone-alerts.js?v=pilot-20270101"></script><script src="./pilot-config.js"></script><script src="./auth-link-feedback.js?v=brand-share-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script><style>
 #batchhint:has(.share-success-burst),#trade-status:has(.share-success-burst){color:#176b39;font-weight:500;display:flex;align-items:center;justify-content:center;gap:16px;background:#eaf5ed;border:2px solid #4d9061;border-radius:8px;padding:18px 14px;margin:18px 0;font-size:1.2rem;line-height:1.4;box-shadow:0 3px 12px #176b391a}
 #trade-status:has(.share-success-burst) {
   flex-wrap: wrap;
@@ -1842,9 +1858,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 }
 .trade-section-title, .share-instructions > h3 { font-size: clamp(1.25rem, 2vw, 1.6rem); text-align: center; }
 .trade-management {
-  margin-top: 1.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
+  margin: 1rem 0 1.5rem;
 }
 
 .trade-card-control { text-align:start; min-width:0; max-width:100%; }
@@ -1945,16 +1959,22 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   font:inherit; font-size:.9rem; font-weight:500; line-height:1.4;
   background:#ffedbb; color:#673600; border:1px solid #bb7927; box-shadow:none;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (forced-colors: active) {
+  :is(#trade-exchanges,#ordinances) .trade-highlight { outline: 3px solid Highlight; box-shadow: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :is(#trade-exchanges,#ordinances) .trade-highlight.trade-pulse {
-    animation: tradeNotice 1.666667s ease-in-out 3;
+    animation: tradeNotice 1.7s ease-in-out 3;
+    transform-origin: center;
   }
   @keyframes tradeNotice {
     0%, 100% {
-      box-shadow: 0 0 0 7px #ffe5a5, 0 5px 16px #61411f30, inset 0 0 0 100vmax transparent;
+      transform: scale(1);
+      box-shadow: 0 0 0 7px #ffe5a5, 0 5px 16px #61411f30, 0 0 12px 3px #e6a53126;
     }
-    45%, 55% {
-      box-shadow: 0 0 0 7px #ffbb30, 0 0 40px 14px #f2a313bf, inset 0 0 0 100vmax rgba(255, 203, 70, .40);
+    50% {
+      transform: scale(1.022);
+      box-shadow: 0 0 0 8px #ffd064, 0 5px 16px #61411f30, 0 0 28px 8px #e7a72ba0;
     }
   }
 }
@@ -2097,7 +2117,6 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 /* Shared section-heading treatment; reserve scalloped plaques for page titles. */
 #ordinances .ordinance-stage > h3.ordinance-stage-title,
 #ordinances .completed-cards > summary,
-#trade-manage-title,
 #trade-form > h3,
 #serve-results-heading > h3,
 #settings-layout .settings-section-title,
@@ -2113,7 +2132,6 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 @media (max-width:32rem) {
   #ordinances .ordinance-stage > h3.ordinance-stage-title,
   #ordinances .completed-cards > summary,
-  #trade-manage-title,
   #trade-form > h3,
   #serve-results-heading > h3,
   #settings-layout .settings-section-title,
@@ -2123,7 +2141,7 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   }
   #ordinances .completed-cards > summary {padding-inline:1.8rem}
 }
-#trade-manage-title, #trade-form > h3, #serve-results-heading > h3, #settings-layout .settings-section-title {margin:.15rem auto 1rem}
+#trade-form > h3, #serve-results-heading > h3, #settings-layout .settings-section-title {margin:.15rem auto 1rem}
 #settings-layout #pending-membership-title, #ward-administration > h4 {margin:1.1rem auto .85rem}
 #ordinances .completed-cards {position:relative; margin:0; border:0; border-radius:0; border-top:1px solid #cbd4da; padding:.8rem 0 1.1rem; min-width:0}
 #ordinances .completed-cards > summary {cursor:pointer; display:block; position:relative; list-style:none; padding-inline:2rem}
@@ -2162,7 +2180,6 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
 @media (forced-colors:active) {
   #ordinances .ordinance-stage > h3.ordinance-stage-title,
   #ordinances .completed-cards > summary,
-  #trade-manage-title,
   #trade-form > h3,
   #serve-results-heading > h3,
   #settings-layout .settings-section-title,
@@ -2236,7 +2253,8 @@ button:not(.navbtn),.btn{font-family:var(--sans);font-weight:500}
   display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.25;
   background:var(--band-fill); color:var(--band-ink,white); font-weight:var(--tns-emphasis,500); font-size:1.07rem;
 }
-.banner-ready {--band-fill:#008340}
+.banner-ready,.banner-trade-accepted {--band-fill:#008340}
+#trade-exchanges .card-status {scroll-margin-block:6rem 1rem}
 .banner-waiting,.banner-invitation-sent {--band-fill:#205985}
 .banner-action {--band-fill:#ad4408}
 .banner-completed {--band-ink:#071d30; --band-fill:linear-gradient(#ffe8a25c,#ffe8a25c),var(--gold-frame)}
@@ -2883,6 +2901,20 @@ details.claim-chat button.chat-close-top:focus-visible {
 <div class="notice trade-before-sharing"><strong>Before sharing</strong><p>Verify on FamilySearch that the ordinance is incomplete and reserved by you, and that no one else can reserve it.</p></div>
 </details>
 </div>
+<section class="trade-management" aria-label="Trade activity">
+  <div class="trade-management-grid">
+    <button type="button" id="trade-exchange-section-toggle" disabled aria-expanded="false" aria-controls="trade-exchange-section">My Trades<span class="trade-request-count" id="my-trades-count" aria-hidden="true" hidden></span></button>
+    <button type="button" id="trade-mine-section-toggle" disabled aria-expanded="false" aria-controls="trade-mine-section">My Offered Cards</button>
+  </div>
+  <section id="trade-exchange-section" class="trade-management-results" hidden aria-labelledby="trade-exchange-section-toggle">
+    <p id="trade-exchange-section-empty" hidden>You haven’t sent or received any trade requests yet. Choose <strong>View Available Trades</strong> to browse offers and request a trade.</p>
+    <div id="trade-exchanges" class="name-card-grid"></div>
+  </section>
+  <section id="trade-mine-section" class="trade-management-results" hidden aria-labelledby="trade-mine-section-toggle">
+    <p id="trade-mine-section-empty" hidden>You haven’t offered a card yet. Choose <strong>Create a Trade Offer</strong> to get started.</p>
+    <div id="trade-mine" class="name-card-grid"></div>
+  </section>
+</section>
 <section aria-label="Trade options">
 <div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h4>Offer a Trade</h4><p>Offer a family name through FamilySearch or attach a PDF.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade Offer</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h4>Find a Trade</h4><p>Choose another member’s offer and send a trade request.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div>
 </section><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
@@ -2908,22 +2940,8 @@ details.claim-chat button.chat-close-top:focus-visible {
   </div>
   <div id="trade-available" class="name-card-grid"></div>
 </section>
-<section class="trade-management" aria-labelledby="trade-manage-title">
-  <h3 id="trade-manage-title" class="trade-section-title">My Trade Activity</h3>
-  <div class="trade-management-grid">
-    <button type="button" id="trade-mine-section-toggle" disabled aria-expanded="false" aria-controls="trade-mine-section">My Offered Cards</button>
-    <button type="button" id="trade-exchange-section-toggle" disabled aria-expanded="false" aria-controls="trade-exchange-section">My Trades<span class="trade-request-count" id="my-trades-count" aria-hidden="true" hidden></span></button>
-  </div>
-  <section id="trade-mine-section" class="trade-management-results" hidden aria-labelledby="trade-mine-section-toggle">
-    <p id="trade-mine-section-empty" hidden>You haven’t offered a card yet. Choose <strong>Create a Trade Offer</strong> to get started.</p>
-    <div id="trade-mine" class="name-card-grid"></div>
-  </section>
-  <section id="trade-exchange-section" class="trade-management-results" hidden aria-labelledby="trade-exchange-section-toggle">
-    <p id="trade-exchange-section-empty" hidden>You haven’t sent or received any trade requests yet. Choose <strong>View Available Trades</strong> to browse offers and request a trade.</p>
-    <div id="trade-exchanges" class="name-card-grid"></div>
-  </section>
 </section>
-</section><section class="panel" id="workflow" hidden><div id="shareform">
+<section class="panel" id="workflow" hidden><div id="shareform">
   <h2 id="share-title" class="standard-panel-title" tabindex="-1">Share Family Names</h2>
   <section class="share-instructions" aria-labelledby="share-instructions-title">
     <h3 id="share-instructions-title" class="sr-only">Sharing instructions</h3>
@@ -3116,6 +3134,8 @@ let membershipLoad = 0;
 let firstWardRequest = false;
 let sharingAccessLoad = 0;
 let pdfAccessVersion = 0;
+let accountSignOutPending = false;
+let privateAccessVersion = 0;
 async function run(fn){try{await fn()}catch(e){say(e.message||'Request failed','error');$('localstatus').style.color='#a61919';$('localstatus').style.fontWeight='500';}}
 function check(r){if(r.error)throw r.error;return r.data}
 async function isPlausiblePdf(file) {
@@ -3359,7 +3379,7 @@ function openPhoneAlert() {
   if (destination === 'trade') tradeJump = alertItem || 'list';
   if (destination === 'messages') alertChat = alertItem;
   if (destination === 'private-offers') go('serve');
-  else if (destination === 'service') go('service', alertItem);
+  else if (destination === 'service' || destination === 'activity') go(destination, alertItem);
   else go(destination);
 
 }
@@ -3424,10 +3444,10 @@ $('use-passkey').onclick = async () => {
 };
 
 async function loadPasskeys() {
-  if ($('passkey-settings').hidden || !user || recovering) return;
-  const version = accountVersion;
+  if ($('passkey-settings').hidden || !user || recovering || accountSignOutPending) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
   const request = ++passkeyListVersion;
-  const isCurrent = () => version === accountVersion && request === passkeyListVersion;
+  const isCurrent = () => !accountSignOutPending && privacyVersion === privateAccessVersion && version === accountVersion && request === passkeyListVersion;
   const root = $('passkey-list');
   const status = $('passkey-settings-status');
   try {
@@ -3445,16 +3465,18 @@ async function loadPasskeys() {
       remove.textContent = 'Remove passkey';
       remove.setAttribute('aria-label', 'Remove ' + label.textContent);
       remove.onclick = async () => {
-        if (!await ask(remove, 'Remove this passkey?') || version !== accountVersion || !remove.isConnected) return;
+        const actionVersion = privateAccessVersion;
+        const current = () => !!user && !accountSignOutPending && actionVersion === privateAccessVersion && version === accountVersion && remove.isConnected;
+        if (!current() || !await ask(remove, 'Remove this passkey?') || !current()) return;
         remove.disabled = true;
         try {
           check(await db.auth.passkey.delete({ passkeyId: key.id }));
-          if (version !== accountVersion) return;
+          if (!current()) return;
           TempleFeedback.show(status, 'Passkey removed.', 'success');
           $('add-passkey').focus();
           await loadPasskeys();
         } catch {
-          if (version === accountVersion) TempleFeedback.show(status, 'Could not remove the passkey. Try again.', 'error', {scroll:false});
+          if (current()) TempleFeedback.show(status, 'Could not remove the passkey. Try again.', 'error', {scroll:false});
         } finally {
           remove.disabled = false;
         }
@@ -3469,20 +3491,24 @@ async function loadPasskeys() {
 
 $('add-passkey').onclick = async () => {
   const button = $('add-passkey');
-  if (!user || recovering || button.disabled || $('passkey-settings').hidden) return;
+  if (!user || recovering || accountSignOutPending || button.disabled || $('passkey-settings').hidden) return;
   const status = $('passkey-settings-status');
-  const version = accountVersion;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const current = () => !!user && !accountSignOutPending && privacyVersion === privateAccessVersion && version === accountVersion;
   button.disabled = true;
   status.textContent = 'Waiting for your device…';
   try {
     check(await db.auth.registerPasskey());
-    if (version !== accountVersion) return;
+    if (!current()) return;
     TempleFeedback.show(status, 'Passkey added. You can use it the next time you sign in.', 'success');
     await loadPasskeys();
   } catch {
-    if (version === accountVersion) TempleFeedback.show(status, 'Passkey setup did not finish. Try again.', 'error', {scroll:false});
+    if (current()) TempleFeedback.show(status, 'Passkey setup did not finish. Try again.', 'error', {scroll:false});
   } finally {
-    if (version === accountVersion) button.disabled = false;
+    if (version === accountVersion) {
+      button.disabled = false;
+      if (!current()) status.textContent = 'Passkey setup interrupted. Review your passkeys before retrying.';
+    }
   }
 };
 
@@ -3490,30 +3516,41 @@ enablePasskeyControls().catch(() => {});
 
 $('save').onclick = async () => {
   const button = $('save'), status = $('profile-save-status');
-  if (!user || button.disabled) return;
-  const version = accountVersion;
+  if (!user || accountSignOutPending || button.disabled) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   button.disabled = true;
   status.style.color = '';
   status.textContent = 'Saving profile…';
   try {
+    // A blank name cannot identify a member on an assigned card. Do not invent one.
+    const fullName = $('name').value.trim();
+    if (!fullName) {
+      TempleFeedback.show(status, 'Enter your full name before saving your profile.', 'warning');
+      $('name').focus();
+      return;
+    }
     // Verified Ward/Stake information is displayed in Membership, not editable here.
-    const profileUpdate = { full_name: $('name').value };
+    const profileUpdate = { full_name: fullName };
     if (!$('profile-location-fields').hidden) {
       profileUpdate.ward_name = $('ward').value;
       profileUpdate.stake_name = $('stake').value;
     }
     const result = await db.from('profiles').update(profileUpdate).eq('id', user.id).select('id').single();
-    if (version !== accountVersion) return;
+    if (!current()) return;
     check(result);
     status.style.color = '#216b39';
     TempleFeedback.show(status, 'Profile saved successfully.', 'success');
     say('Profile saved.');
   } catch (error) {
-    if (version !== accountVersion) return;
+    if (!current()) return;
     status.style.color = '#a61919';
     TempleFeedback.show(status, 'Profile could not be saved. ' + (error.message || 'Please try again.'), 'error');
   } finally {
-    button.disabled = false;
+    if (version === accountVersion) {
+      button.disabled = false;
+      if (!current()) status.textContent = 'Profile save interrupted. Refresh Settings to check the result.';
+    }
   }
 };
 function clearAutofilledNewEmail(opening = false) {
@@ -3569,7 +3606,7 @@ $('change-email-form').onsubmit = async event => {
   const passkeyButton = $('save-email-passkey');
   const usePasskey = event.submitter === passkeyButton;
   const status = $('change-email-status');
-  if (!user || recovering || page !== 'settings' || button.disabled || passkeyButton.disabled || (usePasskey && passkeyButton.hidden)) return;
+  if (!user || recovering || accountSignOutPending || page !== 'settings' || button.disabled || passkeyButton.disabled || (usePasskey && passkeyButton.hidden)) return;
   const display = (message, state) => {
     status.className = 'email-change-' + state;
     TempleFeedback.show(status, message, state === 'pending' ? 'info' : state);
@@ -3588,9 +3625,9 @@ $('change-email-form').onsubmit = async event => {
     return;
   }
 
-  const version = accountVersion;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
   const request = ++emailChangeVersion;
-  const isCurrent = () => version === accountVersion && request === emailChangeVersion && !recovering && user?.id === account.id && page === 'settings';
+  const isCurrent = () => !accountSignOutPending && privacyVersion === privateAccessVersion && version === accountVersion && request === emailChangeVersion && !recovering && user?.id === account.id && page === 'settings';
   const report = (message, state = 'error') => { if (isCurrent()) display(message, state); };
   $('email-change-password').value = '';
   button.disabled = passkeyButton.disabled = true;
@@ -3632,7 +3669,12 @@ $('change-email-form').onsubmit = async event => {
     }
   } finally {
     try { await emailAuth?.signOut({ scope: 'local' }); } catch { /* Temporary session is not persisted. */ }
-    if (isCurrent()) button.disabled = passkeyButton.disabled = false;
+    if (version === accountVersion && request === emailChangeVersion && user?.id === account.id) {
+      button.disabled = passkeyButton.disabled = false;
+      if (!isCurrent() && privacyVersion !== privateAccessVersion) {
+        status.textContent = 'Email change interrupted. Check your inbox before retrying.';
+      }
+    }
   }
 };
 
@@ -3646,7 +3688,7 @@ function resetPasswordChange() {
 $('change-password-form').onsubmit = async event => {
   event.preventDefault();
   const button = $('save-password');
-  if (!user || recovering || page !== 'settings' || button.disabled) return;
+  if (!user || recovering || accountSignOutPending || page !== 'settings' || button.disabled) return;
   const current = $('current-password').value;
   const password = $('changed-password').value;
   const status = $('change-password-status');
@@ -3655,8 +3697,8 @@ $('change-password-form').onsubmit = async event => {
     return;
   }
 
-  const version = accountVersion;
-  const isCurrent = () => version === accountVersion && !recovering;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const isCurrent = () => !!user && !accountSignOutPending && privacyVersion === privateAccessVersion && version === accountVersion && !recovering;
   const report = (message, kind='error') => { if (isCurrent() && page === 'settings') TempleFeedback.show(status, message, kind); };
   $('change-password-form').reset();
   button.disabled = true;
@@ -3680,19 +3722,46 @@ $('change-password-form').onsubmit = async event => {
     return;
   } finally {
     try { await passwordAuth?.signOut({ scope: 'local' }); } catch { /* The separate session stays in memory. */ }
-    if (isCurrent() && !passwordSaved) button.disabled = false;
+    if (version === accountVersion && (!passwordSaved || !isCurrent())) {
+      button.disabled = false;
+      if (!isCurrent() && privacyVersion !== privateAccessVersion) status.textContent = 'Password change interrupted. If the change was submitted, your new password may already be active.';
+    }
   }
 
   if (!isCurrent()) return;
   try { await db.auth.signOut({ scope: 'local' }); } catch { /* Auth already revoked the original session. */ }
-  if (user && !isCurrent()) return;
+  if (privacyVersion !== privateAccessVersion || (user && !isCurrent())) return;
   await show(null);
   TempleFeedback.show($('password-change-notice'), 'Password changed. Sign in with your new password.', 'success');
   $('email').focus();
 };
 
 $('refresh-app').onclick = () => window.location.reload();
-$('logout').onclick=()=>run(async()=>{await phoneAlerts.disable().catch(() => {});check(await db.auth.signOut());recovering=false;await show(null);TempleFeedback.announce('Signed out successfully.', 'success')});
+$('logout').onclick = () => run(async () => {
+  const button = $('logout'), uid = user?.id;
+  if (!uid || accountSignOutPending) return;
+  accountSignOutPending = true;
+  privateAccessVersion++;
+  for (const output of document.querySelectorAll('.recipient-email-output')) output.replaceChildren();
+  button.disabled = true;
+  // Revoke access immediately, before any asynchronous phone-alert or Auth cleanup.
+  clearPdfLinks();
+  try {
+    await phoneAlerts.disable().catch(() => {});
+    if (user?.id !== uid) return;
+    check(await db.auth.signOut());
+    if (user && user.id !== uid) return;
+    recovering = false;
+    await show(null);
+    TempleFeedback.announce('Signed out successfully.', 'success');
+  } finally {
+    accountSignOutPending = false;
+    button.disabled = false;
+    if (user && phoneAlerts.ensureLoaded && page === 'settings' && $('settings-alerts-group').open) {
+      phoneAlerts.ensureLoaded().catch(() => {});
+    }
+  }
+});
 $('recovery-form').onsubmit = event => {
   event.preventDefault();
   const button = $('update');
@@ -3783,12 +3852,13 @@ function renderAdministratorDesignation(designation) {
 }
 let administratorPollBusy = false;
 async function refreshAdministratorDesignation() {
-  if (!user || recovering || document.hidden || page !== 'settings' || administratorPollBusy) return;
-  const version = accountVersion, request = membershipLoad;
+  if (!user || accountSignOutPending || recovering || document.hidden || page !== 'settings' || administratorPollBusy) return;
+  const version = accountVersion, request = membershipLoad, privacyVersion = privateAccessVersion;
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && version === accountVersion && request === membershipLoad && page === 'settings';
   administratorPollBusy = true;
   try {
     const result = await db.rpc('my_administrator_designation');
-    if (version !== accountVersion || request !== membershipLoad || page !== 'settings') return;
+    if (!current()) return;
     if (result.error || !result.data) throw Error('Administrator role could not be verified.');
     if (JSON.stringify(result.data) !== administratorFingerprint) {
       $('ward-administration').hidden = true;
@@ -3798,7 +3868,7 @@ async function refreshAdministratorDesignation() {
       await loadMembership();
     }
   } catch {
-    if (version === accountVersion && request === membershipLoad && page === 'settings') {
+    if (current()) {
       renderAdministratorDesignation(null);
       $('ward-administration').hidden = true;
       $('pending-admin-review').hidden = true;
@@ -3815,8 +3885,18 @@ function closeSettingsGroups() {
   for (const group of document.querySelectorAll('#settings-layout > .settings-group')) group.open = false;
 }
 for (const group of document.querySelectorAll('#settings-layout > .settings-group')) {
-  group.addEventListener('toggle', () => { if (!group.open) cancelConfirmations(group); });
+  group.addEventListener('toggle', () => {
+    if (!group.open) cancelConfirmations(group);
+    else if (group.id === 'settings-alerts-group' && page === 'settings' && user && !recovering) {
+      phoneAlerts.ensureLoaded();
+    }
+  });
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && page === 'settings' && user && !recovering && $('settings-alerts-group').open) {
+    phoneAlerts.ensureLoaded();
+  }
+});
 function clearMembershipLists() {
   renderAdministratorDesignation(null);
   firstWardRequest = false;
@@ -3892,16 +3972,17 @@ function updateSharingAccess(wards, memberships) {
 }
 
 async function loadSharingAccess() {
-  if (!user) return;
-  const uid = user.id, version = accountVersion, request = ++sharingAccessLoad;
+  if (!user || accountSignOutPending) return;
+  const uid = user.id, version = accountVersion, request = ++sharingAccessLoad, privacyVersion = privateAccessVersion;
+  const current = () => !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion && request === sharingAccessLoad;
   try {
     const result = await Promise.all([db.rpc('list_wards'), readOwnMemberships(uid)]);
-    if (version !== accountVersion || request !== sharingAccessLoad) return;
+    if (!current()) return;
     const [wards, memberships] = result.map(check);
     updateSharingAccess(wards, memberships);
     if (page === 'serve') {
       const stakeWards = check(await db.rpc('list_my_stake_wards'));
-      if (version !== accountVersion || request !== sharingAccessLoad || page !== 'serve') return;
+      if (!current() || page !== 'serve') return;
       updateServeWardOptions(stakeWards, memberships);
     }
   } catch {
@@ -3962,11 +4043,11 @@ function createMembershipStatusCard(membership, ward) {
 }
 async function loadMembership(clearLists = false) {
  const uid = user?.id;
- if (!uid) return;
- const version = accountVersion;
+ if (!uid || accountSignOutPending) return;
+ const version = accountVersion, privacyVersion = privateAccessVersion;
  const request = ++membershipLoad;
  const accessRequest = ++sharingAccessLoad;
- const isCurrent = () => version === accountVersion && request === membershipLoad;
+ const isCurrent = () => !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion && request === membershipLoad;
  const status = $('membership-load-status');
  const administration = $('ward-administration');
  administration.hidden = true;
@@ -4183,28 +4264,32 @@ function renderManagedWardList() {
 }
 $('manage-stake-choice').onchange = renderManagedWardList;
 async function saveManagedWard(button,input,stake,ward,archived,question) {
-  if (!user || $('manage-stake-wards').hidden || $('ward-administration').hidden || button.disabled || !stake) return;
-  const version = accountVersion, name = input.value.trim();
+  if (!user || accountSignOutPending || $('manage-stake-wards').hidden || $('ward-administration').hidden || button.disabled || !stake) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion, name = input.value.trim();
+  const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   const status = $('manage-ward-status');
   if (!name || name.length > 120) {
     TempleFeedback.show(status,'Enter a Ward name (1–120 characters).','warning',{scroll:false});
     input.focus(); return;
   }
   if (question && !await ask(button,question)) return;
-  if (version !== accountVersion || !button.isConnected || $('ward-administration').hidden || input.value.trim() !== name || $('manage-stake-choice').value !== stake) return;
+  if (!current() || !button.isConnected || $('ward-administration').hidden || input.value.trim() !== name || $('manage-stake-choice').value !== stake) return;
   button.disabled = true;
   const add = !ward;
   try {
     check(await db.rpc('save_stake_ward',{p_stake_id:stake,p_ward_id:ward,p_name:name,p_archived:archived}));
-    if (version !== accountVersion) return;
+    if (!current()) return;
     if (add) input.value = '';
     await loadMembership();
-    if (version !== accountVersion) return;
+    if (!current()) return;
     TempleFeedback.show(status,add ? 'Ward successfully added.' : 'Ward successfully updated.','success',{scroll:false});
   } catch (error) {
-    if (version === accountVersion) TempleFeedback.show(status,error.message || 'Could not save Ward.','error',{scroll:false});
+    if (current()) TempleFeedback.show(status,error.message || 'Could not save Ward.','error',{scroll:false});
   } finally {
-    if (version === accountVersion && button.isConnected) button.disabled = false;
+    if (version === accountVersion && button.isConnected) {
+      button.disabled = false;
+      if (!current()) status.textContent = 'Ward update interrupted. Refresh Membership Administration before retrying.';
+    }
   }
 }
 $('add-stake-ward').onclick = () => saveManagedWard($('add-stake-ward'),$('new-stake-ward'),$('manage-stake-choice').value,null,false);
@@ -4214,16 +4299,17 @@ $('invite-account-send').onclick = async () => {
   const emailField = $('invite-account-email');
   const wardField = $('invite-account-ward');
   const status = $('invite-account-status');
-  if (!user || $('ward-administration').hidden || button.disabled) return;
+  if (!user || accountSignOutPending || $('ward-administration').hidden || button.disabled) return;
   emailField.value = emailField.value.trim();
   if (!emailField.reportValidity() || !wardField.reportValidity()) return;
   const email = emailField.value;
   const ward = wardField.value;
   const wardName = wardField.selectedOptions[0].textContent;
-  const version = accountVersion;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   status.textContent = '';
   if (!await ask(button, 'Approve the account request and send an invitation to ' + email + ' for ' + wardName + '?')) return;
-  if (version !== accountVersion || $('ward-administration').hidden || email !== emailField.value || ward !== wardField.value) return;
+  if (!current() || $('ward-administration').hidden || email !== emailField.value || ward !== wardField.value) return;
   button.disabled = emailField.disabled = wardField.disabled = true;
   status.style.color = '';
   status.textContent = 'Sending account invitation…';
@@ -4231,7 +4317,7 @@ $('invite-account-send').onclick = async () => {
     const result = await db.functions.invoke('approve-account-request', {
       body: {email, ward_id: ward, confirmed: true}
     });
-    if (version !== accountVersion) return;
+    if (!current()) return;
     if (result.error) {
       const payload = await result.error.context?.json().catch(() => null);
       throw Error(payload?.error || 'Could not confirm the invitation. Check the recipient’s inbox before retrying.');
@@ -4241,11 +4327,14 @@ $('invite-account-send').onclick = async () => {
     status.style.color = '#216b39';
     TempleFeedback.show(status, 'Invitation sent to ' + email + '. Ward membership approval is still required.', 'success');
   } catch (error) {
-    if (version !== accountVersion) return;
+    if (!current()) return;
     status.style.color = '#a61919';
     TempleFeedback.show(status, error.message || 'Could not confirm the invitation.', 'error');
   } finally {
-    if (version === accountVersion) button.disabled = emailField.disabled = wardField.disabled = false;
+    if (version === accountVersion) {
+      button.disabled = emailField.disabled = wardField.disabled = false;
+      if (!current()) status.textContent = 'Invitation interrupted. Check whether the recipient received it before retrying.';
+    }
   }
 };
 // Profile location is self-reported; selecting a Ward never grants verified access.
@@ -4259,7 +4348,7 @@ function fillFirstWardProfile() {
 $('wardchoice').addEventListener('change', fillFirstWardProfile);
 $('request').onclick = () => run(async () => {
   const button = $('request');
-  if (!user || button.hidden || button.disabled) return;
+  if (!user || accountSignOutPending || button.hidden || button.disabled) return;
   const wardId = $('wardchoice').value;
   if (!wardId) throw Error('Select a ward.');
   const fillProfile = firstWardRequest;
@@ -4272,7 +4361,8 @@ $('request').onclick = () => run(async () => {
     throw Error('Enter your full name in My Profile.');
   }
   if (fillProfile && profileButton.disabled) throw Error('Wait for your profile to finish loading or saving, then try again.');
-  const version = accountVersion;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   button.disabled = true;
   if (fillProfile) profileButton.disabled = true;
   wardChoice.disabled = true;
@@ -4282,23 +4372,24 @@ $('request').onclick = () => run(async () => {
       const profileResult = await db.from('profiles').update({
         full_name: $('name').value.trim(), ward_name: $('ward').value, stake_name: $('stake').value
       }).eq('id', uid).select('id').single();
-      if (version !== accountVersion) return;
+      if (!current()) return;
       check(profileResult);
       $('profile-save-status').style.color = '#216b39';
       TempleFeedback.show($('profile-save-status'), 'Profile saved successfully.', 'success', {scroll:false});
     }
     const result = await db.rpc('request_membership', {p_ward_id: wardId});
-    if (version !== accountVersion) return;
+    if (!current()) return;
     check(result);
     await loadMembership();
-    if (version === accountVersion) say('Membership requested.','success');
+    if (current()) say('Membership requested.','success');
   } catch (error) {
-    if (version === accountVersion) throw error;
+    if (current()) throw error;
   } finally {
     if (version === accountVersion) {
       button.disabled = false;
       if (fillProfile) profileButton.disabled = false;
       wardChoice.disabled = false;
+      if (!current()) $('membership-load-status').textContent = 'Membership request interrupted. Refresh Membership before retrying.';
     }
   }
 });
@@ -4571,13 +4662,15 @@ function addTakeBack(box,r) {
   button.classList.add('name-card-action', 'secondary', 'card-extra');
   return button;
 }
-function action(parent, label, rpc, args, refresh, question, extraContent) {
+function action(parent, label, rpc, args, refresh, question, extraContent, onSuccess) {
   const button = document.createElement('button');
   button.textContent = label;
   button.style.margin = '4px';
   const version = accountVersion;
-  const isReady = () => version === accountVersion && button.isConnected && !button.disabled;
   button.onclick = () => run(async () => {
+    const privacyVersion = privateAccessVersion;
+    const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
+    const isReady = () => current() && button.isConnected && !button.disabled;
     if (!isReady()) return;
     if (question && !await ask(button, question, extraContent)) return;
     if (!isReady()) return;
@@ -4585,11 +4678,12 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
     try {
       const parameters = typeof args === 'function' ? args() : args;
       const result = await db.rpc(rpc, parameters);
-      if (version !== accountVersion) return;
+      if (!current()) return;
       check(result);
-      await refresh();
-      if (version === accountVersion) {
-        if (rpc === 'withdraw_ordinance' && label === 'Take Back') {
+      const refreshed = await refresh();
+      if (current()) {
+        if (onSuccess) onSuccess(parameters, refreshed);
+        else if (rpc === 'withdraw_ordinance' && label === 'Take Back') {
           const status = $('takeback-status');
           TempleFeedback.show(status, 'Your name card has been successfully taken back and is no longer available to other members.', 'success');
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && status.animate) status.animate([{opacity:0.35,transform:'translateY(5px)',backgroundColor:'#c8ebd4'},{opacity:1,transform:'translateY(0)',backgroundColor:'#c8ebd4',offset:0.22},{opacity:1,transform:'translateY(0)',backgroundColor:'transparent'}],{duration:1800,easing:'ease-out'});
@@ -4597,7 +4691,7 @@ function action(parent, label, rpc, args, refresh, question, extraContent) {
         } else say(label + ' — successful.','success');
       }
     } catch (error) {
-      if (version !== accountVersion) return;
+      if (!current()) return;
       if (button.isConnected) {
         const message = document.createElement('p');
         message.setAttribute('role', 'alert');
@@ -4674,7 +4768,7 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
     } else settle();
     heading.append(tag);
   }
-  const attached = () => user?.id === uid && details.isConnected;
+  const attached = () => !accountSignOutPending && user?.id === uid && details.isConnected;
   const active = () => attached() && details.open &&
     !details.closest('.card-more:not([open]), .completed-cards:not([open]), [hidden]');
 
@@ -4770,10 +4864,12 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
     const ids = unreadCandidates.filter(id => !readMessages.has(id));
     if (!ids.length) return;
     reportingReads = true;
+    const privacyVersion = privateAccessVersion;
     try {
       check(await db.rpc('mark_temple_share_chat_read', {
         p_conversation_id: ordinance.id, p_claim_id: claimId, p_message_ids: ids,
       }));
+      if (!attached() || privacyVersion !== privateAccessVersion) return;
       ids.forEach(id => readMessages.add(id));
       if (attached()) refreshAlerts();
     } catch {
@@ -4866,16 +4962,18 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
     if (loading) return loading;
     if (manual) status.textContent = 'Loading chat…';
     retryLoad.disabled = true;
+    const privacyVersion = privateAccessVersion;
+    const current = () => active() && privacyVersion === privateAccessVersion;
     loading = (async () => {
       try {
         const result = check(await db.rpc('get_claim_chat', {p_ordinance_id: ordinance.id}));
-        if (!active()) return;
+        if (!current()) return;
         retryLoad.hidden = true;
         if (status.textContent && (manual || status.textContent === loadError)) status.textContent = '';
         render(result);
         reportReadMessages();
       } catch {
-        if (!active()) return;
+        if (!current()) return;
         retryLoad.hidden = false;
         if (status.textContent !== loadError) status.textContent = loadError;
       } finally {
@@ -4909,6 +5007,8 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
       if (!allowed() || !message) return;
       if (!pending || pending.message !== message) pending = {message, key:crypto.randomUUID()};
       const attempt = pending;
+      const privacyVersion = privateAccessVersion;
+      const current = () => attached() && privacyVersion === privateAccessVersion;
       composition.confirmed = null;
       notice.className = '';
       notice.textContent = 'Sending…';
@@ -4923,10 +5023,10 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
           }));
           if (!id) throw Error('Missing message confirmation');
         } catch {
-          if (attached()) failed(attempt);
+          if (current()) failed(attempt);
           return;
         }
-        if (!attached()) return;
+        if (!current()) return;
         pending = null;
         if (input.value.trim() === attempt.message) {
           input.value = '';
@@ -4945,7 +5045,7 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
           composition.confirmed = null;
         }
         if (loading) await loading;
-        if (active()) await update();
+        if (current() && active()) await update();
       } finally {
         sending = false;
         chat.send.disabled = thanks.send.disabled = input.readOnly = false;
@@ -4961,6 +5061,7 @@ function addClaimChat(box, ordinance, uid, badgeContainer = null) {
     if (!active()) return;
     update(true);
     timer = setInterval(() => {
+      if (accountSignOutPending) return;
       if (!active()) clearInterval(timer);
       else if (!document.hidden) update();
     }, 5000);
@@ -5156,21 +5257,25 @@ async function pickServeCard(sharingScope) {
 
 const ordinanceFields = 'id,contributor_id,volunteer_id,direct_recipient_id,deceased_name,ordinance_type,sharing_scope,sharing_method,status,return_held_at,ward_id,contributor_suspended,family_trade_only,created_at';
 const serveOrdinanceFields = ordinanceFields + ',published_at';
+const personalOrdinanceFields = serveOrdinanceFields + ',claimed_at,completed_at';
 
-async function readServeOrdinances(uid, request) {
+async function readServeOrdinances(uid, request, privacyVersion = privateAccessVersion) {
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && user?.id === uid && request === ordinanceLoad;
   const rows = [];
   const batchSize = 200;
   let previousId;
   for (;;) {
-    if (user?.id !== uid || request !== ordinanceLoad) return [];
+    if (!current()) return [];
     let query = db.from('shared_ordinances').select(serveOrdinanceFields)
       .eq('status', 'available').eq('contributor_suspended', false).eq('family_trade_only', false)
       .neq('contributor_id', uid).is('volunteer_id', null).order('id').limit(batchSize);
     if (previousId) query = query.gt('id', previousId);
     const batch = check(await query);
-    if (!batch.length || user?.id !== uid || request !== ordinanceLoad) return rows;
+    if (!current()) return [];
+    if (!batch.length) return rows;
     const ids = batch.map(row => row.id);
     const details = check(await db.rpc('list_serve_card_details', {p_card_ids: ids}));
+    if (!current()) return [];
     const byId = new Map(details.map(detail => [detail.card_id, detail]));
     for (const row of batch) {
       const detail = byId.get(row.id);
@@ -5231,7 +5336,7 @@ function addTradeReviewHint(box) {
   box.append(hint);
 }
 
-function familySearchTools(cardId, current, pending = true, recipient = '') {
+function familySearchTools(cardId, isCurrentCard, pending = true, recipient = '') {
   const tools = document.createElement('div');
   tools.className = 'handoff-tools';
   const note = document.createElement('p');
@@ -5249,6 +5354,8 @@ function familySearchTools(cardId, current, pending = true, recipient = '') {
   open.textContent = 'Open FamilySearch';
   open.setAttribute('aria-label','Open FamilySearch in a new tab');
   copy.onclick = async () => {
+    const privacyVersion = privateAccessVersion;
+    const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && isCurrentCard();
     if (!current() || copy.disabled) return;
     copy.disabled = true;
     output.textContent = 'Checking permission…';
@@ -5360,9 +5467,9 @@ function addPdfCardActions(box, card, isCurrentCard, extra = false) {
   view.classList.add('secondary', 'view-pdf-card');
   view.title = 'Save a copy and open the attached PDF in a new tab to view or print';
   const handle = (button, preview) => () => run(async () => {
-    if (!isCurrentCard() || button.disabled) return;
+    if (accountSignOutPending || !isCurrentCard() || button.disabled) return;
     const pdfVersion = pdfAccessVersion;
-    const current = () => isCurrentCard() && pdfVersion === pdfAccessVersion;
+    const current = () => !accountSignOutPending && isCurrentCard() && pdfVersion === pdfAccessVersion;
     let tab = null, displayed = false, previewError = null;
     download.disabled = view.disabled = true;
     button.textContent = preview ? 'Opening…' : 'Downloading…';
@@ -5374,7 +5481,8 @@ function addPdfCardActions(box, card, isCurrentCard, extra = false) {
       const blob = await downloadCard(card.id);
       if (!current()) return;
       if (!blob) throw Error('The PDF is no longer available.');
-      if (!(blob instanceof Blob) || !blob.size) throw Error('The PDF could not be opened. Please try again.');
+      if (!(blob instanceof Blob) || !await isPlausiblePdf(blob)) throw Error('The PDF could not be opened. Please try again.');
+      if (!current()) return; // The header check is asynchronous; recheck before exposing bytes.
       // Both actions save a copy; the combined action also opens the same file.
       // The original PDF is retrieved only once, through the existing authorized endpoint.
       saveNameCard(blob, card.deceased_name);
@@ -5428,6 +5536,9 @@ function exchangeBanner(exchange) {
   if (exchange.status === 'closed') return 'Exchange closed';
   if (exchange.status === 'pending') return exchange.sent_by_me ? 'Request Sent' : 'action';
   if (exchange.both_complete) return 'completed';
+  const initialStatus = method => method === 'familysearch' ? 'awaiting_invitation' : 'ready_to_perform';
+  if (exchange.status === 'accepted' && exchange.my_status === initialStatus(exchange.my_method) &&
+      exchange.other_status === initialStatus(exchange.other_method)) return 'trade-accepted';
   if (exchange.my_status === 'awaiting_invitation' || exchange.other_status === 'invitation_sent') return 'action';
   if (exchange.other_status === 'awaiting_invitation') return 'Waiting for Invitation';
   return exchange.assigned_card_id ? 'ready' : 'Trade accepted';
@@ -5436,14 +5547,14 @@ function exchangeBanner(exchange) {
 function cardStatus(kind, view = null, actionLabel = null) {
   const state = document.createElement('p');
   state.className = 'card-status';
-  const labels = {waiting:view === 'trade' ? 'Awaiting Trade Request' : 'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ordinance is Ready',completed:'COMPLETED'};
+  const labels = {waiting:view === 'trade' ? 'Awaiting Trade Request' : 'Awaiting Volunteer','invitation-sent':'Invitation Sent',action:'Action Needed',ready:'Ordinance is Ready','trade-accepted':'Trade Accepted',completed:'COMPLETED'};
   if (!Object.hasOwn(labels, kind)) {
     state.textContent = kind;
     return state;
   }
   state.classList.add('status-banner', 'banner-' + kind);
-  if (kind === 'ready') {
-    state.classList.add('ready-to-perform');
+  if (kind === 'ready' || kind === 'trade-accepted') {
+    if (kind === 'ready') state.classList.add('ready-to-perform');
     const check = document.createElement('span');
     check.className = 'accepted-check';
     check.setAttribute('aria-hidden','true');
@@ -5615,10 +5726,20 @@ function groupAcceptedCards(root, completed, focusCardId = null) {
   groupCompletedCards(root, completed, 'service', focusCardId);
 }
 
+// An alert can select only a card the current page already authorizes and renders.
+function canFocusAlertCard(row, view, own, assigned) {
+  if (row.return_held_at) return false;
+  if (view === 'service' && assigned) return ['awaiting_invitation','invitation_sent','ready_to_perform'].includes(row.status);
+  if (view === 'activity' && own && row.volunteer_id && !row.contributor_suspended)
+    return ['awaiting_invitation','invitation_sent','ready_to_perform','reported_complete'].includes(row.status);
+  return false;
+}
+
 async function loadOrdinances(clearList = false, focusCardId = null) {
+  if (!user || accountSignOutPending) return;
   clearPdfLinks();
-  if (!user) return;
-  const uid = user.id, request = ++ordinanceLoad;
+  const uid = user.id, request = ++ordinanceLoad, privacyVersion = privateAccessVersion;
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && user?.id === uid && request === ordinanceLoad;
   const root = $('ordinances');
   if (page === 'serve') $('serve-load-error').hidden = true;
   if (clearList) {
@@ -5640,17 +5761,28 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
   let verifiedWards = new Set();
   try {
     const [ordinances, revokedCards] = await Promise.all([
-      page === 'serve' ? readServeOrdinances(uid, request).then(data => ({data}))
-        : db.from('shared_ordinances').select(serveOrdinanceFields).order('created_at', { ascending: false }),
+      page === 'serve' ? readServeOrdinances(uid, request, privacyVersion).then(data => ({data}))
+        : db.from('shared_ordinances').select(personalOrdinanceFields).order('created_at', { ascending: false }),
       page === 'service' ? db.rpc('list_revoked_pdf_cards_for_return') : Promise.resolve({ data: [] })
     ]);
+    if (!current()) return;
     rows = check(ordinances);
     if (page === 'serve') {
       rows.sort((a, b) => Date.parse(a.published_at ?? a.created_at) -
         Date.parse(b.published_at ?? b.created_at) || a.id.localeCompare(b.id));
+    } else {
+      // Keep lifecycle groups intact, but order cards by the event that placed them there.
+      const eventTime = row => {
+        const dates = row.status === 'reported_complete'
+          ? [row.completed_at, row.claimed_at, row.published_at, row.created_at]
+          : page === 'service' ? [row.claimed_at, row.published_at, row.created_at]
+          : [row.published_at, row.created_at];
+        return dates.map(value => Date.parse(value)).find(Number.isFinite) ?? -Infinity;
+      };
+      rows = [...rows].sort((a, b) => eventTime(b) - eventTime(a) || a.id.localeCompare(b.id));
     }
     returnableCards = check(revokedCards);
-    if (user?.id !== uid || request !== ordinanceLoad) return;
+    if (!current()) return;
     [relationships, partners] = await Promise.all([
       loadCardRelationships(rows
         .filter(row => row.sharing_method === 'card' && (row.contributor_id === uid || row.volunteer_id === uid))
@@ -5659,15 +5791,15 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
         .filter(row => row.volunteer_id && (row.contributor_id === uid || row.volunteer_id === uid))
         .map(row => row.id)) : Promise.resolve(new Map())
     ]);
-    if (user?.id !== uid || request !== ordinanceLoad) return;
+    if (!current()) return;
     if (['service','activity','share'].includes(page) && rows.some(row =>
         row.family_trade_only && (row.contributor_id === uid || row.volunteer_id === uid))) {
       try {
         const trades = check(await db.rpc('list_family_name_trades'));
-        if (user?.id !== uid || request !== ordinanceLoad) return;
+        if (!current()) return;
         cardTrades = indexCardTrades(trades.exchanges, page === 'service');
       } catch {
-        if (user?.id !== uid || request !== ordinanceLoad) return;
+        if (!current()) return;
         tradeInfoUnavailable = true;
       }
     }
@@ -5679,7 +5811,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
       verifiedWards = new Set(memberships.filter(membership => membership.status === 'verified').map(membership => membership.ward_id));
     }
   } catch (error) {
-    if (user?.id !== uid || request !== ordinanceLoad) return;
+    if (!current()) return;
     const message = page === 'serve'
       ? 'Could not load available cards. Tap the refresh arrow beside the title to try again.'
       : 'Could not load ordinances.';
@@ -5692,7 +5824,7 @@ async function loadOrdinances(clearList = false, focusCardId = null) {
     announcement.textContent = visible ? message : '';
     throw error;
   }
-  if (user?.id !== uid || request !== ordinanceLoad) return;
+  if (!current()) return;
   const completedCards = [];
   let focusedCardHeading;
   cancelConfirmations(root);
@@ -5726,7 +5858,7 @@ if (r.volunteer_id && (page === 'service' && assigned && !own || ['activity','sh
 const compactReadyPdf = page === 'service' && assigned && !own && r.sharing_method === 'card' && r.status === 'ready_to_perform' && !r.return_held_at;
 const sharerName = partners.get(r.id)?.partner_name?.trim();
 showCardRelationship(box, relationships.get(r.id), own ? 'Your' : (sharerName || 'The sharer') + '’s');
-if (r.id === focusCardId && !r.return_held_at && ((assigned && page==='service' && ['awaiting_invitation','invitation_sent','ready_to_perform'].includes(r.status)) || (own && page==='activity' && r.status==='awaiting_invitation'))) focusedCardHeading = h;
+if (r.id === focusCardId && canFocusAlertCard(r, page, own, assigned)) focusedCardHeading = h;
 h.after(ordinanceLabel(r.ordinance_type));
 const exchange = cardTrades.get(r.id);
 const actionLabel = r.status === 'awaiting_invitation' && own ? 'Share Name via FamilySearch'
@@ -5824,8 +5956,11 @@ const disclosure = simplifyOrdinanceCard(box, invitationAction, compactReadyPdf,
 if (page === 'service' && assigned && !r.return_held_at && ['ready_to_perform','invitation_sent','awaiting_invitation'].includes(r.status)) {
   markCardUpdate(box, 'tns:assigned:' + uid + ':' + r.id, r.id === focusCardId, 'Selected card');
 }
+if (page === 'activity' && r.id === focusCardId && canFocusAlertCard(r, page, own, assigned)) {
+  markCardUpdate(box, 'tns:activity:' + uid + ':' + r.id, true, 'Selected card');
+}
 if (invitationAction && r.volunteer_id && disclosure) enableAcceptedCardGlow(box, disclosure, uid, r.id + ':' + r.volunteer_id);
-if (r.id === focusCardId && focusedCardHeading === h && disclosure) disclosure.open = true;
+if (r.id === focusCardId && focusedCardHeading === h && disclosure && (page === 'service' || invitationAction)) disclosure.open = true;
 
   if (page === 'service' && r.status === 'reported_complete') completedCards.push(box);
   else root.append(box);
@@ -5930,7 +6065,7 @@ $('verify-private-recipient').onclick = () => run(async () => {
   const input = $('private-recipient-email');
   const email = input.value.trim().toLowerCase();
   const ward = $('publishward').value;
-  if (!user || !ward || getShareScope() !== 'private') return;
+  if (!user || accountSignOutPending || !ward || getShareScope() !== 'private') return;
   resetPrivateRecipient(false);
   if (!email || !input.reportValidity()) {
     TempleFeedback.show($('private-recipient-status'), !email
@@ -5940,13 +6075,14 @@ $('verify-private-recipient').onclick = () => run(async () => {
     input.focus();
     return;
   }
-  const lookup = recipientLookupVersion, version = accountVersion;
+  const lookup = recipientLookupVersion, version = accountVersion, privacyVersion = privateAccessVersion;
+  const current = () => !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion && lookup === recipientLookupVersion;
   recipientLookupBusy = true;
   $('private-recipient-status').textContent = 'Verifying recipient…';
   updateShareButtons();
   try {
     const rows = check(await db.rpc('find_private_share_recipient', {p_ward_id:ward,p_email:email}));
-    if (version !== accountVersion || lookup !== recipientLookupVersion || ward !== $('publishward').value || email !== $('private-recipient-email').value.trim().toLowerCase() || getShareScope() !== 'private') return;
+    if (!current() || ward !== $('publishward').value || email !== $('private-recipient-email').value.trim().toLowerCase() || getShareScope() !== 'private') return;
     if (rows.length !== 1) {
       TempleFeedback.show($('private-recipient-status'), 'No matching verified member in this Stake. Confirm the email with the recipient.', 'warning');
       return;
@@ -5954,9 +6090,10 @@ $('verify-private-recipient').onclick = () => run(async () => {
     privateRecipient = {id:rows[0].recipient_id,name:rows[0].display_name,email,ward};
     TempleFeedback.show($('private-recipient-status'), 'Private recipient verified: ' + privateRecipient.name, 'success', {compact:true});
   } catch(error) {
-    if (version === accountVersion && lookup === recipientLookupVersion) TempleFeedback.show($('private-recipient-status'), 'Could not verify the recipient. Please try again.', 'error', {scroll:false});
+    if (current()) TempleFeedback.show($('private-recipient-status'), 'Could not verify the recipient. Please try again.', 'error', {scroll:false});
   } finally {
     if (version === accountVersion && lookup === recipientLookupVersion) {
+      if (!current()) $('private-recipient-status').textContent = '';
       recipientLookupBusy = false;
       updateShareButtons();
     }
@@ -6227,7 +6364,9 @@ function validateShareChoice(scope, method) {
   if (!['ward','stake','private'].includes(scope)) throw Error('Choose who to share with.');
   if (!['familysearch','card'].includes(method)) throw Error('Choose a sharing method.');
 }
-async function addGroup(version) {
+async function addGroup(version, privacyVersion) {
+  const isCurrent = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
+  if (!isCurrent()) return;
   const names = sharingNames();
   if (!names.length) throw Error('Enter a fictional family name.');
   const method = getShareMethod();
@@ -6244,7 +6383,7 @@ async function addGroup(version) {
   if (method === 'card') {
     if (names.length !== 1) throw Error('Enter one name per PDF. Use Add another card to include more PDFs.');
     const plausible = await isPlausiblePdf(file);
-    if (version !== accountVersion) return;
+    if (!isCurrent()) return;
     if (!plausible) throw Error('Choose a readable PDF up to 5 MiB.');
   }
   const count = groups.reduce((total, group, index) => total + (index === editing ? 0 : group.names.length), 0) + names.length;
@@ -6275,13 +6414,14 @@ async function addGroup(version) {
 }
 
 $('addgroup').onclick = () => run(async () => {
-  if (busy || frozen) return;
-  const version = accountVersion;
+  if (!user || accountSignOutPending || busy || frozen) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const isCurrent = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   busy = true;
   renderBatch();
   try {
-    await addGroup(version);
-    if (version !== accountVersion) return;
+    await addGroup(version, privacyVersion);
+    if (!isCurrent()) return;
     $('localstatus').textContent = '';
     $('batchhint').textContent = 'Ready to share. Add more names or select Share Name Cards.';
   } finally {
@@ -6290,14 +6430,14 @@ $('addgroup').onclick = () => run(async () => {
       renderBatch();
     }
   }
-  if (version === accountVersion) $('family-name-0')?.focus();
+  if (isCurrent()) $('family-name-0')?.focus();
 });
 
 $('deceased').oninput = () => { if ($('deceased').value.trim()) clearShareSuccess(); updateDuplicateWarning(); };
 $('publish').onclick = () => run(async () => {
-  if (busy || rejectedPdf !== null) return;
-  const version = accountVersion;
-  const isCurrent = () => version === accountVersion;
+  if (!user || accountSignOutPending || busy || rejectedPdf !== null) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const isCurrent = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   $('localstatus').textContent = '';
   $('batchhint').textContent = '';
   $('batchhint').style.color = '';
@@ -6306,24 +6446,26 @@ $('publish').onclick = () => run(async () => {
   try {
     if (!frozen) {
       if (editing !== null || sharingNames().length || $('pdf').files[0] || $('card-relationship').value.trim()) {
-        await addGroup(version);
+        await addGroup(version, privacyVersion);
         if (!isCurrent()) return;
       }
       if (!groups.length) throw Error('Enter a fictional family name.');
       frozen = true;
     }
     $('batchhint').textContent = 'Sharing name cards…';
-    await shareNameCards(version);
+    await shareNameCards(version, privacyVersion);
   } finally {
-    if (isCurrent()) {
+    if (version === accountVersion) {
       busy = false;
+      if (!isCurrent()) $('batchhint').textContent = frozen ? 'Sharing interrupted. Select Retry Sharing if you remain signed in.' : '';
       renderBatch();
     }
   }
 });
 
-async function shareNameCards(version) {
-  const isCurrent = () => version === accountVersion;
+async function shareNameCards(version, privacyVersion) {
+  const isCurrent = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
+  if (!isCurrent()) return;
   const submissionKey = batchKey ||= crypto.randomUUID();
   renderBatch();
   const submittedGroups = groups.slice();
@@ -6347,7 +6489,9 @@ async function shareNameCards(version) {
         if (!isCurrent()) return;
         if (existing) {
           const stored = new Uint8Array(await existing.arrayBuffer());
+          if (!isCurrent()) return;
           const selected = new Uint8Array(await submittedGroups[i].file.arrayBuffer());
+          if (!isCurrent()) return;
           if (stored.length !== selected.length || stored.some((byte, j) => byte !== selected[j])) {
             throw Error('Existing PDF differs. Contact an administrator.');
           }
@@ -6363,6 +6507,7 @@ async function shareNameCards(version) {
       if (!isCurrent()) return;
       check(await db.rpc('publish_card_batch', { p_submission_key: submissionKey }));
     } else {
+      if (!isCurrent()) return;
       check(await db.rpc('publish_ordinance_batch', { p_submission_key: submissionKey, p_entries: entries }));
     }
     if (!isCurrent()) return;
@@ -6377,7 +6522,7 @@ async function shareNameCards(version) {
     TempleFeedback.show($('batchhint'), guidance + ' You can leave Share and return to retry if you keep this tab open and stay signed in. ' + error.message, 'error');
     throw error;
   }
-  await loadOrdinances();
+  if (isCurrent()) await loadOrdinances();
 }
 function cancelConfirmations(root = document) {
   for (const confirmation of root.querySelectorAll('.inlineconfirm')) {
@@ -6470,11 +6615,11 @@ function clearAlerts() {
 
 let pendingAlertLoads = 0;
 async function refreshAlerts(showList = false) {
-  if (!user || recovering || document.hidden) return;
-  const version = accountVersion;
+  if (!user || accountSignOutPending || recovering || document.hidden) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
   const request = ++alertsLoad;
   const listRequest = alertListLoad;
-  const current = () => version === accountVersion && request === alertsLoad;
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && version === accountVersion && request === alertsLoad;
   const currentList = () => current() && listRequest === alertListLoad && page === 'messages';
   const status = $('chat-alert-status');
   const list = $('chat-alert-list');
@@ -6524,6 +6669,30 @@ async function refreshAlerts(showList = false) {
       addClaimChat(card, entry, user.id, heading);
       list.append(card);
     }
+    // The RPC orders unread conversations by newest unread message. Reconcile existing
+    // elements instead of rebuilding them, and never move the card containing keyboard focus.
+    const present = Array.from(list.children);
+    const byId = new Map(present.map(card => [card.dataset.conversationId, card]));
+    const ordered = [...data.unread_chats.map(entry => byId.get(entry.id)).filter(Boolean),
+      ...present.filter(card => !unread.has(card.dataset.conversationId))];
+    const focused = present.find(card => card.contains(document.activeElement));
+    const anchor = ordered.indexOf(focused);
+    if (anchor >= 0) {
+      let before = focused;
+      for (let i = anchor - 1; i >= 0; i--) {
+        if (ordered[i].nextElementSibling !== before) list.insertBefore(ordered[i], before);
+        before = ordered[i];
+      }
+      let after = focused;
+      for (let i = anchor + 1; i < ordered.length; i++) {
+        if (after.nextElementSibling !== ordered[i]) list.insertBefore(ordered[i], after.nextElementSibling);
+        after = ordered[i];
+      }
+    } else {
+      ordered.forEach((card, i) => {
+        if (list.children[i] !== card) list.insertBefore(card, list.children[i] || null);
+      });
+    }
     if (alertChat) {
       const thread = Array.from(list.children).find(card => card.dataset.conversationId === alertChat);
       // A notification points to the unread chat; only opening the chat should mark it read.
@@ -6531,7 +6700,6 @@ async function refreshAlerts(showList = false) {
         const details = thread.querySelector('details.claim-chat');
         if (details) {
           details.open = false;
-          list.prepend(thread);
           const summary = details.querySelector('summary');
           summary?.focus({preventScroll:true});
           summary?.scrollIntoView({block:'center',inline:'nearest'});
@@ -6632,9 +6800,9 @@ function clearPrivateOfferCount() {
   privateOfferAckUser = null;
 }
 async function refreshPrivateOfferCount() {
-  if (!user || recovering || document.hidden) return;
-  const uid = user.id, request = ++privateOfferLoad, batchSize = 200;
-  const current = () => user?.id === uid && !recovering && request === privateOfferLoad;
+  if (!user || accountSignOutPending || recovering || document.hidden) return;
+  const uid = user.id, request = ++privateOfferLoad, batchSize = 200, privacyVersion = privateAccessVersion;
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && user?.id === uid && !recovering && request === privateOfferLoad;
   const eligibleIds = [];
   let previousId;
   try {
@@ -6723,9 +6891,9 @@ function clearSharedInvitationCount() {
   renderSharedInvitationBadge();
 }
 async function refreshSharedInvitationCount(acknowledge = false) {
-  if (!user || recovering || document.hidden) return;
-  const uid = user.id, request = ++sharedInvitationLoad, batchSize = 200;
-  const current = () => user?.id === uid && !recovering && request === sharedInvitationLoad;
+  if (!user || accountSignOutPending || recovering || document.hidden) return;
+  const uid = user.id, request = ++sharedInvitationLoad, batchSize = 200, privacyVersion = privateAccessVersion;
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && user?.id === uid && !recovering && request === sharedInvitationLoad;
   const ids = [];
   let previousId;
   try {
@@ -6759,20 +6927,36 @@ let tradeListStale = false;
 
 // Store only exchange IDs, scoped to this account on this browser.
 function syncTradeActivity(uid, exchanges) {
-  const accepted = exchanges.filter(e => e.status === 'accepted' && e.sent_by_me && !e.both_complete);
+  syncTradeAlertSummary(uid, exchanges.filter(e => e.can_accept).length,
+    exchanges.filter(e => e.status === 'accepted' && e.sent_by_me && !e.both_complete).map(e => e.id));
+}
+function syncTradeAlertSummary(uid, incoming, acceptedIds) {
+  if (user?.id !== uid || !Number.isSafeInteger(incoming) || incoming < 0 ||
+      !Array.isArray(acceptedIds) || acceptedIds.some(id => typeof id !== 'string')) return;
+  const accepted = [...new Set(acceptedIds)];
   if (tradeActivity?.uid !== uid) {
     const key = 'tns:reviewed-trades:' + uid;
-    let saved;
-    try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
     // Historical acceptances should not all announce themselves on upgrade.
-    const baseline = accepted.filter(e => e.id !== tradeJump).map(e => e.id);
-    tradeActivity = {uid, key, reviewed:new Set(Array.isArray(saved) ? saved : baseline)};
+    const baseline = accepted.filter(id => id !== tradeJump);
+    tradeActivity = {uid, key, reviewed:readReviewedTrades(key) ?? new Set(baseline)};
   }
   const state = tradeActivity;
-  state.incoming = exchanges.filter(e => e.can_accept).length;
-  state.accepted = accepted.map(e => e.id);
-  state.reviewed = new Set(state.accepted.filter(id => state.reviewed.has(id)));
+  // Another tab may have reviewed trades since this tab last polled.
+  // Use shared review state and prune only previously observed IDs that disappeared.
+  // This avoids discarding reviews of IDs this tab has not loaded yet.
+  state.reviewed = readReviewedTrades(state.key) ?? state.reviewed;
+  const current = new Set(accepted);
+  for (const id of state.accepted || []) if (!current.has(id)) state.reviewed.delete(id);
+  state.incoming = incoming;
+  state.accepted = accepted;
   saveTradeActivity();
+}
+
+function readReviewedTrades(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(saved) ? new Set(saved.filter(id => typeof id === 'string')) : null;
+  } catch { return null; }
 }
 
 function saveTradeActivity() {
@@ -6784,6 +6968,7 @@ function saveTradeActivity() {
 function reviewTradeAcceptances(targetCard) {
   const state = tradeActivity;
   if (!state || state.uid !== user?.id) return;
+  state.reviewed = readReviewedTrades(state.key) ?? state.reviewed;
   const cards = targetCard ? [targetCard] : $('trade-exchanges').children;
   for (const card of cards) {
     if (card.dataset.exchangeStatus === 'accepted' && state.accepted.includes(card.dataset.exchangeId))
@@ -6817,20 +7002,33 @@ function clearTradeRequestCount() {
 }
 
 async function refreshTradeRequestCount() {
-  if (!user || recovering || document.hidden) return;
-  const request = ++tradeRequestLoad;
+  if (!user || accountSignOutPending || recovering || document.hidden) return;
+  const request = ++tradeRequestLoad, privacyVersion = privateAccessVersion;
   try {
     if (page === 'trade') {
       const uid = user.id;
       const {exchanges} = check(await db.rpc('list_family_name_trades'));
-      if (request !== tradeRequestLoad || user?.id !== uid || page !== 'trade') return;
+      if (accountSignOutPending || privacyVersion !== privateAccessVersion || request !== tradeRequestLoad || user?.id !== uid || page !== 'trade') return;
       syncTradeActivity(uid, exchanges);
       const rendered = Array.from($('trade-exchanges').children, node => node.dataset.exchangeId + ':' + node.dataset.exchangeStatus);
       tradeListStale = rendered.sort().join() !== exchanges.map(e => e.id + ':' + e.status).sort().join();
       return;
     }
-    const count = check(await db.rpc('count_incoming_family_trades'));
-    if (request === tradeRequestLoad && Number.isSafeInteger(count) && count >= 0) showTradeRequestCount(count);
+    const uid = user.id;
+    const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && request === tradeRequestLoad && user?.id === uid && !recovering && page !== 'trade';
+    const response = await db.rpc('get_temple_trade_alerts');
+    if (!current()) return;
+    // During a staged rollout or schema-cache refresh, the new RPC may not exist yet.
+    // Keep the old incoming-request count working without querying private trade details.
+    if (response.error?.code === 'PGRST202') {
+      const incoming = check(await db.rpc('count_incoming_family_trades'));
+      if (!current() || !Number.isSafeInteger(incoming) || incoming < 0) return;
+      if (tradeActivity?.uid === uid) tradeActivity.incoming = incoming;
+      showTradeRequestCount(incoming);
+      return;
+    }
+    const summary = check(response);
+    syncTradeAlertSummary(uid, summary.incoming, summary.accepted_ids);
   } catch {
     // The next refresh can retry without interrupting the current view.
   }
@@ -6887,12 +7085,78 @@ function tradeCard(title, description, ordinance, offeredAt, kind) {
   return box;
 }
 
+// Keep acceptance feedback on the exact returned card, not the global page banner.
+function focusAcceptedTrade(parameters, refreshed) {
+  if (page !== 'trade') return;
+  const section = $('trade-exchange-section');
+  const card = refreshed && Array.from($('trade-exchanges').children).find(box =>
+    box.dataset.exchangeId === parameters.p_exchange_id && box.dataset.exchangeStatus === 'accepted');
+  if (!card) {
+    TempleFeedback.show($('trade-status'), 'Trade accepted. Reopen My Trades to see the updated card.', 'success', {scroll:false});
+    return;
+  }
+  if (section.hidden) return; // Do not reopen a section the member closed while waiting.
+  const banner = card.querySelector('.card-status');
+  if (!banner) return;
+  banner.tabIndex = -1;
+  banner.focus({preventScroll:true});
+  banner.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+}
 function tradeAction(box, label, rpc, args, question) {
-  const button=action(box, label, rpc, args, () => loadFamilyTrades(), question);
+  const after = rpc === 'decide_name_exchange' && args.p_decision === 'accept' ? focusAcceptedTrade : undefined;
+  const button=action(box, label, rpc, args, () => loadFamilyTrades(), question, undefined, after);
   button.classList.add('name-card-action');
   if (['Decline Request','Cancel Request'].includes(label)) button.classList.add('card-link-action');
   if (rpc==='withdraw_ordinance') button.classList.add('secondary','card-extra');
   return button;
+}
+
+function incomingTradeCard(exchange, relationship) {
+  const box = document.createElement('div');
+  box.className = 'cardline name-card compact-name-card simplified-ordinance-card incoming-trade-card';
+  box.dataset.exchangeId = exchange.id;
+  box.dataset.exchangeStatus = exchange.status;
+  box.append(cardStatus('action','trade','New Trade Request'));
+  const side = (label, ordinance, own) => {
+    const section = document.createElement('div');
+    section.className = 'trade-direction';
+    const title = document.createElement('p');
+    title.className = 'trade-direction-label';
+    title.textContent = label;
+    section.append(title);
+    if (own) {
+      const name = document.createElement('h4');
+      name.textContent = exchange.my_name;
+      section.append(name);
+      showCardRelationship(section, relationship);
+    }
+    const description = document.createElement('p');
+    description.className = 'trade-method-summary';
+    description.textContent = ordinance;
+    section.append(description);
+    return section;
+  };
+  // The other name is deliberately not exposed by the authorized pending-trade RPC.
+  box.append(side('Your Offered Name Card', exchange.my_ordinance, true),
+    side('Name Card Offered to You', exchange.other_ordinance, false));
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+  const respond = (label, decision, question) => tradeAction(footer, label, 'decide_name_exchange',
+    {p_exchange_id:exchange.id, p_decision:decision, p_email_consent:decision === 'accept' && exchange.other_method === 'familysearch'}, question);
+  if (exchange.can_accept === true) {
+    const accept = respond('Accept Trade','accept',
+      exchange.other_method === 'familysearch' ? 'Accept this trade? By confirming, you agree to share your email with this member for a FamilySearch invitation.' : 'Accept this trade and receive a PDF card?');
+    accept.classList.add('trade-accept-primary');
+  } else {
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = 'This trade can no longer be accepted.';
+    footer.append(note);
+  }
+  const decline = respond('Decline Trade','decline','Decline this trade request?');
+  decline.classList.add('trade-decline-secondary');
+  box.append(footer);
+  return box;
 }
 
 function addTradeDraftActions(box, offer) {
@@ -6924,21 +7188,22 @@ function showTradePostConfirmation(text) {
 }
 
 async function publishTrade(button, pdf, getDraft) {
-  if (tradeBusy || !user) return;
-  const version = accountVersion;
+  if (tradeBusy || !user || accountSignOutPending || !button.isConnected) return;
+  const version = accountVersion, privacyVersion = privateAccessVersion;
+  const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
   tradeBusy = true;
   button.disabled = true;
   const status = $('trade-status');
   try {
     if (!await isPlausiblePdf(pdf)) throw Error('Choose a PDF file no larger than 5 MB.');
-    if (version !== accountVersion) return;
+    if (!current()) return;
     status.textContent = 'Saving your trade offer…';
     const id = await getDraft();
-    if (version !== accountVersion) return;
+    if (!current()) return;
     await uploadCard(id, pdf);
-    if (version !== accountVersion) return;
+    if (!current()) return;
     check(await db.rpc('open_family_trade_offer', {p_card_id: id}));
-    if (version !== accountVersion) return;
+    if (!current()) return;
     if (button.id === 'trade-post') {
       tradeSubmission = null;
       const currentWard = $('trade-ward').value;
@@ -6946,17 +7211,18 @@ async function publishTrade(button, pdf, getDraft) {
       $('trade-ward').value = currentWard;
     }
     await loadFamilyTrades();
-    if (version === accountVersion) {
+    if (current()) {
       showTradePostConfirmation('Trade offer successfully posted.');
     }
   } catch (error) {
-    if (version !== accountVersion) return;
+    if (!current()) return;
     const message = error.message || 'Could not post the offer.';
     await loadFamilyTrades();
-    if (version === accountVersion) TempleFeedback.show(status, message, 'error');
+    if (current()) TempleFeedback.show(status, message, 'error');
   } finally {
     if (version === accountVersion) {
       tradeBusy = false;
+      if (!current()) status.textContent = 'Trade posting interrupted. Review My Offered Cards before retrying.';
       button.disabled = button.id === 'trade-post' && !$('trade-ward').value;
     }
   }
@@ -7023,9 +7289,10 @@ wireTradeRow(tradeRows.firstElementChild);renumberTradeRows();
 $('trade-add-row').onclick=()=>addTradeRow(true);
 $('trade-form').addEventListener('reset',()=>{clearTradeEntryError();while(tradeRows.children.length>1)tradeRows.lastElementChild.remove();delete tradeRows.firstElementChild.dataset.key;queueMicrotask(()=>{colorOrdinance(tradeRows.firstElementChild.querySelector('select'),tradeRows.firstElementChild.querySelector('select').value);renumberTradeRows();});});
 $('trade-form').onsubmit=event=>{
- event.preventDefault();if(tradeBusy||$('trade-post').disabled||!user)return;
+ event.preventDefault();if(tradeBusy||$('trade-post').disabled||!user||accountSignOutPending)return;
  run(async()=>{
- const version=accountVersion,button=$('trade-post'),status=$('trade-status');
+ const version=accountVersion,privacyVersion=privateAccessVersion,button=$('trade-post'),status=$('trade-status');
+ const current=()=>!!user&&!accountSignOutPending&&version===accountVersion&&privacyVersion===privateAccessVersion;
  clearTradeEntryError();
  status.textContent = '';
  const rows = [...tradeRows.children].map(row => {
@@ -7069,23 +7336,23 @@ $('trade-form').onsubmit=event=>{
  tradeBusy=true;button.disabled=true;renumberTradeRows();const controls=[...$('trade-form').querySelectorAll('input,select')];controls.forEach(el=>el.disabled=true);
  let posted=0;
  try{
- for(const entry of rows){if(entry.usePdf && !await isPlausiblePdf(entry.file))throw Error('Each name needs a readable PDF up to 5 MiB.');}
+ for(const entry of rows){if(!current())return;if(entry.usePdf && !await isPlausiblePdf(entry.file))throw Error('Each name needs a readable PDF up to 5 MiB.');}
  for(const entry of rows){
- if(version!==accountVersion)return;
+ if(!current())return;
  status.textContent='Posting trade offer '+(posted+1)+' of '+rows.length+'…';
  const signature=JSON.stringify([entry.usePdf,entry.payload]);
- if(entry.row.dataset.signature!==signature){entry.row.dataset.signature=signature;entry.row.dataset.key=crypto.randomUUID();}
+ if(!entry.row.dataset.key||entry.row.dataset.signature!==signature){entry.row.dataset.signature=signature;entry.row.dataset.key=crypto.randomUUID();}
  const create=!entry.usePdf?'create_familysearch_trade_offer':entry.payload.p_relationship?'create_related_family_trade_offer':'create_family_trade_offer';
  const id=check(await db.rpc(create,{...entry.payload,p_submission_key:entry.row.dataset.key}));
- if(version!==accountVersion)return;
- if(entry.usePdf)await uploadCard(id,entry.file);if(version!==accountVersion)return;
- check(await db.rpc('open_family_trade_offer',{p_card_id:id}));if(version!==accountVersion)return;
+ if(!current())return;
+ if(entry.usePdf)await uploadCard(id,entry.file);if(!current())return;
+ check(await db.rpc('open_family_trade_offer',{p_card_id:id}));if(!current())return;
  posted++;entry.row.remove();
  }
  tradeRows.append(tradeTemplate.cloneNode(true));wireTradeRow(tradeRows.firstElementChild);
  const ward=$('trade-ward').value;$('trade-form').reset();$('trade-ward').value=ward;
- }catch(error){if(version!==accountVersion)return;status.style.color='#a61919';TempleFeedback.show(status, posted+' offers posted. '+error.message+' Remaining entries can be retried.', 'error');}
- finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;await loadFamilyTrades();if(posted===rows.length){showTradePostConfirmation(posted + (posted === 1 ? ' trade offer' : ' trade offers') + ' successfully posted.');}}}
+ }catch(error){if(!current())return;status.style.color='#a61919';TempleFeedback.show(status, posted+' offers posted. '+error.message+' Remaining entries can be retried.', 'error');}
+ finally{if(version===accountVersion){tradeBusy=false;controls.forEach(el=>el.disabled=false);renumberTradeRows();button.disabled=!$('trade-ward').value;if(!current()){status.textContent='Trade posting interrupted. Review My Offered Cards before retrying.';return;}await loadFamilyTrades();if(current()&&posted===rows.length){showTradePostConfirmation(posted + (posted === 1 ? ' trade offer' : ' trade offers') + ' successfully posted.');}}}
  });
 };
 
@@ -7095,7 +7362,12 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
   const owned = $('trade-mine'), browse = $('trade-available'), requests = $('trade-exchanges');
   for (const list of [owned, browse, requests]) cancelConfirmations(list);
   const offers = new Map(data.my_offers.map(offer => [offer.id, offer]));
-  owned.replaceChildren(...data.my_offers.map(offer => {
+  const offerTime = offer => {
+    const time = Date.parse(offer.offered_at);
+    return Number.isFinite(time) ? time : -Infinity;
+  };
+  owned.replaceChildren(...[...data.my_offers].sort((a,b) =>
+    offerTime(b) - offerTime(a) || a.id.localeCompare(b.id)).map(offer => {
     const kind = offer.status === 'draft' ? 'action' : offer.status === 'pending' &&
       data.exchanges.some(e => e.status === 'pending' && !e.sent_by_me && e.my_card_id === offer.id)
       ? 'action' : offer.status === 'pending' ? 'Request Sent' : 'waiting';
@@ -7175,25 +7447,27 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
     form.append(submit,feedback);
     const account=accountVersion;let draftId=null,key=crypto.randomUUID(),signature='';
     form.onsubmit=async event=>{
-      event.preventDefault();if(tradeBusy||account!==accountVersion||!form.isConnected)return;
+      event.preventDefault();if(tradeBusy||!user||accountSignOutPending||account!==accountVersion||!form.isConnected)return;
+      const privacyVersion=privateAccessVersion;
+      const current=()=>!!user&&!accountSignOutPending&&account===accountVersion&&privacyVersion===privateAccessVersion;
       tradeBusy=true;submit.disabled=true;feedback.style.color='#a61919';
       try{
         const usePdf=method.value==='card', file=pdf.files[0], allowed=needConsent && consent.checked;
         if(needConsent && !allowed)throw Error('Confirm email sharing for the FamilySearch invitation.');
         if(!name.value.trim())throw Error('Enter a fictional family name.');
         if(usePdf && !await isPlausiblePdf(file))throw Error('Choose a readable PDF up to 5 MiB.');
-        if(account!==accountVersion)return;
+        if(!current())return;
         const payload={p_ward_id:ward.value,p_deceased_name:name.value.trim(),p_ordinance_type:ordinance.value,p_sharing_scope:offer.scope==='stake'?'stake':'ward',p_card_gender:offer.gender==='male'?'female':'male'};
         const next=JSON.stringify([usePdf,payload]);if(next!==signature){key=crypto.randomUUID();draftId=null;signature=next;}
         feedback.textContent='Preparing your trade request…';
         if(!draftId)draftId=check(await db.rpc(usePdf?'create_family_trade_offer':'create_familysearch_trade_offer',{...payload,p_submission_key:key}));
-        if(account!==accountVersion)return;
-        if(usePdf)await uploadCard(draftId,file);if(account!==accountVersion)return;
-        check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(account!==accountVersion)return;
-        check(await db.rpc('request_name_exchange',{p_email_consent:allowed,p_my_card_id:draftId,p_other_card_id:offer.id}));if(account!==accountVersion)return;
-        await loadFamilyTrades();if(account===accountVersion){$('trade-status').style.color='#176b39';TempleFeedback.show($('trade-status'), 'Trade request successfully sent.', 'success');}
-      }catch(error){if(account===accountVersion)TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Offered Cards.':''), 'error');}
-      finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;}}
+        if(!current())return;
+        if(usePdf)await uploadCard(draftId,file);if(!current())return;
+        check(await db.rpc('open_family_trade_offer',{p_card_id:draftId}));if(!current())return;
+        check(await db.rpc('request_name_exchange',{p_email_consent:allowed,p_my_card_id:draftId,p_other_card_id:offer.id}));if(!current())return;
+        await loadFamilyTrades();if(current()){$('trade-status').style.color='#176b39';TempleFeedback.show($('trade-status'), 'Trade request successfully sent.', 'success');}
+      }catch(error){if(current())TempleFeedback.show(feedback, (error.message||'Could not send request.')+(draftId?' Your saved card may be available under My Offered Cards.':''), 'error');}
+      finally{if(account===accountVersion){tradeBusy=false;submit.disabled=false;if(!current())feedback.textContent='Trade request interrupted. Review My Trades and My Offered Cards before retrying.';}}
     };
     if (!matches.length) {form.hidden=false;body.append(form);return box;}
     const label = document.createElement('label');
@@ -7224,8 +7498,10 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
     const request = document.createElement('button');
     request.type = 'button';request.textContent = 'Submit Trade Request';request.classList.add('name-card-action');
     const version = accountVersion;
-    const isReady = () => version === accountVersion && request.isConnected && !request.disabled;
     request.onclick = () => run(async () => {
+      const privacyVersion = privateAccessVersion;
+      const current = () => !!user && !accountSignOutPending && version === accountVersion && privacyVersion === privateAccessVersion;
+      const isReady = () => current() && request.isConnected && !request.disabled;
       if (!isReady()) return;
       const myCard = select.value;
       if (!await ask(request, needConsent ? 'Request this trade? By confirming, you agree to share your email with this member after acceptance for a FamilySearch invitation.' : 'Request this trade? The PDF will be available after acceptance.')) return;
@@ -7233,11 +7509,11 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
       request.disabled = true;
       try {
         const result = await db.rpc('request_name_exchange', {p_email_consent: needConsent, p_my_card_id: myCard, p_other_card_id: offer.id});
-        if (version !== accountVersion) return;
+        if (!current()) return;
         check(result);
         await loadFamilyTrades();
       } catch (error) {
-        if (version === accountVersion) throw error;
+        if (current()) throw error;
       } finally {
         request.disabled = false;
       }
@@ -7254,8 +7530,12 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
     return box;
   }));
 
-  const exchanges = [...data.exchanges].sort((a, b) => Number(b.can_accept === true) - Number(a.can_accept === true));
+  // The RPC returns newest requests first. Stable partition keeps that chronology within each priority.
+  const needsReview = exchange => exchange.status === 'pending' && !exchange.sent_by_me;
+  const exchanges = [...data.exchanges].sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)));
   requests.replaceChildren(...exchanges.map(exchange => {
+    if (exchange.status === 'pending' && !exchange.sent_by_me)
+      return incomingTradeCard(exchange, relationships.get(exchange.my_card_id));
     const box = tradeCard(exchange.my_name, exchange.my_ordinance + ' for ' + exchange.other_ordinance, null, null, exchangeBanner(exchange));
     showCardRelationship(box, relationships.get(exchange.my_card_id));
     box.dataset.exchangeId = exchange.id;
@@ -7268,11 +7548,6 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
       methods.textContent = 'You offer ' + tradeDelivery(exchange.my_method) + ' and receive ' + tradeDelivery(exchange.other_method) + '.';
       box.append(methods);
       if (exchange.sent_by_me) respond('Cancel Request', 'cancel', 'Cancel this trade request?');
-      else {
-        if (exchange.can_accept) respond('Accept Trade', 'accept',
-          exchange.other_method === 'familysearch' ? 'Accept this trade? By confirming, you agree to share your email with this member for a FamilySearch invitation.' : 'Accept this trade and receive a PDF card?');
-        respond('Decline Request', 'decline', 'Decline this trade request?');
-      }
     }
     if (exchange.status === 'accepted') {
       if (exchange.my_method === 'familysearch' && exchange.my_status === 'awaiting_invitation') {
@@ -7297,7 +7572,7 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
   }));
 
   for (const list of [owned, requests]) {
-    for (const box of list.children) simplifyOrdinanceCard(box);
+    for (const box of list.children) if (!box.classList.contains('incoming-trade-card')) simplifyOrdinanceCard(box);
   }
   for (const box of requests.children) markTradeUpdate(box, uid, box.dataset.exchangeId, jumpLabel);
   if (!browse.children.length) browse.textContent = 'No eligible trade offers are available.';
@@ -7305,14 +7580,14 @@ function renderTradeOffers(data, uid, relationships = new Map(), jumpLabel = 'Ne
 }
 
 async function loadFamilyTrades(clearList = false) {
-  if (!user || page !== 'trade' || (clearList && tradeBusy)) return;
+  if (!user || accountSignOutPending || page !== 'trade' || (clearList && tradeBusy)) return;
   if (clearList) {
     clearTradeLists();
     $('trade-post').disabled = true;
   }
-  const uid = user.id, request = ++tradeLoad;
+  const uid = user.id, request = ++tradeLoad, privacyVersion = privateAccessVersion;
   ++tradeRequestLoad;
-  const current = () => user?.id === uid && request === tradeLoad && page === 'trade';
+  const current = () => !accountSignOutPending && privacyVersion === privateAccessVersion && user?.id === uid && request === tradeLoad && page === 'trade';
   $('trade-status').textContent = 'Loading Family Name Trade…';
   try {
     const data = check(await db.rpc('list_family_name_trades'));

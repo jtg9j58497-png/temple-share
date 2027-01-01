@@ -32,6 +32,7 @@ let send = async () => ({});
 let poll;
 const readCalls = [];
 const context = vm.createContext({
+  accountSignOutPending:false, privateAccessVersion:1,
   crypto:require("node:crypto").webcrypto, setTimeout(){},
   user:{id:'fixture'}, db:{rpc:async (name,args)=>{
     if(name==='send_claim_chat_once') return send(args);
@@ -169,4 +170,5 @@ details.open = true;
   assert.equal(details.children[0].children[0].textContent, 'Chat');
   console.log('Chat reading position, inaccessible history and draft handling passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
 

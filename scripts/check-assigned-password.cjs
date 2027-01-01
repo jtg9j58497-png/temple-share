@@ -21,6 +21,7 @@ const calls = [];
 let finish;
 let signOuts = 0;
 const context = vm.createContext({
+  accountSignOutPending:false, privateAccessVersion:1,
   user: { id: 'assigned-fictional-user', email: 'assigned@example.invalid' }, page: 'settings', recovering: false, accountVersion: 1,
   $: id => nodes[id],
   TempleFeedback: {show(node, text) { node.textContent = text; node.hidden = false; }},
@@ -91,3 +92,4 @@ const submit = (current, next) => {
   assert.equal(nodes['password-change-notice'].hidden, true);
   console.log('Assigned password change, duplicate submission and account isolation passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
