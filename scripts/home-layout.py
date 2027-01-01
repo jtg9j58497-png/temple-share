@@ -474,6 +474,33 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     """)
                     assert trade_ok, (browser, old, width, "Trade descriptions 20% larger")
                     m = driver.execute_script(measure)
+                    if not old:
+                        rhythm = driver.execute_script("""
+                          const q=s=>document.querySelector(s), css=s=>getComputedStyle(q(s));
+                          const nodes=['#workflow','#shareform','#workflow-list-header','#ordinances','#serve-filters','#share-ward-choice','#share-verified-ward','#addgroup','#name-line-help'].map(q);
+                          const previous=nodes.map(e=>e.hidden);
+                          nodes.forEach((e,i)=>e.hidden=i>=2&&i<=7);
+                          const rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+                          const section=(innerWidth<=608?1:1.4)*rem;
+                          const title=innerWidth<=608?20:25;
+                          const actions=q('#addgroup').parentElement;
+                          const empty=['#batchlist','#duplicatewarning','#batchhint','#localstatus'].map(s=>parseFloat(css(s).marginTop)+parseFloat(css(s).marginBottom));
+                          const hiddenGap=parseFloat(getComputedStyle(actions).marginTop);
+                          q('#addgroup').hidden=false;
+                          const visibleGap=parseFloat(getComputedStyle(actions).marginTop);
+                          q('#addgroup').hidden=true;
+                          const note=q('#name-line-help').getBoundingClientRect(), publish=q('#publish').parentElement.getBoundingClientRect();
+                          const titleBox=q('#share-title').getBoundingClientRect(), instructions=q('.share-instructions').getBoundingClientRect();
+                          const result={section,title,empty,hiddenGap,visibleGap,publishGap:publish.top-note.bottom,titleGap:instructions.top-titleBox.bottom,
+                            other:[parseFloat(css('.trade-management').marginBottom),parseFloat(css('.trade-choices').gap),parseFloat(css('#settings-layout').gap),parseFloat(css('#chat-alert-list').gap),parseFloat(css('#login .login-account-request').paddingBottom)],
+                            headingGap:parseFloat(css('#name-fields .name-field-header').marginBottom),rem};
+                          nodes.forEach((e,i)=>e.hidden=previous[i]);
+                          return result;
+                        """)
+                        assert all(abs(g)<=.1 for g in rhythm["empty"]) and abs(rhythm["hiddenGap"])<=.1, rhythm
+                        assert abs(rhythm["visibleGap"]-rhythm["section"])<=.2 and abs(rhythm["titleGap"]-rhythm["title"])<=1, rhythm
+                        assert all(abs(g-rhythm["section"])<=.2 for g in rhythm["other"]), rhythm
+                        assert abs(rhythm["headingGap"]-.5*rhythm["rem"])<=.2 and rhythm["publishGap"]<=rhythm["section"]+2, rhythm
                     plaque = driver.execute_script("""
                       const q=s=>document.querySelector(s), root=q('#workflow'), header=q('#workflow-list-header'), title=q('#listtitle'), refresh=q('#listrefresh'), grid=q('#ordinances');
                       const nodes=[root,header,refresh,grid,q('#shareform'),q('#serve-filters')], hidden=nodes.map(e=>e.hidden);
