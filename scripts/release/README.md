@@ -1,8 +1,11 @@
-# Consolidated Pilot release candidate
-The existing repository is the authoritative source; this branch is a candidate, not the published release. Preserve the current production config, auth callback, manifest, web push worker and existing storage/auth policies. Recovery is a separate environment generated from the same source with an isolated config and visible fictional-only banner. Never point the Recovery site at production. No recovery data or service credentials belong in Git.
- 
-## Release gates
-1. Pin current main and inspect the production schema and migration history read-only. Verify an encrypted owner-controlled production data snapshot and a separate source/schema recovery checkpoint. Preserve real stored PDFs in place, enforce their approved deletion policy, and document the limits of the logical backup. Never copy member data into Recovery.
+# Consolidated Pilot release
+GitHub main is the authoritative website source. Preserve production config, auth callback, manifest, web push worker and existing storage/auth policies. Recovery is generated from the same source with an isolated config and fictional-only banner. Never point Recovery at production. No recovery data or service credentials belong in Git.
+
+## Website-only rollout, 2027-01-01
+The owner prioritized publishing the approved Recovery website changes. This is a reversible frontend-only release; the production database is not migrated. The prior website revision is pinned at 42cc9702e7455ad203f8c18160d6ce278b4f7e05 (backup/pilot-before-20270101). The three SQL changes and guarded rollback below are retained as pending source files only; no deployment workflow executes them. The candidate retains legacy trade count fallback when the new RPC is absent. Full trade acceptance badge aggregation, server-side profile guard, and reciprocal completion push eligibility remain dependent on the pending migration. Current local pilot checks and fallback tests passed; fresh local browser execution was unavailable. Recovery iPhone verification was confirmed by the owner. Confirm published assets and deployment status separately.
+
+## Database release gates (pending)
+1. Inspect production schema and migration history read-only. Verify an encrypted owner-controlled production data snapshot and separate source/schema recovery checkpoint. Preserve real PDFs in place and enforce approved deletion policy; document logical backup limitations. Never copy member data into Recovery.
 2. Rehearse all three SQL changes in an isolated environment, including authorization, rollback and compatibility checks. Recheck guarded definitions and privileges before applying in one controlled migration; do not replay historical Recovery migrations.
-3. Run scripts/check-pilot.py and the isolated Recovery suite. Deploy the candidate only after backup verification and successful checks. Record actual applied migration and commit SHA. Retain previous production revision for rollback. Do not reset passwords, change Auth/SMTP settings, or incur paid services.
-4. Verify published frontend/config/worker and read-only data invariants; real users must not be used as test fixtures. No destructive data rollback; reconcile any writes that occurred since the snapshot before a restoration.
+3. Run scripts/check-pilot.py and isolated Recovery suite. Do not execute production migrations until backup verification and successful checks. Record actual applied migration and commit SHA. Do not reset passwords, change Auth/SMTP settings or incur paid services.
+4. Verify published frontend/config/worker and read-only data invariants; real users must not be used as test fixtures. No destructive data rollback; reconcile any writes since a snapshot before restoration.
