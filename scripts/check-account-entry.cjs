@@ -22,6 +22,8 @@ assert.match(login, /<button id="reset" type="button">Forgot Password<\/button>/
 assert.match(source, /#login #reset \{[^}]*background: transparent;[^}]*text-decoration: underline;/);
 assert.match(login, /<div id="passkey-signin" hidden><button id="use-passkey" type="button" class="secondary">Sign in with a passkey/);
 assert.ok(login.indexOf('data-open-phone-install') > login.indexOf('id="use-passkey"'));
+assert.ok(login.indexOf('login-independence-notice') > login.indexOf('data-open-phone-install'));
+assert.match(login, /login-independence-notice">Temple Name SHARE operates independently of FamilySearch\.<\/p>$/);
 assert.match(source, /bindPasswordReset\(db.auth,/);
 assert.match(source, /\$\('signin-form'\)\.onsubmit/);
 assert.match(source, /db.auth.signInWithPasskey\(\)/);
