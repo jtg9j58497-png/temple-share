@@ -3376,9 +3376,9 @@ function openPhoneAlert() {
   alertUrl.searchParams.delete('alert');
   alertUrl.searchParams.delete('item');
   history.replaceState(history.state, '', alertUrl);
-  if (destination === 'trade') tradeJump = alertItem || 'list';
   if (destination === 'messages') alertChat = alertItem;
-  if (destination === 'private-offers') go('serve');
+  if (destination === 'trade') go('trade', alertItem);
+  else if (destination === 'private-offers') go('serve');
   else if (destination === 'service' || destination === 'activity') go(destination, alertItem);
   else go(destination);
 
@@ -7040,6 +7040,7 @@ let tradeBusy = false;
 let tradeSubmission = null;
 
 function clearTradeLists() {
+  showTradeManagement();
   for (const id of ['trade-mine', 'trade-available', 'trade-exchanges']) {
     const list = $(id);
     cancelConfirmations(list);
@@ -7230,6 +7231,7 @@ async function publishTrade(button, pdf, getDraft) {
 
 $('trade-create-choice').onclick=()=>{const target=$('trade-create-section');target.open=!target.open;if(target.open){target.querySelector('h3').focus({preventScroll:true});target.scrollIntoView({block:'start'});}};
 function setTradeBrowse(active){
+ if (active) { tradeJump = null; showTradeManagement(); }
  const panel=$('trade-panel'),target=$('trade-find-section');
  panel.classList.toggle('trade-browse-only',active);
  target.hidden = !active;
@@ -7610,7 +7612,8 @@ async function loadFamilyTrades(clearList = false) {
     if (tradeJump) {
       const card = Array.from($('trade-exchanges').children).find(box => box.dataset.exchangeId === tradeJump);
       tradeJump = null;
-      showTradeManagement('trade-exchange-section', card);
+      // An unavailable or generic alert must not open the list automatically.
+      if (card) showTradeManagement('trade-exchange-section', card);
     }
     return true;
   } catch {
@@ -7630,7 +7633,9 @@ function updateTradeManagementAvailability(loaded) {
   }
 }
 
+let tradeSectionIntent = 0;
 function showTradeManagement(sectionId, targetCard) {
+  ++tradeSectionIntent;
   if (sectionId && $(sectionId + '-toggle').disabled) return;
   for (const id of ['trade-mine-section', 'trade-exchange-section']) {
     const visible = id === sectionId;
@@ -7649,10 +7654,13 @@ function showTradeManagement(sectionId, targetCard) {
 
 for (const id of ['trade-mine-section', 'trade-exchange-section']) {
   $(id + '-toggle').onclick = async () => {
+    tradeJump = null; // An explicit choice takes priority over a pending phone alert.
+    const intent = ++tradeSectionIntent, uid = user?.id;
     if (!$(id).hidden) return showTradeManagement();
     if (id === 'trade-exchange-section' && tradeListStale) {
       if (tradeBusy || !await loadFamilyTrades()) return;
     }
+    if (intent !== tradeSectionIntent || page !== 'trade' || accountSignOutPending || user?.id !== uid) return;
     showTradeManagement(id);
   };
 }
@@ -7676,7 +7684,10 @@ function go(p, focusCardId = null) {
   clearPdfLinks();
   ordinanceLoad++;
   tradeLoad++;
-  if (p !== 'trade') clearTradeLists();
+  // Every ordinary navigation starts with both trade sections closed. Only a specific
+  // alert routed by openPhoneAlert supplies a target. Never retain an old alert.
+  tradeJump = p === 'trade' ? focusCardId : null;
+  clearTradeLists();
   if (p !== 'messages') {
     alertChat = null;
     alertListLoad++;

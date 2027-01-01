@@ -20,11 +20,11 @@ function $(id) {
 }
 const storage = new Map();
 const context = vm.createContext({
-  $, user:{id:'first'}, tradeJump:null,
+  $, user:{id:'first'}, tradeJump:null, page:'trade', accountSignOutPending:false,
   localStorage:{getItem:key=>storage.get(key), setItem:(key,value)=>storage.set(key,value)}
 });
 vm.runInContext(section('let tradeActivity =', 'function clearTradeRequestCount') +
-  section('function showTradeManagement(', 'function applyPage()') +
+  section('let tradeSectionIntent =', 'function applyPage()') +
   section('function exchangeBanner(', 'function cardStatus('), context);
 
 function count(expected) {
@@ -79,3 +79,4 @@ for (const other_ordinance of ['Endowment','Initiatory']) {
   assert.equal(context.describeCardTrade({...pair,status:'accepted'}),'');
   assert.match(context.describeCardTrade({...pair,status:'pending'}),/Trade requested/);
 }
+
