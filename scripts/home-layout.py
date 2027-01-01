@@ -488,7 +488,8 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     """)
                     assert heading["weight"] == "550" and "Baskerville" in heading["family"], heading
                     sections = driver.execute_script("""
-                      const selectors = ['#trade-manage-title','#trade-form > h3','#serve-results-heading > h3','#profile-title','#membership-title','#pending-membership-title'];
+                      if(document.querySelector('#trade-manage-title')) throw Error('Removed My Trade Activity heading should stay absent');
+                      const selectors = ['#trade-form > h3','#serve-results-heading > h3','#profile-title','#membership-title','#pending-membership-title'];
                       return selectors.map(sel=>{
                         const el=document.querySelector(sel), s=getComputedStyle(el);
                         return {sel, outline:s.borderTopWidth, color:s.borderTopColor, radius:s.borderTopLeftRadius, fill:s.backgroundImage, bg:s.backgroundColor, shadow:s.boxShadow, weight:s.fontWeight, family:s.fontFamily, fontSize:parseFloat(s.fontSize), scallop:getComputedStyle(el,'::before').content};
