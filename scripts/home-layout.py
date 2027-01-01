@@ -486,7 +486,7 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                       for(const name of ['My Shared Name Cards','My Accepted Name Cards']){
                         title.textContent=name;
                         const a=root.getBoundingClientRect(), b=header.getBoundingClientRect(), c=stage.getBoundingClientRect(), t=title.getBoundingClientRect(), r=refresh.getBoundingClientRect();
-                        result.push({name,top:b.top-a.top,bottom:c.top-b.bottom,alignment:Math.abs((t.top+t.bottom-r.top-r.bottom)/2),horizontalOverflow:header.scrollWidth-header.clientWidth});
+                        result.push({name,top:b.top-a.top,bottom:c.top-b.bottom,alignment:Math.abs((t.top+t.bottom-r.top-r.bottom)/2),horizontalOverflow:Math.max(0,b.left-t.left,t.right-b.right,b.left-r.left,r.right-b.right)});
                       }
                       stage.remove();header.className=oldClass;title.textContent=oldTitle;
                       nodes.forEach((e,i)=>e.hidden=hidden[i]);
