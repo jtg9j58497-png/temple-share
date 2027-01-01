@@ -474,6 +474,26 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     """)
                     assert trade_ok, (browser, old, width, "Trade descriptions 20% larger")
                     m = driver.execute_script(measure)
+                    account = driver.execute_script("""
+                      const login=document.querySelector('#login'), passkey=document.querySelector('#passkey-signin');
+                      const wasHidden=login.hidden, passkeyHidden=passkey.hidden;
+                      login.hidden=false; passkey.hidden=false;
+                      const q=s=>login.querySelector(s), box=s=>q(s).getBoundingClientRect(), style=s=>getComputedStyle(q(s));
+                      const result={
+                        requestBeforeEmail:box('.login-account-request a').bottom<box('#email').top,
+                        requestHeight:box('.login-account-request a').height, requestColor:style('.login-account-request a').color,
+                        requestFill:style('.login-account-request a').backgroundImage,
+                        requestInside:box('.login-account-request a').right<=innerWidth,
+                        resetHeight:box('#reset').height, resetFill:style('#reset').backgroundImage, resetDecoration:style('#reset').textDecorationLine,
+                        installAfterPasskey:box('[data-open-phone-install]').top>box('#use-passkey').bottom,
+                        shadow:style('#login-title').filter
+                      };
+                      login.hidden=wasHidden;passkey.hidden=passkeyHidden;
+                      return result;
+                    """)
+                    assert account["requestBeforeEmail"] and account["requestHeight"]>=44 and account["requestColor"]=="rgb(255, 255, 255)" and "linear-gradient" in account["requestFill"] and account["requestInside"], account
+                    assert account["resetHeight"]>=44 and account["resetFill"]=="none" and "underline" in account["resetDecoration"] and account["installAfterPasskey"], account
+                    assert account["shadow"]=="none" or account["shadow"].count("drop-shadow(")==1, account
                     print(browser, old, width, height, m, flush=True)
                     assert m["rows"] == (1 if width >= 768 else 2)
                     assert m["slots"] == ["absolute"] * 4 and m["logo"] and m["fits"]
