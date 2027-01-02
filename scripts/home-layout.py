@@ -133,7 +133,7 @@ def chat_badge_fixture(source):
         const downloadAction=pdfRow.querySelector('button'),viewAction=pdfCard.querySelector('.primary-card-action');
         const pdfMore=pdfCard.querySelector('.card-more-options');
         const minimumCardButton=matchMedia('(min-width:44rem) and (pointer:fine)').matches?38:44;
-        verify(viewAction.textContent==='View / Print Card'&&visible(viewAction)&&!visible(downloadAction)&&downloadAction.textContent==='Download Card','View / Print is the only prominent PDF action');
+        verify(viewAction.textContent==='View / Print Card'&&visible(viewAction)&&!visible(downloadAction)&&downloadAction.textContent==='Download Card','View / Print is the only prominent PDF action: '+JSON.stringify({view:viewAction?.textContent,viewVisible:visible(viewAction),download:downloadAction?.textContent,downloadVisible:visible(downloadAction),open:pdfMore?.open}));
         verify(viewAction.getBoundingClientRect().height>=minimumCardButton,'Readable PDF primary');
         pdfMore.querySelector('summary').click();
         verify(visible(downloadAction)&&downloadAction.getBoundingClientRect().height>=minimumCardButton,'Download remains available through More Options');

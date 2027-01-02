@@ -2791,7 +2791,8 @@ details.claim-chat button.chat-close-top:focus-visible {
   display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.35rem .6rem;
   min-height:44px;
 }
-.name-card .card-more-options > .card-disclosure-body { display:grid; gap:.6rem; }
+.name-card .card-more-options[open] > .card-disclosure-body { display:grid; gap:.6rem; }
+.name-card .card-more-options:not([open]) > .card-disclosure-body, .archive-cards:not([open]) > .name-card-grid { display:none !important; }
 .name-card .card-more-options .claim-chat { width:100%; min-width:0; }
 .name-card .card-more-options .claim-chat > summary,
 .name-card .card-more-options .pdf-card-actions > button { background:#edf4f8; color:#234b61; border:1px solid #b59b73; border-radius:.5rem; min-height:44px; }
