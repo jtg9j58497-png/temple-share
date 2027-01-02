@@ -435,17 +435,80 @@ def check_chat_badge_fixture(driver, fixture_url):
     assert result["passed"], result
     print("PASS chat badge CSS, card/list synchronization, read clearance, account cleanup clear FamilySearch handoff and grouped card stages", flush=True)
 
+def serve_search_fixture(source):
+    styles = "\n".join(re.findall(r"<style\b[^>]*>.*?</style>", source, re.S))
+    start = source.index('<section id="serve-search-panel"')
+    panel = source[start:source.index("</section>", start)+len("</section>")]
+    segments = [
+        ("let serveMode = '';", "async function pickServeCard("),
+        ("function beginServeSearch()", "$('serve-own-cards-link').onclick"),
+        ("$('serve-ward-choice').onchange", "$('listrefresh').onclick"),
+    ]
+    functions = "\n".join(source[source.index(a):source.index(b)] for a,b in segments)
+    return """<!doctype html><html><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="../temple-share-theme.css">""" + styles + """</head><body>
+      <main id="main-content"><section id="workflow">
+        <div id="serve-filters">""" + panel + """
+        <div class="ts-serve-choices"><section><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice"><option value="">Choose</option><option value="w" selected>Fictional Ward</option></select><button id="serve-own-ward">Ward</button></section><button id="serve-stake-ward">Stake</button></div>
+        <button id="serve-private-offers">Private</button>
+        <div id="serve-results-heading" hidden><h3>Cards Available to Accept</h3></div>
+        <p id="serve-no-matches" hidden><span id="serve-result-message"></span><span id="serve-own-cards-guidance"></span></p>
+        <p id="serve-load-error" hidden></p><button id="listrefresh" hidden>Refresh</button>
+        </div><div id="ordinances" hidden>
+        <article id="ward-match" class="cardline" data-serve-id="w1" data-ward-id="w" data-sharing-scope="ward" data-own-ward="true" data-ordinance-type="Initiatory"><h3>Fictional Smith Ward</h3></article>
+        <article id="stake-match" class="cardline" data-serve-id="s1" data-ward-id="z" data-sharing-scope="stake" data-own-ward="false" data-ordinance-type="Endowment"><h3>Fictional Smith Stake</h3></article>
+        <article id="other-ward" class="cardline" data-serve-id="w2" data-ward-id="z" data-sharing-scope="ward" data-own-ward="false" data-ordinance-type="Initiatory"><h3>Fictional Smith Other Ward</h3></article>
+        <article id="private-match" class="cardline" data-serve-id="p1" data-direct-offer="true" data-sharing-scope="stake" data-ordinance-type="Initiatory"><h3>Fictional Smith Private</h3></article>
+        <article id="nonmatch" class="cardline" data-serve-id="s2" data-sharing-scope="stake" data-ordinance-type="Initiatory"><h3>Fictional Jones</h3></article>
+        </div><p id="ordinance-pilot-note" hidden></p><p id="ordinance-announcement"></p></section></main>
+        <script>
+        const $=id=>document.getElementById(id);
+        let user={id:'fictional'}, recovering=false, page='serve', accountSignOutPending=false, privateOfferLoad=0;
+        function cancelConfirmations(){} function showPrivateOfferCount(){} function acknowledgePrivateOffers(){}
+        """ + functions + """
+        setServeChoicesLoading(true);renderServeResults();
+        </script></body></html>"""
+
+
+def check_serve_search_fixture(driver, path, server):
+    from selenium.webdriver.common.by import By
+    for width in (1080,390):
+        frame = path / f"serve-search-{width}.html"
+        frame.write_text(f'<iframe width="{width}" height="840" src="serve-search-fixture.html"></iframe>')
+        driver.get(f"http://127.0.0.1:{server.server_port}/{frame.relative_to(root)}")
+        driver.switch_to.frame(0)
+        field = driver.find_element(By.ID,"serve-name")
+        assert field.is_displayed() and field.is_enabled(), "Name entry is visible even while the card list loads"
+        assert not driver.find_element(By.ID,"ordinances").is_displayed(), "No automatic card population"
+        field.send_keys("Smith")
+        driver.execute_script("updateServeChoices(); renderServeResults();")
+        assert field.get_attribute("value") == "Smith", "Keep the typed name during loading"
+        assert driver.find_element(By.ID,"ward-match").is_displayed() and driver.find_element(By.ID,"stake-match").is_displayed()
+        assert not driver.find_element(By.ID,"other-ward").is_displayed() and not driver.find_element(By.ID,"private-match").is_displayed() and not driver.find_element(By.ID,"nonmatch").is_displayed()
+        assert driver.execute_script("const s=document.querySelector('#serve-name');return s.getBoundingClientRect().right<=innerWidth && s.getBoundingClientRect().width>100;")
+        driver.execute_script("const el=$('serve-search-scope');el.value='private';el.dispatchEvent(new Event('change'));")
+        assert driver.find_element(By.ID,"private-match").is_displayed() and not driver.find_element(By.ID,"stake-match").is_displayed()
+        driver.find_element(By.ID,"serve-all").click()
+        assert field.get_attribute("value")=="" and field.is_displayed() and not driver.find_element(By.ID,"ordinances").is_displayed()
+        field.send_keys("Jones")
+        driver.find_element(By.ID,"serve-search-toggle").click()
+        assert driver.find_element(By.ID,"nonmatch").is_displayed() and not driver.find_element(By.ID,"ward-match").is_displayed()
+        driver.switch_to.default_content()
+    print("PASS visible family-name search, loading, scope isolation, clear and submit at desktop and mobile widths", flush=True)
+
+
 cutoffs = []
 with tempfile.TemporaryDirectory(dir=pilot) as tmp:
     path = Path(tmp)
     chat_fixture = path / "chat-badge-fixture.html"
     chat_fixture.write_text(chat_badge_fixture(pilot_html), encoding="utf-8")
+    (path / "serve-search-fixture.html").write_text(serve_search_fixture(pilot_html), encoding="utf-8")
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
     Thread(target=server.serve_forever, daemon=True).start()
     for browser in ("Chrome", "Firefox"):
         options = getattr(webdriver, browser + "Options")()
         options.add_argument("-headless" if browser == "Firefox" else "--headless=new")
         with getattr(webdriver, browser)(options=options) as driver:
+            check_serve_search_fixture(driver, path, server)
             check_chat_badge_fixture(driver, f"http://127.0.0.1:{server.server_port}/{chat_fixture.relative_to(root)}")
             for old, page in [(False, html), (True, legacy)]:
                 # Preserve relative asset paths, with a fixed viewport independent of OS chrome.

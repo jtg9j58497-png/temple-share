@@ -542,7 +542,14 @@ header.ts-navigation { justify-content: center; padding: .54rem clamp(.5rem, 1vw
 #serve-no-matches, #serve-load-error { border-radius: 6px; padding: 12px 16px; font-weight: 500; margin: 12px 0; }
 #serve-no-matches { color: #34566a; background: linear-gradient(105deg,#d3e0ee,#eaf1f8); border: 1px solid #b6c7ce; }
 #serve-load-error { color: #a61919; background: #fff1f0; border: 1px solid #dba6a6; }
-#serve-search-panel { width: 100%; max-width: 59rem; margin: 1rem auto; }
+#serve-search-panel { width: 100%; max-width: 59rem; margin: 1rem auto 1.5rem; padding:1rem; border:1px solid #b59b73; border-radius:.75rem; box-sizing:border-box; background:#f5f8fa; }
+#serve-search-title { font:550 clamp(1.25rem,2.2vw,1.65rem)/1.25 var(--heading-font,Optima,sans-serif); margin:0 0 .85rem; text-align:center; }
+#serve-search-fields .serve-list-filters { margin:0; }
+#serve-search-fields #serve-name { min-height:48px; font-size:1.05rem; }
+#serve-search-panel .serve-search-actions { display:flex; gap:.65rem; align-items:center; justify-content:center; margin-top:.9rem; flex-wrap:wrap; }
+#serve-search-panel #serve-search-toggle { width:auto; min-width:10rem; min-height:44px; color:white; background:linear-gradient(105deg,#203e51,#416b83); border:2px solid #b59b73; }
+#serve-search-panel #serve-search-toggle::after { content:none; }
+#serve-search-panel #serve-all { min-height:44px; }
 .serve-list-filters > div { min-width: 0; }
 .serve-list-filters :is(input,select) { width: 100%; max-width: 100%; }
 @media (max-width: 54rem) { .serve-list-filters { grid-template-columns: minmax(0, 1fr); } }
@@ -3155,6 +3162,26 @@ details.claim-chat button.chat-close-top:focus-visible {
       <svg class="private-offer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
+<section id="serve-search-panel" hidden aria-labelledby="serve-search-title">
+  <h3 id="serve-search-title">Search by Family Name or Ordinance</h3>
+  <form id="serve-search-fields" role="search">
+    <div class="serve-list-filters">
+      <div>
+        <label for="serve-name">Family Name</label>
+        <input id="serve-name" type="search" placeholder="Enter Family Name" autocomplete="off">
+      </div>
+      <div><label for="serve-search-scope">Search in</label><select id="serve-search-scope" disabled><option value="all">My Ward and Stake</option><option value="stake">My Stake</option><option value="ward">Selected Ward</option><option value="private">Private Offers</option></select></div>
+      <div>
+        <label for="serve-ordinance">Select an Ordinance</label>
+        <select id="serve-ordinance" disabled><option value="">All Ordinances</option></select>
+      </div>
+    </div>
+    <div class="serve-search-actions">
+      <button id="serve-search-toggle" type="submit" class="action primary" disabled>Search</button>
+      <button id="serve-all" type="button" class="secondary" hidden>Clear Filters</button>
+    </div>
+  </form>
+</section>
   <div class="ts-serve-choices">
     <section class="ts-card">
       <div class="serve-choice-heading">
@@ -3180,23 +3207,6 @@ details.claim-chat button.chat-close-top:focus-visible {
   <p id="serve-no-matches" role="status" tabindex="-1" hidden><span id="serve-result-message"></span><span id="serve-own-cards-guidance" hidden> To view cards you shared, open <a id="serve-own-cards-link" href="#workflow-list-header">My Shared Cards</a>.</span></p>
   <p id="serve-load-error" role="status" hidden></p>
 </div><p id="takeback-status" role="status" style="color:#176b39;font-weight:500"></p><div id="ordinances" class="name-card-grid"></div>
-<div id="serve-search-panel" hidden>
-  <button id="serve-search-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="serve-search-fields" disabled><svg class="serve-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="serve-search-label">Search by Family Name or Ordinance</span></button>
-  <div id="serve-search-fields" hidden>
-    <div class="serve-list-filters">
-      <div><label for="serve-search-scope">Search in</label><select id="serve-search-scope" disabled><option value="stake">My Stake</option><option value="ward">Selected Ward</option><option value="private">Private Offers</option></select></div>
-      <div>
-        <label for="serve-name">Family Name</label>
-        <input id="serve-name" type="search" placeholder="Enter Family Name" disabled>
-      </div>
-      <div>
-        <label for="serve-ordinance">Select an Ordinance</label>
-        <select id="serve-ordinance" disabled><option value="">All Ordinances</option></select>
-      </div>
-    </div>
-    <button id="serve-all" type="button" class="secondary" hidden>Clear filters</button>
-  </div>
-</div>
 <p id="ordinance-pilot-note" class="hint">Completion is reported by volunteers, not verified by FamilySearch.</p></section><section class="panel" id="chat-alert-panel" hidden>
 <h2 id="chat-alert-title" class="standard-panel-title" tabindex="-1">My Chats</h2>
 <button id="refresh-chat-alerts" type="button" class="secondary" hidden>Retry</button>
@@ -5417,6 +5427,7 @@ function updateServeWardOptions(wards, memberships) {
 function inServePool(dataset, pool, ward) {
   if (dataset.directOffer === 'true') return pool === 'private';
   if (pool === 'private') return false;
+  if (pool === 'all') return dataset.sharingScope === 'stake' || (dataset.sharingScope === 'ward' && dataset.ownWard === 'true');
   return pool === 'ward' ? !!ward && dataset.wardId === ward &&
     (dataset.sharingScope === 'stake' || (dataset.sharingScope === 'ward' && dataset.ownWard === 'true')) :
     pool === 'stake' && dataset.sharingScope === 'stake';
@@ -5432,7 +5443,7 @@ function resetServeChoices() {
   $('serve-ordinance').options.length = 1;
   $('serve-ordinance').value = '';
   $('serve-name').value = '';
-  $('serve-search-scope').value = 'stake';
+  $('serve-search-scope').value = 'all';
   $('serve-all').hidden = true;
   $('serve-no-matches').hidden = true;
   $('serve-load-error').hidden = true;
@@ -5441,16 +5452,19 @@ function resetServeChoices() {
 
 function setServeChoicesLoading(loading) {
   serveChoicesLoading = loading;
-  for (const id of ['serve-name', 'serve-ordinance']) $(id).disabled = loading;
+  $('serve-name').disabled = false;
+  $('serve-ordinance').disabled = loading;
   const select = $('serve-ward-choice');
   select.disabled = loading || select.options.length < 2;
   $('serve-own-ward').disabled = select.disabled || !select.value;
   $('serve-stake-ward').disabled = loading || select.options.length < 2;
   const scope = $('serve-search-scope');
   scope.disabled = loading;
-  scope.options[0].disabled = select.options.length < 2;
-  scope.options[1].disabled = select.disabled || !select.value;
-  $('serve-search-toggle').disabled = loading || (!servePool && select.options.length < 2);
+  for (const option of scope.options) {
+    option.disabled = option.value === 'ward' ? select.disabled || !select.value :
+      option.value === 'stake' ? select.options.length < 2 : false;
+  }
+  $('serve-search-toggle').disabled = loading;
   $('serve-private-offers').disabled = loading;
 }
 
@@ -5479,16 +5493,11 @@ function renderServeResults() {
   const ordinance = $('serve-ordinance').value;
   const searching = serveMode === 'search' && !!servePool;
   const browsing = serveMode === 'browse' && servePool === 'private';
-  const showResults = !!servePool && (serveMode === 'random' || browsing || searching);
-  const searchPanel = $('serve-search-panel');
-  const searchHeading = $('serve-results-heading');
-  // Search is available before selecting a random card. Keep its location stable.
-  if (searchPanel.nextElementSibling !== searchHeading) searchHeading.before(searchPanel);
-  searchPanel.hidden = false;
+  const showResults = !serveChoicesLoading && !!servePool && (serveMode === 'random' || browsing || searching);
+  $('serve-search-panel').hidden = false;
   if (servePool) $('serve-search-scope').value = servePool;
-  $('serve-search-toggle').setAttribute('aria-expanded', String(searching));
-  $('serve-search-fields').hidden = !searching;
-  $('serve-all').hidden = !searching || !showResults;
+  // The field is always visible; results appear only after search or a random-card choice.
+  $('serve-all').hidden = !searching && !name && !ordinance;
   for (const id of ['serve-results-heading', 'ordinances', 'ordinance-pilot-note']) $(id).hidden = !showResults;
   $('listrefresh').hidden = !showResults && $('serve-load-error').hidden;
   const status = $('serve-no-matches');
@@ -8148,24 +8157,36 @@ $('open-membership-settings').onclick = () => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'center' });
 };
-$('serve-search-toggle').onclick = () => {
-  if (!user || recovering || page !== 'serve' || serveChoicesLoading) return;
-  if (serveMode === 'search') {
-    serveMode = servePool === 'private' ? 'browse' : randomServeCard ? 'random' : '';
-  } else {
-    if (!servePool) { servePool = 'stake'; servePoolWard = ''; }
-    serveMode = 'search';
-  }
-  $('serve-name').value = '';
-  $('serve-ordinance').value = '';
+function beginServeSearch() {
+  if (!user || recovering || page !== 'serve' || accountSignOutPending) return false;
+  const selected = $('serve-search-scope').value;
+  const next = ['ward','stake','private','all'].includes(selected) ? selected : 'all';
+  servePool = next === 'ward' && !$('serve-ward-choice').value ? 'all' : next;
+  servePoolWard = servePool === 'ward' ? $('serve-ward-choice').value : '';
+  serveMode = 'search';
+  randomServeCard = '';
+  // Private offers remain explicitly separate from ordinary Ward/Stake search.
+  if (servePool === 'private' && !serveChoicesLoading) acknowledgePrivateOffers();
   cancelConfirmations($('ordinances'));
   renderServeResults();
-  if (serveMode === 'search' && !$('serve-name').disabled) $('serve-name').focus();
-  else $('serve-search-toggle').focus();
+  return true;
+}
+$('serve-search-fields').onsubmit = event => {
+  event.preventDefault();
+  if (!beginServeSearch() || serveChoicesLoading) return;
+  const heading = $('serve-results-heading').querySelector('h3');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 };
 $('serve-all').onclick = () => {
   $('serve-name').value = '';
   $('serve-ordinance').value = '';
+  serveMode = '';
+  servePool = '';
+  servePoolWard = '';
+  randomServeCard = '';
+  $('serve-search-scope').value = 'all';
   cancelConfirmations($('ordinances'));
   renderServeResults();
   $('serve-name').focus({preventScroll:true});
@@ -8200,21 +8221,10 @@ $('serve-ward-choice').onchange = () => {
   }
 };
 $('serve-search-scope').onchange = () => {
-  if (!user || recovering || page !== 'serve' || serveChoicesLoading || serveMode !== 'search') return;
-  const next = $('serve-search-scope').value;
-  if (!['ward','stake','private'].includes(next)) return;
-  if (next === 'ward' && !$('serve-ward-choice').value) { $('serve-search-scope').value = servePool; return; }
-  if (next !== 'private' && $('serve-ward-choice').options.length < 2) { $('serve-search-scope').value = servePool; return; }
-  servePool = next;
-  servePoolWard = next === 'ward' ? $('serve-ward-choice').value : '';
-  randomServeCard = '';
-  if (next === 'private') acknowledgePrivateOffers();
-  updateServeSearch();
+  if (!user || recovering || page !== 'serve' || serveChoicesLoading) return;
+  if ($('serve-name').value.trim() || $('serve-ordinance').value || serveMode === 'search') beginServeSearch();
 };
-function updateServeSearch() {
-  cancelConfirmations($('ordinances'));
-  renderServeResults();
-}
+function updateServeSearch() { beginServeSearch(); }
 $('serve-ordinance').onchange = updateServeSearch;
 $('serve-name').oninput = updateServeSearch;
 $('listrefresh').onclick=()=>run(() => {
