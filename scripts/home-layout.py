@@ -114,10 +114,35 @@ def chat_badge_fixture(source):
           $('ordinances').append(sample);
           simplifyOrdinanceCard(sample);
           const line=sample.querySelector('.card-relationship');
-          verify(visible(line)&&line.previousElementSibling===name&&line.nextElementSibling.matches('.ordinance-label'),'Relationship below name');
+          verify(visible(line)&&label.previousElementSibling===name&&line.previousElementSibling===label,'Relationship below ordinance');
           verify(getComputedStyle(line).fontStyle==='italic'&&line.scrollWidth<=line.clientWidth+1&&!sample.querySelector('.card-more .card-relationship'),'Relationship fits and stays outside Details');
           sample.remove();
         }
+        // Use real rendered cards with mixed title lengths and optional relationships.
+        const alignment=document.createElement('div');
+        alignment.className='name-card-grid';
+        alignment.style.cssText='width:740px;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))';
+        $('ordinances').append(alignment);
+        for(const [i,name] of ['Short Name','A Much Longer Fictional Family Name With Several Extra Words','Another Short Name','Last Fictional Person'].entries()){
+          const sample=document.createElement('div');sample.className='cardline name-card';
+          const title=document.createElement('h3');title.textContent=name;
+          const label=document.createElement('p');label.className='ordinance-label';label.textContent=i%2?'Baptism and Confirmation':'Endowment';
+          sample.append(title,label,cardStatus('ready','activity'));
+          if(i%2===0)showCardRelationship(sample,'aunt');
+          simplifyOrdinanceCard(sample);
+          alignment.append(sample);
+        }
+        alignOrdinanceRows(alignment);
+        const labels=[...alignment.querySelectorAll(':scope > .name-card > .ordinance-label')];
+        for(const i of [0,2]){
+          const a=labels[i].getBoundingClientRect(),b=labels[i+1].getBoundingClientRect();
+          verify(Math.abs(a.top-b.top)<=2&&Math.abs(a.height-b.height)<=2,'Colored ordinance boxes align across each row');
+        }
+        verify(alignment.querySelectorAll('.card-relationship').length===2&&alignment.querySelector('.card-relationship').textContent==='Your Aunt','Missing relationships stay absent; capitalization is consistent');
+        alignment.style.gridTemplateColumns='1fr';
+        alignOrdinanceRows(alignment);
+        verify(labels.every(label=>!label.style.marginTop&&!label.style.minHeight),'One-column layout resets alignment spacing');
+        alignment.remove();
         const download=document.createElement('button');
         download.className='prepare-pdf-card'; download.textContent='Download Card';
         const extra=document.createElement('button');extra.className='card-extra';extra.textContent='Return Card';

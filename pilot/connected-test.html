@@ -4703,7 +4703,7 @@ function standardizeNameCard(box, actionTitle = 'Card Details') {
   const content = [...box.children];
   // A direct Accept Card button is the essential action in Serve results.
   const primary = content.find(el => el.classList.contains('card-main-action'));
-  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context') && !el.classList.contains('card-scope'));
+  const visible = content.filter(el => el.matches('h3,h4,.ordinance-label,.card-status,.card-context,.card-relationship') && !el.classList.contains('card-scope'));
   // Keep scope and all secondary actions in the details, without recreating
   // controls or losing their original event listeners and confirmations.
   const metadata = content.filter(el => !visible.includes(el) && el !== primary);
@@ -4735,8 +4735,66 @@ function standardizeNameCard(box, actionTitle = 'Card Details') {
   const status = visible.find(el => el.matches('.card-status'));
   box.classList.toggle('completed-name-card', !!status?.classList.contains('banner-completed'));
   const context = visible.filter(el => el.matches('.card-context'));
-  box.prepend(...[status, heading, ordinance, ...context].filter(Boolean));
+  const relation = visible.find(el => el.matches('.card-relationship'));
+  box.prepend(...[status, heading, ordinance, relation, ...context].filter(Boolean));
   return disclosure;
+}
+
+// Match the actual label positions and heights within each visible row, without
+// truncating long family names or adding placeholder relationship text.
+function alignOrdinanceRows(root) {
+  const grids = [...(root.matches('.name-card-grid') ? [root] : []), ...root.querySelectorAll('.name-card-grid')];
+  const pageTop = element => {
+    let top = 0;
+    for (let node = element; node; node = node.offsetParent) top += node.offsetTop + (node.offsetParent?.clientTop || 0);
+    return top;
+  };
+  const entries = grids.map(grid => [...grid.children].filter(card => card.matches('.name-card')).map(card => ({
+    card, label:card.querySelector(':scope > .ordinance-label')
+  })).filter(item => item.label));
+  // Reset before measuring, so rows can shrink after filtering or resizing.
+  for (const items of entries) for (const {label} of items) {
+    label.style.removeProperty('margin-top');
+    label.style.removeProperty('min-height');
+  }
+  const updates = [];
+  for (const items of entries) {
+    const rows = new Map();
+    for (const {card,label} of items) {
+      if (!card.getClientRects().length || !label.getClientRects().length || !card.offsetWidth) continue;
+      const top = pageTop(card);
+      const key = [...rows.keys()].find(y => Math.abs(y-top) <= 2) ?? top;
+      if (!rows.has(key)) rows.set(key, []);
+      rows.get(key).push({label, top:pageTop(label), height:label.offsetHeight,
+        margin:parseFloat(getComputedStyle(label).marginTop)||0});
+    }
+    for (const row of rows.values()) {
+      if (row.length < 2) continue;
+      const top = Math.max(...row.map(item=>item.top));
+      const height = Math.max(...row.map(item=>item.height));
+      for (const item of row) updates.push({...item, delta:top-item.top, targetHeight:height});
+    }
+  }
+  // Write only after all measurements; changing one row must not affect the
+  // measurements of later rows. Offset geometry ignores notification animations.
+  for (const {label,delta,margin,height,targetHeight} of updates) {
+    if (delta > 0) label.style.marginTop = (margin+delta)+'px';
+    if (targetHeight > height) label.style.minHeight = targetHeight+'px';
+  }
+}
+
+function watchOrdinanceRows() {
+  const roots = ['workflow','trade-panel'].map(id=>document.getElementById(id)).filter(Boolean);
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(()=>{frame=0; roots.forEach(alignOrdinanceRows);});
+  };
+  const observer = new MutationObserver(schedule);
+  for (const root of roots) observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','open','class']});
+  addEventListener('resize',schedule);
+  document.fonts?.ready.then(schedule);
+  schedule();
 }
 
 const unreadCardChats = new Set();
@@ -4961,8 +5019,9 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
   const context = visible.filter(el => el.matches('.card-context'));
   const banner = status?.matches('.status-banner');
   const relation = visible.find(el => el.matches('.card-relationship'));
-  const top = banner ? [status,heading,relation,ordinance] : [heading,relation,ordinance,status];
-  box.prepend(...[...top,...context].filter(Boolean));
+  const exchange = visible.find(el => el.matches('.exchange-ordinances'));
+  const top = banner ? [status,heading,ordinance,exchange,relation] : [heading,ordinance,exchange,relation,status];
+  box.prepend(...[...top,...context.filter(el => el !== exchange)].filter(Boolean));
   return disclosure;
 }
 function addTakeBack(box,r) {
@@ -5632,7 +5691,8 @@ function showCardRelationship(box, relationship, sharer = 'Your') {
   if (!relation) return;
   const note = document.createElement('p');
   note.className = 'card-relationship';
-  note.textContent = sharer + ' ' + relation.replace(/^my\s+/i, '');
+  const description = relation.replace(/^my\s+/i, '');
+  note.textContent = sharer + ' ' + (description.charAt(0).toLocaleUpperCase() + description.slice(1));
   box.append(note);
 }
 
@@ -6568,7 +6628,7 @@ function updateDuplicateWarning() {
     : '';
   if (warning.textContent !== text) TempleFeedback.show(warning, text, text ? 'warning' : 'info', {scroll:false});
 }
-function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card batch-name-card';const footer=document.createElement('div');footer.className='batch-card-footer';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : g.scope === 'ward' ? 'Ward' : 'Stake')+' — '+(g.method==='card'?'PDF Card':'FamilySearch Invitation')+(g.file?' — '+g.file.name:'');box.append(heading);showCardRelationship(box, g.relationship);box.append(ordinanceLabel(g.type),p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});footer.append(b);}if (i === rejectedPdf) {
+function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchlist');root.replaceChildren();groups.forEach((g,i)=>{const box=document.createElement('div');box.className='cardline name-card batch-name-card';const footer=document.createElement('div');footer.className='batch-card-footer';const heading=document.createElement('h3');heading.textContent=g.names.join(', ');const p=document.createElement('p');p.textContent=(g.scope === 'private' ? 'Private · '+g.recipient.name : g.scope === 'ward' ? 'Ward' : 'Stake')+' — '+(g.method==='card'?'PDF Card':'FamilySearch Invitation')+(g.file?' — '+g.file.name:'');box.append(heading,ordinanceLabel(g.type));showCardRelationship(box, g.relationship);box.append(p);for(const label of ['Edit','Remove']){const b=document.createElement('button');b.textContent=label;b.disabled=frozen||busy;b.onclick=()=>run(async()=>{if(label==='Remove'){if(!await ask(b,'Remove this group?'))return;groups.splice(i,1);if(editing===i){editing=null;$('deceased').value='';$('pdf').value='';$('card-relationship').value=''}else if(editing!==null&&editing>i)editing--;$('batchhint').textContent='Removed from this submission.';$('localstatus').textContent='';}else{if(editing!==null||$('deceased').value.trim())throw Error('Add or clear the current entry first.');editing=i;$('deceased').value=g.names.join('\n');$('publishward').value=g.ward;$('otype').value=g.type;setShareScope(g.scope);resetPrivateRecipient();if(g.recipient){privateRecipient={...g.recipient};$('private-recipient-email').value=g.recipient.email;$('private-recipient-status').textContent='✓ Private recipient verified: '+g.recipient.name;}setShareMethod(g.method);$('method').onchange();$('pdf').value='';$('card-relationship').value=g.relationship||'';$('batchhint').textContent='Editing an entry. Select a replacement PDF if needed.';}renderBatch()});footer.append(b);}if (i === rejectedPdf) {
   const label = document.createElement('label');
   label.className = 'batch-card-replacement';
   label.textContent = 'Choose a replacement PDF for ' + g.names[0];
@@ -7521,12 +7581,12 @@ function incomingTradeCard(exchange, relationship) {
       const name = document.createElement('h4');
       name.textContent = exchange.my_name;
       section.append(name);
-      showCardRelationship(section, relationship);
     }
     const description = document.createElement('p');
     description.className = 'trade-method-summary';
     description.textContent = ordinance;
     section.append(description);
+    if (own) showCardRelationship(section, relationship);
     return section;
   };
   // The other name is deliberately not exposed by the authorized pending-trade RPC.
@@ -8237,6 +8297,7 @@ $('publishward').addEventListener('change', () => {resetPrivateRecipient(false);
 $('otype').addEventListener('change', updateDuplicateWarning);
 $('method').onchange();
 applyPage();
+watchOrdinanceRows();
 </script><script>
 /* Resolve proportional desktop sizes from actual CSS-pixel geometry.
    Keep browser zoom/accessibility settings intact; no browser identification. */
