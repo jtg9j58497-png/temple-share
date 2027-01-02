@@ -140,7 +140,7 @@ def chat_badge_fixture(source):
         pdfMore.querySelector('.card-close-top').click();
         const lightBlue=el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgb(237, 244, 248)'&&s.backgroundImage==='none'&&s.color==='rgb(35, 75, 97)'};
         const darkPrimary=el=>{const s=getComputedStyle(el);return s.color==='rgb(255, 255, 255)'&&s.backgroundImage.includes('linear-gradient')};
-        verify(darkPrimary(download)&&darkPrimary(viewAction)&&lightBlue(info.querySelector('summary')),'Dark primary and light blue secondary control');
+        verify(darkPrimary(download)&&darkPrimary(viewAction)&&lightBlue(info.querySelector('summary')),'Dark primary and light blue secondary control: '+JSON.stringify([download,viewAction,info.querySelector('summary')].map(el=>({color:getComputedStyle(el).color,background:getComputedStyle(el).backgroundImage,fill:getComputedStyle(el).backgroundColor}))));
         pdfCard.remove();
         const original=$('qa-card').querySelector('.card-chat-badge');
         verify(original.hidden,'No badge before unread data');
