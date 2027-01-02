@@ -20,7 +20,7 @@ function fixture() {
       const el={hidden:true,disabled:false,children:[],value:'',classList:{toggle(){}},
         setAttribute(k,v){this[k]=v;},getAttribute(k){return id+'-toggle';},
         focus(){focused.push(id);},scrollIntoView(){},replaceChildren(...xs){this.children=xs;},
-        querySelector(){return $(id===trade?'trade-exchanges':'trade-mine');},
+        querySelector(){return $(id===trade?'trade-exchanges':'trade-mine');},querySelectorAll(){return this.children;},
         get childElementCount(){return this.children.length;},
         removeAttribute(){}};
       elements.set(id,el);
@@ -28,7 +28,7 @@ function fixture() {
     return elements.get(id);
   };
   let response;
-  const target={dataset:{exchangeId:'fictional-trade',exchangeStatus:'accepted'},querySelector(){return null;},scrollIntoView(){focused.push('specific-card');}};
+  const target={dataset:{exchangeId:'fictional-trade',exchangeStatus:'accepted'},querySelector(){return null;},closest(){return null;},scrollIntoView(){focused.push('specific-card');}};
   const data={wards:[],my_offers:[{id:'fictional-offer'}],exchanges:[{id:'fictional-trade',status:'accepted',my_card_id:'fictional-offer'}]};
   const c=vm.createContext({$,user:{id:'fictional-user'},page:'home',recovering:false,accountSignOutPending:false,busy:false,tradeBusy:false,
     tradeLoad:0,tradeRequestLoad:0,privateAccessVersion:0,ordinanceLoad:0,alertListLoad:0,
@@ -38,7 +38,7 @@ function fixture() {
     resetServeChoices(){},closeSettingsGroups(){},applyPage(){},focusPageHeading(){},
     refreshPrivateOfferCount(){},refreshSharedInvitationCount(){},loadSharingAccess(){},
     window:{scrollTo(){}},run(fn){jobs.push(fn());},check:x=>x,
-    db:{rpc(){calls.push('load');return response||Promise.resolve(data);}},loadCardRelationships:async()=>new Map(),
+    db:{rpc(){calls.push('load');return response||Promise.resolve(data);}},loadCardRelationships:async()=>new Map(),readCardArchivePreferences:async()=>null,
     renderTradeOffers(){ $('trade-exchanges').replaceChildren(target);$('trade-mine').replaceChildren({});c.updateTradeManagementAvailability(true);},
     syncTradeActivity(){},reviewTradeAcceptances(card){reviews.push(card?.dataset.exchangeId||'list');}
   });

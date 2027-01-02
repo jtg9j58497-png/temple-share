@@ -13,7 +13,7 @@ function section(from, to) {
 const elements = new Map();
 function $(id) {
   if (!elements.has(id)) elements.set(id, {
-    hidden:true, children:[], focus(){}, scrollIntoView(){}, querySelector(){return null;},
+    hidden:true, children:[], focus(){}, scrollIntoView(){}, querySelector(){return null;}, querySelectorAll(){return this.children;},
     setAttribute(name, value){this[name]=value;}, getAttribute(){return id+'-toggle';}
   });
   return elements.get(id);
@@ -47,7 +47,7 @@ const second = {...old,id:'other'};
   const trades = $('trade-exchange-section-toggle');
   await offers.onclick();
   count(3);
-  const cards = [next,second].map(e=>({dataset:{exchangeId:e.id,exchangeStatus:e.status}}));
+  const cards = [next,second].map(e=>({dataset:{exchangeId:e.id,exchangeStatus:e.status},closest(){return null;}}));
   $('trade-exchanges').children = cards;
   context.reviewTradeAcceptances(cards[0]);
   count(2);
