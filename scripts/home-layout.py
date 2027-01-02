@@ -485,7 +485,7 @@ def check_serve_search_fixture(driver, path, server):
         assert driver.find_element(By.ID,"ward-match").is_displayed() and driver.find_element(By.ID,"stake-match").is_displayed()
         assert not driver.find_element(By.ID,"other-ward").is_displayed() and not driver.find_element(By.ID,"private-match").is_displayed() and not driver.find_element(By.ID,"nonmatch").is_displayed()
         assert driver.execute_script("const s=document.querySelector('#serve-name');return s.getBoundingClientRect().right<=innerWidth && s.getBoundingClientRect().width>100;")
-        driver.execute_script("const el=$('serve-search-scope');el.value='private';el.dispatchEvent(new Event('change'));")
+        driver.execute_script("const el=document.getElementById('serve-search-scope');el.value='private';el.dispatchEvent(new Event('change'));")
         assert driver.find_element(By.ID,"private-match").is_displayed() and not driver.find_element(By.ID,"stake-match").is_displayed()
         driver.find_element(By.ID,"serve-all").click()
         assert field.get_attribute("value")=="" and field.is_displayed() and not driver.find_element(By.ID,"ordinances").is_displayed()
