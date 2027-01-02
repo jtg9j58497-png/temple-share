@@ -12,6 +12,7 @@ from urllib.request import urlopen
 
 
 PAGES = (
+    "index.html",
     "connected-test.html",
     "auth-test.html",
     "integrated-test.html",

@@ -154,11 +154,13 @@ def chat_badge_fixture(source):
         const pdfCard=document.createElement('div');pdfCard.className='cardline name-card';pdfCard.style.width='300px';
         $('ordinances').append(pdfCard);
         const pdfRow=addPdfCardActions(pdfCard,{id:'fictional-pdf',deceased_name:'Fictional'},()=>true);
+        const completion=document.createElement('button');completion.className='name-card-action pdf-completion-action';completion.textContent='Report Completion';let completionPressed=0;completion.onclick=()=>completionPressed++;pdfCard.append(completion);
         simplifyOrdinanceCard(pdfCard,false,true);
+        verify(visible(completion)&&completion.classList.contains('secondary-card-action'),'PDF completion is directly accessible as a secondary action');completion.click();verify(completionPressed===1,'Existing completion handler is preserved');
         const downloadAction=pdfRow.querySelector('button'),viewAction=pdfCard.querySelector('.primary-card-action');
         const pdfMore=pdfCard.querySelector('.card-more-options');
         const minimumCardButton=matchMedia('(min-width:44rem) and (pointer:fine)').matches?38:44;
-        verify(viewAction.textContent==='View / Print Card'&&visible(viewAction)&&!visible(downloadAction)&&downloadAction.textContent==='Download Card','View / Print is the only prominent PDF action: '+JSON.stringify({view:viewAction?.textContent,viewVisible:visible(viewAction),download:downloadAction?.textContent,downloadVisible:visible(downloadAction),open:pdfMore?.open}));
+        verify(viewAction.textContent==='View / Print Card'&&visible(viewAction)&&!visible(downloadAction)&&downloadAction.textContent==='Download Card','View / Print is the PDF primary; download is secondary: '+JSON.stringify({view:viewAction?.textContent,viewVisible:visible(viewAction),download:downloadAction?.textContent,downloadVisible:visible(downloadAction),open:pdfMore?.open}));
         verify(viewAction.getBoundingClientRect().height>=minimumCardButton,'Readable PDF primary');
         pdfMore.querySelector('summary').click();
         verify(visible(downloadAction)&&downloadAction.getBoundingClientRect().height>=minimumCardButton,'Download remains available through More Options');
@@ -168,7 +170,7 @@ def chat_badge_fixture(source):
         verify(darkPrimary(download)&&darkPrimary(viewAction)&&lightBlue(info.querySelector('summary')),'Dark primary and light blue secondary control: '+JSON.stringify([download,viewAction,info.querySelector('summary')].map(el=>({color:getComputedStyle(el).color,background:getComputedStyle(el).backgroundImage,fill:getComputedStyle(el).backgroundColor}))));
         pdfCard.remove();
         const original=$('qa-card').querySelector('.card-chat-badge');
-        verify(original.hidden,'No badge before unread data');
+        verify(original.hidden&&original.matches('button.card-read-message')&&original.textContent==='Read New Message','Direct unread action stays hidden before unread data');
         openPhoneAlert();
         await navigation;
         verify(page==='messages'&&alertDestination===null,'Phone notification routes to My Chats');
@@ -177,7 +179,7 @@ def chat_badge_fixture(source):
         verify(!row.querySelector('details.claim-chat').open&&!firstRead,'Notification must not open or fetch the chat');
         verify(document.activeElement===row.querySelector('summary'),'Target summary receives focus');
         const badge=row.querySelector('.card-chat-badge'), main=$('chat-alert-count');
-        verify(visible(original)&&visible(badge)&&visible(main),'Both card badges and navigation count must be visible');
+        verify(visible(original)&&visible(badge)&&visible(main),'Direct unread action, inbox badge and navigation count must be visible');
         const waitForDetails=async open=>{
           for(let i=0;i<40&&footer.classList.contains('options-active')!==open;i++)await new Promise(r=>setTimeout(r,25));
         };
@@ -209,9 +211,11 @@ def chat_badge_fixture(source):
         verify(row.isConnected,'Open chat stays visible after reading');
         verify(!visible(row.querySelector('.chat-recipient')),'Inbox recipient shown only once');
         const chat=card.querySelector('details.claim-chat');
-        info.querySelector('summary').click();
+        // Verify the direct unread opener uses the same chat, without an extra read on listing.
+        unreadCardChats.add(entry.id); syncCardChatBadge(original);
+        original.click();
         await waitForDetails(true);
-        chat.querySelector('summary').click();
+        verify(chat.open&&document.activeElement===chat.querySelector('summary'),'Read New Message directly opens the existing chat');
         const tick=()=>new Promise(r=>setTimeout(r,25));
         for(let n=0;n<40&&!info.classList.contains('chat-open');n++)await tick();
         verify(!visible(download)&&visible(info)&&!visible(extra)&&visible(chat.querySelector('.chat-close-top')),'Chat hides competing actions and shows close');
@@ -246,7 +250,7 @@ def chat_badge_fixture(source):
         verify(desktop.querySelector('summary').children[0].textContent==='Read New Message','Desktop menu opens inbox with explicit unread action');
         clearAlerts();
         for (const [status,own,held,label] of [
-          ['invitation_sent',false,false,'Accept FamilySearch Invitation'],
+          ['invitation_sent',false,false,'Accept Invitation'],
           ['return_pending',true,false,'Review Return Request'],
           ['return_pending',true,true,'Review Return Request']
         ]) {
@@ -716,7 +720,9 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     assert heading["weight"] == "550" and "Optima" in heading["family"], heading
                     sections = driver.execute_script("""
                       if(document.querySelector('#trade-manage-title')) throw Error('Removed My Trade Activity heading should stay absent');
-                      const selectors = ['#trade-form > h3','#serve-results-heading > h3','#profile-title','#membership-title','#pending-membership-title'];
+                      const tradeTitle=document.querySelector('#trade-form > h3');
+                      if(!tradeTitle.classList.contains('sr-only')||getComputedStyle(tradeTitle).clipPath==='none') throw Error('Duplicate trade heading should not be visible');
+                      const selectors = ['#serve-results-heading > h3','#profile-title','#membership-title','#pending-membership-title'];
                       return selectors.map(sel=>{
                         const el=document.querySelector(sel), s=getComputedStyle(el);
                         return {sel, outline:s.borderTopWidth, color:s.borderTopColor, radius:s.borderTopLeftRadius, fill:s.backgroundImage, bg:s.backgroundColor, shadow:s.boxShadow, weight:s.fontWeight, family:s.fontFamily, fontSize:parseFloat(s.fontSize), scallop:getComputedStyle(el,'::before').content};

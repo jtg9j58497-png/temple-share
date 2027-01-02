@@ -2743,6 +2743,7 @@ details.claim-chat button.chat-close-top:focus-visible {
 .trade-management-results { margin-top: var(--page-section-gap); }
 .trade-choices { margin-block: 0; gap: var(--page-section-gap); }
 #trade-panel #trade-create-section { margin-block: var(--page-section-gap); }
+#trade-form > h3.sr-only {position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 #trade-results-heading { margin-bottom: var(--page-section-gap); }
 #settings-layout { gap: var(--page-section-gap); }
 #settings-layout > h2.standard-panel-title { margin: 0 auto; }
@@ -2783,8 +2784,11 @@ details.claim-chat button.chat-close-top:focus-visible {
 .cleanup-card-row span { min-width:0; overflow-wrap:anywhere; }
 .cleanup-card-row strong,.cleanup-card-row small { display:block; }
 .cleanup-card-row small { color:#435b67; }
-#settings-cleanup-group .actions { flex-wrap:wrap; gap:.6rem; }
-#settings-cleanup-group button { min-height:44px; }
+#cleanup-tools .actions { flex-wrap:wrap; gap:.6rem; }
+#cleanup-tools button { min-height:44px; }
+#cleanup-tools [hidden] { display:none!important; }
+#cleanup-mark-options {margin-top:1rem}
+#cleanup-admin-section:not([open]) > #cleanup-admin-slot {display:none}
 #cleanup-delete-test:not(:disabled),#cleanup-delete-unused:not(:disabled) { color:#922b22; }
 #settings-cleanup-group:not([open]) > .settings-group-body { display:none !important; }
 /* One prominent next action, secondary tools in one expandable area. */
@@ -2802,7 +2806,16 @@ details.claim-chat button.chat-close-top:focus-visible {
   background:linear-gradient(105deg,#172f40,#345c73) padding-box,var(--gold-frame,linear-gradient(130deg,#8d6030,#e7c27e,#976730)) border-box !important;
 }
 .name-card > .card-footer > .card-more-options { width:100%; min-width:0; }
-.name-card > .card-footer.options-active > .primary-card-action { display:none !important; }
+.name-card > .card-footer > .card-read-message {
+  min-height:44px; width:100%; margin:0; padding:.5rem; border:1px solid #94410a;
+  border-radius:.5rem; background:#ad4408; color:white; font:500 1rem/1.3 var(--sans);
+}
+.name-card > .card-footer > .card-read-message[hidden] {display:none!important}
+.name-card > .card-footer:has(.card-more-options.chat-open) > .card-read-message {display:none}
+@media(forced-colors:active) {.name-card > .card-footer > .card-read-message {border-color:ButtonText;color:ButtonText;background:ButtonFace}}
+.name-card > .card-footer.options-active > :is(.primary-card-action,.secondary-card-action) { display:none !important; }
+.name-card > .card-footer > button.secondary-card-action { background:#edf4f8; color:#234b61; border:1px solid #b59b73; box-shadow:none; }
+@media(forced-colors:active) {.name-card > .card-footer > button.secondary-card-action {background:ButtonFace;color:ButtonText;border-color:ButtonText}}
 .name-card .card-more-options.chat-open > .card-disclosure-body > :not(.claim-chat,.card-close-top) { display:none !important; }
 .name-card > .card-footer > .card-more-options > summary {
   display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.35rem .6rem;
@@ -2885,81 +2898,44 @@ details.claim-chat button.chat-close-top:focus-visible {
     <details class="ts-guide" id="quick-help">
       <summary class="primary"><span><span class="ts-info-emphasis">HOW</span> Temple Name SHARE Works</span></summary>
       <div class="ts-guide-sections">
+        <p class="notice">Pilot test only: use fictional names and test PDFs. Do not send or accept real FamilySearch invitations.</p>
         <details class="ts-guide-topic">
           <summary>Getting Started — Join Your Ward</summary>
-          <div class="ts-guide-steps">
-            <ol>
-              <li>Sign in, open <strong>Settings</strong>, and enter your full name.</li>
-              <li>Select your Ward and click <strong>Request membership</strong>. Your Ward and Stake are filled in automatically.</li>
-              <li>Wait for your Ward administrator to approve your request.</li>
-            </ol>
-          </div>
+          <div class="ts-guide-steps"><ol>
+            <li>Sign in, then open <strong>Settings → My Profile &amp; Ward</strong>.</li>
+            <li>Enter your name, request membership in your Ward, and wait for administrator approval.</li>
+          </ol></div>
         </details>
         <details class="ts-guide-topic">
-          <summary>How to Share Family Names</summary>
-          <div class="ts-guide-steps">
-            <ol>
-              <li>On Home, click <strong>Share Family Name Cards</strong>.</li>
-              <li>In FamilySearch, verify that the ordinance is incomplete, reserved to you, and cannot be reserved online by someone else.</li>
-              <li>Enter the name, select the ordinance, and choose My Ward, Entire Stake, or Specific Individual (Private). For a private offer, enter the member's Temple Name SHARE email and verify the recipient.</li>
-              <li>Leave <strong>FamilySearch Invitation</strong> selected, or choose <strong>PDF Card</strong> and attach one test PDF per name.</li>
-              <li>Click <strong>Share Name Cards</strong> to share the cards together.</li>
-            </ol>
-            <p>After a volunteer accepts, open <strong>My Shared Cards</strong> to finish the FamilySearch invitation. PDF cards are available to the volunteer automatically.</p>
-
-          </div>
+          <summary>Share Family Name Cards</summary>
+          <div class="ts-guide-steps"><ol>
+            <li>Choose <strong>I'd Like to Share</strong>. Verify each ordinance is incomplete, reserved by you, and cannot be reserved online by someone else.</li>
+            <li>Enter names and ordinances, choose who may receive them, then select <strong>Share Name Cards</strong>. For a private offer, verify the recipient; for PDF Cards, attach one test PDF per name.</li>
+            <li>After acceptance, open <strong>My Shared Cards</strong>. For FamilySearch invitations, use <strong>Share Name via FamilySearch</strong> and follow the steps on the card. PDF cards are available automatically.</li>
+          </ol><p><a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">FamilySearch invitation instructions</a></p></div>
         </details>
         <details class="ts-guide-topic">
-          <summary>How to Accept Shared Name Cards</summary>
-          <div class="ts-guide-steps">
-            <ol>
-              <li>On Home, click <strong>Accept Shared Name Cards</strong>.</li>
-              <li>Find a random Ward or Stake card, or search directly by family name or ordinance. For private shares, open Private Offers for You.</li>
-              <li>Choose a card you can help with, then click <strong>Accept Card</strong>. For an invitation, choose whether to share your email.</li>
-              <li>Accept the invitation in FamilySearch. Then choose <strong>I Accepted the Invitation</strong> in <strong>My Accepted Cards</strong>.</li>
-              <li>For an optional PDF, open <strong>My Accepted Cards</strong> and choose <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
-            </ol>
-
-          </div>
+          <summary>Accept Shared Name Cards</summary>
+          <div class="ts-guide-steps"><ol>
+            <li>Choose <strong>I'd Like to Serve</strong>. Find a random Ward or Stake card, search by name or ordinance, or open <strong>Private Offers for You</strong>.</li>
+            <li>Choose <strong>Accept Card</strong>. For a FamilySearch invitation, confirm whether you agree to share your email.</li>
+            <li>Open <strong>My Accepted Cards</strong>. Follow <strong>Accept Invitation</strong> for FamilySearch, or choose <strong>View / Print Card</strong> for a PDF.</li>
+          </ol></div>
         </details>
         <details class="ts-guide-topic">
-          <summary>How to Trade Family Names</summary>
-          <div class="ts-guide-steps">
-            <ol>
-              <li>On Home, click <strong>Trade a Family Name</strong>.</li>
-  <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
-  <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Send the invitation in FamilySearch. Return here and select <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
-  <li>In <strong>My Trades</strong>, choose <strong>Open Assigned Card</strong> for the name you received. After you accept the invitation in FamilySearch, open <strong>Accept FamilySearch Invitation</strong> and select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
-
-              <li>After you both report completion, you can select <strong>Send as a thank-you</strong> in Chat.</li>
-            </ol>
-          </div>
+          <summary>Trade Family Names</summary>
+          <div class="ts-guide-steps"><ol>
+            <li>Choose <strong>I'd Like to Trade</strong>, then <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>.</li>
+            <li>Open <strong>My Trades</strong> to review requests. If you will receive a FamilySearch invitation, confirm permission to share your email.</li>
+            <li>After acceptance, use <strong>Share Name via FamilySearch</strong> for your offered invitation and <strong>Open Assigned Card</strong> for the card you received. PDFs are shared automatically.</li>
+          </ol></div>
         </details>
         <details class="ts-guide-topic">
-          <summary>Using FamilySearch Invitations</summary>
+          <summary>Completion, Returns &amp; Chat</summary>
           <div class="ts-guide-steps">
-            <p><strong>If you are sharing:</strong></p>
-            <ol>
-              <li>Choose My Ward, Entire Stake, or Specific Individual. Leave <strong>FamilySearch Invitation</strong> selected. Verify the recipient for private offers only. Share the name and wait for a volunteer to accept.</li>
-              <li>In My Shared Cards, expand <strong>Share Name via FamilySearch</strong>.</li>
-              <li>Send the invitation in FamilySearch. Return here and select <strong>I Shared the Name</strong>.</li>
-            </ol>
-            <p><strong>If you are accepting:</strong></p>
-            <ol>
-              <li>Open the invitation in your email. Sign in to FamilySearch and accept the name.</li>
-              <li>Go to <strong>My Accepted Cards</strong> and expand <strong>Accept FamilySearch Invitation</strong>. Select <strong>I Accepted the Invitation</strong>.</li>
-            </ol>
-            <p><a href="https://articles.familysearch.org/hc/en-us/articles/41563648207771-How-do-I-share-my-family-names-with-family-and-friends-by-email" target="_blank" rel="noopener noreferrer">See the FamilySearch steps</a></p>
-          </div>
-        </details>
-        <details class="ts-guide-topic">
-          <summary>Reporting Completion, Returning Cards &amp; Chats</summary>
-          <div class="ts-guide-steps">
-            <p><strong>Finished an ordinance?</strong> Open <strong>My Accepted Cards</strong> and select <strong>Card Details</strong>, then <strong>Report Completion</strong>.</p>
-            <p><strong>Need help or want to say thanks?</strong> Open the card’s <strong>Chat</strong>, then select <strong>Send as a thank-you</strong> when available.</p>
-            <p><strong>Unable to finish?</strong> In <strong>Card Details</strong>, choose <strong>Request Return</strong> for FamilySearch or <strong>Return Card</strong> for a PDF.</p>
-            <p><strong>Reviewing a return?</strong> In <strong>My Shared Cards</strong>, open <strong>Review Return Request</strong>. Keep the card on hold until it is safe to reassign.</p>
+            <p><strong>Finished?</strong> In My Accepted Cards, choose <strong>Report Completion</strong>.</p>
+            <p><strong>Need help or want to say thanks?</strong> Choose <strong>Read New Message</strong> when shown, or <strong>More Options → Chat</strong>. Select Send as a thank-you when available.</p>
+            <p><strong>Unable to finish?</strong> Under More Options, choose <strong>Request Return</strong> or <strong>Return Card</strong>. Sharers should review returns and keep cards on hold until safe to reassign.</p>
           </div>
         </details>
       </div>
@@ -3020,15 +2996,16 @@ details.claim-chat button.chat-close-top:focus-visible {
 <p id="passkey-settings-status" class="hint" role="status"></p>
 </div>
 </section><div class="settings-close-row"><button type="button" class="secondary settings-close-group">Close Section <span aria-hidden="true">⌃</span></button></div></div></details>
-<details class="settings-group" id="settings-cleanup-group"><summary><span class="settings-group-label"><span class="settings-group-title">Card Cleanup</span><span class="settings-group-description">Remove unused cards or fictional test records</span></span></summary><div class="settings-group-body">
-<p>Choose cards you want to manage. Only mark a card as fictional if it was created solely for testing. Deletion is permanent.</p>
+<details class="settings-group" id="settings-cleanup-group"><summary><span class="settings-group-label"><span class="settings-group-title">Manage My Cards</span><span class="settings-group-description">Remove unused cards or identify fictional test cards</span></span></summary><div class="settings-group-body"><div id="cleanup-own-slot"><div id="cleanup-tools">
+<p id="cleanup-instructions">Select only the cards you want to manage. Deletion is permanent.</p>
 <div class="actions"><button type="button" class="secondary" id="cleanup-select-all">Select Up to 100 Cards</button><button type="button" class="secondary" id="cleanup-clear-selection">Clear Selection</button></div>
 <div id="cleanup-card-list"></div>
-<div class="actions"><button type="button" class="secondary" id="cleanup-mark">Mark Selected as Fictional</button><button type="button" class="secondary" id="cleanup-unmark">Remove Fictional Mark</button><button type="button" class="secondary" id="cleanup-delete-unused">Delete Selected Unused Cards</button><button type="button" class="secondary" id="cleanup-delete-test">Delete Selected Test Cards</button></div>
-<p class="hint">Administrators can delete marked fictional cards in their assigned area. Select both sides of any linked trade. PDF cards must be closed and their files removed by the existing retention process before deletion.</p>
-<p id="cleanup-result" role="status" aria-live="polite"></p>
+<div class="actions"><button type="button" class="secondary" id="cleanup-delete-unused">Delete Selected Unused Cards</button><button type="button" class="secondary" id="cleanup-delete-test" hidden>Delete Selected Test Cards</button></div>
+<details id="cleanup-mark-options"><summary>Fictional Test Card Options</summary><p>Mark a card as fictional only if it was created solely for testing.</p><div class="actions"><button type="button" class="secondary" id="cleanup-mark">Mark Selected as Fictional</button><button type="button" class="secondary" id="cleanup-unmark">Remove Fictional Mark</button></div></details>
+<p id="cleanup-pdf-note" class="hint" hidden>Select both sides of any linked trade. PDF cards must be closed and their files removed by the existing retention process before deletion.</p>
+<p id="cleanup-result" role="status" aria-live="polite"></p></div></div>
 <div class="settings-close-row"><button type="button" class="secondary settings-close-group">Close Section <span aria-hidden="true">⌃</span></button></div></div></details>
-<details class="settings-group" id="settings-admin-group" hidden><summary><span class="settings-group-label"><span class="settings-group-title">Administration</span><span class="settings-group-description">Manage membership and account requests</span></span></summary><div class="settings-group-body">
+<details class="settings-group" id="settings-admin-group" hidden><summary><span class="settings-group-label"><span class="settings-group-title">Administration</span><span class="settings-group-description">Membership, account requests and fictional test cleanup</span></span></summary><div class="settings-group-body">
 <div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending Membership Requests</h4><div id="pending"></div></div><div id="ward-administration" hidden>
 <details id="manage-stake-wards" hidden><summary>Manage Stake Wards</summary>
 <div class="stake-ward-manager">
@@ -3045,7 +3022,7 @@ details.claim-chat button.chat-close-top:focus-visible {
 <div class="actions"><button id="invite-account-send" type="button">Approve and send invitation</button></div>
 <p class="hint">The member will create their own password. Ward membership must still be approved separately.</p>
 <p id="invite-account-status" role="status" aria-live="polite"></p>
-</div></details><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details id="revoked-assignments-section" hidden><summary>Assignments Needing Review</summary><div id="revoked"></div></details></div><div class="settings-close-row"><button type="button" class="secondary settings-close-group">Close Section <span aria-hidden="true">⌃</span></button></div></div></details>
+</div></details><details><summary>Verified membership directory</summary><div id="verified"></div></details><details><summary>Revoked membership directory</summary><div id="reinstatement"></div></details><details id="revoked-assignments-section" hidden><summary>Assignments Needing Review</summary><div id="revoked"></div></details></div><details id="cleanup-admin-section"><summary>Fictional Test Card Cleanup</summary><div id="cleanup-admin-slot"></div></details><div class="settings-close-row"><button type="button" class="secondary settings-close-group">Close Section <span aria-hidden="true">⌃</span></button></div></div></details>
 </div><section class="panel" id="recovery" hidden><h2 class="standard-panel-title">Reset Password</h2><form id="recovery-form"><label>New password (at least 12 characters)<input id="newpass" aria-describedby="recovery-error" type="password" autocomplete="new-password" required minlength="12"></label><p id="recovery-error" role="alert" style="color:#a61919;font-weight:500;margin:8px 0 12px" hidden></p><button id="update" type="submit">Update password</button></form></section><section id="site-status" class="notice"><p id="status" role="status" aria-live="polite">Connecting…</p></section><div class="notice" id="workflow-membership" hidden><p id="workflow-membership-message" role="status"></p><button type="button" class="secondary" id="open-membership-settings">Open membership settings</button></div><section class="panel" id="trade-panel" hidden>
 <div class="trade-page-heading">
   <h2 id="trade-title" class="standard-panel-title" tabindex="-1">Family Name Trade</h2>
@@ -3054,8 +3031,8 @@ details.claim-chat button.chat-close-top:focus-visible {
 <ol class="trade-steps">
   <li>Choose <strong>Create a Trade Offer</strong> or <strong>View Available Trades</strong>. Each member can offer a FamilySearch invitation (default) or a PDF.</li>
   <li>Open <strong>My Trades</strong> to review requests. If you’ll receive a FamilySearch invitation, confirm permission to share your email with your trade partner.</li>
-  <li>If you offered a FamilySearch name, open <strong>My Trades</strong> after acceptance and select <strong>Share Name via FamilySearch</strong>. Send the invitation in FamilySearch. Return here and select <strong>I Shared the Name</strong>. PDFs are shared automatically.</li>
-  <li>Choose <strong>Open Assigned Card</strong> for the name you received. After you accept the invitation in FamilySearch, open <strong>Accept FamilySearch Invitation</strong> and select <strong>I Accepted the Invitation</strong>. For a PDF, select <strong>View / Print Card</strong> or <strong>Download Card</strong>.</li>
+  <li>After acceptance, choose <strong>Share Name via FamilySearch</strong> in My Trades and follow the card instructions. PDFs are shared automatically.</li>
+  <li>Choose <strong>Open Assigned Card</strong> for the name you received. Follow <strong>Accept Invitation</strong> for FamilySearch or <strong>View / Print Card</strong> for a PDF. Download is available under More Options.</li>
 
 
 </ol>
@@ -3078,10 +3055,9 @@ details.claim-chat button.chat-close-top:focus-visible {
 </section>
 <section aria-label="Trade options">
 <div class="trade-choices"><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">⇄</span><div><h4>Offer a Trade</h4><p>Offer a family name through FamilySearch or attach a PDF.</p></div><button class="action primary" type="button" id="trade-create-choice">Create a Trade Offer</button></article><article class="ts-card"><span class="ts-card-icon" aria-hidden="true">✦</span><div><h4>Find a Trade</h4><p>Choose another member’s offer and send a trade request.</p></div><button class="action primary" type="button" id="trade-find-choice">View Available Trades</button></article></div>
-</section><details id="trade-create-section"><summary>Create a Trade</summary><form id="trade-form">
-<h3 tabindex="-1">Create a trade offer</h3>
-<label>Ward<select id="trade-ward" required></select></label>
-<p class="hint">After the trade is accepted, share the name in FamilySearch. You can also choose a PDF.</p>
+</section><details id="trade-create-section"><summary>Create a Trade Offer</summary><form id="trade-form">
+<h3 class="sr-only" tabindex="-1">Create a Trade Offer</h3>
+<label id="trade-ward-choice">Ward<select id="trade-ward" required></select></label>
 <div id="trade-rows"><div class="trade-entry"><span class="trade-number">Name Card 1</span><label>Fictional Family Name<input id="trade-name" maxlength="200" placeholder="Enter Family Name"></label>
 <label>Ordinance<select id="trade-ordinance"><option>Baptism and Confirmation</option><option>Initiatory</option><option>Endowment</option><option>Sealing to Parents</option><option>Sealing to Spouse</option></select></label>
 <label>Card gender<select id="trade-gender"><option value="">Select a gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
@@ -3089,9 +3065,9 @@ details.claim-chat button.chat-close-top:focus-visible {
 <label>Sharing method<select class="trade-method"><option value="familysearch" selected>FamilySearch Invitation</option><option value="card">PDF Card</option></select></label>
 <label>Relationship (optional)<input id="trade-relationship" type="text" maxlength="80" placeholder="For example, great-grandfather"></label>
 <label class="trade-pdf-field" hidden>PDF name card<input id="trade-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="trade-pdf-printing trade-pdf-retention"></label>
-<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add another name</button><fieldset id="trade-scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" id="trade-scope-ward" name="trade-scope" value="ward" checked required><span>Ward</span></label><label class="share-scope-option"><input type="radio" id="trade-scope-stake" name="trade-scope" value="stake" required><span>Stake</span></label></div></fieldset><p class="hint" id="trade-pdf-printing" hidden>Save one name card per PDF.</p>
+<button type="button" class="secondary trade-remove" aria-label="Remove name line">×</button></div></div><button type="button" class="secondary" id="trade-add-row">+ Add Another Name</button><fieldset id="trade-scope" class="share-scope-options"><legend>Share With</legend><div class="share-scope-grid"><label class="share-scope-option"><input type="radio" id="trade-scope-ward" name="trade-scope" value="ward" checked required><span>My Ward</span></label><label class="share-scope-option"><input type="radio" id="trade-scope-stake" name="trade-scope" value="stake" required><span>Entire Stake</span></label></div></fieldset><p class="hint" id="trade-pdf-printing" hidden>Save one name card per PDF.</p>
 <p class="hint" id="trade-pdf-retention" hidden>PDFs are deleted three days after reported completion or withdrawal.</p>
-<button id="trade-post" disabled>Post trade offers</button>
+<button id="trade-post" disabled>Post Trade Offers</button>
 </form></details>
 <p id="trade-status" role="status"></p>
 <section id="trade-find-section" hidden>
@@ -3153,7 +3129,7 @@ details.claim-chat button.chat-close-top:focus-visible {
       <a href="https://articles.familysearch.org/hc/en-us/articles/41338655821467-How-do-I-print-family-name-cards-from-home" target="_blank" rel="noopener noreferrer">FamilySearch printing instructions for web and mobile</a>
     </div>
   </details>
-</div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Names for a Different Ordinance</button></div><div id="batchlist" class="name-card-grid"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="share-success" role="status" hidden></p><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><div id="workflow-list-header"><h2 id="listtitle" tabindex="-1">Ordinances</h2>
+</div><div class="actions"><button id="addgroup" type="button" class="secondary">+ Add Another PDF Card</button></div><div id="batchlist" class="name-card-grid"></div><p id="duplicatewarning" class="hint" role="status"></p><div class="actions"><button id="publish" type="button">Share Name Cards</button></div><p id="share-success" role="status" hidden></p><p id="batchhint" role="status"></p><p id="localstatus" role="status"></p></div><div id="workflow-list-header"><h2 id="listtitle" tabindex="-1">Ordinances</h2>
 <button id="listrefresh" type="button" class="secondary" aria-label="Refresh list" title="Refresh list" aria-controls="ordinances"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 5v6h-6"/><path d="M20 11a8.2 8.2 0 1 0-1.9 6.4"/></svg></button></div><div id="serve-filters" hidden>
   <div id="private-offers-banner" hidden>
     <button type="button" id="serve-private-offers">
@@ -4048,10 +4024,45 @@ document.addEventListener('visibilitychange', refreshAdministratorDesignation);
 setInterval(refreshAdministratorDesignation, 30000);
 function syncSettingsAdministration() {
   $('settings-admin-group').hidden = $('pending-admin-review').hidden && $('ward-administration').hidden;
+  if ($('settings-admin-group').hidden) {
+    $('cleanup-admin-section').open = false;
+    if (cleanupMode === 'admin') clearCardCleanup();
+  }
 }
 let cleanupRequest = 0;
 let cleanupRows = [];
 let cleanupBusy = false;
+let cleanupMode = 'own';
+function cleanupRowsForMode(rows, mode) {
+  return rows.filter(row => mode === 'admin' ? row.admin_scope && row.fictional : row.own);
+}
+function cleanupPanelOpen() {
+  if (cleanupMode === 'admin') return !$('settings-admin-group').hidden &&
+    $('settings-admin-group').open && $('cleanup-admin-section').open;
+  return $('settings-cleanup-group').open;
+}
+function activateCleanup(mode) {
+  if (mode === 'admin' && ($('settings-admin-group').hidden || !$('settings-admin-group').open)) return;
+  cancelConfirmations($('cleanup-tools'));
+  cleanupMode = mode;
+  clearCardCleanup();
+  $('cleanup-mark-options').open = false;
+  $('cleanup-mark-options').hidden = mode === 'admin';
+  $('cleanup-delete-unused').hidden = mode === 'admin';
+  $('cleanup-delete-test').hidden = mode !== 'admin';
+  $('cleanup-pdf-note').hidden = mode !== 'admin';
+  $('cleanup-instructions').textContent = mode === 'admin'
+    ? 'Only marked fictional cards in your assigned area may be deleted. Deletion is permanent.'
+    : 'Select only the cards you want to manage. Deletion is permanent.';
+  if (mode === 'admin') {
+    $('settings-cleanup-group').open = false;
+    $('cleanup-admin-slot').append($('cleanup-tools'));
+  } else {
+    $('cleanup-admin-section').open = false;
+    $('cleanup-own-slot').append($('cleanup-tools'));
+  }
+  loadCardCleanup();
+}
 function clearCardCleanup() {
   cleanupRequest++;
   cleanupRows = [];
@@ -4066,10 +4077,10 @@ function selectedCleanupCards() {
 }
 function cleanupActionAllowed(rows, kind) {
   if (!rows.length || rows.length>100) return false;
-  if (kind==='mark') return rows.every(row=>row.own&&!row.fictional);
-  if (kind==='unmark') return rows.every(row=>row.own&&row.fictional);
-  if (kind==='test') return rows.every(row=>row.fictional&&row.admin_scope&&!row.pdf_present);
-  return rows.every(row=>row.own&&['draft','withdrawn'].includes(row.status)&&!row.pdf_present);
+  if (kind==='mark') return cleanupMode==='own' && rows.every(row=>row.own&&!row.fictional);
+  if (kind==='unmark') return cleanupMode==='own' && rows.every(row=>row.own&&row.fictional);
+  if (kind==='test') return cleanupMode==='admin' && rows.every(row=>row.fictional&&row.admin_scope&&!row.pdf_present);
+  return cleanupMode==='own' && kind==='unused' && rows.every(row=>row.own&&['draft','withdrawn'].includes(row.status)&&!row.pdf_present);
 }
 function syncCleanupButtons() {
   const rows = selectedCleanupCards();
@@ -4081,18 +4092,18 @@ function syncCleanupButtons() {
 }
 function cleanupCurrent(uid, version, privacy, request) {
   return !accountSignOutPending && user?.id===uid && accountVersion===version && privateAccessVersion===privacy &&
-    request===cleanupRequest && page==='settings' && $('settings-cleanup-group').open;
+    request===cleanupRequest && page==='settings' && cleanupPanelOpen();
 }
 async function loadCardCleanup(successMessage = '') {
   clearCardCleanup();
-  if (!user || accountSignOutPending || page!=='settings' || !$('settings-cleanup-group').open) return;
+  if (!user || accountSignOutPending || page!=='settings' || !cleanupPanelOpen()) return;
   const uid=user.id, version=accountVersion, privacy=privateAccessVersion, request=cleanupRequest;
   const current=()=>cleanupCurrent(uid,version,privacy,request);
   $('cleanup-result').textContent='Loading cards…';
   try {
     const rows=check(await db.rpc('list_card_cleanup'));
     if (!current()) return;
-    cleanupRows=Array.isArray(rows)?rows:[];
+    cleanupRows=cleanupRowsForMode(Array.isArray(rows)?rows:[],cleanupMode);
     const items=cleanupRows.map(row=>{
       const label=document.createElement('label');label.className='cleanup-card-row';
       const input=document.createElement('input');input.type='checkbox';input.value=row.id;
@@ -4140,6 +4151,7 @@ for (const [id,kind] of [['cleanup-mark','mark'],['cleanup-unmark','unmark'],['c
 syncCleanupButtons();
 function closeSettingsGroups() {
   clearCardCleanup();
+  $('cleanup-admin-section').open = false;
   for (const group of document.querySelectorAll('#settings-layout > .settings-group')) group.open = false;
 }
 for (const group of document.querySelectorAll('#settings-layout > .settings-group')) {
@@ -4152,14 +4164,25 @@ for (const group of document.querySelectorAll('#settings-layout > .settings-grou
   group.addEventListener('toggle', () => {
     if (!group.open) {
       cancelConfirmations(group);
-      if (group.id==='settings-cleanup-group') clearCardCleanup();
+      if (group.id==='settings-cleanup-group' && cleanupMode==='own') clearCardCleanup();
+      if (group.id==='settings-admin-group') {
+        $('cleanup-admin-section').open = false;
+        if (cleanupMode==='admin') clearCardCleanup();
+      }
     } else if (group.id==='settings-cleanup-group') {
-      loadCardCleanup();
+      activateCleanup('own');
     } else if (group.id === 'settings-alerts-group' && page === 'settings' && user && !recovering) {
       phoneAlerts.ensureLoaded();
     }
   });
 }
+$('cleanup-admin-section').addEventListener('toggle', () => {
+  if ($('cleanup-admin-section').open) activateCleanup('admin');
+  else if (cleanupMode==='admin') {
+    cancelConfirmations($('cleanup-tools'));
+    clearCardCleanup();
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && page === 'settings' && user && !recovering && $('settings-alerts-group').open) {
     phoneAlerts.ensureLoaded();
@@ -4875,7 +4898,7 @@ function addFamilySearchGuidance(box, row, own, assigned, addAction) {
 
   const guide = document.createElement('div');
   guide.className = 'handoff-tools';
-  guide.dataset.guideTitle = accepting ? 'Accept FamilySearch Invitation' : 'Review Return Request';
+  guide.dataset.guideTitle = accepting ? 'Accept Invitation' : 'Review Return Request';
   const note = document.createElement('p');
   note.className = 'hint';
   note.className = 'hint pilot-stop';
@@ -4979,14 +5002,29 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     main = archiveAction;
     other.splice(other.indexOf(archiveAction),1);
   }
+  // Keep completion immediately accessible on ready PDF cards, while opening the PDF remains primary.
+  const completion = compactReadyPdf ? other.find(el => el.matches('.pdf-completion-action')) : null;
+  if (completion) other.splice(other.indexOf(completion),1);
   const optional = [...secondary.children, ...choices, ...other.sort((a,b) => order(a) - order(b))];
   // Moving the original nodes preserves privacy checks, event handlers, drafts and confirmations.
-  let more = null;
+  let more = null, readMessage = null;
   if (optional.length) {
     more = cardDetails(optional, 'More Options');
     more.classList.add('card-more-options');
     if (conversation) {
-      addChatBadge(more.querySelector('summary'), conversation);
+      readMessage = document.createElement('button');
+      readMessage.type = 'button';
+      readMessage.className = 'card-chat-badge card-read-message';
+      readMessage.dataset.cardChat = conversation.dataset.cardChat;
+      readMessage.textContent = 'Read New Message';
+      syncCardChatBadge(readMessage);
+      readMessage.onclick = () => {
+        if (readMessage.hidden || !conversation.isConnected) return;
+        if (disclosure) disclosure.open = false;
+        more.open = true;
+        conversation.open = true;
+        conversation.querySelector('summary').focus({preventScroll:true});
+      };
       conversation.addEventListener('toggle', () => {
         more.classList.toggle('chat-open',conversation.open);
         if (conversation.open && disclosure) disclosure.open = false;
@@ -5007,6 +5045,8 @@ function simplifyOrdinanceCard(box, invitationAction = false, compactReadyPdf = 
     main.classList.add('primary-card-action');
     footer.append(main);
   }
+  if (completion) {completion.classList.add('secondary-card-action'); footer.append(completion);}
+  if (readMessage) footer.append(readMessage);
   if (more) footer.append(more);
   if (disclosure && more) disclosure.addEventListener('toggle', () => {
     if (disclosure.open) more.open = false;
@@ -5992,9 +6032,9 @@ const completedArchiveState = new Map();
 // Group the existing card elements by lifecycle stage without replacing their controls.
 const ordinanceStageTitles = {
   activity: [
-    ['send','Share Names via FamilySearch'], ['review-return','Review Return Requests'],
+    ['send','Share Names via FamilySearch'], ['review-return','Review Return Requests'], ['hold','Returns and Holds'],
     ['waiting','Awaiting Volunteers'], ['invite-sent','Awaiting Invitation Acceptance'],
-    ['ready','Volunteers Ready'], ['hold','Returns and Holds'],
+    ['ready','Volunteers Ready'],
     ['completed','Completed Family Name Cards'], ['draft','Drafts'], ['withdrawn','Taken Back'], ['other','Other Cards']
   ],
   service: [
@@ -6660,7 +6700,7 @@ function renderBatch(){cancelConfirmations($('shareform'));const root=$('batchli
   $('addgroup').hidden = frozen || getShareMethod() !== 'card';
   $('addgroup').textContent = editing !== null
     ? 'Save changes'
-    : getShareMethod() === 'card' ? 'Add another card' : '+ Add Names for a Different Ordinance';
+    : getShareMethod() === 'card' ? '+ Add Another PDF Card' : '+ Add Another Name';
   for (const id of ['deceased','publishward','otype','scope','method','pdf','card-relationship']) {
     $(id).disabled = frozen || busy;
   }
@@ -6833,7 +6873,7 @@ async function addGroup(version, privacyVersion) {
     throw Error('Share PDF cards and FamilySearch invitations in separate submissions.');
   }
   if (method === 'card') {
-    if (names.length !== 1) throw Error('Enter one name per PDF. Use Add another card to include more PDFs.');
+    if (names.length !== 1) throw Error('Enter one name per PDF. Use Add Another PDF Card to include more PDFs.');
     const plausible = await isPlausiblePdf(file);
     if (!isCurrent()) return;
     if (!plausible) throw Error('Choose a readable PDF up to 5 MiB.');
@@ -7681,7 +7721,7 @@ async function publishTrade(button, pdf, getDraft) {
   }
 }
 
-$('trade-create-choice').onclick=()=>{const target=$('trade-create-section');target.open=!target.open;if(target.open){target.querySelector('h3').focus({preventScroll:true});target.scrollIntoView({block:'start'});}};
+$('trade-create-choice').onclick=()=>{const target=$('trade-create-section');target.open=!target.open;if(target.open){target.querySelector('summary').focus({preventScroll:true});target.scrollIntoView({block:'start'});}};
 function setTradeBrowse(active){
  if (active) { tradeJump = null; showTradeManagement(); }
  const panel=$('trade-panel'),target=$('trade-find-section');
@@ -8055,6 +8095,7 @@ async function loadFamilyTrades(clearList = false) {
     ward.replaceChildren(new Option('Select a verified ward', ''), ...data.wards.map(item => new Option(item.name, item.id)));
     if (data.wards.some(item => item.id === previous)) ward.value = previous;
     else if (data.wards.length === 1) ward.value = data.wards[0].id;
+    $('trade-ward-choice').hidden = data.wards.length === 1;
     $('trade-post').disabled = !data.wards.length;
     const relationships = await loadCardRelationships([...new Set([
       ...data.my_offers.map(offer => offer.id),
