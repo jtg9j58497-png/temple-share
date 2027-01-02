@@ -2770,6 +2770,16 @@ details.claim-chat button.chat-close-top:focus-visible {
   #trade-panel .trade-management-grid > button { min-height:3.25rem; }
 }
 
+#cleanup-card-list { display:grid; gap:.55rem; max-height:28rem; overflow-y:auto; margin:.85rem 0; }
+.cleanup-card-row { display:flex; gap:.85rem; align-items:center; border:1px solid #b7c5ce; border-radius:.55rem; padding:.7rem; cursor:pointer; }
+.cleanup-card-row input { width:1.35rem; height:1.35rem; min-width:1.35rem; margin:0; }
+.cleanup-card-row span { min-width:0; overflow-wrap:anywhere; }
+.cleanup-card-row strong,.cleanup-card-row small { display:block; }
+.cleanup-card-row small { color:#435b67; }
+#settings-cleanup-group .actions { flex-wrap:wrap; gap:.6rem; }
+#settings-cleanup-group button { min-height:44px; }
+#cleanup-delete-test:not(:disabled),#cleanup-delete-unused:not(:disabled) { color:#922b22; }
+#settings-cleanup-group:not([open]) > .settings-group-body { display:none !important; }
 /* One prominent next action, secondary tools in one expandable area. */
 .name-card > .card-footer > button.primary-card-action,
 .name-card > .card-footer > details.primary-card-action > summary,
@@ -3003,6 +3013,14 @@ details.claim-chat button.chat-close-top:focus-visible {
 <p id="passkey-settings-status" class="hint" role="status"></p>
 </div>
 </section><div class="settings-close-row"><button type="button" class="secondary settings-close-group">Close Section <span aria-hidden="true">⌃</span></button></div></div></details>
+<details class="settings-group" id="settings-cleanup-group"><summary><span class="settings-group-label"><span class="settings-group-title">Card Cleanup</span><span class="settings-group-description">Remove unused cards or fictional test records</span></span></summary><div class="settings-group-body">
+<p>Choose cards you want to manage. Only mark a card as fictional if it was created solely for testing. Deletion is permanent.</p>
+<div class="actions"><button type="button" class="secondary" id="cleanup-select-all">Select Up to 100 Cards</button><button type="button" class="secondary" id="cleanup-clear-selection">Clear Selection</button></div>
+<div id="cleanup-card-list"></div>
+<div class="actions"><button type="button" class="secondary" id="cleanup-mark">Mark Selected as Fictional</button><button type="button" class="secondary" id="cleanup-unmark">Remove Fictional Mark</button><button type="button" class="secondary" id="cleanup-delete-unused">Delete Selected Unused Cards</button><button type="button" class="secondary" id="cleanup-delete-test">Delete Selected Test Cards</button></div>
+<p class="hint">Administrators can delete marked fictional cards in their assigned area. Select both sides of any linked trade. PDF cards must be closed and their files removed by the existing retention process before deletion.</p>
+<p id="cleanup-result" role="status" aria-live="polite"></p>
+<div class="settings-close-row"><button type="button" class="secondary settings-close-group">Close Section <span aria-hidden="true">⌃</span></button></div></div></details>
 <details class="settings-group" id="settings-admin-group" hidden><summary><span class="settings-group-label"><span class="settings-group-title">Administration</span><span class="settings-group-description">Manage membership and account requests</span></span></summary><div class="settings-group-body">
 <div id="pending-admin-review" hidden><h4 id="pending-membership-title" tabindex="-1">Pending Membership Requests</h4><div id="pending"></div></div><div id="ward-administration" hidden>
 <details id="manage-stake-wards" hidden><summary>Manage Stake Wards</summary>
@@ -4020,7 +4038,97 @@ setInterval(refreshAdministratorDesignation, 30000);
 function syncSettingsAdministration() {
   $('settings-admin-group').hidden = $('pending-admin-review').hidden && $('ward-administration').hidden;
 }
+let cleanupRequest = 0;
+let cleanupRows = [];
+let cleanupBusy = false;
+function clearCardCleanup() {
+  cleanupRequest++;
+  cleanupRows = [];
+  cleanupBusy = false;
+  $('cleanup-card-list').replaceChildren();
+  $('cleanup-result').textContent = '';
+  syncCleanupButtons();
+}
+function selectedCleanupCards() {
+  const ids = new Set([...$('cleanup-card-list').querySelectorAll('input:checked')].map(input => input.value));
+  return cleanupRows.filter(row=>ids.has(row.id));
+}
+function cleanupActionAllowed(rows, kind) {
+  if (!rows.length || rows.length>100) return false;
+  if (kind==='mark') return rows.every(row=>row.own&&!row.fictional);
+  if (kind==='unmark') return rows.every(row=>row.own&&row.fictional);
+  if (kind==='test') return rows.every(row=>row.fictional&&row.admin_scope&&!row.pdf_present);
+  return rows.every(row=>row.own&&['draft','withdrawn'].includes(row.status)&&!row.pdf_present);
+}
+function syncCleanupButtons() {
+  const rows = selectedCleanupCards();
+  $('cleanup-select-all').disabled = cleanupBusy || !cleanupRows.length;
+  $('cleanup-clear-selection').disabled = cleanupBusy || !rows.length;
+  for (const [id,kind] of [['cleanup-mark','mark'],['cleanup-unmark','unmark'],['cleanup-delete-unused','unused'],['cleanup-delete-test','test']]) {
+    $(id).disabled = cleanupBusy || !cleanupActionAllowed(rows,kind);
+  }
+}
+function cleanupCurrent(uid, version, privacy, request) {
+  return !accountSignOutPending && user?.id===uid && accountVersion===version && privateAccessVersion===privacy &&
+    request===cleanupRequest && page==='settings' && $('settings-cleanup-group').open;
+}
+async function loadCardCleanup(successMessage = '') {
+  clearCardCleanup();
+  if (!user || accountSignOutPending || page!=='settings' || !$('settings-cleanup-group').open) return;
+  const uid=user.id, version=accountVersion, privacy=privateAccessVersion, request=cleanupRequest;
+  const current=()=>cleanupCurrent(uid,version,privacy,request);
+  $('cleanup-result').textContent='Loading cards…';
+  try {
+    const rows=check(await db.rpc('list_card_cleanup'));
+    if (!current()) return;
+    cleanupRows=Array.isArray(rows)?rows:[];
+    const items=cleanupRows.map(row=>{
+      const label=document.createElement('label');label.className='cleanup-card-row';
+      const input=document.createElement('input');input.type='checkbox';input.value=row.id;
+      input.addEventListener('change',syncCleanupButtons);
+      const desc=document.createElement('span'), name=document.createElement('strong'), meta=document.createElement('small');
+      name.textContent=row.name;
+      meta.textContent=[row.fictional?'Fictional test':'Not marked fictional',String(row.status).replaceAll('_',' '),row.pdf_present?'PDF retained':''].filter(Boolean).join(' · ');
+      desc.append(name,meta);label.append(input,desc);return label;
+    });
+    $('cleanup-card-list').replaceChildren(...items);
+    $('cleanup-result').textContent=successMessage || (items.length ? items.length+' cards available for review. Select only the cards you intend to manage.' : 'No cards available for cleanup.');
+    syncCleanupButtons();
+  } catch(error) {
+    if (current()) $('cleanup-result').textContent=error.message||'Could not load cards. Close this section and try again.';
+  }
+}
+async function performCleanup(button, kind) {
+  const rows=selectedCleanupCards();
+  if (cleanupBusy || !cleanupActionAllowed(rows,kind) || !user) return;
+  const uid=user.id, version=accountVersion, privacy=privateAccessVersion, request=cleanupRequest;
+  const current=()=>cleanupCurrent(uid,version,privacy,request);
+  const ids=rows.map(row=>row.id);
+  const prompt=kind==='mark'?'Confirm that every selected card contains fictional test information only.':kind==='unmark'?'Remove the fictional designation from these cards?':
+    'Permanently delete '+ids.length+' selected '+(kind==='test'?'fictional test':'unused')+' card(s)? This cannot be undone.';
+  cleanupBusy=true;
+  // Keep the confirmation opener enabled until ask() has attached the dialog.
+  try {
+    if (!current() || !await ask(button,prompt) || !current()) return;
+    if (selectedCleanupCards().map(row=>row.id).join(',')!==ids.join(',')) return;
+    syncCleanupButtons();
+    const mark=kind==='mark'||kind==='unmark';
+    const n=check(await db.rpc(mark?'mark_fictional_cards':'delete_card_records',mark?{p_ids:ids,p_marked:kind==='mark'}:{p_ids:ids,p_test:kind==='test'}));
+    if (current()) await loadCardCleanup(n+' card(s) '+(mark?(kind==='mark'?'marked fictional.':'unmarked.'):'permanently deleted.'));
+  } catch(error) {
+    if (current()) $('cleanup-result').textContent=error.message||'Cleanup failed. No changes were made.';
+  } finally {
+    if (current()) {cleanupBusy=false;syncCleanupButtons();}
+  }
+}
+$('cleanup-select-all').onclick=()=>{if(cleanupBusy)return;[...$('cleanup-card-list').querySelectorAll('input')].forEach((input,i)=>{input.checked=i<100;});syncCleanupButtons();};
+$('cleanup-clear-selection').onclick=()=>{if(cleanupBusy)return;$('cleanup-card-list').querySelectorAll('input').forEach(input=>{input.checked=false;});syncCleanupButtons();};
+for (const [id,kind] of [['cleanup-mark','mark'],['cleanup-unmark','unmark'],['cleanup-delete-unused','unused'],['cleanup-delete-test','test']]) {
+  $(id).onclick=()=>performCleanup($(id),kind);
+}
+syncCleanupButtons();
 function closeSettingsGroups() {
+  clearCardCleanup();
   for (const group of document.querySelectorAll('#settings-layout > .settings-group')) group.open = false;
 }
 for (const group of document.querySelectorAll('#settings-layout > .settings-group')) {
@@ -4031,8 +4139,12 @@ for (const group of document.querySelectorAll('#settings-layout > .settings-grou
     heading.scrollIntoView({block:'nearest'});
   });
   group.addEventListener('toggle', () => {
-    if (!group.open) cancelConfirmations(group);
-    else if (group.id === 'settings-alerts-group' && page === 'settings' && user && !recovering) {
+    if (!group.open) {
+      cancelConfirmations(group);
+      if (group.id==='settings-cleanup-group') clearCardCleanup();
+    } else if (group.id==='settings-cleanup-group') {
+      loadCardCleanup();
+    } else if (group.id === 'settings-alerts-group' && page === 'settings' && user && !recovering) {
       phoneAlerts.ensureLoaded();
     }
   });
@@ -4043,6 +4155,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 function clearMembershipLists() {
+  clearCardCleanup();
   renderAdministratorDesignation(null);
   firstWardRequest = false;
   managedStakeRows = [];
@@ -6215,6 +6328,11 @@ const invitationAction = own && r.sharing_method === 'familysearch' && r.status 
 const canArchive = !!archive && eligibleOrdinanceArchive(r, uid);
 const isArchived = canArchive && archive.ordinance.has(r.id);
 if (canArchive) attachArchiveAction(box, 'ordinance', r.id, isArchived, uid, page);
+if (own && ['draft','withdrawn'].includes(r.status) && r.sharing_method==='familysearch' && !r.volunteer_id && !r.claimed_at && !r.return_held_at && !r.return_requested_at && !r.claim_chat_id && !r.family_trade_only) {
+  const remove=action(box,'Delete Unused Card','delete_card_records',{p_ids:[r.id],p_test:false},loadOrdinances,
+    'Permanently delete this unused card? This cannot be undone.');
+  remove.classList.add('card-extra','secondary');
+}
 const disclosure = simplifyOrdinanceCard(box, invitationAction, compactReadyPdf, page === 'serve');
 if (page === 'service' && assigned && !r.return_held_at && ['ready_to_perform','invitation_sent','awaiting_invitation'].includes(r.status)) {
   markCardUpdate(box, 'tns:assigned:' + uid + ':' + r.id, r.id === focusCardId, 'Selected card');
