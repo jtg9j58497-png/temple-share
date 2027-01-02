@@ -621,9 +621,39 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                         assert all(abs(g-rhythm["section"])<=.2 for g in rhythm["other"]), rhythm
                         assert abs(rhythm["headingGap"]-.5*rhythm["rem"])<=.2 and rhythm["publishGap"]<=rhythm["section"]+2, rhythm
                     if not old:
-                        setup_start = pilot_html.index("for (const group of document.querySelectorAll('#settings-layout > .settings-group')) {")
+                        setup_start = pilot_html.index("let cleanupRequest = 0;")
                         setup_end = pilot_html.index("document.addEventListener('visibilitychange', () => {", setup_start)
-                        driver.execute_script("const page='home', user=null, cancelConfirmations=()=>{};"+pilot_html[setup_start:setup_end])
+                        # Execute the real cleanup setup in a disconnected browser fixture.
+                        driver.execute_script("""
+                          const $=id=>document.getElementById(id), page='settings', user={id:'fixture'}, accountSignOutPending=false;
+                          const accountVersion=1, privateAccessVersion=1, cancelConfirmations=()=>{}, check=r=>r.data;
+                          const db={rpc:async name=>{if(name!=='list_card_cleanup')throw Error('Mutation forbidden in this fixture');
+                            return {data:[
+                              {id:'mine',name:'Fictional own card',own:true,fictional:false,admin_scope:true,status:'draft',pdf_present:false},
+                              {id:'marked',name:'Fictional scoped card',own:false,fictional:true,admin_scope:true,status:'reported_complete',pdf_present:false},
+                              {id:'outside',name:'Fictional outside card',own:false,fictional:true,admin_scope:false,status:'draft',pdf_present:false}
+                            ]};}};
+                          const phoneAlerts={ensureLoaded:()=>{}}, recovering=false;
+                        """+pilot_html[setup_start:setup_end])
+                        cleanup_view=driver.execute_async_script("""
+                          const done=arguments[0], q=s=>document.querySelector(s), pause=()=>new Promise(r=>setTimeout(r,40));
+                          (async()=>{
+                            const settings=q('#settings-layout'), saved=settings.hidden;settings.hidden=false;
+                            const own=q('#settings-cleanup-group'), admin=q('#settings-admin-group'), test=q('#cleanup-admin-section'), adminHidden=admin.hidden;
+                            own.querySelector('summary').click();await pause();
+                            const mine=[...q('#cleanup-card-list').querySelectorAll('input')].map(x=>x.value);
+                            const ownActions=!q('#cleanup-delete-unused').hidden&&q('#cleanup-delete-test').hidden;
+                            admin.hidden=false;admin.querySelector('summary').click();test.querySelector('summary').click();await pause();
+                            const scoped=[...q('#cleanup-card-list').querySelectorAll('input')].map(x=>x.value);
+                            const adminActions=q('#cleanup-delete-unused').hidden&&!q('#cleanup-delete-test').hidden&&q('#cleanup-mark-options').hidden;
+                            const located=q('#cleanup-admin-slot').contains(q('#cleanup-tools'))&&!own.open;
+                            admin.querySelector('.settings-close-group').click();await pause();
+                            const cleared=q('#cleanup-card-list').children.length===0&&!test.open;
+                            admin.hidden=adminHidden;settings.hidden=saved;
+                            done({mine,scoped,ownActions,adminActions,located,cleared});
+                          })().catch(e=>done({error:String(e)}));
+                        """)
+                        assert cleanup_view == {"mine":["mine"],"scoped":["marked"],"ownActions":True,"adminActions":True,"located":True,"cleared":True}, cleanup_view
                         clarity = driver.execute_script("""
                           const q=s=>document.querySelector(s), cs=s=>getComputedStyle(q(s)), rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
                           const settings=q('#settings-layout'), wasHidden=settings.hidden;settings.hidden=false;
