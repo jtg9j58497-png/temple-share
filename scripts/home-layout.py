@@ -447,9 +447,10 @@ def serve_search_fixture(source):
     functions = "\n".join(source[source.index(a):source.index(b)] for a,b in segments)
     return """<!doctype html><html><head><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="../temple-share-theme.css">""" + styles + """</head><body>
       <main id="main-content"><section id="workflow">
-        <div id="serve-filters">""" + panel + """
-        <div class="ts-serve-choices"><section><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice"><option value="">Choose</option><option value="w" selected>Fictional Ward</option></select><button id="serve-own-ward">Ward</button></section><button id="serve-stake-ward">Stake</button></div>
+        <div id="serve-filters">
         <button id="serve-private-offers">Private</button>
+        <div class="ts-serve-choices"><section><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice"><option value="">Choose</option><option value="w" selected>Fictional Ward</option></select><button id="serve-own-ward">Ward</button></section><button id="serve-stake-ward">Stake</button></div>
+        """ + panel + """
         <div id="serve-results-heading" hidden><h3>Cards Available to Accept</h3></div>
         <p id="serve-no-matches" hidden><span id="serve-result-message"></span><span id="serve-own-cards-guidance"></span></p>
         <p id="serve-load-error" hidden></p><button id="listrefresh" hidden>Refresh</button>
@@ -478,6 +479,7 @@ def check_serve_search_fixture(driver, path, server):
         driver.switch_to.frame(0)
         field = driver.find_element(By.ID,"serve-name")
         assert field.is_displayed() and field.is_enabled(), "Name entry is visible even while the card list loads"
+        assert driver.execute_script("const choices=document.querySelector('.ts-serve-choices'), search=document.querySelector('#serve-search-panel'), privateOffer=document.querySelector('#serve-private-offers');return privateOffer.getBoundingClientRect().bottom<=choices.getBoundingClientRect().top+1 && choices.getBoundingClientRect().bottom<=search.getBoundingClientRect().top+1;"), "Private offers, random choices, then search"
         assert not driver.find_element(By.ID,"ordinances").is_displayed(), "No automatic card population"
         field.send_keys("Smith")
         driver.execute_script("updateServeChoices(); renderServeResults();")
@@ -528,6 +530,8 @@ with tempfile.TemporaryDirectory(dir=pilot) as tmp:
                     """)
                     assert font_loaded, "Bundled family name font did not load"
                     serve_ok = driver.execute_script("""
+                      const sequence=['#private-offers-banner','.ts-serve-choices','#serve-search-panel','#serve-results-heading'].map(sel=>document.querySelector(sel));
+                      if (!sequence.every((el,index)=>index===0 || (sequence[index-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))) return false;
                       const choices=document.querySelector('.ts-serve-choices').cloneNode(true);
                       document.body.append(choices);
                       const cards=[...choices.children];

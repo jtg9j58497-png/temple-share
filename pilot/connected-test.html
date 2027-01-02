@@ -3162,7 +3162,27 @@ details.claim-chat button.chat-close-top:focus-visible {
       <svg class="private-offer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
-<section id="serve-search-panel" hidden aria-labelledby="serve-search-title">
+<div class="ts-serve-choices">
+    <section class="ts-card">
+      <div class="serve-choice-heading">
+        <span class="ts-card-icon" aria-hidden="true">⌂</span>
+        <h3>Serve in a Ward</h3>
+      </div>
+      <p>Find a random family name card from a Ward in your Stake.</p>
+      <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Find a Family Name Card</button>
+    </section>
+    <section class="ts-card">
+      <div class="serve-choice-heading">
+        <span class="ts-card-icon" aria-hidden="true">⇄</span>
+        <h3>Serve in My Stake</h3>
+      </div>
+      <p>Find a random family name card shared with your Stake.</p>
+      <button class="action primary" type="button" id="serve-stake-ward" disabled>Find a Stake Family Name Card</button>
+    </section>
+
+  </div>
+  
+  <section id="serve-search-panel" hidden aria-labelledby="serve-search-title">
   <h3 id="serve-search-title">Search by Family Name or Ordinance</h3>
   <form id="serve-search-fields" role="search">
     <div class="serve-list-filters">
@@ -3182,25 +3202,6 @@ details.claim-chat button.chat-close-top:focus-visible {
     </div>
   </form>
 </section>
-  <div class="ts-serve-choices">
-    <section class="ts-card">
-      <div class="serve-choice-heading">
-        <span class="ts-card-icon" aria-hidden="true">⌂</span>
-        <h3>Serve in a Ward</h3>
-      </div>
-      <p>Find a random family name card from a Ward in your Stake.</p>
-      <div class="serve-choice-field"><label for="serve-ward-choice">Choose a Ward</label><select id="serve-ward-choice" disabled><option value="">Loading Wards…</option></select></div><button class="action primary" type="button" id="serve-own-ward" disabled>Find a Family Name Card</button>
-    </section>
-    <section class="ts-card">
-      <div class="serve-choice-heading">
-        <span class="ts-card-icon" aria-hidden="true">⇄</span>
-        <h3>Serve in My Stake</h3>
-      </div>
-      <p>Find a random family name card shared with your Stake.</p>
-      <button class="action primary" type="button" id="serve-stake-ward" disabled>Find a Stake Family Name Card</button>
-    </section>
-
-  </div>
   <div id="serve-results-heading" class="serve-browse-heading" hidden>
     <h3>Cards Available to Accept</h3>
   </div>
